@@ -1087,6 +1087,69 @@
       "source": "https://raw.githubusercontent.com/lukevella/rallly/v4.17.2/apps/landing/public/press/screenshots/review-results.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Rallly's official press kit in the repository at tag v4.17.2 (commit ee0603bb), apps/landing/public/press/screenshots/review-results.png (2560x1920, light theme); the press-kit page offers these screenshots for use. AGPL-3.0 repository (LICENSE.upstream.txt). Shows the organiser reviewing the poll's answers in one grid, with Share and Finalize. Reviewed visually 2026-11-24 (YouEye Market curator): made-up demo names only (Jessie Smith, Olivia Brown, Liam Nguyen, Emma Davis, \"Joe's Coffee Shop\"), no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/mosquitto/icon.svg",
+      "sha256": "sha256:6ab55732182204d321f650da402dabbcd5d083df4bdb216789941d5ae6846ece",
+      "source": "https://raw.githubusercontent.com/eclipse-mosquitto/mosquitto/d69b6b757d05857fc54fd3c12628f22cf4b1540d/logo/mosquitto-logo-only.svg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the Mosquitto repository (logo/, commit d69b6b7 on the 2.1 line). Mosquitto is EPL-2.0 OR EDL-1.0; NOTICE.md: \"Eclipse Mosquitto\" is a trademark of the Eclipse Foundation. Used only to identify the app."
+    },
+    {
+      "path": "apps/home-assistant/icon.svg",
+      "sha256": "sha256:47fe7a74b836716b8a577543d29efadf227a2a0c9bb02075b5881d151b950811",
+      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/605aea8f0a5911f3c50f69c55e6739b7bac1505b/source/images/favicon.svg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the home-assistant.io repository (source/images/favicon.svg, the Home Assistant mark). The logo is a trademark of the Open Home Foundation (home-assistant/assets logo/README.md: not for commercial use without written permission); used only to identify the app in a free listing. See ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/home-assistant/screenshots/overview-dashboard.png",
+      "sha256": "sha256:944a8354706c12b8dd366a21b56267a550ca7262c34aec0786a2bec9718fe092",
+      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/605aea8f0a5911f3c50f69c55e6739b7bac1505b/source/images/dashboards/home-dashboard-overview.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/, CC BY-NC-SA 4.0). Demo home, no personal data."
+    },
+    {
+      "path": "apps/home-assistant/screenshots/sections-dashboard.png",
+      "sha256": "sha256:b3dc02561f0bcc54c0fea10332f89b3e1428d9b22152140368dc5bd99b7f24fb",
+      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/605aea8f0a5911f3c50f69c55e6739b7bac1505b/source/images/dashboards/sections_view.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/, CC BY-NC-SA 4.0). Demo home, no personal data."
+    },
+    {
+      "path": "apps/zigbee2mqtt/icon.svg",
+      "sha256": "sha256:d9ec17ecccedec243abec39ee0c6a787055b5d00685a3aab77a08ffd9e6e2c4a",
+      "source": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt/3c841fdfd66c92239921ef84fde8f039c64e1662/images/logo_vector.svg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the Zigbee2MQTT repository at 2.14.3 (images/logo_vector.svg). Licence: GPL-3.0; no separate logo licence or trademark note upstream."
+    },
+    {
+      "path": "apps/zigbee2mqtt/screenshots/devices.png",
+      "sha256": "sha256:73d47e56a3b4af6aac0edf7f9d34a3c1e7dc730e13bdb524b803fe245bdcae6e",
+      "source": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt.io/50f2b87e8fd2ee97e70a13fe449832ce199a1b80/docs/images/windfront.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the zigbee2mqtt.io documentation (docs/images/windfront.png, the current WindFront interface). Licence: GPL-3.0 (Koenkk/zigbee2mqtt.io)."
+    },
+    {
+      "path": "apps/zigbee2mqtt/screenshots/onboarding.png",
+      "sha256": "sha256:600cdbdeb0754eafc565856a3920cfda6623c4c27ec33e3c8815a8e7569cbdb8",
+      "source": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt.io/50f2b87e8fd2ee97e70a13fe449832ce199a1b80/docs/images/onboarding.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the zigbee2mqtt.io documentation (docs/images/onboarding.png, the first-start setup page). Licence: GPL-3.0 (Koenkk/zigbee2mqtt.io)."
+    },
+    {
+      "path": "apps/mosquitto/screenshots/dashboard.png",
+      "sha256": "sha256:e988487d438678a124ee5a5c60782cc44a946e263dd6980d72cc60941bd9f01a",
+      "source": "https://github.com/eclipse-mosquitto/mosquitto",
+      "evidence": "local-capture",
+      "notes": "Captured 2026-11-29 by Andrew (YouEye Market curator) from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the dashboard overview with four demo clients."
+    },
+    {
+      "path": "apps/mosquitto/screenshots/listeners.png",
+      "sha256": "sha256:aa68bbae50f40eae666cdc157c6a258366a7b93b2e682666a61dd2fece3df94b",
+      "source": "https://github.com/eclipse-mosquitto/mosquitto",
+      "evidence": "local-capture",
+      "notes": "Captured 2026-11-29 by Andrew (YouEye Market curator) from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the Listeners page."
     }
   ]
 }

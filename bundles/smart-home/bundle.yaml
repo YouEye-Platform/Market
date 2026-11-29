@@ -1,0 +1,15 @@
+schema: youeye.bundle.v1
+id: smart-home
+name: Smart home
+description: Home Assistant with Zigbee2MQTT and the Mosquitto broker, connected.
+icon: house
+category: home
+summary: Installs Home Assistant, Zigbee2MQTT and Mosquitto and connects them, so the Zigbee devices on your stick
+  show up in Home Assistant through your own MQTT broker. Plug in the stick and pick it in Zigbee2MQTT's settings.
+members:
+  - mosquitto
+  - zigbee2mqtt
+  - home-assistant
+connections:
+  - {from: zigbee2mqtt, to: mosquitto, scope: service}
+  - {from: home-assistant, to: mosquitto, scope: service}

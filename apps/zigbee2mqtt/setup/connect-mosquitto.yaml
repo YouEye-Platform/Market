@@ -1,0 +1,19 @@
+# Zigbee2MQTT → Mosquitto: the broker's address on the connection and its account, in a file the start command
+# reads (setup files can't change env, and Zigbee2MQTT rewrites configuration.yaml itself). Env wins over the
+# setup page and the settings screen, so the connection decides the broker while it exists.
+schema: youeye.setup.v1
+for: connect:mosquitto
+steps:
+  - wait: {http: /, timeout: 300}
+  - file:
+      path: /app/data/youeye-mqtt.env
+      mode: '0600'
+      text: |
+        export ZIGBEE2MQTT_CONFIG_MQTT_SERVER='mqtt://${peer.host}:1883'
+        export ZIGBEE2MQTT_CONFIG_MQTT_USER='youeye'
+        export ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD='${peer.api_key}'
+  - restart: main
+  - wait: {http: /, timeout: 300}
+remove:
+  - exec: {run: [rm, -f, /app/data/youeye-mqtt.env]}
+  - restart: main

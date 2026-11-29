@@ -1,0 +1,38 @@
+# The owner account, before the app has a route: until a user exists, Home Assistant's onboarding takes
+# POST /api/onboarding/users from anyone and makes that account the owner (components/onboarding/views.py,
+# 2026.11.3; no auth). So the install makes it with a generated password (owner, 2026-11-24: the install creates
+# the admin where the app would hand it to its first visitor). Every later onboarding step needs that account's
+# token, and a second POST answers 403. The owner signs in and finishes the rest (location, units, analytics).
+#
+# Then, written once here (never as files:, which an update rewrites; the household may change it in Settings →
+# System → Network): .storage/core.network pins the discovery adapter to lan0 (the home network NIC). Auto-detect
+# takes the interface of the route to 224.0.0.251 at start, which can still be eth0 (YE-296); without lan0 (the
+# switch off) Home Assistant falls back to auto-detect (components/network/network.py). The restart also lets the
+# start script trust Caddy in .storage/http, which Home Assistant made at its first start.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /manifest.json, timeout: 600}
+  - http:
+      method: POST
+      path: /api/onboarding/users
+      body:
+        client_id: ${app.url}/
+        name: Admin
+        username: admin
+        password: ${secret.admin_password}
+        language: en
+      ok: [200]
+  - exec:
+      run:
+        - /bin/sh
+        - -c
+        - |
+          set -e
+          cd /config
+          mkdir -p .storage
+          if [ ! -e .storage/core.network ]; then
+            printf '{"version":1,"minor_version":1,"key":"core.network","data":{"configured_adapters":["lan0"]}}\n' > .storage/core.network
+          fi
+  - restart: main
+  - wait: {http: /manifest.json, timeout: 600}

@@ -1,0 +1,89 @@
+# Home Assistant → Mosquitto: sets up the MQTT integration with the broker's address on the connection and its
+# account. The broker can only be set through the config flow (the YAML mqtt: key holds entities only;
+# components/mqtt/__init__.py, 2026.11.3), so this signs in as the owner account the install made, through
+# Home Assistant's own login flow, and revokes that session again at the end. If the household changed that
+# account's password, the wiring fails (logged) and the MQTT integration is added by hand.
+# MQTT allows a single entry: an earlier one (an older address) is removed first, so a re-run is safe.
+# The broker form tests the connection before it adds the entry. Right after a connection is made (and after a
+# restore) the broker can be unreachable for a few seconds, and the form then answers 200 with "cannot_connect"
+# instead of an entry. So the first step waits until the broker's port answers from inside Home Assistant, and
+# the last one fails the wiring (the owner sees it) unless the form created the entry.
+schema: youeye.setup.v1
+for: connect:mosquitto
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, -c, "import socket,sys,time; socket.setdefaulttimeout(3); [time.sleep(2) for _ in iter(lambda: socket.socket().connect_ex((sys.argv[1], 1883)) != 0, False)]", "${peer.host}"]
+      timeout: 120
+  - http:
+      method: POST
+      path: /auth/login_flow
+      body: {client_id: "${app.url}/", handler: [homeassistant, null], redirect_uri: "${app.url}/?auth_callback=1"}
+      save: {flow: flow_id}
+  - http:
+      method: POST
+      path: /auth/login_flow/${vars.flow}
+      body: {client_id: "${app.url}/", username: admin, password: "${secret.admin_password}"}
+      save: {code: result}
+  - http:
+      method: POST
+      path: /auth/token
+      form: {grant_type: authorization_code, code: "${vars.code}", client_id: "${app.url}/"}
+      save: {token: access_token, refresh: refresh_token}
+  - http:
+      method: DELETE
+      path: /api/config/config_entries/entry/${item.entry_id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: "/api/config/config_entries/entry?domain=mqtt"}
+  - http:
+      method: POST
+      path: /api/config/config_entries/flow
+      headers: {Authorization: "Bearer ${vars.token}"}
+      body: {handler: mqtt, show_advanced_options: false}
+      save: {mqtt_flow: flow_id}
+  - http:
+      method: POST
+      path: /api/config/config_entries/flow/${vars.mqtt_flow}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      # HA 2026.11 broker form: protocol and the "other_settings" section are required (plain TCP, no TLS).
+      body:
+        broker: "${peer.host}"
+        port: 1883
+        protocol: "5"
+        username: youeye
+        password: "${peer.api_key}"
+        other_settings: {set_client_cert: false, set_ca_cert: "off", transport: tcp}
+      save: {result: type}
+  - http:
+      method: POST
+      path: /auth/revoke
+      form: {token: "${vars.refresh}"}
+      allow_failure: true
+  - exec:
+      run: [python3, -c, "import sys; sys.exit(sys.argv[1] != 'create_entry')", "${vars.result}"]
+remove:
+  - http:
+      method: POST
+      path: /auth/login_flow
+      body: {client_id: "${app.url}/", handler: [homeassistant, null], redirect_uri: "${app.url}/?auth_callback=1"}
+      save: {flow: flow_id}
+  - http:
+      method: POST
+      path: /auth/login_flow/${vars.flow}
+      body: {client_id: "${app.url}/", username: admin, password: "${secret.admin_password}"}
+      save: {code: result}
+  - http:
+      method: POST
+      path: /auth/token
+      form: {grant_type: authorization_code, code: "${vars.code}", client_id: "${app.url}/"}
+      save: {token: access_token, refresh: refresh_token}
+  - http:
+      method: DELETE
+      path: /api/config/config_entries/entry/${item.entry_id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: "/api/config/config_entries/entry?domain=mqtt"}
+  - http:
+      method: POST
+      path: /auth/revoke
+      form: {token: "${vars.refresh}"}
+      allow_failure: true

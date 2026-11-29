@@ -1,0 +1,154 @@
+schema: youeye.app.v1
+id: home-assistant
+version: 2026.11.3
+name: Home Assistant
+# lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21.
+requires: {youeye: ">=0.6.21"}
+listing:
+  tagline: Run your smart home locally, with thousands of integrations
+  description: Open-source home automation that puts local control and privacy first
+  long_description: |
+    Home Assistant brings your lights, heating, sensors, speakers, TVs and appliances into one app, with
+    dashboards, automations, scenes, energy tracking and voice, and keeps working without the cloud.
+
+    **Your home network.** With "Join your home network" on (the default; wired boxes only), Home Assistant gets
+    its own address on your network and finds devices there by itself: Cast, Sonos, HomeKit, ESPHome, Hue and
+    many more.
+
+    **Zigbee.** Plug in a Zigbee stick (Home Assistant SkyConnect/ZBT, Sonoff ZBDongle, ConBee and others) and
+    pick it under "Zigbee stick" in the app's settings, then add the Zigbee Home Automation (ZHA) integration in
+    Home Assistant and enter the serial port `/dev/ttyZigbee` by hand. That is all Zigbee needs. If you prefer
+    Zigbee2MQTT, install it and Mosquitto instead (the "Smart home" bundle does all three) and connect Home
+    Assistant to Mosquitto: YouEye then sets up Home Assistant's MQTT integration for you. A second slot,
+    `/dev/ttySerial`, takes another serial device such as a smart-meter cable or an RFXtrx.
+
+    **Signing in.** Home Assistant has its own accounts (it doesn't support YouEye ID). YouEye creates the owner
+    account `admin` with a generated password, shown in the app's credentials in YouEye; sign in with it, finish
+    the short setup (your home's location and units), then add people under Settings → People. The app installs
+    with public access, so anyone on your network can reach the sign-in page and the Home Assistant phone apps
+    work; turn public access off to keep it to people with a YouEye account.
+
+    Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
+    OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
+  release_notes: |
+    First release in the YouEye Market: Home Assistant 2026.11.3, with the home network, a Zigbee stick and
+    the MQTT connection to Mosquitto.
+  category: home
+  tags: [smart-home, home-automation, zigbee, iot, dashboards]
+  icon: house
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/overview-dashboard.png
+      caption: "The Overview dashboard with rooms, lights, climate and media"
+    - path: screenshots/sections-dashboard.png
+      caption: "A sections dashboard laid out by area"
+  website: https://www.home-assistant.io
+  developer: Open Home Foundation and the Home Assistant contributors
+  license: Apache-2.0
+  source_code: https://github.com/home-assistant/core
+  support: https://community.home-assistant.io
+  docs: https://www.home-assistant.io/docs/
+# 2026.11.3, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
+image: ghcr.io/home-assistant/home-assistant@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+port: 8123
+# /manifest.json answers 200 without a token at every stage; / redirects to onboarding until it is finished and
+# /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.11.3). First start ~1 min.
+health: {path: /manifest.json, timeout: 600}
+# Integrations talk to cloud services, weather and updates; built-in integrations need no pip install.
+internet: true
+lan:
+  reason: Finds your smart-home devices (Cast, Sonos, HomeKit, ESPHome, Hue and more) on your network and talks to them directly.
+  discovery: [mdns, ssdp]
+usb:
+  - name: zigbee
+    kind: serial
+    label: Zigbee stick (for ZHA, at /dev/ttyZigbee)
+    path: /dev/ttyZigbee
+    # Zigbee coordinators Home Assistant knows (homeassistant/generated/usb.py, 2026.11.3)
+    match:
+      - {vendorid: '10c4', productid: 'ea60'}   # Home Assistant SkyConnect/ZBT-1, Sonoff ZBDongle-P, SLZB (CP210x)
+      - {vendorid: '1a86', productid: '55d4'}   # Sonoff ZBDongle-E (CH9102)
+      - {vendorid: '1a86', productid: '7523'}   # TubesZB, ZigStar (CH340)
+      - {vendorid: '1cf1', productid: '0030'} # ConBee II
+      - {vendorid: '0403', productid: '6015'} # ConBee III, ZiGate (FTDI)
+      - {vendorid: '10c4', productid: '8a2a'}   # Nortek HUSBZB-1
+      - {vendorid: '303a', productid: '4001'} # Home Assistant Connect ZBT-2
+      - {vendorid: '303a', productid: '831a'}   # Home Assistant Connect ZBT-2
+  - name: serial
+    kind: serial
+    label: Another serial device (smart-meter cable, RFXtrx, Modbus or EnOcean adapter; at /dev/ttySerial)
+    path: /dev/ttySerial
+data:
+  - /config
+  # files: must live on a declared volume; only the start script below is here.
+  - {path: /youeye, kind: config}
+env:
+  # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
+  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  # Home Assistant 2026.11 keeps its HTTP settings in .storage/http and reads the YAML http: block only once, at
+  # the first start (components/http/config.py async_load_config). Caddy sends X-Forwarded-For, which Home
+  # Assistant answers with 400 unless the proxy is trusted, so the script below trusts the app network in that
+  # store before every start: s6-overlay runs S6_STAGE2_HOOK early in stage 2, before the service starts. Not a
+  # command: (that would start the container under Incus' own init, and s6-overlay refuses to run unless PID 1).
+  S6_STAGE2_HOOK: python3 /youeye/trusted-proxy.py || true
+files:
+  - path: /youeye/trusted-proxy.py
+    template: |
+      # Written by YouEye on every install and update. Before Home Assistant starts: trust the app network
+      # (YOUEYE_PROXY_NETWORK, Caddy's side) as a reverse proxy in .storage/http, replacing the network YouEye
+      # trusted before (kept in /config/.youeye-trusted-proxy) and keeping proxies the household added. Does
+      # nothing before Home Assistant has made the store (its first start).
+      import json, os, sys
+      store = "/config/.storage/http"
+      mark = "/config/.youeye-trusted-proxy"
+      net = os.environ.get("YOUEYE_PROXY_NETWORK", "").strip()
+      if not net:
+          try:
+              net = open("/run/s6/container_environment/YOUEYE_PROXY_NETWORK").read().strip()
+          except OSError:
+              pass
+      if not net or not os.path.exists(store):
+          sys.exit(0)
+      try:
+          old = open(mark).read().strip()
+      except OSError:
+          old = ""
+      with open(store) as f:
+          doc = json.load(f)
+      changed = False
+      for slot in ("stable", "pending"):
+          conf = doc.get("data", {}).get(slot)
+          if not isinstance(conf, dict):
+              continue
+          proxies = [p for p in conf.get("trusted_proxies") or [] if p != old]
+          if net not in proxies:
+              proxies.append(net)
+          if conf.get("use_x_forwarded_for") is not True or conf.get("trusted_proxies") != proxies:
+              conf["use_x_forwarded_for"] = True
+              conf["trusted_proxies"] = proxies
+              changed = True
+      if changed:
+          tmp = store + ".youeye"
+          fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(doc, f, indent=2)
+          os.replace(tmp, store)
+      if old != net:
+          with open(mark, "w") as f:
+              f.write(net + "\n")
+      print("youeye: trusted proxy", net, "(changed)" if changed else "(as before)")
+secrets:
+  admin_password: {length: 24}
+# Home Assistant has its own sign-in (no OIDC upstream), so it installs with public access and may join the home
+# network (owner, 2026-11-24: YouEye lives on the LAN; apps behave like upstream). Its onboarding would make the
+# first visitor the owner; setup/install.yaml creates the owner before the app has a route.
+public_access: true
+credentials:
+  - {label: Owner account, username: admin, password: admin_password}
+connects:
+  - app: mosquitto
+    name: Mosquitto
+    description: Home Assistant's MQTT integration uses your Mosquitto broker (Zigbee2MQTT devices appear in Home Assistant)
+    scope: service
+    port: 1883
+    setup: setup/connect-mosquitto.yaml

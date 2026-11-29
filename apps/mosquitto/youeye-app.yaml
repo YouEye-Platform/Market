@@ -1,0 +1,101 @@
+schema: youeye.app.v1
+id: mosquitto
+version: 2.1.4
+name: Mosquitto
+# lan: (the home network) needs YouEye 0.6.21.
+requires: {youeye: ">=0.6.21"}
+listing:
+  tagline: The MQTT broker for your smart home
+  description: Eclipse Mosquitto, a lightweight MQTT message broker
+  long_description: |
+    Mosquitto is the message broker many smart-home tools talk through: Zigbee2MQTT publishes your Zigbee
+    devices to it, Home Assistant reads and controls them through it, and devices such as Shelly, Tasmota and
+    ESPHome can publish to it directly.
+
+    YouEye sets it up with one account, `youeye`, and a generated password; nobody can use the broker without
+    them. Other YouEye apps reach it through a connection (Zigbee2MQTT and Home Assistant set themselves up
+    when you connect them). With "Join your home network" on, the broker also has its own address on your
+    network, so devices in your house can connect to it on port 1883 with that account: the app's settings
+    show the address, and Mosquitto's credentials in YouEye show the password.
+
+    The address YouEye gives the app opens Mosquitto's read-only dashboard (the broker's status and
+    listeners); it asks for the same account.
+  release_notes: |
+    First release in the YouEye Market: Mosquitto 2.1.4, with password sign-in, its dashboard, and connections
+    for Zigbee2MQTT and Home Assistant.
+  category: home
+  tags: [mqtt, smart-home, iot, broker]
+  icon: radio-tower
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/dashboard.png
+      caption: "The broker dashboard: connected clients, subscriptions and messages"
+    - path: screenshots/listeners.png
+      caption: "The listeners: MQTT on port 1883 and the dashboard, neither open to anonymous clients"
+  website: https://mosquitto.org
+  developer: Eclipse Foundation and the Mosquitto contributors
+  license: EPL-2.0 OR BSD-3-Clause
+  source_code: https://github.com/eclipse-mosquitto/mosquitto
+  support: https://github.com/eclipse-mosquitto/mosquitto/issues
+  docs: https://mosquitto.org/documentation/
+# 2.1.4-alpine (Docker Hub has no plain 2.1.x tag), multi-arch OCI index (linux/amd64, arm64/v8, arm/v6, 386,
+# ppc64le, s390x)
+image: docker.io/library/eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+# The HTTP API listener (protocol http_api, built into the image) serves the read-only dashboard and
+# /api/v1/*. Without the account it answers 401 with WWW-Authenticate (src/http_api.c), so the health check
+# passes on / and the browser asks for the account.
+port: 9883
+health: {path: /, timeout: 120}
+lan:
+  reason: Devices in your house (Shelly, Tasmota, ESPHome and others) can send their messages to the broker at its own address on your network.
+data:
+  - /mosquitto/data
+  # files: must live on a declared volume; Mosquitto never writes here.
+  - {path: /mosquitto/config, kind: config}
+secrets:
+  # hex: no ':' (the password file's separator) and nothing a shell or a URL has to quote.
+  mqtt_password: {kind: hex, length: 16}
+# Mosquitto has its own sign-in (the MQTT account, also for the dashboard), so it installs with public access and
+# may join the home network (owner, 2026-11-24: YouEye lives on the LAN; apps behave like upstream).
+public_access: true
+credentials:
+  - {label: MQTT account (for your devices and the dashboard), username: youeye, password: mqtt_password}
+api_key: {secret: mqtt_password}
+provides:
+  - {type: mqtt, description: MQTT broker (account youeye), port: 1883, scope: service}
+# Mosquitto reads a hashed password file and refuses plaintext lines (plugins/password-file/password_parse.c), and
+# from 2.1 it drops to uid 1883 before it opens it (src/mosquitto.c). So every start copies the plaintext file the
+# Market writes (users.txt, root 0600) to /run, hashes it there (mosquitto_passwd -U) and hands it to 1883. /run is
+# an empty tmpfs in YouEye's containers, so the hash never reaches the data volume. command: replaces the image's
+# entrypoint, which only chowned /mosquitto/data; Incus runs it under its own init, and exec makes mosquitto that
+# init's child (it stops cleanly on SIGTERM: incus stop takes 1 s).
+command: [/bin/sh, -c, "mkdir -p /run/mosquitto && rm -f /run/mosquitto/passwd && cp /mosquitto/config/users.txt /run/mosquitto/passwd && mosquitto_passwd -U /run/mosquitto/passwd && chown -R 1883:1883 /run/mosquitto /mosquitto/data && chmod 700 /run/mosquitto && chmod 600 /run/mosquitto/passwd && exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"]
+files:
+  # Mosquitto never writes its configuration, so the Market owns both files (rewritten on every update).
+  - path: /mosquitto/config/mosquitto.conf
+    template: |
+      # Written by YouEye on every install and update.
+      persistence true
+      persistence_location /mosquitto/data/
+      log_dest stdout
+      log_type error
+      log_type warning
+      log_type notice
+      log_type information
+
+      # One account for every listener (password file made from users.txt at every start).
+      allow_anonymous false
+      password_file /run/mosquitto/passwd
+
+      # MQTT: other YouEye apps over a connection, and the home network when the app joins it.
+      listener 1883
+      protocol mqtt
+
+      # The read-only dashboard and HTTP API (GET only), behind the same account.
+      listener 9883
+      protocol http_api
+      http_dir /usr/share/mosquitto/dashboard
+  - path: /mosquitto/config/users.txt
+    mode: '0600'
+    template: |
+      youeye:${secret.mqtt_password}

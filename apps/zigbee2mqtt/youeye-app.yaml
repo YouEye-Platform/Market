@@ -1,0 +1,93 @@
+schema: youeye.app.v1
+id: zigbee2mqtt
+version: 2.14.3
+name: Zigbee2MQTT
+# usb: (the Zigbee stick) needs YouEye 0.6.21.
+requires: {youeye: ">=0.6.21"}
+listing:
+  tagline: Use your Zigbee devices without the vendors' hubs
+  description: A Zigbee to MQTT bridge for thousands of devices
+  long_description: |
+    Zigbee2MQTT talks to your Zigbee lights, switches, sensors and plugs through a USB Zigbee stick and
+    publishes them to an MQTT broker, where Home Assistant and other tools use them. It supports more than
+    5,000 devices from hundreds of brands, and has its own web interface for pairing, maps and settings.
+
+    **What you need.** A Zigbee stick (Sonoff ZBDongle-P or -E, Home Assistant SkyConnect/ZBT, ConBee, SLZB and
+    others; pick it under "Zigbee stick" in the app's settings) and the Mosquitto app, connected to
+    Zigbee2MQTT: YouEye then gives Zigbee2MQTT the broker's address and account. The "Smart home" bundle
+    installs Home Assistant, Zigbee2MQTT and Mosquitto together and connects them.
+
+    **First start.** Zigbee2MQTT opens with its setup page. Choose your stick's adapter type (zstack, ember,
+    deconz, …); the serial port is `/dev/ttyZigbee` and the MQTT settings come from the connection. To show the
+    devices in Home Assistant, turn on "Home Assistant integration" there or later in the settings. Until the
+    stick is plugged in, Zigbee2MQTT shows the setup page again.
+
+    Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
+  release_notes: |
+    First release in the YouEye Market: Zigbee2MQTT 2.14.3, with the Zigbee stick and the connection to
+    Mosquitto.
+  category: home
+  tags: [zigbee, mqtt, smart-home, iot]
+  icon: radio
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/devices.png
+      caption: "The web interface: the list of paired devices"
+    - path: screenshots/onboarding.png
+      caption: "The setup page on first start: adapter, serial port and MQTT"
+  website: https://www.zigbee2mqtt.io
+  developer: Koen Kanters and the Zigbee2MQTT contributors
+  license: GPL-3.0
+  source_code: https://github.com/Koenkk/zigbee2mqtt
+  support: https://github.com/Koenkk/zigbee2mqtt/discussions
+  docs: https://www.zigbee2mqtt.io/guide/getting-started/
+# 2.14.3, multi-arch OCI index (linux/amd64, arm64, arm/v6, arm/v7, riscv64, 386); the same digest on ghcr.io
+image: docker.io/koenkk/zigbee2mqtt@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a
+port: 8080
+# / answers 200 from the frontend and from the onboarding page alike; there is no health API.
+health: {path: /, timeout: 300}
+# Device firmware (OTA) updates come from the internet.
+internet: true
+usb:
+  - name: zigbee
+    kind: serial
+    label: Zigbee stick (at /dev/ttyZigbee)
+    path: /dev/ttyZigbee
+    # Zigbee coordinators zigbee-herdsman 11.2.0 knows (adapter/adapterDiscovery.js)
+    match:
+      - {vendorid: '10c4', productid: 'ea60'}   # Sonoff ZBDongle-P/-E V2, SkyConnect/ZBT-1, SLZB (CP210x)
+      - {vendorid: '1a86', productid: '55d4'}   # Sonoff ZBDongle-E (CH9102)
+      - {vendorid: '1cf1', productid: '0030'} # ConBee II
+      - {vendorid: '0403', productid: '6015'} # ConBee III (FTDI)
+      - {vendorid: '303a', productid: '4001'} # Home Assistant Connect ZBT-2
+      - {vendorid: '303a', productid: '831a'}   # Home Assistant Connect ZBT-2
+      - {vendorid: '0451', productid: '16a8'} # CC2531
+      - {vendorid: '0451', productid: '16c8'} # CC2538
+      - {vendorid: '067b', productid: '2303'} # ZiGate
+      - {vendorid: '2fe3', productid: '0100'} # Zephyr (zboss)
+data:
+  - /app/data
+env:
+  # Env is applied (and written into configuration.yaml) at every start (lib/util/settings.ts, onboarding.ts).
+  # Only what YouEye decides: the frontend on (upstream's minimal default turns it off), and the onboarding page
+  # stays put after it is submitted (it would send the browser to http://localhost:8080/). Never the network
+  # key: GENERATE by env would make a new one at every start.
+  ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: 'true'
+  ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: '8080'
+  Z2M_ONBOARD_NO_REDIRECT: '1'
+connects:
+  - app: mosquitto
+    name: Mosquitto
+    description: Zigbee2MQTT publishes your Zigbee devices to your Mosquitto broker
+    scope: service
+    port: 1883
+    setup: setup/connect-mosquitto.yaml
+# Zigbee2MQTT stops at start when it has no stick or no broker, and its web interface starts only after both
+# (controller.ts), so the app would have no page at all. This start command:
+# - reads the broker settings the Mosquitto connection wrote (setup/connect-mosquitto.yaml);
+# - gives Zigbee2MQTT the stick's port when the stick is there;
+# - when the configuration names the stick but it is not plugged in, opens the onboarding page instead
+#   (Z2M_ONBOARD_FORCE_RUN), which answers / until the household submits it with the stick back.
+# A configuration with a network coordinator (tcp://) is left alone. Incus runs command: under its own init
+# (PID 1), which passes SIGTERM on; exec makes node its child (Zigbee2MQTT stops cleanly on SIGTERM).
+command: [/bin/sh, -c, "cd /app; if [ -f /app/data/youeye-mqtt.env ]; then . /app/data/youeye-mqtt.env; fi; if [ -e /dev/ttyZigbee ]; then export ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyZigbee; elif grep -qs /dev/ttyZigbee /app/data/configuration.yaml; then export Z2M_ONBOARD_FORCE_RUN=1; fi; exec node index.js"]
