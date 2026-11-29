@@ -726,17 +726,24 @@
     },
     {
       "path": "apps/wikiless/screenshots/wikiless-article.png",
-      "sha256": "sha256:dbf5cb132eac7c86ef9f450d005bbe149bb058228b05b452f1e516503d92c61d",
+      "sha256": "sha256:ed361f308694f24842a96cb5adb4ad3e1c75c31bb967dbfb1951a9c5d970e3a1",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured by the YouEye Market curator on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
-      "path": "apps/wikiless/screenshots/wikiless-home.png",
-      "sha256": "sha256:6c5f0fdab14bc68f4dba4bcbeef193b79ed9395b94b863de0abff4c3c7b0b7cf",
+      "path": "apps/wikiless/screenshots/wikiless-article-dark.png",
+      "sha256": "sha256:46906b715408f11920d2b26eed4377f1dccf641d27f3bf2a1e76d0b61873cd17",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured by the YouEye Market curator on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+    },
+    {
+      "path": "apps/wikiless/screenshots/wikiless-preferences.png",
+      "sha256": "sha256:777a0de491fb599be15a9d882bc880d38881c0fb7345878ad07ca724c3ff8132",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/filebrowser/icon.svg",

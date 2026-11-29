@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wikiless
-version: 2026.11.27
+version: 2026.11.29
 name: Wikiless
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
@@ -12,10 +12,16 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
-    A new Wikiless build (2026-11-27, commit 4cb2d69). The only change upstream is a
-    small dependency update: the Redis client library, which Wikiless uses for its
-    cache, goes from 6.3.1 to 6.4.0. Nothing changes in the settings, the pages or
-    the stored data.
+    A new Wikiless build (2026-11-29, commit a185c5c) with a new look: a plainer,
+    more modern page design, sharper icons, and readable infoboxes and navigation
+    boxes in the dark theme. Pages now follow the light or dark setting of your
+    browser or device; you can still pin a theme on the Preferences page.
+    Fixes: "Download as PDF" works again, the media cache is now emptied
+    completely every 24 hours (map tiles, thumbnails and PDFs used to pile up),
+    articles whose titles contain several slashes open again, map links keep
+    their place, Chinese variant links open the Chinese edition, and your
+    preferences are kept for a year instead of a few hours. Nothing to do on
+    your side; no stored data changes.
   category: search
   tags: [wikipedia, privacy, wiki, knowledge, no-javascript]
   icon: book-open
@@ -23,29 +29,31 @@ listing:
   screenshots:
     - path: screenshots/wikiless-article.png
       caption: "A Wikipedia article read through Wikiless"
-    - path: screenshots/wikiless-home.png
-      caption: "Start page with search"
+    - path: screenshots/wikiless-article-dark.png
+      caption: "The same article in the dark theme"
+    - path: screenshots/wikiless-preferences.png
+      caption: "Preferences: theme (automatic, light or dark) and default language"
   website: https://wikiless.tiekoetter.com
   developer: Wikiless contributors; maintained by tiekoetter
   license: AGPL-3.0-only
   source_code: https://github.com/tiekoetter/Wikiless
   support: https://github.com/tiekoetter/Wikiless/issues
   docs: https://github.com/tiekoetter/Wikiless#readme
-# sha-4cb2d69 (upstream commit 4cb2d69, built 2026-11-27; Wikiless has no releases, so the version is the build date).
+# sha-a185c5c (upstream commit a185c5c, built 2026-11-29; Wikiless has no releases, so the version is the build date).
 # Index digest of :latest; upstream publishes linux/amd64 only (plus an attestation manifest).
-image: ghcr.io/tiekoetter/wikiless@sha256:9a752216c516ca7c2d56dbd21cb45e8d143efc554a85e2266ac3f3aaf7724dba
+image: ghcr.io/tiekoetter/wikiless@sha256:d91ab994990e2c0e269751970ead335bde3f572863804784ca2f026a60750f06
 port: 8080
 health: /health
 internet: true
 data:
   - {path: /wikiless/media, kind: cache}
+# THEME and WIKIMEDIA_USERAGENT stay at upstream's defaults (since 2026.11.29): pages follow the browser's
+# light/dark setting, and Wikimedia sees Wikiless' own user agent (Wikiless/<version> (source: <repo>)).
 env:
   REDIS_URL: redis://${sidecar.redis.host}:6379
   DOMAIN: ${app.fqdn}
   DEFAULT_LANG: en
-  THEME: dark
   NONSSL_PORT: '8080'
-  wikimedia_useragent: Wikiless/0.1.3 (https://github.com/tiekoetter/Wikiless)
 sidecars:
   - name: redis
     # 8.1.12, multi-arch index
