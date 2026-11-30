@@ -474,10 +474,10 @@
     },
     {
       "path": "apps/pingvin-share/screenshots/pingvin-share-sign-in.png",
-      "sha256": "sha256:4944e90114ed550b98edb900e5da39b9445f9a542491910f9398b2544df772d7",
-      "source": "https://github.com/YouEye-Platform/Market",
+      "sha256": "sha256:721cf0cb1be6fcd434da00eab38eaa5e40b20ac0affe44bed08e1b8e3ef949b7",
+      "source": "https://github.com/smp46/pingvin-share-x",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured 2026-11-30 by the YouEye Market curator on a YouEye test box at Pingvin Share X 2.2.0 with YouEye ID sign-in on (1280x800, nobody signed in to Pingvin): its own sign-in form and the OpenID button. Upstream publishes no image of this view."
     },
     {
       "path": "apps/pingvin-share/screenshots/pingvin-share-upload.png",

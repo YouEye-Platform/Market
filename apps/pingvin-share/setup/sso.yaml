@@ -1,0 +1,27 @@
+# YouEye ID sign-in for Pingvin Share X 2.2.0. Pingvin's OIDC settings can only come from its config file while
+# CONFIG_FILE is set (its admin API answers 400), so this writes them to /opt/app/config/youeye-oidc.yaml; the start
+# command (see the manifest) joins it with youeye-base.yaml into config.yaml, and the restart loads it. Turning
+# sign-in off deletes the file and restarts: Pingvin then shows only its own sign-in again. Re-runs (sign-in on
+# again, a new box address) rewrite the same file.
+schema: youeye.setup.v1
+for: sso
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - file:
+      path: /opt/app/config/youeye-oidc.yaml
+      mode: '0600'
+      yaml:
+        oauth:
+          oidc-enabled: 'true'
+          oidc-discoveryUri: ${sso.discovery_url}
+          oidc-clientId: ${sso.client_id}
+          oidc-clientSecret: ${sso.client_secret}
+          oidc-scope: openid email profile groups
+          oidc-rolePath: groups
+          oidc-roleAdminAccess: ${sso.admin_group}
+  - restart: main
+  - wait: {http: /api/health, timeout: 300}
+remove:
+  - exec: {run: [rm, -f, /opt/app/config/youeye-oidc.yaml]}
+  - restart: main
+  - wait: {http: /api/health, timeout: 300}

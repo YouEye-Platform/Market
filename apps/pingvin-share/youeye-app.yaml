@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pingvin-share
-version: 2.1.1
+version: 2.2.0
 name: Pingvin Share X
 listing:
   tagline: Secure, expiring file transfers from your own server
@@ -10,17 +10,25 @@ listing:
     password protection, expiration dates, and visitor limits. Features include drag-and-drop
     upload, QR code sharing, email notifications, and a clean mobile-friendly interface.
 
-    Pingvin Share X has its own sign-in (its own accounts, and the admin password YouEye generates), so it
-    installs with public access: anyone on your network can reach it, and anyone you send a share link or an
+    Sign in with your YouEye account (YouEye admins are Pingvin admins), or with Pingvin's own accounts and the
+    admin password YouEye generates. Pingvin Share X has its own sign-in, so it installs with public access: anyone on your network can reach it, and anyone you send a share link or an
     upload link to can open it. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Pingvin Share X 2.1.1 is a new major version: per-user quotas and permissions, a
-    password policy, a reorganised configuration menu, security fixes and Next.js 15.
-    Shares and accounts are kept.
+    Pingvin Share X 2.2.0 adds files and folders from the clipboard, collapsible folder trees
+    and remembers the reverse-share e-mail choice; sign-in with OpenID Connect now checks the
+    ID token fully. No data change: shares and accounts are kept.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    Fixed in YouEye's packaging: earlier releases here could not read their settings, so
+    Pingvin ran without its address and the admin account under Credentials was never
+    created (the first person to sign up became admin). This update creates it when the app
+    has no admin yet.
+
+    New: sign-in with your YouEye account. YouEye admins are Pingvin admins, everyone else a
+    standard user (set again at each sign-in). On an installed copy it is off until you turn it
+    on (Settings → Apps → Pingvin Share X → YouEye ID sign-in). Existing Pingvin accounts keep
+    their password; to use YouEye ID for one, sign in with its password and link YouEye ID
+    under My account.
   category: utilities
   tags: [files, sharing, upload, transfer]
   icon: share-2
@@ -29,21 +37,24 @@ listing:
     - path: screenshots/pingvin-share-upload.png
       caption: "Upload page with three files ready to share"
     - path: screenshots/pingvin-share-sign-in.png
-      caption: "Sign-in page (Pingvin Share keeps its own accounts)"
+      caption: "Sign-in page: Pingvin's own accounts, or OpenID for your YouEye account"
   website: https://smp46.github.io/pingvin-share-x/
   developer: Pingvin Share X contributors
   license: BSD-2-Clause
   source_code: https://github.com/smp46/pingvin-share-x
   support: https://github.com/smp46/pingvin-share-x/issues
   docs: https://smp46.github.io/pingvin-share-x/
-# v2.1.1, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/smp46/pingvin-share-x@sha256:7b3a70a6f016eb63dab0b7bda8431373fc8b0c5120a58d9572cb5ffdae241739
+# v2.2.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/smp46/pingvin-share-x@sha256:2daf5bc4ea85e29d9480d5e3d25412d66d9e195a5002740b6f766f0aa46ccf5a
 port: 3000
 health: /api/health
-command:
-  - /bin/sh
-  - -lc
-  - chown 100:1000 /opt/app/config/config.yaml && exec sh /opt/app/scripts/docker/create-user.sh sh /opt/app/scripts/docker/entrypoint.sh
+# Pingvin reads config.yaml once at start and refuses config changes from its admin UI while CONFIG_FILE is set
+# (backend/src/config/config.service.ts). YouEye writes its parts next to it (files:, written again on every update)
+# and setup/sso.yaml writes the YouEye ID part to youeye-oidc.yaml only while sign-in is on; /opt/app/config/
+# youeye-config.mjs joins them into config.yaml before every start, as root, before the image's create-user.sh drops
+# to uid 100. It never appends: a second oauth: key would not parse, and Pingvin then silently drops the whole file
+# (and with it appUrl, the admin and YouEye ID).
+command: [/bin/sh, -c, "node /opt/app/config/youeye-config.mjs && cd /opt/app && exec sh /opt/app/scripts/docker/create-user.sh sh /opt/app/scripts/docker/entrypoint.sh"]
 internet: true
 data:
   - /opt/app/backend/data
@@ -66,11 +77,24 @@ secrets:
 # on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
+# YouEye ID (2.2.0, backend/src/oauth): generic OIDC, callback /api/oauth/callback/oidc (built from general.appUrl),
+# start /api/oauth/auth/oidc, secret in the form (client_secret_post), ID token checked against the discovery jwks,
+# issuer, audience and nonce. Username from preferred_username, email (email_verified false is refused), users keyed
+# by (oidc, sub). Admin = ${sso.admin_group} in the groups claim, applied at every sign-in (oauth.service.ts). No
+# automatic link by e-mail: a local account with the same e-mail links YouEye ID from My account. Sign-up through
+# YouEye ID and password login stay as upstream ships them (allowRegistration, disablePassword false).
+sso:
+  callback: /api/oauth/callback/oidc
+  entry: /api/oauth/auth/oidc
 credentials:
   - {label: Admin Account, username: admin@example.invalid, password: admin_password}
+# dir_mode 0711: these files sit in the config volume's root, and Pingvin (uid 100) must pass through it to read
+# config.yaml; at 0700 (the default) it can't, logs "Config.yaml is not set" and runs with no config at all: no
+# appUrl, no admin (its first sign-up becomes admin), no YouEye ID (2.1.1 and older releases of this app).
 files:
-  - path: /opt/app/config/config.yaml
+  - path: /opt/app/config/youeye-base.yaml
     mode: '0600'
+    dir_mode: '0711'
     template: |
       general:
         appName: "Pingvin Share X"
@@ -81,6 +105,13 @@ files:
       security:
         secureCookies: "true"
         allowRegistration: "true"
+  # Added only while Pingvin has no admin and no account with this e-mail (youeye-config.mjs): Pingvin 2.2.0 skips
+  # initUser only when exactly one admin exists (config.service.ts migrateInitUser, userCount === 1), so with a
+  # second admin (a YouEye admin who signed in) it would create this user again, fail on the unique e-mail and stop.
+  - path: /opt/app/config/youeye-init-user.yaml
+    mode: '0600'
+    dir_mode: '0711'
+    template: |
       initUser:
         enabled: true
         username: "admin"
@@ -88,3 +119,32 @@ files:
         password: "${secret.admin_password}"
         isAdmin: true
         ldapDN: ""
+  - path: /opt/app/config/youeye-config.mjs
+    mode: '0600'
+    dir_mode: '0711'
+    template: |
+      // Builds /opt/app/config/config.yaml before every start (run as root by the manifest's command).
+      import fs from 'node:fs';
+      import { DatabaseSync } from 'node:sqlite';
+      const dir = '/opt/app/config';
+      const db = '/opt/app/backend/data/pingvin-share.db';
+      const read = (name) => (fs.existsSync(dir + '/' + name) ? fs.readFileSync(dir + '/' + name, 'utf8') : '');
+      let initUser = true;
+      if (fs.existsSync(db)) {
+        const sql = new DatabaseSync(db, { readOnly: true });
+        try {
+          const table = sql.prepare("select count(*) as c from sqlite_master where type = 'table' and name = 'User'").get().c;
+          if (table) {
+            initUser = sql.prepare('select count(*) as c from User where isAdmin = 1 or email = ?').get('admin@example.invalid').c === 0;
+          }
+        } finally {
+          sql.close();
+        }
+      }
+      const parts = [read('youeye-base.yaml'), initUser ? read('youeye-init-user.yaml') : '', read('youeye-oidc.yaml')];
+      const text = parts.filter(Boolean).map((p) => (p.endsWith('\n') ? p : p + '\n')).join('');
+      fs.chmodSync(dir, 0o711);
+      fs.writeFileSync(dir + '/config.yaml.new', text, { mode: 0o600 });
+      fs.chownSync(dir + '/config.yaml.new', 100, 1000);
+      fs.renameSync(dir + '/config.yaml.new', dir + '/config.yaml');
+      console.log('YouEye: config.yaml written (' + (initUser ? 'with' : 'without') + ' the initial admin, YouEye ID ' + (parts[2] ? 'on' : 'off') + ')');
