@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: docuseal
-version: 3.4.0.2
+version: 3.4.1
 # 0.6.20: an update generates a secret the new release declares, so installed copies get admin_password.
 requires: {youeye: ">=0.6.20"}
 name: DocuSeal
@@ -13,13 +13,12 @@ listing:
     form builder, multiple signature types, email notifications, API access, and audit
     trails.
   release_notes: |
-    YouEye now creates DocuSeal's administrator: Settings → Apps → DocuSeal → Credentials
-    shows its sign-in, admin@home.arpa, and a generated password. Change the e-mail to
-    your own in DocuSeal's profile settings, so its notices reach you.
-    DocuSeal no longer shows its "create the first admin" setup page to the first visitor.
-    A DocuSeal that was never set up gets the administrator with this update. One that already
-    has an account is not changed: keep signing in with your own account (the Credentials
-    entry is then not one of its accounts). DocuSeal itself is still 3.4.0.
+    DocuSeal 3.4.1: search the text of a document while you place fields in the template
+    builder, and search the text of a submission's documents; a phone-number variable for
+    e-mail messages to a signer; fields keep their order when you move a document in a
+    template; fixes in the e-mail settings menu and file names. The update changes no data.
+    Since 3.4.0.2 YouEye creates DocuSeal's administrator on a copy that was never set up:
+    Settings → Apps → DocuSeal → Credentials shows its sign-in, admin@home.arpa.
   category: productivity
   tags: [documents, signing, pdf, forms]
   icon: pen-tool
@@ -35,8 +34,8 @@ listing:
   source_code: https://github.com/docusealco/docuseal
   support: https://github.com/docusealco/docuseal/issues
   docs: https://www.docuseal.com/docs
-# 3.4.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/docuseal/docuseal@sha256:b664cc84014f607f090140973f2e082cc551954d42f6f17e07fdd54dee6fdc08
+# 3.4.1, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/docuseal/docuseal@sha256:a04d43bf6367d92f4e056c5fa289d315170f48cf48e1066979e0b12d4085188d
 port: 3000
 health: {path: /up, timeout: 300}
 internet: true
@@ -66,7 +65,7 @@ secrets:
 # for home networks (RFC 8375) and passes DocuSeal's e-mail check (user.rb VALIDATE_EMAIL_REGEXP).
 credentials:
   - {label: Admin Account, username: admin@home.arpa, password: admin_password}
-# The install creates the admin (owner rule 2026-11-24, "the install creates the admin"): DocuSeal 3.4.0 sends every
+# The install creates the admin (owner rule 2026-11-24, "the install creates the admin"): DocuSeal 3.4.1 sends every
 # anonymous request to /setup until a user exists (application_controller.rb maybe_redirect_to_setup,
 # setup_controller.rb ensure_first_user_not_created!), and /setup makes its first visitor the administrator. Setup files
 # don't run on update, so a per-start script does it, for new and installed copies alike: before puma starts, while
@@ -99,7 +98,7 @@ files:
     mode: '0644'
     dir_mode: '0755'
     template: |
-      # SetupController#create (DocuSeal 3.4.0) without the web form; runs only while DocuSeal has no user.
+      # SetupController#create (DocuSeal 3.4.1, unchanged since 3.4.0) without the web form; runs only while DocuSeal has no user.
       if User.exists?
         puts 'YouEye: DocuSeal already has an account; nothing to create'
       else
