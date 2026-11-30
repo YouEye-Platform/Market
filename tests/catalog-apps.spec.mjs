@@ -173,11 +173,35 @@ test('Open WebUI auto-activates OIDC users as standard users and delegates model
   assert.match(ai, /TASK_MODEL_EXTERNAL: \$\{ai\.utility_model\}/);
 });
 
+test('install setup files write only inside the app\'s own data, never in a shared folder', () => {
+  // install.yaml runs once in the life of the app's data: not after a restore or a reinstall over kept data
+  // (YouEye docs/app-manifest.md). A shared folder is not in the app's backup, so folders an app needs there are
+  // made at every start (a files: script or command:), never only at install.
+  const offenders = [];
+  for (const id of apps) {
+    const shared = block(manifest(id), 'shared');
+    if (!shared) continue;
+    const mounts = [...shared.matchAll(/^  [\w-]+: (\/\S+)\s*$/gm)].map((match) => match[1]);
+    const install = setupFiles(id).find(({ name }) => name === 'install.yaml');
+    if (!install) continue;
+    for (const mount of mounts) {
+      const writes = new RegExp(`(mkdir|install -d|touch|chown|chmod|cp|mv|ln)\\b[^\\n]*${mount.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(/|\\s|,|\\]|$)`, 'm');
+      if (writes.test(install.text)) offenders.push(`${id}: ${mount}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
 test('the media apps share one media folder and connect to the downloader with its password', () => {
   for (const id of ['qbittorrent', 'sonarr', 'radarr', 'jellyfin']) assert.match(block(manifest(id), 'shared'), /^  media: \/data$/m, id);
-  const install = setupFiles('qbittorrent').find(({ name }) => name === 'install.yaml');
-  assert.ok(install, 'qBittorrent creates the shared library folders');
-  assert.doesNotMatch(install.text, /AuthSubnetWhitelist|LocalHostAuth=false/, 'no subnet bypasses the WebUI password');
+  const qbittorrent = manifest('qbittorrent');
+  for (const folder of ['/data/torrents/incomplete', '/data/media/tv', '/data/media/movies']) {
+    assert.ok(block(qbittorrent, 'files').includes(`Path("${folder}")`), `qBittorrent's per-start script makes ${folder}`);
+  }
+  for (const { text } of setupFiles('qbittorrent')) {
+    assert.doesNotMatch(text, /AuthSubnetWhitelist|LocalHostAuth=false/, 'no subnet bypasses the WebUI password');
+  }
+  assert.doesNotMatch(qbittorrent, /AuthSubnetWhitelist|LocalHostAuth=false/, 'no subnet bypasses the WebUI password');
   assert.match(manifest('qbittorrent'), /^api_key: \{secret: admin_password\}$/m);
   for (const id of ['sonarr', 'radarr']) {
     const connect = setupFiles(id).find(({ name }) => name === 'connect-qbittorrent.yaml');
