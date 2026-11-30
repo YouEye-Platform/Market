@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: trek
-version: 5.2.0
+version: 5.2.2
 name: TREK
 listing:
   tagline: Plan trips together, from the first idea to the packing list
@@ -25,13 +25,15 @@ listing:
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    TREK 5.2.0 follows booked flights live on their day (status, delay and the aircraft on a map), lets a trip
-    owner turn lists, costs, documents, road trip and tours on or off per trip, and adds place tags, KML export,
-    more ways to split costs and a new trip PDF. It fixes two sign-in security issues. The database is updated
-    automatically on the first start (TREK keeps a copy from before).
-
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    TREK 5.2.2 closes three security gaps: a password reset link stops working once the account's email or password
+    changes, a member removed from a trip stops getting its live updates at once, and a phone app sign-in code can't
+    be used after its browser session ended. Road lines show right away on a reopened trip, the trip PDF prints
+    formatted notes, imported bookings marked confirmed stay confirmed, saved places show their notes, and the trip
+    assistant works again with OpenAI and Anthropic connections. With 5.2.1 (included): Mapbox maps work again, the
+    Atlas counts cities correctly (the count can change after the update), hotel bookings are kept in AI imports, and
+    passkey registration is safer. TREK also has phone apps for iPhone and Android that connect to your own TREK;
+    they are not tested with YouEye yet. The update adds two empty columns to TREK's database on its first start
+    (sign-in sessions and reset links); your trips and settings are unchanged.
   category: home
   tags: [travel, trips, planning, maps, family]
   icon: plane
@@ -47,8 +49,8 @@ listing:
   source_code: https://github.com/liketrek/TREK
   support: https://github.com/liketrek/TREK/issues
   docs: https://github.com/liketrek/TREK/wiki
-# 5.2.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/mauriceboe/trek@sha256:ca317266c71e79bc58123f49e5ddbf2b8549a255f01a73d510b9a18b5ef135b2
+# 5.2.2, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/mauriceboe/trek@sha256:593377c1aa873fca6d5b513b00abde369fbcfae22ec57754bf1a287e2682d1ee
 port: 3000
 # 200 only after a database ping; migrations run before it.
 health: {path: /api/health/ready, timeout: 180}
