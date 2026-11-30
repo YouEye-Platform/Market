@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: searxng
-version: 2026.11.29
+version: 2026.11.30
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -10,9 +10,8 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    This SearXNG build (2026-11-29) refreshes its built-in data (bangs, currencies,
-    Wikidata units, engine descriptions, the onion blacklist and the browser version it
-    reports) and the Italian translation. Searching and your settings work as before.
+    This SearXNG build (2026-11-30) updates the web page's icon set and build tools.
+    Searching and your settings work as before.
   category: search
   tags: [search, privacy, metasearch]
   icon: search
@@ -28,8 +27,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.11.29-8fb6347d1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:46d79bd8e66f5084662827e03f732353a5ac80f5d9ee000158d64338efab3ad2
+# 2026.11.30-ac80ddb03, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:7d1e975e820c560e7779ed6b6e60d813027211b43114f2cc2b41ce4b065f5f23
 port: 8080
 health: /
 internet: true
