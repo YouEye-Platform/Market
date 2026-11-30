@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.70.4.1
+version: 0.71.1
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials (YE-208): YouEye 0.6.20 and newer.
 requires: { youeye: ">=0.6.20" }
@@ -29,12 +29,15 @@ listing:
     page. You can change or remove the password in changedetection.io's Settings, as upstream allows; the
     password under Credentials then no longer applies.
   release_notes: |
-    changedetection.io now has its own password instead of YouEye's access gate: it is shown
-    under Credentials on the app's page (no user name). If you had already set a password in
-    changedetection.io's Settings, yours is kept and the one under Credentials doesn't apply.
-    You can change or remove the password in Settings, as upstream allows; YouEye keeps your
-    change. Your watches, history and settings are kept. To let everyone on your home network
-    open it, turn on public access in the app's access settings. Same changedetection.io 0.70.4.
+    changedetection.io 0.71.1: ten security fixes, notifications that are queued and retried,
+    and groups that can set the fetch method, proxy, recheck time and their own notification.
+    Everyone is signed out once by the update: sign in again with your password (logins are now
+    tied to the current password, and changing it signs out every other browser). Failed
+    notifications are retried and then kept under Settings > Notifications, with a failed count
+    in the menu; the old notification debug log is replaced by that page. Error alerts (a filter
+    not found) now also go to a watch's group notifications, or to one place you choose in
+    "Where to send errors?". The update records each existing group's notification setting so
+    your groups go on notifying exactly as before. Your watches, history and settings are kept.
   category: utilities
   tags: [monitoring, website, alerts, price-tracking]
   icon: eye
@@ -50,9 +53,9 @@ listing:
   source_code: https://github.com/dgtlmoon/changedetection.io
   support: https://github.com/dgtlmoon/changedetection.io/issues
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
-# 0.70.4, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
+# 0.71.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
-image: ghcr.io/dgtlmoon/changedetection.io@sha256:b6aae2572a0bf1a671b1b202365ddcfe16a31fa8a60be89df606705731b55f8b
+image: ghcr.io/dgtlmoon/changedetection.io@sha256:abac7e59b7dd891e25b4f9aba264335fc382c4bfd0fea57c33b0aca336784351
 port: 5000
 # No readiness route upstream; / is the watch list (200 without a password, 302 to its login with one; both answer
 # without a sign-in, so the check works whether or not the household keeps the password).
@@ -65,7 +68,8 @@ env:
   # The {{base_url}} of notification texts (also settable in Settings).
   BASE_URL: ${app.url}
   # Werkzeug ProxyFix for Caddy's X-Forwarded-Proto/Host/For: HTTPS links and the PWA. Addresses and scheme only,
-  # never a sign-in decision (changedetectionio/__init__.py).
+  # never a sign-in decision (changedetectionio/__init__.py). USE_X_SETTINGS_TRUSTED_PROXIES (0.71) stays unset as
+  # upstream ships it (it logs a warning once): only Caddy reaches the app, on the app's own network.
   USE_X_SETTINGS: '1'
   TZ: ${platform.timezone}
   # The version check (and its anonymous count) stays at upstream's default; the listing says so (YE-87 decision).
@@ -82,7 +86,7 @@ public_access: true
 credentials:
   - {label: Password (changedetection.io has no user name), username: not needed, password: admin_password}
 # The password. Upstream keeps it in /datastore/changedetection.json, settings.application.password, as
-# base64(32-byte random salt + PBKDF2-HMAC-SHA256(password, salt, 100000 iterations)) (0.70.4 forms.py
+# base64(32-byte random salt + PBKDF2-HMAC-SHA256(password, salt, 100000 iterations)) (0.71.1 forms.py
 # SaltyPasswordField.build_password; checked by flask_app.py User.check_password). The SALTED_PASS env (same format)
 # overrides it and locks it, so Settings could no longer change or remove it (blueprint/settings/__init__.py): not
 # used permanently. Instead the container starts as /bin/bash /datastore/youeye-start.sh, which once (until the
@@ -91,6 +95,8 @@ credentials:
 # first start the file doesn't exist yet and a hand-written one would skip upstream's init_fresh_install, so that
 # one run gets SALTED_PASS (the hash) instead and the next start writes it into the file. A password the household
 # changes or removes later in Settings is kept. Recovery: delete the marker (and set no password) and restart.
+# From 0.71 a login cookie carries a fingerprint of the stored hash (flask_app.py password_fingerprint), so the move
+# from SALTED_PASS into the file (a new salt) signs a fresh install's first browser out once; nothing else changes.
 # The script then execs the image's own ENTRYPOINT and CMD (/docker-entrypoint.sh python ./changedetection.py -d
 # /datastore in /app), so Python is PID 1 again and stops cleanly on SIGTERM.
 command: [/bin/bash, /datastore/youeye-start.sh]
