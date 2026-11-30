@@ -1,8 +1,9 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.11.3
+version: 2026.11.3.4
 name: Home Assistant
-# lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21.
+# lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
+# (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
 requires: {youeye: ">=0.6.21"}
 listing:
   tagline: Run your smart home locally, with thousands of integrations
@@ -22,17 +23,28 @@ listing:
     Assistant to Mosquitto: YouEye then sets up Home Assistant's MQTT integration for you. A second slot,
     `/dev/ttySerial`, takes another serial device such as a smart-meter cable or an RFXtrx.
 
-    **Signing in.** Home Assistant has its own accounts (it doesn't support YouEye ID). YouEye creates the owner
-    account `admin` with a generated password, shown in the app's credentials in YouEye; sign in with it, finish
-    the short setup (your home's location and units), then add people under Settings → People. The app installs
-    with public access, so anyone on your network can reach the sign-in page and the Home Assistant phone apps
-    work; turn public access off to keep it to people with a YouEye account.
+    **Signing in.** With "YouEye ID sign-in" on (the default), people sign in with their YouEye account: the
+    login page shows a "YouEye ID" button. YouEye administrators become Home Assistant administrators, everyone
+    else a regular user, decided when they first sign in (change it later under Settings → People). This uses the
+    community integration [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth), which YouEye
+    installs for you. The phone apps show a six-digit code at sign-in: sign in to Home Assistant with YouEye ID
+    in a browser, and on its "Logged in!" page enter the code under "Use a code from another device".
+
+    YouEye also creates the owner account `admin` with a generated password, shown in the app's credentials in
+    YouEye. Sign in with it first to finish the short setup (your home's location and units): on the login page
+    choose the other sign-in method, or open the app's address with `?skip_oidc_redirect=true`. Home Assistant
+    accounts you add under Settings → People sign in the same way. The app installs with public access, so
+    anyone on your network can reach the sign-in page; turn public access off to keep it to people with a
+    YouEye account.
 
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    First release in the YouEye Market: Home Assistant 2026.11.3, with the home network, a Zigbee stick and
-    the MQTT connection to Mosquitto.
+    Sign in with YouEye ID, through the community integration hass-oidc-auth 1.3.0: YouEye administrators
+    become Home Assistant administrators at their first sign-in. A new install has it on; on an installed copy,
+    turn on "YouEye ID sign-in" in the app's settings in YouEye. The owner account `admin` and password login
+    stay. Home Assistant itself is still 2026.11.3; your data and settings are kept. The start-up step now runs
+    as one script, so a failing step can no longer stop Home Assistant from starting.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -90,8 +102,130 @@ env:
   # Assistant answers with 400 unless the proxy is trusted, so the script below trusts the app network in that
   # store before every start: s6-overlay runs S6_STAGE2_HOOK early in stage 2, before the service starts. Not a
   # command: (that would start the container under Incus' own init, and s6-overlay refuses to run unless PID 1).
-  S6_STAGE2_HOOK: python3 /youeye/trusted-proxy.py || true
+  # s6-overlay runs the hook as plain words, without a shell (rc.init: `$hook`), so it names one script, which
+  # then runs /youeye/oidc.py too (YouEye ID sign-in, setup/sso.yaml).
+  S6_STAGE2_HOOK: sh /youeye/start.sh
 files:
+  - path: /youeye/start.sh
+    template: |
+      # Written by YouEye on every install and update; run by s6-overlay before Home Assistant starts.
+      python3 /youeye/trusted-proxy.py
+      python3 /youeye/oidc.py
+      exit 0
+  - path: /youeye/oidc.py
+    template: |
+      # Written by YouEye on every install and update. Before Home Assistant starts: YouEye ID sign-in through the
+      # hass-oidc-auth integration (custom_components/auth_oidc), on while /config/youeye-oidc.yaml exists (written by
+      # setup/sso.yaml from the app's YouEye ID client; removed when sign-in is turned off).
+      #   on:  the pinned release below in /config/custom_components/auth_oidc (downloaded once per version, sha256
+      #        checked; a failed download keeps what is there), and `auth_oidc: !include youeye-oidc.yaml` in
+      #        configuration.yaml;
+      #   off: that line and the integration YouEye put there are removed again.
+      # A configuration.yaml with an auth_oidc: entry of the household's own is left alone. Never fails the start.
+      import hashlib, io, json, os, shutil, sys, urllib.request, zipfile
+      VERSION = "1.3.0"
+      URL = "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v1.3.0/hass-oidc-auth.zip"
+      SHA256 = "ff987029cf5888bb922ba3374e758aa44824d28944a5b4e5a1515965e7dddccb"
+      # The integration asks for joserfc without a version, and pyproject.toml allows ~=1.8.0: pin what it was tested
+      # with (HA installs it from PyPI when it loads the integration; the HA image does not have it).
+      JOSERFC = "joserfc==1.8.0"
+      CONF = "/config/configuration.yaml"
+      OIDC = "/config/youeye-oidc.yaml"
+      DEST = "/config/custom_components/auth_oidc"
+      MARK = os.path.join(DEST, ".youeye-version")
+      LINE = "auth_oidc: !include youeye-oidc.yaml  # YouEye ID sign-in, managed by YouEye\n"
+
+      def say(*a):
+          print("youeye: oidc:", *a)
+
+      def installed():
+          try:
+              return open(MARK).read().strip()
+          except OSError:
+              return None
+
+      def install():
+          if installed() == VERSION:
+              return
+          if os.path.exists(DEST) and installed() is None:
+              say("custom_components/auth_oidc is the household's own; left alone")
+              return
+          data = urllib.request.urlopen(URL, timeout=30).read()
+          if hashlib.sha256(data).hexdigest() != SHA256:
+              raise RuntimeError("hass-oidc-auth download does not match its sha256")
+          tmp = DEST + ".youeye-new"
+          shutil.rmtree(tmp, ignore_errors=True)
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              for name in z.namelist():
+                  target = os.path.realpath(os.path.join(tmp, name))
+                  if not target.startswith(os.path.realpath(tmp) + os.sep):
+                      raise RuntimeError("unsafe path in hass-oidc-auth zip")
+              z.extractall(tmp)
+          manifest = os.path.join(tmp, "manifest.json")
+          with open(manifest) as f:
+              doc = json.load(f)
+          doc["requirements"] = [JOSERFC if r == "joserfc" else r for r in doc.get("requirements", [])]
+          with open(manifest, "w") as f:
+              json.dump(doc, f, indent=2)
+          with open(os.path.join(tmp, ".youeye-version"), "w") as f:
+              f.write(VERSION + "\n")
+          old = DEST + ".youeye-old"
+          shutil.rmtree(old, ignore_errors=True)
+          if os.path.exists(DEST):
+              os.rename(DEST, old)
+          os.makedirs(os.path.dirname(DEST), exist_ok=True)
+          os.rename(tmp, DEST)
+          shutil.rmtree(old, ignore_errors=True)
+          say("hass-oidc-auth", VERSION, "installed")
+
+      def conf_lines():
+          try:
+              with open(CONF) as f:
+                  return f.readlines()
+          except OSError:
+              return None
+
+      def write_conf(lines):
+          tmp = CONF + ".youeye"
+          with open(tmp, "w") as f:
+              f.writelines(lines)
+          os.chmod(tmp, os.stat(CONF).st_mode & 0o777)
+          os.replace(tmp, CONF)
+
+      def main():
+          on = os.path.exists(OIDC)
+          lines = conf_lines()
+          if on:
+              if lines is not None and LINE not in lines and any(l.startswith("auth_oidc:") for l in lines):
+                  say("configuration.yaml has its own auth_oidc:; YouEye ID sign-in not added")
+                  return
+              try:
+                  install()
+              except Exception as e:
+                  say("integration not updated:", e)
+              if lines is not None and LINE not in lines:
+                  if lines and not lines[-1].endswith("\n"):
+                      lines[-1] += "\n"
+                  write_conf(lines + ["\n", LINE])
+                  say("sign-in added to configuration.yaml")
+          else:
+              if lines is not None and LINE in lines:
+                  i = lines.index(LINE)
+                  if i > 0 and lines[i - 1] == "\n":
+                      del lines[i - 1:i + 1]
+                  else:
+                      del lines[i]
+                  write_conf(lines)
+                  say("sign-in removed from configuration.yaml")
+              if installed() is not None:
+                  shutil.rmtree(DEST, ignore_errors=True)
+                  say("hass-oidc-auth removed")
+
+      try:
+          main()
+      except Exception as e:
+          say("skipped:", e)
+      sys.exit(0)
   - path: /youeye/trusted-proxy.py
     template: |
       # Written by YouEye on every install and update. Before Home Assistant starts: trust the app network
@@ -139,7 +273,12 @@ files:
       print("youeye: trusted proxy", net, "(changed)" if changed else "(as before)")
 secrets:
   admin_password: {length: 24}
-# Home Assistant has its own sign-in (no OIDC upstream), so it installs with public access and may join the home
+# YouEye ID sign-in: Home Assistant has no OIDC upstream; the community integration hass-oidc-auth adds it, set
+# up by setup/sso.yaml (the "YouEye ID sign-in" switch, on by default; an installed copy turns it on after the
+# update). Callback from custom_components/auth_oidc/endpoints/callback.py (v1.3.0).
+sso:
+  callback: /auth/oidc/callback
+# Home Assistant has its own sign-in as well, so it installs with public access and may join the home
 # network (owner, 2026-11-24: YouEye lives on the LAN; apps behave like upstream). Its onboarding would make the
 # first visitor the owner; setup/install.yaml creates the owner before the app has a route.
 public_access: true

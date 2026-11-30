@@ -1,0 +1,62 @@
+# YouEye ID sign-in through the community integration hass-oidc-auth (custom_components/auth_oidc; Home
+# Assistant has no OIDC of its own). This file writes the app's YouEye ID client into /config/youeye-oidc.yaml;
+# /youeye/oidc.py (the start script, see the manifest) then installs the pinned integration and adds
+# `auth_oidc: !include youeye-oidc.yaml` to configuration.yaml, here and before every start, so an update that
+# pins a newer integration installs it. Read at v1.3.0:
+#   - YAML only: the UI flow can't set the display name, force_https or a generic provider's groups, and YAML
+#     and a UI entry exclude each other (config/ui_flow.py, __init__.py).
+#   - Callback /auth/oidc/callback, built from the request origin (tools/helpers.py); force_https because the
+#     browser always comes through Caddy's HTTPS.
+#   - Back channel: ${sso.discovery_url} on the app network (HTTP is accepted, so no CA is needed); the token
+#     request sends the secret in the form (client_secret_post, which YouEye ID offers).
+#   - Users are keyed by sha256(issuer + sub); the issuer is fixed per app, so YouEye ID users stay linked when
+#     sign-in is turned off and on again, after a reinstall or a restore.
+#   - Admins: a new user in the group ${sso.admin_group} becomes an administrator (system-admin), everyone else a
+#     user; the role is set when the user is first created (oidc_client.py, auth/__init__.py), so a later change
+#     in YouEye is made by hand in Home Assistant (Settings → People).
+#   - No automatic linking to existing Home Assistant accounts: it would hand the owner account `admin` to any
+#     YouEye ID user named admin. The owner account and password login stay; the login page shows a "YouEye ID"
+#     button and the password form behind "use another method" (default_redirect off), and
+#     https://home-assistant.<box>/?skip_oidc_redirect=true always opens the password form.
+#   - A browser sign-in ends on the integration's "Logged in!" page (/auth/oidc/finish, "Continue on this
+#     device"). The phone apps (client_id https://home-assistant.io/…) never redirect: they show a six-digit code,
+#     which the person types on that page after signing in with YouEye ID in a browser ("Use a code from
+#     another device"; endpoints/welcome.py, finish.py, views/templates/finish.html).
+# The integration needs joserfc, which Home Assistant installs from PyPI when it loads it (internet: true).
+schema: youeye.setup.v1
+for: sso
+steps:
+  - wait: {http: /manifest.json, timeout: 600}
+  - file:
+      path: /config/youeye-oidc.yaml
+      mode: '0600'
+      yaml:
+        client_id: ${sso.client_id}
+        client_secret: ${sso.client_secret}
+        discovery_url: ${sso.discovery_url}
+        display_name: ${identity.name}
+        features:
+          automatic_user_linking: false
+          automatic_person_creation: true
+          force_https: true
+          default_redirect: false
+        claims:
+          display_name: name
+          username: preferred_username
+          groups: groups
+        roles:
+          admin: ${sso.admin_group}
+  - exec: {run: [python3, /youeye/oidc.py], timeout: 120}
+  # Fails here (the owner sees it) when the integration could not be downloaded or configuration.yaml already
+  # has an auth_oidc: entry of its own.
+  - exec:
+      run: [/bin/sh, -c, 'grep -qxF "auth_oidc: !include youeye-oidc.yaml  # YouEye ID sign-in, managed by YouEye" /config/configuration.yaml && test -f /config/custom_components/auth_oidc/.youeye-version']
+  - restart: main
+  - wait: {http: /manifest.json, timeout: 600}
+  # 404 until the integration is loaded (it registers /auth/oidc/*; endpoints/welcome.py answers 200 or 302).
+  - wait: {http: /auth/oidc/welcome, timeout: 300}
+remove:
+  - exec: {run: [rm, -f, /config/youeye-oidc.yaml]}
+  - exec: {run: [python3, /youeye/oidc.py], timeout: 120}
+  - restart: main
+  - wait: {http: /manifest.json, timeout: 600}
