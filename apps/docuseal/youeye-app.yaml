@@ -1,6 +1,8 @@
 schema: youeye.app.v1
 id: docuseal
-version: 3.4.0
+version: 3.4.0.2
+# 0.6.20: an update generates a secret the new release declares, so installed copies get admin_password.
+requires: {youeye: ">=0.6.20"}
 name: DocuSeal
 listing:
   tagline: Create, fill, and sign documents on your own server
@@ -11,10 +13,13 @@ listing:
     form builder, multiple signature types, email notifications, API access, and audit
     trails.
   release_notes: |
-    DocuSeal 3.4.0 includes the 3.3.8 security release (a Ruby update for memory-safety
-    bugs) and adds security hardening: stricter checks on uploads, formulas, e-mail
-    addresses and certificate passwords. The first start after the update adds a database
-    index, which takes a few seconds on a household install.
+    YouEye now creates DocuSeal's administrator: Settings → Apps → DocuSeal → Credentials
+    shows its sign-in, admin@home.arpa, and a generated password. Change the e-mail to
+    your own in DocuSeal's profile settings, so its notices reach you.
+    DocuSeal no longer shows its "create the first admin" setup page to the first visitor.
+    A DocuSeal that was never set up gets the administrator with this update. One that already
+    has an account is not changed: keep signing in with your own account (the Credentials
+    entry is then not one of its accounts). DocuSeal itself is still 3.4.0.
   category: productivity
   tags: [documents, signing, pdf, forms]
   icon: pen-tool
@@ -47,8 +52,70 @@ env:
   HOST: ${app.fqdn}
   FORCE_SSL: 'true'
   SECRET_KEY_BASE: ${secret.secret_key}
+  # Read only by /data/youeye-create-admin.rb (DocuSeal ignores them).
+  YOUEYE_ADMIN_EMAIL: admin@home.arpa
+  YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
+  YOUEYE_ACCOUNT_NAME: ${platform.site_name}
+  YOUEYE_TIMEZONE: ${platform.timezone}
+  YOUEYE_APP_URL: ${app.url}
 secrets:
   secret_key: {kind: key, length: 64}
+  # New in 3.4.0.2: generated on install, and by the update on boxes from 0.6.20.
+  admin_password: {length: 24}
+# Credentials show the username as written (no variables), so the e-mail is fixed: home.arpa is the name reserved
+# for home networks (RFC 8375) and passes DocuSeal's e-mail check (user.rb VALIDATE_EMAIL_REGEXP).
+credentials:
+  - {label: Admin Account, username: admin@home.arpa, password: admin_password}
+# The install creates the admin (owner rule 2026-11-24, "the install creates the admin"): DocuSeal 3.4.0 sends every
+# anonymous request to /setup until a user exists (application_controller.rb maybe_redirect_to_setup,
+# setup_controller.rb ensure_first_user_not_created!), and /setup makes its first visitor the administrator. Setup files
+# don't run on update, so a per-start script does it, for new and installed copies alike: before puma starts, while
+# the marker is missing, `rails runner` (which runs the migrations first, config/initializers/migrate.rb) creates the
+# account, the admin, the app URL, the signing certificates and full-text search exactly as SetupController#create
+# does, and does nothing when a user already exists (a copy someone set up keeps its admin). Any error stops the
+# start (the update rolls back) rather than opening /setup. The marker skips the runner on later starts.
+command: [/bin/sh, /data/youeye-start.sh]
+files:
+  # dir_mode: these files sit in the volume root, which YouEye sets to dir_mode (default 0700) after start; DocuSeal
+  # (uid 2000) must pass through /data to its own /data/docuseal, or it runs as root.
+  - path: /data/youeye-start.sh
+    mode: '0700'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      set -eu
+      mkdir -p /data/docuseal
+      # From /app as puma (--dir /app): the migrations path is relative, so elsewhere an empty database gets no
+      # tables. The database is still $WORKDIR/db.sqlite3.
+      cd /app
+      if [ ! -e /data/.youeye-admin-ready ]; then
+        /app/bin/rails runner /data/youeye-create-admin.rb
+        touch /data/.youeye-admin-ready
+      fi
+      exec /app/bin/bundle exec puma -C /app/config/puma.rb --dir /app
+  # Readable by DocuSeal's own user: config/dotenv.rb drops root to uid 2000 before `rails runner` loads it (a 0600
+  # root file fails with LoadError). It holds no secret: the password comes from the env.
+  - path: /data/youeye-create-admin.rb
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      # SetupController#create (DocuSeal 3.4.0) without the web form; runs only while DocuSeal has no user.
+      if User.exists?
+        puts 'YouEye: DocuSeal already has an account; nothing to create'
+      else
+        ActiveRecord::Base.transaction do
+          account = Account.new(name: ENV['YOUEYE_ACCOUNT_NAME'].to_s.strip.presence || 'DocuSeal',
+                                timezone: Accounts.normalize_timezone(ENV['YOUEYE_TIMEZONE'].to_s))
+          account.users.new(first_name: 'Admin', email: ENV.fetch('YOUEYE_ADMIN_EMAIL'),
+                            password: ENV.fetch('YOUEYE_ADMIN_PASSWORD')).save!
+          account.encrypted_configs.create!([
+            { key: EncryptedConfig::APP_URL_KEY, value: ENV.fetch('YOUEYE_APP_URL') },
+            { key: EncryptedConfig::ESIGN_CERTS_KEY, value: GenerateCertificate.call.transform_values(&:to_pem) }
+          ])
+          account.account_configs.create!(key: :fulltext_search, value: true) if SearchEntry.table_exists?
+        end
+        puts 'YouEye: created the DocuSeal administrator (Settings > Apps > DocuSeal > Credentials)'
+      end
 smtp:
   env:
     SMTP_ADDRESS: ${smtp.host}
