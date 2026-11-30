@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.3
+version: 3.5.2.4
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
 requires: {youeye: ">=0.6.20"}
@@ -23,19 +23,19 @@ listing:
     sign-in, so it installs with public access: anyone on your network can reach its sign-in page. To keep it
     to people with a YouEye account instead, turn public access off in the install dialog or later in the
     app's access settings.
+
+    Connect Seerr to Sonarr and Radarr in YouEye and they become Seerr's default servers: approved
+    TV requests go to Sonarr and movie requests to Radarr, into the shared media folder, with the
+    HD-1080p quality profile. Change the profile or folder in Seerr (Settings > Services); YouEye
+    keeps your choice when the connection is made again. The Media Automation bundle installs
+    and connects all of these for you.
   release_notes: |
-    YouEye now finishes Seerr's first-run setup itself. Before, a Seerr that nobody had set up yet made the
-    first person to sign in with any Plex account, or with an admin account of any Jellyfin server they named,
-    its administrator. Now Seerr has an administrator from the start (email and password in the app's
-    credentials in YouEye), is set up for Jellyfin, and opens on its sign-in page. A Seerr someone already set
-    up keeps its accounts and settings.
-
-    Connecting Seerr to Jellyfin in YouEye now sets up the Jellyfin side too: Seerr's Jellyfin address and key,
-    the libraries, and Jellyfin sign-in for your household (Seerr restarts once for it). Seerr's API key is now
-    set by YouEye: anything you pointed at the old key needs the new one (Settings > General in Seerr).
-
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    Connecting Seerr to Sonarr and Radarr in YouEye now sets them up in Seerr: each becomes Seerr's
+    default server, with the shared media folder and the HD-1080p quality profile, so approved
+    TV and movie requests go straight to them. Before, the connection only opened the network
+    path and the servers had to be added in Seerr by hand. A Sonarr or Radarr server you already
+    added in Seerr under that name is updated, keeping your profile and folder. Seerr restarts
+    once when a connection is made. Your requests, users and settings are kept.
   category: media
   tags: [media, requests, discovery, jellyfin, plex, emby, arr]
   icon: popcorn
@@ -211,6 +211,100 @@ files:
         console.error('YouEye: could not reach Seerr: ' + (error && error.message));
         process.exit(1);
       });
+  - path: /app/config/youeye/connect-arr.js
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      // YouEye (connect-sonarr.yaml, connect-radarr.yaml): add the box's Sonarr or Radarr to Seerr as its default
+      // server, as Seerr's own "Add Sonarr/Radarr Server" dialog does (src/components/Settings/SonarrModal and
+      // RadarrModal at 3.5.2), so approved requests go to it. Arguments: sonarr|radarr, the peer's address on the
+      // connection, the peer's API key, Seerr's own app.fqdn (for the "Open in Sonarr/Radarr" links).
+      // - Reads the quality profiles and root folders through Seerr (POST /api/v1/settings/<kind>/test), so Seerr itself
+      //   proves it reaches the app with that key; any failure stops with a reason and fails the connection.
+      // - The library folder on the shared media folder (/data/media/tv or /data/media/movies, which Sonarr and Radarr
+      //   create at start) becomes a root folder in the app if it is not one yet.
+      // - Run again (the connection activated again), it updates the same Seerr server (same id, so the server of
+      //   earlier requests stays valid): new address and key, and the profile and folder the household chose stay
+      //   while the app still has them.
+      // Seerr's API answers on 127.0.0.1 with its key (API_KEY, set by YouEye).
+      const [kind, host, apiKey, fqdn] = process.argv.slice(2);
+      const KINDS = {
+        sonarr: { name: 'Sonarr', port: 8989, folder: '/data/media/tv' },
+        radarr: { name: 'Radarr', port: 7878, folder: '/data/media/movies' },
+      };
+      const app = KINDS[kind];
+      const SEERR = 'http://127.0.0.1:' + (process.env.PORT || '5055') + '/api/v1/settings/' + kind;
+      const PROFILE = 'HD-1080p'; // a default profile in both apps; else the first one
+
+      async function call(url, method, key, body) {
+        const response = await fetch(url, {
+          method,
+          headers: { 'content-type': 'application/json', 'x-api-key': key },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const text = await response.text();
+        if (!response.ok) throw new Error(method + ' ' + url.replace(/^http:\/\/[^/]+/, '') + ': HTTP ' + response.status + ' ' + text.slice(0, 300));
+        return text ? JSON.parse(text) : null;
+      }
+
+      async function main() {
+        if (!app || !host || !apiKey || !fqdn) throw new Error('usage: connect-arr.js sonarr|radarr <host> <key> <fqdn>');
+        const seerrKey = process.env.API_KEY || '';
+        const server = { hostname: host, port: app.port, apiKey, useSsl: false, baseUrl: '' };
+
+        let test = await call(SEERR + '/test', 'POST', seerrKey, server);
+        if (!test.rootFolders.some((folder) => folder.path === app.folder)) {
+          await call('http://' + host + ':' + app.port + '/api/v3/rootfolder', 'POST', apiKey, { path: app.folder });
+          test = await call(SEERR + '/test', 'POST', seerrKey, server);
+        }
+        if (!test.profiles.length) throw new Error(app.name + ' has no quality profile');
+
+        const existing = (await call(SEERR, 'GET', seerrKey)).find((entry) => entry.name === app.name && !entry.is4k);
+        const keep = (id) => test.profiles.find((profile) => profile.id === id);
+        const profile = (existing && keep(existing.activeProfileId))
+          || test.profiles.find((item) => item.name === PROFILE) || test.profiles[0];
+        const folders = test.rootFolders.map((folder) => folder.path);
+        const directory = existing && folders.includes(existing.activeDirectory) ? existing.activeDirectory : app.folder;
+        const domain = fqdn.split('.').slice(1).join('.');
+
+        const entry = Object.assign({
+          name: app.name,
+          tags: [],
+          is4k: false,
+          syncEnabled: true,
+          preventSearch: false,
+          tagRequests: false,
+        }, kind === 'sonarr' ? {
+          seriesType: 'standard',
+          animeSeriesType: 'anime',
+          animeTags: [],
+          enableSeasonFolders: true,
+          monitorNewItems: 'all',
+        } : {
+          minimumAvailability: 'released',
+        }, existing || {}, server, {
+          activeProfileId: profile.id,
+          activeProfileName: profile.name,
+          activeDirectory: directory,
+          isDefault: true,
+          externalUrl: 'https://' + kind + '.' + domain,
+        });
+        if (kind === 'sonarr') {
+          const anime = existing && keep(existing.activeAnimeProfileId);
+          entry.activeAnimeProfileId = anime ? anime.id : profile.id;
+          entry.activeAnimeProfileName = anime ? anime.name : profile.name;
+          if (!entry.activeAnimeDirectory || !folders.includes(entry.activeAnimeDirectory)) entry.activeAnimeDirectory = directory;
+        }
+        delete entry.id;
+        if (existing) await call(SEERR + '/' + existing.id, 'PUT', seerrKey, entry);
+        else await call(SEERR, 'POST', seerrKey, entry);
+        console.log('YouEye: ' + app.name + ' is Seerr\'s default server (profile ' + profile.name + ', folder ' + directory + ')');
+      }
+
+      main().then(() => process.exit(0), (error) => {
+        console.error('YouEye: could not add ' + (app ? app.name : kind) + ' to Seerr: ' + (error && error.message));
+        process.exit(1);
+      });
 connects:
   - app: jellyfin
     name: Jellyfin
@@ -221,7 +315,9 @@ connects:
     name: Sonarr
     description: Send TV requests to Sonarr
     scope: service
+    setup: setup/connect-sonarr.yaml
   - app: radarr
     name: Radarr
     description: Send movie requests to Radarr
     scope: service
+    setup: setup/connect-radarr.yaml

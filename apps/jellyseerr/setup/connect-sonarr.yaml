@@ -1,0 +1,23 @@
+# Adds the box's Sonarr to Seerr as its default Sonarr server, so approved TV requests go to Sonarr (Seerr's own
+# "Add Sonarr Server" dialog does the same). /app/config/youeye/connect-arr.js (a files: entry in youeye-app.yaml) reads
+# Sonarr's quality profiles and root folders through Seerr, makes the shared library folder a root folder in Sonarr
+# when it is not one yet, and adds or updates the server. Runs every time the connection is activated; a second run
+# updates the same server and keeps the profile and folder chosen in Seerr. A wrong key or an unreachable Sonarr
+# stops the run (the script prints the reason; the Control Panel logs a failed wiring).
+schema: youeye.setup.v1
+for: connect:sonarr
+steps:
+  - wait: {http: /api/v1/status, timeout: 300}
+  - exec: {run: [node, /app/config/youeye/connect-arr.js, sonarr, '${peer.host}', '${peer.api_key}', '${app.fqdn}'], timeout: 120}
+  # Restart Seerr once, so its new connection NIC comes up through Incus's own DHCP client like a NIC present at
+  # start (as in connect-jellyfin.yaml: an engine bug otherwise keeps Seerr from stopping at its next update).
+  - restart: main
+  - wait: {http: /api/v1/status, timeout: 300}
+remove:
+  # Without the connection Seerr can't reach Sonarr: remove the server, so approved requests don't fail on it.
+  - http:
+      method: DELETE
+      path: /api/v1/settings/sonarr/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each: {path: /api/v1/settings/sonarr, where: {name: Sonarr}}
+      allow_failure: true

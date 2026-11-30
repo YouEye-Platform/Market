@@ -1,3 +1,10 @@
+# Registers Sonarr as an application in Prowlarr, which then pushes its indexers to Sonarr (now and whenever an
+# indexer is added). Prowlarr tests the application before it saves it (Prowlarr's ProviderControllerBase.CreateProvider
+# without forceSave): it asks Sonarr (${self.url}) to test an indexer that points back at Prowlarr (${peer.url}). That
+# test needs no indexer in Prowlarr, so it passes on a fresh Prowlarr and fails only when the wiring is wrong (a key
+# changed in either app, Sonarr not answering, Sonarr unable to reach Prowlarr). Such a failure stops this setup run
+# (the Control Panel logs it as a failed wiring) instead of being skipped. Until Prowlarr has an indexer there is
+# nothing to push: the listing says to add one in Prowlarr.
 schema: youeye.setup.v1
 for: connect:prowlarr
 steps:
@@ -33,4 +40,3 @@ steps:
             value: ${self.api_key}
           - name: syncCategories
             value: [5000, 5010, 5020, 5030, 5040, 5045, 5050]
-      allow_failure: true

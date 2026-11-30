@@ -4,8 +4,10 @@ name: Media Automation
 description: A complete self-hosted media stack — request, download, organise, and stream movies and TV.
 icon: clapperboard
 category: media
-summary: Installs Prowlarr, qBittorrent, Sonarr, Radarr and Jellyseerr, shares one media library between them, and wires the
-  connections so requests flow from Jellyseerr through Sonarr and Radarr to your downloader and into Jellyfin for streaming.
+summary: Installs Prowlarr, qBittorrent, Sonarr, Radarr, Jellyfin and Seerr, shares one media library between them,
+  and wires the connections, so requests made in Seerr go to Sonarr and Radarr, which search your indexers in
+  Prowlarr, download with qBittorrent and file the result where Jellyfin streams it. Add your indexers in Prowlarr
+  and your media libraries in Jellyfin to finish.
 members:
   - prowlarr
   - qbittorrent

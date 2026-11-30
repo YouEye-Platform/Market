@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: lidarr
-version: 3.1.6.5079.1
+version: 3.1.6.5079.2
 name: Lidarr
 # 0.6.20: an update writes the new credentials: entry into the installed record (YE-208), so updated boxes show the
 # admin account too.
@@ -21,13 +21,11 @@ listing:
     Change the password in Lidarr's settings (General, Security) if you like; YouEye keeps your
     change.
   release_notes: |
-    Lidarr now has its own sign-in instead of YouEye's access gate: user admin, with the
-    password shown under Credentials on the app's page (it is also Lidarr's API key). You
-    can change it in Lidarr's settings (General, Security); YouEye keeps your change. Apps
-    connected to Lidarr keep working through its API key. Your artists, settings and
-    connections are kept, and settings such as the theme now also survive updates. To let
-    everyone on your home network open it, turn on public access in the app's access
-    settings. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
+    Connecting Lidarr to Prowlarr no longer hides a failure. Before, when Prowlarr could not
+    save the link (a key changed in either app, Lidarr not answering), the setup carried on
+    as if it had worked and no indexers ever arrived. Now the setup stops there and the
+    Control Panel's log says the wiring failed. Prowlarr sends its indexers to Lidarr
+    once you add one in Prowlarr. Your data and settings are kept. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
   category: media
   tags: [media, music, pvr, automation, arr]
   icon: music

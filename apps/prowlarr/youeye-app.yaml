@@ -14,6 +14,10 @@ listing:
     add an indexer once in Prowlarr and it syncs automatically to every connected app. No
     more configuring the same trackers over and over in each application.
 
+    Connect Sonarr, Radarr or Lidarr to Prowlarr in YouEye and Prowlarr is set up to send them
+    its indexers. A new Prowlarr has none: add your indexers in Prowlarr (Indexers, Add
+    Indexer), and they then reach every connected app by themselves.
+
     Prowlarr signs you in with its own login: user admin, with the password shown under
     Credentials on the app's page. It installs open to everyone on your home network, who see
     its login page. Change the password in Prowlarr's settings (General, Security) if you like;
