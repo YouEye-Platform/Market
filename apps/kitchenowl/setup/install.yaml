@@ -1,0 +1,21 @@
+# While KitchenOwl has no users, POST /api/onboarding creates an administrator for whoever calls it first, and the web
+# app shows that form to its first visitor (controller/onboarding/onboarding_controller.py). The install creates the
+# admin before the route exists; afterwards onboarding answers 403 "Onboarding not allowed". Runs once.
+# Recovery: another admin resets the "admin" password in Settings, Server, Users; or on the box
+# `incus exec app-kitchenowl -- python manage.py` (interactive, "Update password").
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V, timeout: 180}
+  - http:
+      method: POST
+      path: /api/onboarding
+      body: {name: Admin, username: admin, password: '${secret.admin_password}', device: YouEye setup}
+      save: {token: access_token}
+      ok: [200]
+  # Revoke the session onboarding opened.
+  - http:
+      method: DELETE
+      path: /api/auth
+      headers: {Authorization: 'Bearer ${vars.token}'}
+      allow_failure: true

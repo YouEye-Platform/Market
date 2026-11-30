@@ -1157,6 +1157,41 @@
       "source": "https://github.com/eclipse-mosquitto/mosquitto",
       "evidence": "local-capture",
       "notes": "Captured 2026-11-29 by Andrew (YouEye Market curator) from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the Listeners page."
+    },
+    {
+      "path": "apps/kitchenowl/icon.svg",
+      "sha256": "sha256:27cbe410d6892de36e278dee192fc6e30380ff4e900f2dff461bd53af3bc2594",
+      "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/design/logo.svg",
+      "evidence": "exact-source",
+      "notes": "KitchenOwl's logo, copied byte for byte from the repository at tag v0.9.1 (design/logo.svg, commit fce44b6e; unchanged since v0.8.1), AGPL-3.0 like the rest of the repository; no trademark or branding policy is published. Used unmodified to say the listing installs KitchenOwl; no endorsement implied. See ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/kitchenowl/screenshots/groceries.png",
+      "sha256": "sha256:ab368ef1b59c376a5dbf187b732b702bb5d3e3db7a1a6ecfa2efc5c71a2236eb",
+      "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/metadata/en-US/images/phoneScreenshots/groceries.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the KitchenOwl repository at tag v0.9.1 (commit fce44b6e; unchanged since v0.8.1, metadata/en-US/images/phoneScreenshots/groceries.png; the README screenshot table and the store listings), AGPL-3.0. Reviewed visually 2026-11-24 (YouEye Market curator): upstream phone screenshot of the shopping list (\"Track Groceries\") with upstream demo data and its own headline; no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/kitchenowl/screenshots/recipe.png",
+      "sha256": "sha256:a7cb8db3e5187f8ceea44eb62318e32bb2cfe6188dd0c6ddff53a0839f9319c6",
+      "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/metadata/en-US/images/phoneScreenshots/recipe.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the KitchenOwl repository at tag v0.9.1 (commit fce44b6e; unchanged since v0.8.1, metadata/en-US/images/phoneScreenshots/recipe.png; the README screenshot table and the store listings), AGPL-3.0. Reviewed visually 2026-11-24 (YouEye Market curator): upstream phone screenshot of a recipe (\"Store Recipes\") with upstream demo data and its own headline; no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/kitchenowl/screenshots/plan.png",
+      "sha256": "sha256:c1f2a76bcbbc0daecfffe43bdf5829db92c78e2340b9476038d3bf7b31eed525",
+      "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/metadata/en-US/images/phoneScreenshots/plan.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the KitchenOwl repository at tag v0.9.1 (commit fce44b6e; unchanged since v0.8.1, metadata/en-US/images/phoneScreenshots/plan.png; the README screenshot table and the store listings), AGPL-3.0. Reviewed visually 2026-11-24 (YouEye Market curator): upstream phone screenshot of the meal planner (\"Plan Meals\") with upstream demo data and its own headline; no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/kitchenowl/screenshots/expenses.png",
+      "sha256": "sha256:427214443608abc637aee3cfbd4c5e7ca331c9c5c50b5c3422663703c79d42a3",
+      "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/metadata/en-US/images/phoneScreenshots/expenses.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the KitchenOwl repository at tag v0.9.1 (commit fce44b6e; unchanged since v0.8.1, metadata/en-US/images/phoneScreenshots/expenses.png; the README screenshot table and the store listings), AGPL-3.0. Reviewed visually 2026-11-24 (YouEye Market curator): upstream phone screenshot of household expenses (\"Track Expenses\") with upstream demo data and its own headline; no passwords, tokens, private addresses or personal data."
     }
   ]
 }

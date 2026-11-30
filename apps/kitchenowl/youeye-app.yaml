@@ -1,0 +1,99 @@
+schema: youeye.app.v1
+id: kitchenowl
+version: 0.9.1
+name: KitchenOwl
+listing:
+  tagline: Shopping lists, recipes and meal plans for the household
+  description: Shared grocery list with recipes, meal planner and expense tracking
+  long_description: |
+    KitchenOwl is a shared grocery list and recipe manager. Everyone in a household sees the shopping list change
+    in real time, also in the iPhone, Android and desktop apps. Save recipes and put their ingredients on the list,
+    plan the week's meals, and track and split household expenses.
+
+    Sign-in: people sign in with YouEye ID ("Sign in with OIDC"); their KitchenOwl account is created at the first
+    sign-in, named after their YouEye username. Anyone can create a household and add members who have signed in
+    once. The server administrator is the KitchenOwl user "admin", created at install (its password is under
+    Credentials); it can make other users administrators in Settings, or you can link your own YouEye ID to it
+    under Settings, Linked accounts, while signed in as "admin".
+
+    In the phone and desktop apps, enter this app's address as the server, then choose "Sign in with OIDC".
+
+    KitchenOwl has its own sign-in, so it installs with public access: anyone on your home network or VPN can reach
+    its sign-in page, and the phone apps can connect. To keep it to people with a YouEye account instead, turn
+    public access off in the install dialog or later in the app's access settings (the phone apps then can't
+    connect).
+  release_notes: |
+    First release in the YouEye Market: KitchenOwl 0.9.1, with YouEye ID sign-in (web and phone apps), the box's
+    PostgreSQL and an administrator created at install.
+  category: home
+  tags: [groceries, shopping-list, recipes, meal-planning, household]
+  icon: shopping-cart
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/groceries.png
+      caption: "Shared shopping list"
+    - path: screenshots/recipe.png
+      caption: "A recipe with its steps and ingredients"
+    - path: screenshots/plan.png
+      caption: "Meal plan for the week"
+    - path: screenshots/expenses.png
+      caption: "Household expenses and balances"
+  website: https://kitchenowl.org
+  developer: Tom Bursch and KitchenOwl contributors
+  license: AGPL-3.0
+  source_code: https://github.com/TomBursch/kitchenowl
+  support: https://github.com/TomBursch/kitchenowl/issues
+  docs: https://docs.kitchenowl.org
+# v0.9.1, multi-arch index (linux/amd64, linux/arm64). One container: entrypoint.sh (root) chowns /data and drops to
+# uid 1000 with gosu, runs `flask db upgrade` (migrations at every start) and the default-items upgrade, then execs
+# uwsgi (die-on-term), which serves the Flutter web app on :8080 and the API (and socket.io) behind it.
+image: docker.io/tombursch/kitchenowl@sha256:e7526a4df44c779dfd70da6e46d9ec77b2d934fbafd1e7ebbcab75e4d49d8ac1
+port: 8080
+# Upstream's own HEALTHCHECK path (Dockerfile); unauthenticated, 200 JSON that lists "custom" under oidc_provider
+# once OIDC is configured. The first start runs all migrations.
+health: {path: /api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V, timeout: 180}
+# Recipe import from websites.
+internet: true
+data:
+  # STORAGE_PATH: uploads (/data/upload); the image's VOLUME.
+  - /data
+# The box's PostgreSQL, database and user "kitchenowl" (upstream's docker-compose-postgres.yml); SQLite is upstream's
+# default. Since 0.9.0 a migration runs CREATE EXTENSION unaccent (a trusted extension: the app's role owns its
+# database).
+database: postgres
+env:
+  # Required for OIDC (web redirect URI) and the socket.io origin allow-list; read at every start.
+  FRONT_URL: ${app.url}
+  # The image ships JWT_SECRET_KEY=PLEASE_CHANGE_ME and the code falls back to "super-secret": anyone could sign
+  # tokens. Generated per install.
+  JWT_SECRET_KEY: ${secret.jwt_secret}
+  # SQLAlchemy 2.1 maps "postgresql" to psycopg 3, the only driver in the image.
+  DB_DRIVER: postgresql
+  DB_HOST: ${database.host}
+  DB_PORT: ${database.port}
+  DB_NAME: ${database.name}
+  DB_USER: ${database.user}
+  DB_PASSWORD: ${database.password}
+  # Upstream defaults kept (owner rule 2026-11-24): OPEN_REGISTRATION=false, password login on, onboarding on (the
+  # install closes it by creating the admin). No mail (KitchenOwl has STARTTLS or implicit TLS, no plain SMTP) and no
+  # AI (any LLM_MODEL turns the AI buttons on, also with AI off) in this release.
+secrets:
+  jwt_secret: {kind: key, length: 48}
+  admin_password: {length: 24}
+credentials:
+  - {label: Server admin (KitchenOwl user "admin"), username: admin, password: admin_password}
+# Access: KitchenOwl has its own sign-in (YouEye ID and local accounts; open registration off; the install creates
+# the admin, so there is no first-visitor window), and the phone apps must reach it, so it installs with public
+# access: anyone on the household network (LAN/VPN) can reach it (owner rule 2026-11-24).
+public_access: true
+sso:
+  # FRONT_URL + /signin/redirect (controller/auth/auth_controller.py).
+  callback: /signin/redirect
+  # The phone and desktop apps finish sign-in on this custom scheme (OIDC_RFC_COMPLIANT_REDIRECT, default true).
+  extra_callbacks: ['kitchenowl:/signin/redirect']
+  env:
+    # pyoidc reads the discovery document from the issuer at start and checks its issuer: the app-network issuer.
+    # Scopes openid profile email; users are matched by sub and created at first sign-in (not admin).
+    OIDC_ISSUER: ${sso.issuer}
+    OIDC_CLIENT_ID: ${sso.client_id}
+    OIDC_CLIENT_SECRET: ${sso.client_secret}
