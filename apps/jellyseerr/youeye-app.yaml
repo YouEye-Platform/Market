@@ -1,6 +1,9 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2
+version: 3.5.2.3
+# 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
+# api_key.
+requires: {youeye: ">=0.6.20"}
 name: Seerr
 listing:
   tagline: Let your users request the media they want
@@ -11,13 +14,28 @@ listing:
     movies and TV shows, request what they want to watch, and Seerr hands approved requests
     to Sonarr or Radarr. Administrators get approval workflows, granular permissions,
     quotas, availability scans, and one place to manage every request.
+
+    YouEye sets Seerr up for your Jellyfin: it creates Seerr's administrator (its email and password are in
+    the app's credentials in YouEye), so Seerr opens on its sign-in page instead of the setup wizard. Connect
+    Seerr to Jellyfin in YouEye and everyone with a Jellyfin account signs in to Seerr with it; people who sign
+    in to Jellyfin with YouEye ID use "Quick Connect". Seerr uses the movie and show libraries Jellyfin has
+    when you connect them; turn on libraries you add later in Seerr (Settings > Jellyfin). Seerr has its own
+    sign-in, so it installs with public access: anyone on your network can reach its sign-in page. To keep it
+    to people with a YouEye account instead, turn public access off in the install dialog or later in the
+    app's access settings.
   release_notes: |
-    Seerr 3.5.2 is a security release. It fixes a path traversal in the image proxy
-    that could lead to remote code execution (CVE-2026-73291, fixed in 3.4.0) and several
-    later advisories (data leaks, a permission escalation between managers and admins,
-    and a password change that skipped the current password). Jellyfin and Emby users
-    can now sign in with Quick Connect, so household members who only have a YouEye ID
-    Jellyfin account can use Seerr without a Jellyfin password.
+    YouEye now finishes Seerr's first-run setup itself. Before, a Seerr that nobody had set up yet made the
+    first person to sign in with any Plex account, or with an admin account of any Jellyfin server they named,
+    its administrator. Now Seerr has an administrator from the start (email and password in the app's
+    credentials in YouEye), is set up for Jellyfin, and opens on its sign-in page. A Seerr someone already set
+    up keeps its accounts and settings.
+
+    Connecting Seerr to Jellyfin in YouEye now sets up the Jellyfin side too: Seerr's Jellyfin address and key,
+    the libraries, and Jellyfin sign-in for your household (Seerr restarts once for it). Seerr's API key is now
+    set by YouEye: anything you pointed at the old key needs the new one (Settings > General in Seerr).
+
+    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
+    copy, turn on public access in the app's access settings if you want that.
   category: media
   tags: [media, requests, discovery, jellyfin, plex, emby, arr]
   icon: popcorn
@@ -48,6 +66,31 @@ env:
   PATH: /app/config/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   PORT: '5055'
   TZ: Etc/UTC
+  # Seerr's own API key (Settings > General): YouEye's setup files and connections call Seerr's API with it
+  # (server/lib/settings/index.ts: API_KEY replaces the key at every start).
+  API_KEY: ${secret.api_key}
+  YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
+secrets:
+  # Both are new in 3.5.2.3 (3.5.2.1 and 3.5.2.2 were on the test lane only): an update generates them (YouEye 0.6.20+).
+  admin_password: {length: 24}
+  api_key: {kind: hex, length: 32}
+credentials:
+  - {label: Admin Account, username: admin@home.arpa, password: admin_password}
+# Access: Seerr has its own sign-in (the administrator below, Jellyfin accounts once Jellyfin is connected), so it
+# installs with public access: anyone on the household network (LAN/VPN) can reach its sign-in page (owner rule
+# 2026-11-24, "YouEye lives on the LAN; apps behave like upstream"). An update keeps the box's access setting.
+public_access: true
+# First-visitor admin (found in the 3.5.2 code): while Seerr has no user, POST /api/v1/auth/plex makes anyone with
+# a plex.tv account its admin (server/routes/auth.ts:69-113), and POST /api/v1/auth/jellyfin makes the admin of any
+# Jellyfin server the caller names its admin (auth.ts:255-390, also while the media server type is "not
+# configured", even with users). The start script closes that before Seerr listens, at install and on the update of
+# a copy nobody set up: while Seerr has no user, youeye-admin.js runs Seerr's own migrations, creates the local
+# administrator admin@home.arpa with the generated password, sets the media server type to Jellyfin (Plex sign-in
+# and the first-login admin path end), turns Jellyfin sign-in off until a Jellyfin address is set (else a sign-in
+# names its own server), and marks setup done (else every page sends visitors to /setup, where nobody can sign in).
+# A copy with an account is left alone. Any error stops the start (an update rolls back). The marker skips the
+# script on later starts. connect-jellyfin.yaml connects the box's Jellyfin and turns Jellyfin sign-in on.
+command: [/bin/sh, /app/config/youeye/start.sh]
 files:
   - path: /app/config/bin/resolvectl
     mode: '0755'
@@ -57,11 +100,123 @@ files:
       # Alpine's udhcpc already updates the container resolver. This command
       # exists only so YouEye's systemd-resolved integration hook is portable.
       exit 0
+  - path: /app/config/youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      set -eu
+      # From /app, as Seerr itself: its migrations path (dist/migration/...) is relative.
+      cd /app
+      if [ ! -e /app/config/.youeye-admin-ready ]; then
+        node /app/config/youeye/youeye-admin.js
+        touch /app/config/.youeye-admin-ready
+      fi
+      # The image's own start (ENTRYPOINT docker-entrypoint.sh, CMD npm start).
+      exec docker-entrypoint.sh npm start
+  - path: /app/config/youeye/youeye-admin.js
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      // YouEye: finish Seerr's first-run setup before anyone can reach it (runs from /app as Seerr's own user, before
+      // Seerr starts, only while Seerr has no user). Without it the first visitor who signs in with any Plex account,
+      // or with an admin account of any Jellyfin server they name, becomes Seerr's admin (server/routes/auth.ts).
+      // Uses Seerr's own code: the same migrations and settings file as `node dist/index.js`.
+      process.env.NODE_ENV = 'production';
+      const checkOverseerrMerge = require('/app/dist/lib/overseerrMerge').default;
+      const datasource = require('/app/dist/datasource');
+      const { getSettings } = require('/app/dist/lib/settings');
+      const { User } = require('/app/dist/entity/User');
+      const { isPgsql } = require('/app/dist/utils/dbType');
+      const gravatarUrl = require(require.resolve('gravatar-url', { paths: ['/app'] }));
+
+      const EMAIL = 'admin@home.arpa';
+      const ADMIN = 2; // Permission.ADMIN
+      const LOCAL = 2; // UserType.LOCAL
+      const JELLYFIN = 2; // MediaServerType.JELLYFIN
+      const NOT_CONFIGURED = 4;
+
+      async function main() {
+        const password = process.env.YOUEYE_ADMIN_PASSWORD || '';
+        if (password.length < 8) throw new Error('YOUEYE_ADMIN_PASSWORD is missing');
+
+        // The start of server/index.ts, without the web server.
+        await checkOverseerrMerge();
+        const db = datasource.default.isInitialized ? datasource.default : await datasource.default.initialize();
+        if (isPgsql) {
+          await db.runMigrations();
+        } else {
+          await db.query('PRAGMA foreign_keys=OFF');
+          await db.runMigrations();
+          await db.query('PRAGMA foreign_keys=ON');
+        }
+        const settings = await getSettings().load();
+
+        const users = datasource.getRepository(User);
+        if ((await users.count()) > 0) {
+          console.log('YouEye: Seerr already has an account; nothing to create');
+        } else {
+          const user = new User({
+            email: EMAIL,
+            username: 'YouEye Admin',
+            permissions: ADMIN,
+            userType: LOCAL,
+            avatar: (gravatarUrl.default || gravatarUrl)(EMAIL, { default: 'mm', size: 200 }), // as POST /api/v1/user
+          });
+          await user.setPassword(password);
+          await users.save(user);
+
+          // Seerr hands admin to the first media-server sign-in while its media server is "not configured", and Plex
+          // sign-in stays open until a type is set: YouEye's Seerr is for Jellyfin.
+          if (settings.main.mediaServerType === NOT_CONFIGURED) settings.main.mediaServerType = JELLYFIN;
+          // Until a Jellyfin address is set, a Jellyfin sign-in names its own server: anyone with a Jellyfin server could
+          // make an account. The connection to the box's Jellyfin sets the address and turns this back on.
+          if (!settings.jellyfin.ip) settings.main.mediaServerLogin = false;
+          // With a Jellyfin type and no Jellyfin API key, Seerr's settings migration 0002 tries to make a key from the
+          // admin's Jellyfin token at every start and stops Seerr when it can't. The connection replaces this value.
+          if (!settings.jellyfin.apiKey) settings.jellyfin.apiKey = 'set-when-jellyfin-is-connected';
+          // Without this every page sends visitors to /setup, and the administrator can't reach the sign-in page.
+          settings.public.initialized = true;
+          await settings.save();
+          console.log('YouEye: created the Seerr administrator (Settings > Apps > Seerr > Credentials)');
+        }
+        await db.destroy();
+      }
+
+      main().then(() => process.exit(0), (error) => {
+        console.error("YouEye: could not set up Seerr's administrator: " + (error && error.message));
+        process.exit(1);
+      });
+  - path: /app/config/youeye/jellyfin-url.js
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      // YouEye (connect-jellyfin.yaml): give Seerr Jellyfin's public address for its "Play on Jellyfin" links. A
+      // connection knows Seerr's own address (argv[2], the app.fqdn variable) but not Jellyfin's, so it is built from the box's
+      // domain and Jellyfin's default name. Seerr's API answers on 127.0.0.1 with its key (API_KEY, set by YouEye).
+      const fqdn = process.argv[2] || '';
+      const domain = fqdn.split('.').slice(1).join('.');
+      if (!domain) {
+        console.error('YouEye: no box domain given');
+        process.exit(1);
+      }
+      fetch('http://127.0.0.1:' + (process.env.PORT || '5055') + '/api/v1/settings/jellyfin', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': process.env.API_KEY || '' },
+        body: JSON.stringify({ externalHostname: 'https://jellyfin.' + domain }),
+      }).then((response) => {
+        console.log("YouEye: Jellyfin's public address set (HTTP " + response.status + ')');
+        process.exit(response.ok ? 0 : 1);
+      }, (error) => {
+        console.error('YouEye: could not reach Seerr: ' + (error && error.message));
+        process.exit(1);
+      });
 connects:
   - app: jellyfin
     name: Jellyfin
     description: Sync libraries and users from Jellyfin
     scope: service
+    setup: setup/connect-jellyfin.yaml
   - app: sonarr
     name: Sonarr
     description: Send TV requests to Sonarr

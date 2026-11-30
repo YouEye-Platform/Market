@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.1
+version: 12.4.0.2
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -17,12 +17,12 @@ listing:
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
-    Jellyfin's cache moves from memory to its own disk storage, so Jellyfin installs and
-    starts on boxes with less memory too (it needs 2 GB free for its cache). Thumbnails are
-    made again once after the update.
+    Seerr can now be connected to Jellyfin in YouEye: the connection sets up Seerr's Jellyfin side (its
+    address, key and libraries) and lets your household sign in to Seerr with their Jellyfin accounts. For that,
+    apps you connect to Jellyfin can use its YouEye Admin account. Jellyfin itself doesn't change.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    From 12.4.0.1: Jellyfin's cache is on disk instead of in memory, so Jellyfin starts on boxes with less
+    memory too (it needs 2 GB free for its cache).
   category: media
   tags: [media, streaming, movies, music, tv, video]
   icon: film
@@ -58,6 +58,10 @@ env:
   JELLYFIN_CACHE_DIR: /config/cache
 secrets:
   admin_password: {length: 24}
+# Apps connected to Jellyfin sign in as "YouEye Admin" with this (${peer.api_key} in their connect setup): Seerr's
+# connect-jellyfin.yaml makes its Jellyfin token with it. Jellyfin can't take an API key of our choosing (POST
+# /Auth/Keys generates one), so the password is the key, as qBittorrent's is.
+api_key: {secret: admin_password}
 # Access: Jellyfin has its own sign-in, so it installs with public access: anyone on the household network
 # (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives
 # on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the

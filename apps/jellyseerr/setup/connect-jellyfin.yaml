@@ -1,0 +1,77 @@
+# Connects Seerr to the box's Jellyfin, as Seerr's own setup wizard would after a Jellyfin admin signs in
+# (server/routes/auth.ts, settings/index.ts at 3.5.2), but with the local administrator YouEye created at install.
+# Runs every time the connection is activated; every step is safe to repeat.
+# - Jellyfin's api_key is its "YouEye Admin" password (apps/jellyfin, 12.4.0.2+). The sign-in uses the device id
+#   Seerr itself sends for its local administrator (base64 "BOT_seerr", JellyfinAPI in server/api/jellyfin.ts), so
+#   the token belongs to the device Seerr calls from; signing in again replaces that device's previous token.
+# - Seerr's API is called with its own key (API_KEY = secret api_key), which acts as user 1, the administrator.
+# - POST /api/v1/settings/jellyfin checks the address and key against Jellyfin (GetSystemInfo) before it saves.
+# - Once a Jellyfin address is set, Seerr refuses sign-ins that name another server, so Jellyfin sign-in (off since
+#   install) is turned on: household members sign in with their Jellyfin account, YouEye ID users with Quick Connect.
+schema: youeye.setup.v1
+for: connect:jellyfin
+steps:
+  - wait: {http: /api/v1/status, timeout: 300}
+  - http:
+      target: peer
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="Seerr", Device="Seerr", DeviceId="Qk9UX3NlZXJy", Version="3.5.2"
+      body:
+        Username: YouEye Admin
+        Pw: ${peer.api_key}
+      save: {jellyfinToken: AccessToken}
+  - http:
+      method: POST
+      path: /api/v1/settings/jellyfin
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body:
+        ip: ${peer.host}
+        port: 8096
+        useSsl: false
+        urlBase: ''
+        apiKey: ${vars.jellyfinToken}
+  # "Play on Jellyfin" links: Jellyfin's public address (built from the box domain; no ${peer.*} gives it).
+  - exec: {run: [node, /app/config/youeye/jellyfin-url.js, '${app.fqdn}'], timeout: 60, allow_failure: true}
+  # Jellyfin sign-in on (off since install), before the library steps, so nothing there can keep it off.
+  - http:
+      method: POST
+      path: /api/v1/settings/main
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body: {mediaServerLogin: true}
+  # Read Jellyfin's libraries and use every movie and show library (Seerr leaves out music, books and home videos).
+  # A Jellyfin with no library yet answers 404/500 here (SyncErrorNoLibraries): then there is nothing to turn on, and
+  # libraries added later are turned on in Seerr (Settings > Jellyfin > Sync Libraries) or by connecting again.
+  - http:
+      method: POST
+      path: /api/v1/settings/jellyfin/library/sync
+      headers: {X-Api-Key: '${secret.api_key}'}
+      allow_failure: true
+  - http:
+      method: PUT
+      path: /api/v1/settings/jellyfin/library/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body: {enabled: true}
+      for_each: {path: /api/v1/settings/jellyfin/library, where: {enabled: false}}
+  # Restart Seerr once, so its new connection NIC comes up through Incus's own DHCP client like a NIC present at
+  # start. Without it the DHCP client the engine starts for the hot-plugged NIC keeps the container running past
+  # its stop, and the next update of Seerr times out and leaves it down until the box restarts (an engine bug;
+  # remove this step once that is fixed). The restart keeps the NIC and the settings.
+  - restart: main
+  - wait: {http: /api/v1/status, timeout: 300}
+  # Find what is already in Jellyfin now instead of at the next daily scan.
+  - http:
+      method: POST
+      path: /api/v1/settings/jobs/jellyfin-full-scan/run
+      headers: {X-Api-Key: '${secret.api_key}'}
+      allow_failure: true
+remove:
+  # Jellyfin sign-in can't work without the connection. The address stays, so sign-ins naming another server stay
+  # refused.
+  - http:
+      method: POST
+      path: /api/v1/settings/main
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body: {mediaServerLogin: false}
+      allow_failure: true
