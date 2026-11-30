@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: miniflux
-version: 2.3.5
+version: 2.3.6
 name: Miniflux
 listing:
   tagline: A fast, focused feed reader without distractions
@@ -20,10 +20,12 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
-    Miniflux 2.3.5 gives YouEye ID admins Miniflux admin rights at every sign-in (and
-    takes them away when they leave the admin group). Sign-in settings have their own
-    page, changing a password needs the current one, and the protection against feeds
-    pointing at private addresses is stricter.
+    Miniflux 2.3.6 is a security and bug-fix release. The update converts the stored API keys and the
+    Fever API key to SHA-256 digests, so a copy of the database can no longer call the API; existing
+    keys and feed reader apps keep working. A new API key is shown only once, when you create it.
+    Request bodies are capped at 15 MiB, which also limits the size of an OPML import. It also blocks
+    more private addresses for feeds, keeps passwords and tokens out of the logs, fixes date parsing
+    and many Google Reader and Fever API cases, and adds a Vietnamese translation.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -42,8 +44,8 @@ listing:
   source_code: https://github.com/miniflux/v2
   support: https://github.com/miniflux/v2/issues
   docs: https://miniflux.app/docs/
-# 2.3.5, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/riscv64)
-image: docker.io/miniflux/miniflux@sha256:8fd6c3c434ecc3d4083306f83e03c0bb74c632e0f8378da5ead7e1773b0b89c9
+# 2.3.6, multi-arch index (linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64, linux/riscv64)
+image: docker.io/miniflux/miniflux@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
 port: 8080
 health: /healthcheck
 internet: true

@@ -363,7 +363,7 @@
     {
       "path": "apps/miniflux/icon.svg",
       "sha256": "sha256:1d2c12346756bc683f91f134a6570c69c972d1fde5c662e23e15bd6e78c777e0",
-      "source": "https://raw.githubusercontent.com/miniflux/v2/2.3.5/internal/ui/static/bin/icon.svg",
+      "source": "https://raw.githubusercontent.com/miniflux/v2/2.3.6/internal/ui/static/bin/icon.svg",
       "evidence": "exact-source",
       "notes": "Miniflux's logo (the serif m), copied byte for byte from the repo at tag 2.3.5 (internal/ui/static/bin/icon.svg, the app's own icon). Licence: Apache-2.0 (LICENSE.upstream.txt); no trademark or branding policy in the repo. Replaces the CC0 RSS placeholder drawn for the Market (YE-155, 2026-11-24)."
     },
