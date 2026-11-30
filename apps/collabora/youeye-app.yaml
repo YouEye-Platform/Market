@@ -1,0 +1,100 @@
+schema: youeye.app.v1
+id: collabora
+version: 26.04.6.2.1
+# 0.6.20: the image's /etc/hosts and /etc/resolv.conf are symlinks, which older YouEye could not mount over.
+# 0.6.21: a connected app gets no DNS server from this app's network; on 0.6.20 Nextcloud's resolv.conf often listed
+# it first after a start, its Valkey name stopped resolving and every page answered 500.
+requires: { youeye: ">=0.6.21" }
+name: Collabora Online
+listing:
+  tagline: Edit documents, spreadsheets and presentations together
+  description: LibreOffice-based online office suite that opens documents from your other apps
+  long_description: |
+    Collabora Online is an online office suite built on LibreOffice: editors for text documents, spreadsheets,
+    presentations and drawings, with real-time co-editing, comments and track changes, for OpenDocument (.odt, .ods,
+    .odp) and Microsoft Office files (.docx, .xlsx, .pptx). It has no file storage of its own: in YouEye it is the
+    editor that your other apps open documents in.
+
+    Nextcloud: install both, then approve the connection "Nextcloud → Collabora Online" (Nextcloud's page, or the
+    suggestion YouEye shows). YouEye installs and configures Nextcloud Office (Nextcloud's Collabora app), and office
+    documents in Nextcloud open in the editor, also from share links and Nextcloud's phone and desktop apps.
+    Approving the connection replaces Nextcloud Office settings made by hand; removing the connection or Collabora
+    Online turns Nextcloud Office off again.
+
+    With ONLYOFFICE Docs connected to Nextcloud too, both editors stay available, each for its own files: Word,
+    Excel and PowerPoint files open in ONLYOFFICE (Nextcloud Office then leaves them to it), and OpenDocument files
+    (.odt, .ods, .odp) open here. Removing either connection leaves the other working, and Microsoft Office files
+    open here again once ONLYOFFICE's connection is removed.
+
+    Collabora Online installs with public access: anyone on your home network or VPN can reach it, as Nextcloud's
+    phone and desktop apps and share-link guests need. No document opens without an access token from the connected
+    app, and the suite only talks to apps connected to it. Its admin console (/browser/dist/admin/admin.html) signs
+    in as admin with the password under the app's credentials.
+
+    This is CODE, the Collabora Online Development Edition: free, for home use and testing, without support; it
+    shows a welcome screen after updates and now and then asks for feedback. It needs about 1 GB of memory and
+    more for each open document. It has no internet access (YouEye ships its updates), so its built-in AI and
+    update notices stay off.
+
+    Collabora Online and CODE are trademarks of Collabora Productivity Ltd. YouEye installs the unmodified
+    official image.
+  release_notes: |
+    Collabora Online (CODE) 26.04.6.2, new in the YouEye Market. Nextcloud 35.0.3.7 and later connect to it.
+  category: productivity
+  tags: [office, documents, spreadsheets, presentations, collaboration]
+  icon: file-text
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/writer.png, caption: "A document in the Writer editor"}
+    - {path: screenshots/nextcloud-writer.png, caption: "Editing a document in Nextcloud"}
+    - {path: screenshots/nextcloud-spreadsheet.png, caption: "A spreadsheet in Nextcloud"}
+  website: https://www.collaboraonline.com/code/
+  developer: Collabora Productivity Ltd.
+  license: MPL-2.0
+  source_code: https://github.com/CollaboraOnline/online
+  support: https://forum.collaboraonline.com
+  docs: https://sdk.collaboraonline.com/docs/installation/CODE_Docker_image.html
+# 26.04.6.2.1 (= latest, 2026-11-20; image label version 26.04.6.2, source tag cp-26.04.6-2), Docker manifest list:
+# linux/amd64, linux/arm64, linux/ppc64le
+image: docker.io/collabora/code@sha256:a2f5d4e88addd46033d8440f7a13b82f7e6fe444bf8c6b5a3eadc789f0b5342b
+port: 9980
+# No command: the image has no shell (a distroless rootfs); PID 1 is coolwsd itself, and SIGTERM is its graceful
+# shutdown (it saves open documents back to the app they came from, then stops). Every setting is an environment
+# variable (coolwsd --use-env-vars). Documents are isolated in a mount namespace or, where the kernel refuses
+# that, with Landlock; no extra capabilities are needed.
+# /hosting/discovery is what the connected apps read first; the first start prepares the document jails.
+health: {path: /hosting/discovery, timeout: 180}
+# Upstream uses the internet only for update notices and the optional AI providers (off by default). Off here:
+# YouEye ships the updates, and the WOPI host rule below relies on the suite reaching nothing but its own network.
+internet: false
+# No data: documents stay in the app that opens them (WOPI); jails and the cache are scratch.
+env:
+  # The WOPI hosts the suite may load documents from. A connected app calls it from its address on this app's own
+  # network (a 10.x address known only when the connection is approved), so the allow-list is a pattern for 10.x
+  # hosts. Without internet the suite reaches only its own network: the apps connected to it and the gateway.
+  # Never unset: upstream then trusts the first host that connects after each start.
+  aliasgroup1: 'http://10\.[0-9]+\.[0-9]+\.[0-9]+'
+  # The public name: discovery advertises https://<this app>/browser/… to the connected apps (Nextcloud takes its
+  # public editor address from it), and it is an allowed origin.
+  server_name: ${app.fqdn}
+  # The editor page may be framed by the box's apps: it otherwise allows only the WOPI host, an internal address.
+  content_security_policy: frame-ancestors https://*.${platform.domain}
+  # The admin console (/browser/dist/admin/admin.html): a generated password, no default.
+  username: admin
+  password: ${secret.admin_password}
+  # YouEye's Caddy terminates TLS; the suite speaks plain HTTP inside and builds https/wss URLs.
+  extra_params: --o:ssl.enable=false --o:ssl.termination=true
+secrets:
+  admin_password: {kind: hex, length: 24}
+credentials:
+  - {label: Admin console, username: admin, password: admin_password}
+provides:
+  # Matched by type once connections by type can carry a setup file; until then Nextcloud connects to the app id
+  # collabora (its setup/connect-collabora.yaml).
+  - {type: office-wopi, description: Collabora Online editors (WOPI), port: 9980, scope: service}
+# Access: the browser loads the editor from this address (Nextcloud's page, its phone and desktop apps, share-link
+# guests), and none of those can pass the YouEye gate. Every document needs a WOPI access token that the connected
+# app issues per user and file and checks on every call; without one only the status page, discovery, capabilities,
+# the static editor files, the converter (private networks only, upstream's default) and the admin console's
+# sign-in answer. Public, as upstream runs it (owner 2026-11-24, as for ONLYOFFICE Docs).
+public_access: true

@@ -1192,6 +1192,34 @@
       "source": "https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/metadata/en-US/images/phoneScreenshots/expenses.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the KitchenOwl repository at tag v0.9.1 (commit fce44b6e; unchanged since v0.8.1, metadata/en-US/images/phoneScreenshots/expenses.png; the README screenshot table and the store listings), AGPL-3.0. Reviewed visually 2026-11-24 (YouEye Market curator): upstream phone screenshot of household expenses (\"Track Expenses\") with upstream demo data and its own headline; no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/collabora/icon.svg",
+      "sha256": "sha256:e9c2e66a6e15c40a0aef526895a40edd1ce4274c5e5267825e8d7884a3aeedc2",
+      "source": "https://raw.githubusercontent.com/CollaboraOnline/online.mirror/cp-26.04.6-2/browser/branding/themes/collabora-online-brand/images/full-logo.svg",
+      "evidence": "project-reference",
+      "notes": "Collabora's logomark, taken from the theme's full logo full-logo.svg in CollaboraOnline/online.mirror at tag cp-26.04.6-2 (the source of the pinned image; browser/branding is Apache-2.0): the logomark group (COffice-logomark) is copied unchanged, the wordmark group is left out and the svg size/viewBox fit the mark (the same mark collaboraonline.com uses alone as its favicon and touch icon). Not byte-identical to the source, hence project-reference. Collabora is a trademark of Collabora Productivity Ltd.; used to identify the unmodified software (trademark policy section 6). See ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/collabora/screenshots/writer.png",
+      "sha256": "sha256:9104d817818004cf99d40253fb0df3ff5f15e3a00d4017515c7afbf040a0dc70",
+      "source": "https://www.collaboraonline.com/wp-content/uploads/2026/01/Draft-Legal-Document-scaled.png",
+      "evidence": "exact-source",
+      "notes": "Collabora's own screenshot of the Writer editor (the current notebookbar UI with the navigation sidebar), from the product home page https://www.collaboraonline.com/, copied byte for byte (2560x1600). Collabora Productivity Ltd.; shown to identify the unmodified software."
+    },
+    {
+      "path": "apps/collabora/screenshots/nextcloud-writer.png",
+      "sha256": "sha256:a31433316dc4cf9d84dc8424a4856cd6eba22cb4ee9df7ce81734e1c086ff842",
+      "source": "https://raw.githubusercontent.com/nextcloud/richdocuments/v12.0.2/screenshots/Nextcloud-writer.png",
+      "evidence": "exact-source",
+      "notes": "Nextcloud Office (the Collabora Online editor inside Nextcloud): the connector's app-store screenshot, copied byte for byte from nextcloud/richdocuments at tag v12.0.2 (2560x1440). CC0-1.0 (REUSE.toml)."
+    },
+    {
+      "path": "apps/collabora/screenshots/nextcloud-spreadsheet.png",
+      "sha256": "sha256:37e6fbe00d72483596630e45450c7406e2e9f7d3fefd6ec1f03a6e5fdc50c1e7",
+      "source": "https://raw.githubusercontent.com/nextcloud/richdocuments/v12.0.2/screenshots/Nextcloud-spreadsheet.png",
+      "evidence": "exact-source",
+      "notes": "A spreadsheet in Nextcloud Office (the Collabora Online editor inside Nextcloud): the connector's app-store screenshot, copied byte for byte from nextcloud/richdocuments at tag v12.0.2 (2560x1440). CC0-1.0 (REUSE.toml)."
     }
   ]
 }

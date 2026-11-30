@@ -11,6 +11,11 @@ for: connect:onlyoffice
 #   Nextcloud's own address on that connection (StorageUrl = ${self.url}). Apps can't call each other's public names.
 steps:
   - wait: { http: /status.php, timeout: 300 }
+  # Wait for the start-up loop in the manifest's command: (its occ calls rewrite config.php and would drop what this
+  # file sets meanwhile). Never fails: after 15 minutes it goes on anyway.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 90); do [ -e /run/youeye-ready ] && exit 0; sleep 10; done; exit 0']
+      timeout: 930
   # The suite's first start regenerates fonts and takes minutes: wait for its health check (curl is in the image).
   - exec:
       run: [sh, -c, 'for i in $(seq 120); do curl -fsS --max-time 5 "$1/healthcheck" 2>/dev/null | grep -q true && exit 0; sleep 5; done; echo "ONLYOFFICE Docs did not answer its health check" >&2; exit 1', sh, '${peer.url}']

@@ -1,6 +1,11 @@
 schema: youeye.setup.v1
 for: url-change
 steps:
+  # Wait for the start-up loop in the manifest's command: (its occ calls rewrite config.php and would drop what this
+  # file sets meanwhile). Never fails: after 15 minutes it goes on anyway.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 90); do [ -e /run/youeye-ready ] && exit 0; sleep 10; done; exit 0']
+      timeout: 930
   - exec:
       run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:system:set', trusted_domains, '0', --value=localhost]
   - exec:

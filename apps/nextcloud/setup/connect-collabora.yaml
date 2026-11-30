@@ -1,0 +1,85 @@
+schema: youeye.setup.v1
+for: connect:collabora
+# Wires Nextcloud Office (richdocuments, from Nextcloud's app store) to Collabora Online over WOPI. Every step runs in
+# Nextcloud; nothing runs in the suite (it has no shell). Idempotent: config:*:set overwrites, app:enable is a no-op
+# when enabled, and approving the connection again rewrites everything.
+# Two network paths:
+# - the browser loads the editor from the suite's public https address. Nextcloud takes it from the suite's
+#   discovery, which advertises https://<suite's own name>/ (its server_name), so this file never needs the suite's
+#   public URL (unlike ONLYOFFICE's);
+# - server to server over the connection: Nextcloud reads the discovery on ${peer.url}, and the suite loads and saves
+#   documents (WOPI) on Nextcloud's own address on that connection (the callback URL, http://${self.host}).
+#   Apps can't call each other's public names.
+# With ONLYOFFICE Docs connected too, both apps stay enabled: Microsoft Office files open in ONLYOFFICE (richdocuments
+# leaves them to it while the onlyoffice app is enabled), OpenDocument files here; each connection's remove: touches
+# only its own app and keys.
+steps:
+  - wait: { http: /status.php, timeout: 300 }
+  # Wait for the start-up loop in the manifest's command: (its occ calls rewrite config.php and would drop what this
+  # file sets meanwhile). Never fails: after 15 minutes it goes on anyway.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 90); do [ -e /run/youeye-ready ] && exit 0; sleep 10; done; exit 0']
+      timeout: 930
+  # The suite's first start prepares its jails: wait for its discovery (curl is in the image).
+  - exec:
+      run: [sh, -c, 'for i in $(seq 60); do curl -fsS --max-time 5 "$1/hosting/discovery" 2>/dev/null | grep -q wopi-discovery && exit 0; sleep 5; done; echo "Collabora Online did not answer its discovery" >&2; exit 1', sh, '${peer.url}']
+      timeout: 330
+  # Fails when the app is already installed (then app:enable below turns it on).
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'app:install', richdocuments]
+      timeout: 300
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'app:enable', richdocuments]
+      timeout: 120
+  # The suite calls Nextcloud by its connection address: make it a trusted domain (index 21; url-change uses 0 and 1,
+  # the ONLYOFFICE connection 20, so one connection's remove: never deletes the other's entry).
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:system:set', trusted_domains, '21', '--value=${self.host}']
+  # Only the suite may make WOPI calls (richdocuments checks the caller's address; empty would allow everyone).
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:set', richdocuments, wopi_allowlist, '--value=${peer.host}']
+  # Sets wopi_url (Nextcloud → suite) and wopi_callback_url (suite → Nextcloud, without a port so the WOPI host the
+  # suite checks is the plain address), fetches discovery and capabilities (exit 1 when they fail: the live check of
+  # this path), and takes public_wopi_url, the browser's address of the editor, from the discovery.
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'richdocuments:activate-config', '--wopi-url=${peer.url}', '--callback-url=http://${self.host}']
+      timeout: 120
+  # Restart Nextcloud once, so its new connection NIC comes up through Incus's own DHCP client like a NIC present at
+  # start. Without it the DHCP client the engine starts for the hot-plugged NIC keeps the container running past its
+  # stop, and the next update of Nextcloud times out and leaves it down until the box restarts (an engine bug; remove
+  # this step once that is fixed). The restart keeps the NIC and the settings.
+  - restart: main
+  - wait: { http: /status.php, timeout: 300 }
+  # Wait for the start-up loop in the manifest's command: (its occ calls rewrite config.php and would drop what this
+  # file sets meanwhile). Never fails: after 15 minutes it goes on anyway.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 90); do [ -e /run/youeye-ready ] && exit 0; sleep 10; done; exit 0']
+      timeout: 930
+  # Nextcloud's occ answers again after the restart and the connection's settings survived it. (This does not prove
+  # Valkey resolves: occ's config reads work without it. On YouEye 0.6.20 a connected app's DNS could lose its
+  # sidecar names after a start; this app's suite requires 0.6.21, where that is fixed.)
+  - exec:
+      run: [sh, -c, 'for i in $(seq 30); do runuser -u www-data -- php /var/www/html/occ config:app:get richdocuments wopi_url >/dev/null && exit 0; sleep 10; done; echo "Nextcloud does not answer after its restart" >&2; exit 1']
+      timeout: 330
+# Runs in Nextcloud only (no peer address needed), so it also works while the suite is being removed. Documents stay
+# plain files in Nextcloud.
+remove:
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'app:disable', richdocuments]
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:delete', richdocuments, wopi_url]
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:delete', richdocuments, public_wopi_url]
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:delete', richdocuments, wopi_callback_url]
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:delete', richdocuments, wopi_allowlist]
+      allow_failure: true
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:system:delete', trusted_domains, '21']
+      allow_failure: true
