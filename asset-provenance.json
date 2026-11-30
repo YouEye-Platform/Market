@@ -181,9 +181,9 @@
     {
       "path": "apps/hedgedoc/screenshots/editor-feature-page.png",
       "sha256": "sha256:c414d40ef678781890b53697e6434c8a6f057691bbffd0aed250ec5dd954dcc3",
-      "source": "https://raw.githubusercontent.com/hedgedoc/hedgedoc/1.12.0/public/screenshot.png",
+      "source": "https://raw.githubusercontent.com/hedgedoc/hedgedoc/1.12.3/public/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/hedgedoc/hedgedoc/blob/1.12.0/README.md. Licence: AGPL-3.0 (hedgedoc/hedgedoc). README image at tag; README alt says it shows HedgeDoc 1.7.0 (we ship 1.12.0). The 1.x UI is largely unchanged since 1.7, but owner should confirm. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/hedgedoc/hedgedoc/blob/1.12.3/README.md. Licence: AGPL-3.0 (hedgedoc/hedgedoc). README image at tag; README alt says it shows HedgeDoc 1.7.0 (we ship 1.12.3; the file is byte-identical at 1.12.0 and 1.12.3). The 1.x UI is largely unchanged since 1.7, but owner should confirm. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/hedgedoc/screenshots/website-screenshot.png",

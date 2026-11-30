@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hedgedoc
-version: 1.12.0
+version: 1.12.3
 name: HedgeDoc
 listing:
   tagline: Ideas grow better together in real-time Markdown
@@ -15,9 +15,15 @@ listing:
     reach it, and notes you share by link open for others. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    HedgeDoc 1.12.0 fixes real-time reconnection issues that could lose edits,
-    restores opening links in new tabs and simplifies single-provider login.
-    The official container includes the required Node runtime (20.17 or newer).
+    HedgeDoc 1.12.3 brings the security and bug fixes of 1.12.1 and 1.12.2 (both withdrawn upstream), with
+    their database steps repaired. Security: a sign-in could take over another account when two sign-in
+    providers report the same profile id, role and group claims could be bypassed, and several ways to inject
+    HTML (display names, slides, iframes) and to crash the server are closed. Mermaid 11.17 adds new diagram
+    types; links, task-list checkboxes, wrapped code line numbers and printing slides are fixed.
+
+    On its first start the update converts the user table: each account records which sign-in it came from
+    (YouEye ID accounts get it at their next sign-in and keep their notes), and an email address can belong to
+    one account only. Notes, revisions and uploads are not touched.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -36,7 +42,8 @@ listing:
   source_code: https://github.com/hedgedoc/hedgedoc
   support: https://community.hedgedoc.org/
   docs: https://docs.hedgedoc.org/
-image: quay.io/hedgedoc/hedgedoc@sha256:1df4cbc99611ccc9761fd46b08b91e4fc787e9adc5b3f190d1b897a29b825452
+# quay.io/hedgedoc/hedgedoc:1.12.3 (OCI index, amd64 + arm64)
+image: quay.io/hedgedoc/hedgedoc@sha256:9e5b57ef05b476d2e849042d7915872410a667380c1c29231ff17456e78897a2
 port: 3000
 health: /
 internet: true
