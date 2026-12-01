@@ -1262,6 +1262,27 @@
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
       "notes": "Captured by the YouEye Market curator on a YouEye test box (OmniTools 0.7.0 image, light theme, page only) with demo content only (a made-up pancake recipe as JSON), because upstream publishes only a start-page screenshot. Shows the Prettify JSON tool; the header shows upstream's own build label v0.6.0 (3962355)."
+    },
+    {
+      "path": "apps/anki/icon.png",
+      "sha256": "sha256:97ad2134ef1a7686789c7becd8bd05dd8693cf0d3127951ca6ba7b29a80b402a",
+      "source": "https://raw.githubusercontent.com/ankitects/anki/26.09.4/qt/installer/app/resources/anki.png",
+      "evidence": "exact-source",
+      "notes": "Anki's application icon (the star), copied byte for byte from the repository at tag 26.09.4 (commit c06370f, 2026-11-03), qt/installer/app/resources/anki.png, the largest raster of the mark (docs-site/media/anki-logo.svg only wraps a PNG). Anki's logo is licensed under the AGPL3 like the rest of Anki (LICENSE at the tag, which also names its author). Used unmodified to identify the application, with the link to apps.ankiweb.net; no endorsement claimed."
+    },
+    {
+      "path": "apps/anki/screenshots/decks.png",
+      "sha256": "sha256:82f31ae2e2d1f677fa3bc860724f8f356cc9a90a0fb3d37c5fe4b328c12b982b",
+      "source": "https://raw.githubusercontent.com/ankitects/anki/26.09.4/docs-site/media/decks_screen.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Anki's official manual in the repository at tag 26.09.4 (docs-site/media/decks_screen.png). Licence: CC BY-SA 4.0 (docs-site/LICENSE), the Anki manual contributors. The deck list of the desktop app with the Sync button; the sync server itself has no user interface. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/anki/screenshots/statistics.png",
+      "sha256": "sha256:e25dd7c5968c35c5d30083aab7a3c8d9323aaaf4a327f6c6c7b80a0de45f2077",
+      "source": "https://raw.githubusercontent.com/ankitects/anki/26.09.4/docs-site/media/Statistics.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Anki's official manual in the repository at tag 26.09.4 (docs-site/media/Statistics.png). Licence: CC BY-SA 4.0 (docs-site/LICENSE), the Anki manual contributors. The desktop app's statistics window (demo collection). Reviewed visually 2026-12-01 (YouEye Market curator)."
     }
   ]
 }

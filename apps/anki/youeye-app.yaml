@@ -1,0 +1,93 @@
+schema: youeye.app.v1
+id: anki
+version: 26.09.4
+name: Anki Sync Server
+listing:
+  tagline: Sync your Anki flashcards through your own box
+  description: Anki's official self-hosted sync server for Anki, AnkiDroid and AnkiMobile
+  long_description: |
+    Anki is a flashcard program that uses spaced repetition to help you remember anything: languages, exam material,
+    names, music. This is Anki's own sync server, the one built into Anki itself, running on your YouEye box instead
+    of AnkiWeb. Your decks, review history, pictures and sounds stay in your home and sync between Anki on your
+    computer, AnkiDroid on Android and AnkiMobile on iPhone and iPad.
+
+    It has no web page of its own: opening the app's address in a browser shows only "not found". You study in the
+    Anki apps; the server keeps them in step.
+
+    Accounts: the server has its own accounts, not YouEye ID (Anki apps ask for a user name and password). YouEye
+    creates five accounts, anki1 to anki5, each with a generated password; an administrator finds them under the
+    app's credentials. Give each person their own account: an account holds one person's collection, so two people
+    sharing one would mix their decks and progress.
+
+    Connect Anki:
+    - On a computer: Tools > Preferences > Syncing, enter https://anki.<your site>/ (with the trailing slash) under
+      "Self-hosted sync server", close the preferences, press Sync and sign in with your account's user name and
+      password. Anki still calls it "AnkiWeb" in its messages.
+    - AnkiDroid and AnkiMobile: set the same address as the custom sync server in the app's sync settings, then sync
+      and sign in.
+    The first sync asks whether to upload this device's collection or download the server's: upload from the device
+    that has your cards, then download on the others. Keep your Anki apps and this server up to date together: a newer
+    Anki can need a newer server.
+
+    Anki Sync Server installs with public access: anyone on your home network or VPN can reach it, and nothing syncs
+    without an account's password. Anki apps need it to sync. To keep it to people with a YouEye account instead, turn
+    public access off in the install dialog or later in the app's access settings (Anki apps then can't sync).
+  release_notes: |
+    Anki Sync Server 26.09.4, new in the YouEye Market, with five accounts for your household.
+  category: productivity
+  tags: [flashcards, learning, spaced-repetition, sync, anki]
+  icon: layers
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/decks.png, caption: "The deck list in Anki on a computer, with the Sync button that syncs it through your box"}
+    - {path: screenshots/statistics.png, caption: "Anki's statistics: reviews, card counts and what is due, the same on every synced device"}
+  website: https://apps.ankiweb.net
+  developer: Ankitects and the Anki contributors
+  license: AGPL-3.0-or-later
+  source_code: https://github.com/ankitects/anki
+  support: https://forums.ankiweb.net
+  docs: https://docs.ankiweb.net/sync-server.html
+# Research 2026-12-01, Anki 26.09.4 (tag commit c06370f, rslib/src/sync/http_server/, rslib/sync/main.rs):
+# - Ankitects publish no image (docs/syncserver has a user-contributed Dockerfile). This community image builds the
+#   exact upstream tag with `cargo install --path rslib/sync` on debian:bookworm-slim and runs it as ankisync (uid 577)
+#   with SYNC_BASE=/data, SYNC_PORT=27701 (github.com/michiwerner/anki-sync-docker, AGPL-3.0, CI per Anki release).
+# - Accounts: SYNC_USER1, SYNC_USER2, ... as user:password, read at start until the first missing number; each user is
+#   a folder under SYNC_BASE with its own collection and media. Plain passwords are hashed in memory (PBKDF2). No OIDC,
+#   no sign-up, no admin role, no web page (only /sync/*, /msync/*, /health). Clients send user and password.
+# - Body limit MAX_SYNC_PAYLOAD_MEGS (default 100, AnkiWeb's own limit): upstream default kept.
+# 26.09.4, multi-arch OCI index (linux/amd64, linux/arm64).
+image: ghcr.io/michiwerner/anki-sync-docker@sha256:6b5d97316b85cfe1b57759a01979131362a4ab0135b3cc4faf878be743479a1a
+port: 27701
+# GET /health answers 200 without an account (routes.rs health_check_handler); every other path needs a client.
+health: /health
+data:
+  - /data                        # one folder per account: collection.anki2, media/ and the media database
+env:
+  SYNC_BASE: /data
+  SYNC_HOST: 0.0.0.0
+  SYNC_PORT: "27701"
+  SYNC_USER1: anki1:${secret.anki1_password}
+  SYNC_USER2: anki2:${secret.anki2_password}
+  SYNC_USER3: anki3:${secret.anki3_password}
+  SYNC_USER4: anki4:${secret.anki4_password}
+  SYNC_USER5: anki5:${secret.anki5_password}
+secrets:
+  # URL-safe base64 (no ':', the server's user:password separator); 20 characters, typed on phones.
+  anki1_password: {length: 20}
+  anki2_password: {length: 20}
+  anki3_password: {length: 20}
+  anki4_password: {length: 20}
+  anki5_password: {length: 20}
+credentials:
+  - {label: "Anki account 1 (one person's collection)", username: anki1, password: anki1_password}
+  - {label: "Anki account 2 (one person's collection)", username: anki2, password: anki2_password}
+  - {label: "Anki account 3 (one person's collection)", username: anki3, password: anki3_password}
+  - {label: "Anki account 4 (one person's collection)", username: anki4, password: anki4_password}
+  - {label: "Anki account 5 (one person's collection)", username: anki5, password: anki5_password}
+# The server shuts down gracefully only on SIGINT (http_server/mod.rs: with_graceful_shutdown(tokio::signal::ctrl_c)),
+# so as PID 1 it would ignore the SIGTERM every YouEye stop and update sends. sh stays PID 1, turns TERM into INT for
+# the server and waits until it has exited. One line without single quotes (Incus oci.entrypoint).
+command: [/bin/sh, -c, "/usr/local/bin/anki-sync-server & pid=$!; trap \"kill -INT $pid\" TERM INT; wait $pid; s=$?; if kill -0 $pid 2>/dev/null; then wait $pid; s=$?; fi; exit $s"]
+# The server has its own accounts and Anki apps can't pass the YouEye sign-in page, so it installs with public access
+# (owner rule 2026-11-24: YouEye lives on the LAN; apps behave like upstream).
+public_access: true
