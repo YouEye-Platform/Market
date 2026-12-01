@@ -1,0 +1,89 @@
+schema: youeye.app.v1
+id: siyuan
+version: 3.8.12
+name: SiYuan
+listing:
+  # Tagline and the first sentence of the description are upstream's README copy (v3.8.12).
+  tagline: From thought to insight, with agents
+  description: A privacy-first personal knowledge base with block-level references, two-way links, databases and Markdown WYSIWYG editing.
+  long_description: |
+    SiYuan is a privacy-first personal knowledge management system, supporting fine-grained block-level
+    reference and Markdown WYSIWYG. Write in blocks, link and embed any block anywhere, see backlinks and a
+    graph of your notes, and keep tables, kanban and gallery views in databases. It also has flashcards with
+    spaced repetition, PDF annotation, templates, web clipping, export to Markdown, PDF, Word and HTML, and a
+    community marketplace of themes, plugins and widgets.
+
+    One workspace: SiYuan keeps a single workspace, and everyone who has its access code can read and edit
+    all of it. Give the code to the people you want to share it with, or keep it to yourself. It works in any
+    browser, phones included. Some features, such as SiYuan's own cloud sync, need a paid SiYuan membership.
+
+    AI: with AI Settings on at install, SiYuan's AI writing and chat use YouEye's AI. SiYuan reads these
+    settings only the first time it starts; later you change the AI provider in SiYuan's own settings.
+
+    Sign-in: SiYuan's own access code, generated at install and shown under the app's credentials. A code you
+    change in SiYuan's settings lasts until the app restarts; YouEye then sets the generated code again.
+    SiYuan has no accounts or roles: everyone with the code has full use of the workspace and its settings.
+
+    SiYuan has its own sign-in, so it installs with public access: anyone on your network can reach its sign-in
+    page, and only people with the code get in. To keep it to people with a YouEye account as well, turn public
+    access off in the install dialog or later in the app's access settings.
+  release_notes: |
+    SiYuan 3.8.12, the current stable release.
+  category: productivity
+  tags: [notes, knowledge-base, markdown, wiki, outliner, database]
+  icon: notebook-pen
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/user-guide-desktop-mobile.png
+      caption: "The user guide with the document tree, outline, graph view and backlinks, and the mobile app"
+    - path: screenshots/database-cards.png
+      caption: "A database shown as cards, with fields, templates and filters"
+  website: https://b3log.org/siyuan/en/
+  developer: SiYuan contributors (b3log)
+  license: AGPL-3.0
+  source_code: https://github.com/siyuan-note/siyuan
+  support: https://github.com/siyuan-note/siyuan/issues
+  docs: https://siyuan-en.b3log.org/
+# 3.8.12, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8)
+image: docker.io/b3log/siyuan@sha256:3e1b65ce633e437fed4ed440367d0dc316039b02d4554a47bdda16790b6a973d
+port: 6806
+# Unauthenticated, 200 {"code":0,"data":"3.8.12"} once the kernel's listener is up (kernel/apicontract
+# contracts.go: PublicAccess). Every other API route needs a session (model/session.go CheckAuth).
+health: /api/system/version
+# Version check, announcements, the community marketplace, AI providers, optional cloud sync.
+internet: true
+# The entrypoint (root) makes user 1000, chowns /opt/siyuan, /home/siyuan and the workspace, then
+# `exec su-exec 1000:1000 /opt/siyuan/kernel --workspace=…`: the kernel is PID 1 and exits cleanly on SIGTERM
+# (cli/cmd/serve.go, ExitKernel: about 1 s without cloud sync). /home/siyuan/.config/siyuan only holds
+# caches and a copy of the cookie key, which conf.json keeps too, so the workspace is the only data.
+data:
+  - /siyuan/workspace
+env:
+  SIYUAN_WORKSPACE_PATH: /siyuan/workspace
+  TZ: ${platform.timezone}
+  # Upstream's lock-screen code ("access authorization code"), the sign-in of its Docker image: the kernel
+  # refuses to start in Docker without a code or a valid OIDC configuration (model/conf.go). The env code
+  # overrides conf.json on every start (a code changed in the UI lasts until the next restart).
+  SIYUAN_ACCESS_AUTH_CODE: ${secret.access_code}
+secrets:
+  access_code: {length: 24}
+credentials:
+  - {label: SiYuan access code (the sign-in page's code field; no user name), username: not needed, password: access_code}
+# Access: SiYuan has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the
+# LAN; apps behave like upstream").
+public_access: true
+# No YouEye ID sign-in yet. SiYuan's OIDC (SIYUAN_OIDC_*, free) needs an https issuer (model/oidc.go:
+# "OIDC issuer URL must use HTTPS unless it is a loopback address") and go-oidc wants the discovery document's
+# issuer to equal it exactly, while YouEye ID 0.6.20 names every client's issuer http://id.youeye:3002/… in
+# both its app-network and its public discovery (clone test 2026-12-01: "issuer URL provided to client
+# (https://id.<box>/application/o/youeye-app-siyuan/) did not match the issuer URL returned by provider
+# (http://id.youeye:3002/…)"). Engine request filed; an update cannot add `sso:` to an installed copy.
+ai:
+  # Applied only when the workspace's conf.json has no `ai` section, i.e. on the first start (model/conf.go,
+  # conf.ApplyAIEnvironment); afterwards SiYuan's own AI settings win. A provider is made only when both the
+  # model and the base URL are set (conf/ai.go). Base URL with /v1 (go-openai BaseURL).
+  env:
+    SIYUAN_OPENAI_API_BASE_URL: ${ai.openai_base_url}
+    SIYUAN_OPENAI_API_KEY: ${ai.api_key}
+    SIYUAN_OPENAI_API_MODEL: ${ai.default_model}

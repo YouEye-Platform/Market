@@ -1220,6 +1220,27 @@
       "source": "https://raw.githubusercontent.com/nextcloud/richdocuments/v12.0.2/screenshots/Nextcloud-spreadsheet.png",
       "evidence": "exact-source",
       "notes": "A spreadsheet in Nextcloud Office (the Collabora Online editor inside Nextcloud): the connector's app-store screenshot, copied byte for byte from nextcloud/richdocuments at tag v12.0.2 (2560x1440). CC0-1.0 (REUSE.toml)."
+    },
+    {
+      "path": "apps/siyuan/icon.svg",
+      "sha256": "sha256:4b8602537c22eac81d289c9fb122f54fa7736517dab157fdd850f6ba81c2c16a",
+      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/app/stage/icon.svg",
+      "evidence": "exact-source",
+      "notes": "SiYuan's logo, copied unmodified from the repo at tag v3.8.12 (app/stage/icon.svg, identical to app/src/assets/icon.svg). Licence: AGPL-3.0 repository; no separate trademark or brand policy found in the repo. Checked 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/siyuan/screenshots/database-cards.png",
+      "sha256": "sha256:5efef422810492597cf8fc47a95fc6514eb53b9eefd03973fe21573e178aef3e",
+      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/screenshots/feature5-1.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.8.12 (screenshots/feature5-1.png), the second picture of README.md's Introduction. Licence: AGPL-3.0 (siyuan-note/siyuan). Database card view from the user guide; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/siyuan/screenshots/user-guide-desktop-mobile.png",
+      "sha256": "sha256:6b3fec56c891954fef5bd63af06d0fb81c07490bd7c65cb02ba7fe69406c1328",
+      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/screenshots/feature0.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.8.12 (screenshots/feature0.png), the first picture of README.md's Introduction. Licence: AGPL-3.0 (siyuan-note/siyuan). Desktop app on macOS with the mobile app beside it; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
     }
   ]
 }
