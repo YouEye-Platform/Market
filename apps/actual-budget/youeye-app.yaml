@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: actual-budget
-version: 26.11.0
+version: 26.12.0
 name: Actual Budget
 listing:
   tagline: A private, local-first envelope budget for every device
@@ -12,21 +12,22 @@ listing:
     interface.
 
     Sign-in: the first person who signs in with YouEye ID becomes the owner (admin) of this budget server;
-    Actual cannot take roles from YouEye ID. A new app is open only to you until you share it, so sign in
-    once yourself before sharing it. Further admins are set in Actual's User Directory.
+    Actual cannot take roles from YouEye ID. A new app is open to everyone in your household unless you pick
+    "Only me" when you install it, so sign in once yourself right after installing. Further admins are set in
+    Actual's User Directory.
 
     Actual Budget has its own sign-in (only people you give access in YouEye ID can sign in), so it installs
     with public access: anyone on your network can reach it, and the app and its sync work on every device. To
     keep it to people with a YouEye account instead, turn public access off in the install dialog or later in
     the app's access settings.
   release_notes: |
-    Actual 26.11.0 brings three monthly releases of fixes and improvements to budgeting,
-    reports and bank sync. The server now runs on Node 24, can read its secrets from
-    files, and only lets a SimpleFIN bridge on a private network through when the server
-    allows it.
+    Actual 26.12.0 makes Enable Banking (European banks) and Akahu (New Zealand banks) bank sync available to
+    everyone, adds API keys for single budgets (created and revoked under Security settings, so a script can use a
+    key you can revoke on its own), and lets you budget up to five years ahead. Also new: an "is between" filter
+    for dates and amounts, quarterly custom reports, a Tags page on mobile, an accent colour in themes, and many
+    fixes to bank sync, schedules, reports and sync.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    The update adds the server's tables for API keys; your budgets, users and settings are kept as they are.
   category: productivity
   tags: [budget, finance, money, personal-finance]
   icon: wallet
@@ -42,8 +43,8 @@ listing:
   source_code: https://github.com/actualbudget/actual
   support: https://github.com/actualbudget/actual/issues
   docs: https://actualbudget.org/docs/
-# 26.11.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/actualbudget/actual-server@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6
+# 26.12.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/actualbudget/actual-server@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
 port: 5006
 health: /
 internet: true

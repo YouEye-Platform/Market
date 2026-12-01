@@ -13,16 +13,16 @@
     {
       "path": "apps/actual-budget/screenshots/budget-overview-demo.png",
       "sha256": "sha256:4a09f809af472e10934da6921c882d4f5de769cdba1fe2a2c437c039aed675a6",
-      "source": "https://raw.githubusercontent.com/actualbudget/actual/v26.11.0/demo.png",
+      "source": "https://raw.githubusercontent.com/actualbudget/actual/v26.12.0/demo.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/actualbudget/actual/blob/v26.11.0/README.md. Licence: MIT (actualbudget/actual). README image at tag (src=/demo.png). Demo budget data. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/actualbudget/actual/blob/v26.12.0/README.md. Licence: MIT (actualbudget/actual). README image at tag (src=/demo.png). Demo budget data. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/actual-budget/screenshots/reports-light.png",
       "sha256": "sha256:7945a4a1bbc2d3cb47f677f709e2569814a7386ce7fd918178327b61edc77ba9",
-      "source": "https://raw.githubusercontent.com/actualbudget/actual/v26.11.0/packages/desktop-electron/screenshots/reports-gnome-light.png",
+      "source": "https://raw.githubusercontent.com/actualbudget/actual/v26.12.0/packages/desktop-electron/screenshots/reports-gnome-light.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/actualbudget/actual/tree/v26.11.0/packages/desktop-electron/screenshots. Licence: MIT (actualbudget/actual). Store screenshot shipped in repo for the desktop (Flathub) build; GNOME window frame. Demo data. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/actualbudget/actual/tree/v26.12.0/packages/desktop-electron/screenshots. Licence: MIT (actualbudget/actual). Store screenshot shipped in repo for the desktop (Flathub) build; GNOME window frame. Demo data. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/audiobookshelf/icon.svg",
