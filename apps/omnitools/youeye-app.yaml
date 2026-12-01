@@ -1,0 +1,49 @@
+schema: youeye.app.v1
+id: omnitools
+version: 0.7.0
+name: OmniTools
+listing:
+  tagline: Everyday tools for images, PDFs, video, audio, text and data, in your browser
+  description: Over a hundred small tools for files, text and data that run in your browser
+  long_description: |
+    OmniTools is a collection of more than a hundred small tools for everyday jobs: compress, resize, crop and
+    convert images, remove a background, split, merge, rotate and compress PDFs, trim, crop, rotate and convert
+    videos and audio, turn videos into GIFs, prettify and validate JSON, convert CSV, XML and YAML, sort and
+    de-duplicate lists, find and replace text, count words, encode and decode Base64 and URLs, work with numbers,
+    dates and time zones, and more. Search for a tool on the start page or browse by category.
+    Your files are processed in your own browser and are never uploaded, not even to your YouEye; OmniTools
+    keeps nothing. The video and audio tools and the PDF compress and protect tools load their processing
+    engines (FFmpeg and Ghostscript, compiled for the browser) from public download servers (unpkg.com,
+    b-cdn.net) the first time they are used, so they need the internet; the other tools work offline.
+    OmniTools has no sign-in of its own, so it stays behind YouEye's sign-in: only people you give access to can
+    open it.
+  release_notes: |
+    First release in the YouEye Market: OmniTools 0.7.0.
+  category: utilities
+  tags: [pdf, image, video, audio, converter, json, csv, text, tools]
+  icon: wrench
+  icon_file: icon.png
+  screenshots:
+    - path: screenshots/home.png
+      caption: "The start page: search all tools or pick a category"
+    - path: screenshots/prettify-json.png
+      caption: "The Prettify JSON tool, one of the JSON tools"
+  website: https://omnitools.app
+  developer: Ibrahima Gaye Coulibaly and OmniTools contributors
+  license: MIT
+  source_code: https://github.com/iib0011/omni-tools
+  support: https://github.com/iib0011/omni-tools/issues
+  docs: https://github.com/iib0011/omni-tools#readme
+# 0.7.0 (release v0.7.0, 2026-10-20), multi-arch index (linux/amd64, linux/arm64). A static site built with Vite and
+# served by nginx:alpine (upstream Dockerfile): no accounts, no server-side processing, nothing stored, runs as root.
+# nginx's default SIGTERM handling is a fast shutdown, so updates stop it in a second (0.95–1.5 s live).
+# The 0.7.0 image's header says "v0.6.0 (3962355)": upstream built it before bumping package.json, but its site
+# has the 0.7.0 features (the embedpdf PDF editor). `latest` is a later untagged build; we pin the release tag.
+image: docker.io/iib0011/omni-tools@sha256:85f0e052a97326396c753e39de0ef74631c0783999ccca81ebc36262903ec9fa
+port: 80
+# index.html (200); every path falls back to it (try_files … /index.html).
+health: /
+# The container serves files only; the browser fetches the FFmpeg and Ghostscript WASM engines itself
+# (src/lib/ffmpeg.ts: unpkg.com/@ffmpeg/core@0.12.6; src/lib/ghostscript/gs-worker.js: cdn-wasm.b-cdn.net).
+internet: false
+# No data: the image holds the whole site, and every tool runs in the browser.

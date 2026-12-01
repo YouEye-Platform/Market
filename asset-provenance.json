@@ -1241,6 +1241,27 @@
       "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/screenshots/feature0.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v3.8.12 (screenshots/feature0.png), the first picture of README.md's Introduction. Licence: AGPL-3.0 (siyuan-note/siyuan). Desktop app on macOS with the mobile app beside it; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/omnitools/icon.png",
+      "sha256": "sha256:4c4de7cb9340f593a9b6141e25e3dfa0eafc8fa3fe639949c382fa4331224f31",
+      "source": "https://raw.githubusercontent.com/iib0011/omni-tools/v0.7.0/public/web-app-manifest-512x512.png",
+      "evidence": "exact-source",
+      "notes": "OmniTools' own app icon (the blue squirrel mark), copied byte for byte from the repo at tag v0.7.0 (public/web-app-manifest-512x512.png, the PWA icon). Upstream has no square vector of the mark (public/favicon.svg wraps a PNG; src/assets/logo.png is the wide word mark). MIT repository (LICENSE.upstream.txt); no separate trademark or branding policy found. Used unmodified to identify the application, no endorsement claimed."
+    },
+    {
+      "path": "apps/omnitools/screenshots/home.png",
+      "sha256": "sha256:e3cb0ddd4b592aa1db78899308b81f3174852a5bd3f2fee63ed96f19deb4bc55",
+      "source": "https://raw.githubusercontent.com/iib0011/omni-tools/v0.7.0/docs-images/img.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v0.7.0 (docs-images/img.png), the only screenshot in README.md. Licence: MIT (iib0011/omni-tools). The start page with the tool search and categories; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/omnitools/screenshots/prettify-json.png",
+      "sha256": "sha256:8c793c3596b8e5ce3d6327f8f98b5eac9d5380cec8223a9bf65de84cd018941e",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator on a YouEye test box (OmniTools 0.7.0 image, light theme, page only) with demo content only (a made-up pancake recipe as JSON), because upstream publishes only a start-page screenshot. Shows the Prettify JSON tool; the header shows upstream's own build label v0.6.0 (3962355)."
     }
   ]
 }
