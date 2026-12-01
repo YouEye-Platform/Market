@@ -1,0 +1,24 @@
+# Ryot's administrator, before the app has a route: the very first account Ryot creates becomes Admin, whoever
+# registers it (crates/services/user/src/user_management_operations.rs, total_users == 0, v10.6.1), and registration
+# is open. So the install registers "admin" itself, with a generated password and lot ADMIN, through the GraphQL API
+# with the admin access token. Later accounts (YouEye ID or local sign-up) are normal users.
+# `save` fails the step when the answer has no id (a RegisterError such as IDENTIFIER_ALREADY_EXISTS, or a GraphQL
+# error), so the install fails instead of leaving the first-visitor window open.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /health, timeout: 300}
+  - http:
+      method: POST
+      path: /backend/graphql
+      body:
+        query: "mutation RegisterAdmin($input: RegisterUserInput!) { registerUser(input: $input) { __typename ... on StringIdObject { id } ... on RegisterError { error } } }"
+        variables:
+          input:
+            data:
+              password:
+                username: admin
+                password: ${secret.admin_password}
+            lot: ADMIN
+            adminAccessToken: ${secret.admin_access_token}
+      save: {admin_id: data.registerUser.id}

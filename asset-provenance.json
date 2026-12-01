@@ -1283,6 +1283,34 @@
       "source": "https://raw.githubusercontent.com/ankitects/anki/26.09.4/docs-site/media/Statistics.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Anki's official manual in the repository at tag 26.09.4 (docs-site/media/Statistics.png). Licence: CC BY-SA 4.0 (docs-site/LICENSE), the Anki manual contributors. The desktop app's statistics window (demo collection). Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/ryot/icon.png",
+      "sha256": "sha256:ca50bcabd01f9d00e1c8417ed97b63e3fdc96569e8af5750795fd9638d7abcf8",
+      "source": "https://raw.githubusercontent.com/IgnisDa/ryot/v10.6.1/apps/frontend/public/icons/maskable_icon_x512.png",
+      "evidence": "exact-source",
+      "notes": "Ryot's own app icon (the black mark on orange), copied byte for byte from the repo at tag v10.6.1 (apps/frontend/public/icons/maskable_icon_x512.png, the icon of the web app manifest). Upstream has no SVG of the mark (apps/website/public/icon.png is the bare black mark on transparent, unreadable on dark backgrounds). GPL-3.0 repository; no separate trademark or branding policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/ryot/screenshots/devices.png",
+      "sha256": "sha256:ce51f09f8061fdee9dc5eed814dbcd31d0f186f5033ccbd573919f63a5417ae4",
+      "source": "https://raw.githubusercontent.com/IgnisDa/ryot/v10.6.1/apps/website/public/features/group.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v10.6.1 (apps/website/public/features/group.png), a feature picture of the official website (ryot.io). Licence: GPL-3.0 (IgnisDa/ryot). Ryot on a phone (measurements), a computer (films with TMDB posters) and a tablet (a logged workout); caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/ryot/screenshots/workout.png",
+      "sha256": "sha256:1fa2ee1a92390c8b95109f26dbd1e881ac482777a2a16caa37283fbe10ea9791",
+      "source": "https://raw.githubusercontent.com/IgnisDa/ryot/v10.6.1/apps/website/public/features/current-workout.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v10.6.1 (apps/website/public/features/current-workout.png), a feature picture of the official website. Licence: GPL-3.0 (IgnisDa/ryot). A workout in progress: sets with previous weights and rest timers; sample data. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/ryot/screenshots/measurements.png",
+      "sha256": "sha256:133b2bdbf7e9b2c35ba116e209f772d9d67be462c062ed2fcbc9ec0b42546e9f",
+      "source": "https://raw.githubusercontent.com/IgnisDa/ryot/v10.6.1/apps/website/public/features/measurements-graph.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v10.6.1 (apps/website/public/features/measurements-graph.png), a feature picture of the official website. Licence: GPL-3.0 (IgnisDa/ryot). The measurements graph with sample data. Reviewed visually 2026-12-01 (YouEye Market curator)."
     }
   ]
 }

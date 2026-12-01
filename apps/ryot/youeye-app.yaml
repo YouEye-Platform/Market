@@ -1,0 +1,106 @@
+schema: youeye.app.v1
+id: ryot
+version: 10.6.1
+name: Ryot
+listing:
+  tagline: Track the books, shows, games and workouts in your life
+  description: A self-hosted tracker for the media you consume and your workouts and body measurements
+  long_description: |
+    Ryot ("Roll Your Own Tracker") keeps one record of what you read, watch, play and listen to, and of your
+    fitness. Mark books, films, shows, anime, manga, video games, podcasts, music, audiobooks, comics and visual
+    novels as watching, finished or planned; rate and review them; follow your progress and see it all in a
+    calendar, collections and statistics. Log workouts set by set with rest timers against a built-in library of
+    exercises, track personal records, and record body measurements over time. Import your history from Goodreads,
+    Trakt, Letterboxd, MyAnimeList, Jellyfin, Plex, Audiobookshelf, Strong, Hevy and more.
+
+    What works out of the box: books (Open Library), anime and manga (AniList, MangaUpdates), podcasts (iTunes),
+    music (MusicBrainz, YouTube Music), audiobooks (Audible), visual novels (VNDB), and all of fitness. Films and
+    TV shows need a free TMDB key and video games a free IGDB (Twitch) key, which Ryot reads only from its
+    configuration: they can't be entered on this box yet, so those searches find nothing. You can still add such
+    items by hand.
+
+    Ryot is free and open source (GPL-3.0). Its makers sell Ryot Pro, a key that unlocks extras: recommendations,
+    sharing links, workout templates, reordering collections, more saved filters and a few integrations. Everything
+    else, sign-in included, is free.
+
+    Sign-in: sign in with YouEye ID (the "Sign in with … ID" button on Ryot's sign-in page); your Ryot account is
+    made at your first sign-in and named after your email address. People can also create their own Ryot account
+    with a user name and password, as upstream allows. YouEye creates Ryot's administrator, "admin", with a generated
+    password (under the app's credentials): sign in with it to manage people (Settings > Users: disable, reset or
+    delete an account), read the logs and run background jobs. Everyone else, YouEye ID accounts included, is a
+    normal user: Ryot has no button to make another administrator.
+
+    Ryot has its own sign-in, so it installs with public access: anyone on your home network (or VPN) can reach its
+    sign-in page, and nothing is visible without an account. To keep it to people with a YouEye account, turn public
+    access off in the install dialog or later in the app's access settings.
+
+    Not set up on this box: exporting your data from Ryot's settings and uploading your own pictures need S3 file
+    storage, which Ryot's standard install doesn't include. YouEye's backups keep all of Ryot's data.
+  release_notes: |
+    Ryot 10.6.1, new in the YouEye Market.
+  category: media
+  tags: [tracker, books, movies, tv, games, anime, fitness, workouts]
+  icon: list-checks
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/devices.png, caption: "Media, workouts and measurements on a phone, a computer and a tablet"}
+    - {path: screenshots/workout.png, caption: "Logging a workout set by set, with the previous weights and a rest timer"}
+    - {path: screenshots/measurements.png, caption: "Body measurements over time, as a graph or a table"}
+  website: https://ryot.io
+  developer: Diptesh Choudhuri (IgnisDa) and contributors
+  license: GPL-3.0 (optional paid Ryot Pro key)
+  source_code: https://github.com/IgnisDa/ryot
+  support: https://github.com/IgnisDa/ryot/issues
+  docs: https://docs.ryot.io
+# Research 2026-12-01, Ryot v10.6.1 (tag commit d345b97, 2026-11-30):
+# - One image runs three processes under `concurrently --kill-others` (ci/run-container.sh, exec'd, node is PID 1 and
+#   passes SIGTERM on): Caddy on :8000 (ci/Caddyfile) in front of the Rust backend (:5000) and the Remix frontend
+#   (127.0.0.1:3000). User ryot (uid 1001). All state is in PostgreSQL (>= 15; migrations on every start, extensions
+#   uuid-ossp and pg_trgm, both trusted); no Redis, nothing to keep on disk (backend temp files go to /home/ryot/tmp).
+# - Config is env only (crates/config/definition/src/lib.rs). DATABASE_URL and SERVER_ADMIN_ACCESS_TOKEN are
+#   required. FRONTEND_URL must be the app's address without a trailing slash (OIDC redirect = FRONTEND_URL + /api/auth).
+# - Sign-in: local accounts (registration open by default, USERS_ALLOW_REGISTRATION) and OIDC (openidconnect 4.0.1:
+#   http issuer accepted, must equal the discovery issuer; scopes openid email; users matched by `sub`, created at
+#   first sign-in, named after the email). OIDC sign-up needs registration on, so upstream's default stays.
+# - Admin: the very first account becomes Admin (user_management_operations.rs, total_users == 0), whoever makes it;
+#   there is no claim or group mapping. So setup/install.yaml creates the first account, "admin", with a generated
+#   password before the app has a route (owner rule 2026-11-24: the install creates the admin).
+# - Files: picture uploads and exports exist only with S3 storage, used by the browser through presigned URLs
+#   (crates/services/file-storage), so an S3 sidecar on the app network would not work; upstream's own compose has
+#   none either. Not configured.
+# - Metadata keys (TMDB, IGDB, ...) are env only and optional; no defaults since v9.
+# - Upstream defaults kept: the web pages load Ryot's Umami analytics script (DISABLE_TELEMETRY unset), and the
+#   GraphQL playground at /backend/graphql is on.
+# v10.6.1, multi-arch OCI index (linux/amd64, linux/arm64)
+image: docker.io/ignisda/ryot@sha256:2556d076a03960d2b09d339065479e6ef1e8d9e04c8aa6977370a682ca6870d3
+port: 8000
+# Caddy's /health includes the frontend (/actions) and the backend (/backend/config): it fails until both run. The
+# first start runs every migration and loads the exercise library.
+health: {path: /health, timeout: 300}
+internet: true                    # metadata providers, the exercise library (raw.githubusercontent.com), imports
+database: postgres                # all of Ryot's state
+env:
+  FRONTEND_URL: ${app.url}
+  DATABASE_URL: ${database.url}
+  SERVER_ADMIN_ACCESS_TOKEN: ${secret.admin_access_token}
+  # The frontend signs its toast and two-factor cookies with SESSION_SECRET; upstream's fallback is the literal "secret".
+  SESSION_SECRET: ${secret.session_secret}
+  TZ: ${platform.timezone}
+secrets:
+  admin_access_token: {kind: hex, length: 32}
+  session_secret: {kind: hex, length: 32}
+  admin_password: {length: 24}
+# Access: Ryot has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN) can
+# reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the LAN; apps
+# behave like upstream"). Registration stays open as upstream. YouEye ID still refuses tokens to people without
+# access to the app.
+public_access: true
+credentials:
+  - {label: Ryot administrator, username: admin, password: admin_password}
+sso:
+  callback: /api/auth
+  env:
+    SERVER_OIDC_CLIENT_ID: ${sso.client_id}
+    SERVER_OIDC_CLIENT_SECRET: ${sso.client_secret}
+    SERVER_OIDC_ISSUER_URL: ${sso.issuer}       # discovery = issuer + .well-known/openid-configuration (app network)
+    FRONTEND_OIDC_BUTTON_LABEL: Sign in with ${identity.name}
