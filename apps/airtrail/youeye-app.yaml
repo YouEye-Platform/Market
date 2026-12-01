@@ -1,0 +1,99 @@
+schema: youeye.app.v1
+id: airtrail
+version: 3.14.0
+name: AirTrail
+listing:
+  tagline: Your flights on a world map, with statistics
+  description: A personal flight log that draws every flight you have taken on a world map, with statistics and sharing
+  long_description: |
+    AirTrail keeps a log of the flights you have taken and will take. Each flight goes on an interactive world map
+    as an arc between its airports, so your travels build up into a picture of where you have been. Add a flight by
+    hand (airports, times, airline, aircraft, registration, seat, class and reason, notes and your own custom
+    fields), or import your history from myFlightradar24, App in the Air, Flighty, TripIt, OpenFlights, JetLog,
+    byAir, JetLovers, LogMyTrip and Miles & More. A statistics page counts flights, distance, time in the air, airports, routes, countries, airlines and
+    aircraft types, per year, month and weekday; a visited-countries map colours the countries you have been to.
+    Several people can share a flight as passengers, and each person can publish a read-only share link of their
+    own flights or export them. AirTrail also has an API with personal API keys and a calendar feed.
+
+    The map uses OpenFreeMap's free tiles and needs no key. Flight lookup by flight number (AeroDataBox) and
+    aircraft photos (Planespotters.net) are optional and can be turned on by an administrator in AirTrail's
+    settings.
+
+    Sign-in: sign in with YouEye ID (the "Sign in with … ID" button on AirTrail's sign-in page); your AirTrail
+    account is made at your first sign-in and named after your YouEye user name. YouEye administrators become
+    AirTrail Administrators at every sign-in and everyone else a normal User. YouEye also creates AirTrail's owner
+    account, "airtrail-owner", with a generated password (under the app's credentials): the owner has every
+    permission and is for recovery; everyday use is through YouEye ID. Administrators can add more accounts with a
+    user name and password in AirTrail's settings, as upstream allows.
+
+    AirTrail has its own sign-in, so it installs with public access: anyone on your home network (or VPN) can reach
+    its sign-in page, and nothing is visible without an account (except share links someone published). To keep it
+    to people with a YouEye account, turn public access off in the install dialog or later in the app's access
+    settings.
+  release_notes: |
+    AirTrail 3.14.0, new in the YouEye Market.
+  category: home
+  tags: [travel, flights, map, statistics, log]
+  icon: plane
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/map.webp, caption: "Every flight on the world map"}
+    - {path: screenshots/statistics.webp, caption: "Statistics per year, month and weekday, by airport, route, airline and aircraft"}
+    - {path: screenshots/add-flight.webp, caption: "Adding a flight with its airports, times, aircraft, airline and seat"}
+  website: https://airtrail.johan.ohly.dk
+  developer: Johan Ohly and contributors
+  license: GPL-3.0
+  source_code: https://github.com/johanohly/AirTrail
+  support: https://github.com/johanohly/AirTrail/issues
+  docs: https://airtrail.johan.ohly.dk/docs
+# Research 2026-12-01, AirTrail v3.14.0 (tag commit 551f7dd, 2026-11-01):
+# - SvelteKit (adapter-node) on node 22, port 3000, health /api/ping ("pong"; docker/healthcheck.js). The image's
+#   entrypoint (docker/entrypoint.sh) runs as root, gives UPLOAD_LOCATION to PUID:PGID (1000:1000) and re-executes
+#   itself as that user with setpriv, applies the SQL migrations (docker/migrate.js) and `exec node ./build`, so node
+#   is PID 1 and stops on SIGTERM.
+# - All state is in PostgreSQL (upstream compose: postgres:16; migrations create the trusted extension unaccent) plus
+#   uploaded airline icons in /app/uploads. No Redis.
+# - ORIGIN must be the address in the browser (SvelteKit's CSRF check and the OAuth redirect `${ORIGIN}/login`);
+#   session cookies are Secure when ORIGIN is https. Rate limits key on ADDRESS_HEADER (one proxy: XFF_DEPTH 1).
+# - Sign-in: local accounts (no self sign-up; the Welcome screen makes the first account, the owner, while none
+#   exists) and OIDC (openid-client; env OAUTH_* lock the matching settings, src/lib/server/utils/config.ts).
+#   OAUTH_ALLOW_INSECURE_HTTP allows YouEye ID's http issuer. New OIDC users are made at first sign-in (auto-register,
+#   upstream default) named after preferred_username, matched later by `sub`.
+# - Admin: roles (v3.12, prisma/migrations/20260809120000_add_rbac). The owner is the first account; OIDC users get a
+#   role from the OAuth role mapping (database only, Settings > OAuth; no env), else the default role User. So
+#   setup/install.yaml makes the owner before the app has a route and writes one rule: userinfo /groups contains
+#   "admin" -> Administrator, at every OAuth login.
+# - Outbound: OpenFreeMap tiles are loaded by the browser; the server fetches airport/aircraft/airline data
+#   (GitHub), AeroDataBox, Planespotters and OpenAIP only when used.
+# v3.14.0, multi-arch OCI index (linux/amd64, linux/arm64)
+image: docker.io/johly/airtrail@sha256:69ef0a421d6a5f99c06d04ea6b66445a5d1261dd533d6efe3bd8bc3e2dfd018f
+port: 3000
+health: {path: /api/ping, timeout: 300}
+internet: true                    # airport, aircraft and airline data sync; optional flight lookup and photos
+database: postgres                # everything but the uploaded airline icons
+data:
+  - /app/uploads                  # uploaded airline icons (UPLOAD_LOCATION)
+env:
+  ORIGIN: ${app.url}
+  DB_URL: ${database.url}
+  UPLOAD_LOCATION: /app/uploads
+  ADDRESS_HEADER: X-Forwarded-For
+  TZ: ${platform.timezone}
+secrets:
+  owner_password: {length: 24}
+# Access: AirTrail has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the LAN;
+# apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
+public_access: true
+credentials:
+  - {label: AirTrail owner, username: airtrail-owner, password: owner_password}
+sso:
+  callback: /login
+  env:
+    OAUTH_ENABLED: 'true'
+    OAUTH_ISSUER_URL: ${sso.issuer}             # discovery = issuer + /.well-known/openid-configuration (app network)
+    OAUTH_CLIENT_ID: ${sso.client_id}
+    OAUTH_CLIENT_SECRET: ${sso.client_secret}
+    OAUTH_SCOPE: openid profile email groups    # groups for the role mapping (setup/install.yaml)
+    OAUTH_ALLOW_INSECURE_HTTP: 'true'           # YouEye ID's issuer is http on the app network
+    OAUTH_BUTTON_TEXT: Sign in with ${identity.name}

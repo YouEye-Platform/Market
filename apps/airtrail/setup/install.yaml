@@ -1,0 +1,35 @@
+# AirTrail's owner and the YouEye ID role mapping, before the app has a route.
+# 1. The Welcome screen makes the first account, the owner (every permission), for whoever opens it first while no
+#    owner exists (src/routes/api/users/setup/+server.ts, v3.14.0). So the install makes it, "airtrail-owner", with
+#    a generated password. The endpoint is a SvelteKit form (sveltekit-superforms): a form post, and SvelteKit's CSRF
+#    check wants an Origin equal to ORIGIN. superforms' actionResult answers success with HTTP 303 and the JSON body
+#    {"type":"redirect","status":303,"location":"/"} (no Location header), failure with 400 ("Owner already exists");
+#    `save` also fails the step when there is no location.
+#    Recovery: `incus exec <app container> -- airtrail-admin reset-password` (docker/admin.js).
+# 2. OIDC users get their role from the OAuth role mapping, kept only in the database (Settings > OAuth > Role
+#    assignment, tRPC with a signed-in session the runner can't keep). So the step writes the same rows
+#    replaceOAuthRoleSettings writes (src/lib/server/authorization/oauth-role-mapping.ts, v3.14.0): one rule,
+#    userinfo /groups contains "admin" -> the built-in Administrator role, evaluated at every OAuth login (on_login);
+#    everyone else gets the default role, User. A role an administrator sets by hand in Settings > Users is never
+#    overwritten (role_assignment_source local). It uses the image's own `pg` module and DB_URL.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /api/ping, timeout: 300}
+  - http:
+      method: POST
+      path: /api/users/setup
+      headers: {Origin: '${app.url}'}
+      form:
+        username: airtrail-owner
+        password: ${secret.owner_password}
+        displayName: AirTrail owner
+      ok: [303]
+      save: {owner_next: location}
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - node
+        - -e
+        - "const pg = require('node:module').createRequire('/app/package.json')('pg'); const c = new pg.Client({connectionString: process.env.DB_URL}); (async () => { await c.connect(); try { await c.query('BEGIN'); const r = await c.query(\"SELECT id FROM access_role WHERE id = 'role-administrator'\"); if (r.rowCount !== 1) throw new Error('no Administrator role'); const s = await c.query(\"UPDATE authorization_settings SET oauth_role_mapping_mode = 'on_login' WHERE id = 1\"); if (s.rowCount !== 1) throw new Error('no authorization settings'); await c.query('DELETE FROM oauth_role_mapping'); await c.query(\"INSERT INTO oauth_role_mapping (priority, name, enabled, claim_source, claim_path, operator, claim_value, role_id) VALUES (0, 'YouEye administrators', true, 'userinfo', '/groups', 'contains', 'admin', 'role-administrator')\"); await c.query('COMMIT'); } catch (e) { await c.query('ROLLBACK'); throw e; } finally { await c.end(); } })().catch((e) => { console.error(e.message); process.exit(1); });"

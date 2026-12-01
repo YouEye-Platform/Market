@@ -1311,6 +1311,34 @@
       "source": "https://raw.githubusercontent.com/IgnisDa/ryot/v10.6.1/apps/website/public/features/measurements-graph.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v10.6.1 (apps/website/public/features/measurements-graph.png), a feature picture of the official website. Licence: GPL-3.0 (IgnisDa/ryot). The measurements graph with sample data. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/airtrail/icon.svg",
+      "sha256": "sha256:83f0866a5986e9e60b392c4ec3d7f820734139c8ae7df79fe43f2af97d9b1b54",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.14.0/static/favicon.svg",
+      "evidence": "exact-source",
+      "notes": "AirTrail's own app icon (the blue control-tower mark), copied byte for byte from the repo at tag v3.14.0 (static/favicon.svg, the favicon and the logo in the README and docs). The mark is Lucide's \"tower-control\" icon (ISC licence, Lucide contributors) as AirTrail ships it; GPL-3.0 repository, no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/airtrail/screenshots/map.webp",
+      "sha256": "sha256:ac8a4f518975977afc41b1b8954b2aa28de220105192c7cc31c329f954daa6df",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.14.0/docs/public/screenshots/map-overview.light.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.14.0 (docs/public/screenshots/map-overview.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The world map with sample flights from Copenhagen; map tiles OpenFreeMap, OpenMapTiles, OpenStreetMap data (attribution visible in the picture). Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/airtrail/screenshots/statistics.webp",
+      "sha256": "sha256:2cbb6327e3fbe3dfc0319a7077315e8c157baf7fe30c93f31efb979c4e0441a1",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.14.0/docs/public/screenshots/statistics.light.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.14.0 (docs/public/screenshots/statistics.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The statistics page with sample data; shows airline names and small airline logos as AirTrail displays them. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/airtrail/screenshots/add-flight.webp",
+      "sha256": "sha256:faa8bc2301c4bd5f0e20fefd1234b4378712182a1f8c3100dd0efd39c2bc8fb1",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.14.0/docs/public/screenshots/add-flight.light.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.14.0 (docs/public/screenshots/add-flight.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The new-flight form with a sample passenger (fictional name). Reviewed visually 2026-12-01 (YouEye Market curator)."
     }
   ]
 }
