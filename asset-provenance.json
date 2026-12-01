@@ -1339,6 +1339,34 @@
       "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.14.0/docs/public/screenshots/add-flight.light.webp",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v3.14.0 (docs/public/screenshots/add-flight.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The new-flight form with a sample passenger (fictional name). Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/grimmory/icon.svg",
+      "sha256": "sha256:33192136061b7a21c44d9123415fe3c120e6d0af5a1c92fa83c04875c55d206c",
+      "source": "https://raw.githubusercontent.com/grimmory-tools/grimmory/v3.5.1/assets/logo.svg",
+      "evidence": "exact-source",
+      "notes": "Grimmory's own logo (the book mark with an orange gradient), copied byte for byte from the repo at tag v3.5.1 (assets/logo.svg, the README logo). AGPL-3.0 repository, no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/grimmory/screenshots/all-books.png",
+      "sha256": "sha256:92f337ea2adbddceeaaf46046b257f706a47030d03c6803fd6658fb197b8cf42",
+      "source": "https://media.githubusercontent.com/media/grimmory-tools/grimmory-docs/926b9973067d2a1e1810b6b6e69b0eedd6cb1a6d/src/assets/images/grid/overview/dark.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official documentation repository grimmory-tools/grimmory-docs at commit 926b997 (src/assets/images/grid/overview/dark.png, a Git LFS object). The repository names no licence; it shows Grimmory's AGPL-3.0 interface. The All Books cover grid of a sample library of public-domain books, with libraries, shelves and magic shelves; sample user John Doe. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/grimmory/screenshots/book-details.png",
+      "sha256": "sha256:dbe9246dc12a645b3de73ba20bb8b0246d8a8e861d9057880c9fae886e41080a",
+      "source": "https://media.githubusercontent.com/media/grimmory-tools/grimmory-docs/926b9973067d2a1e1810b6b6e69b0eedd6cb1a6d/src/assets/images/metadata-center/book-details/dark.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official documentation repository grimmory-tools/grimmory-docs at commit 926b997 (src/assets/images/metadata-center/book-details/dark.png, a Git LFS object). The repository names no licence; it shows Grimmory's AGPL-3.0 interface. The details of The Time Machine (H. G. Wells, Standard Ebooks) with similar books; sample user John Doe. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/grimmory/screenshots/pdf-reader.png",
+      "sha256": "sha256:890d67c4aefbabdf20a5841913f0d44b7d0d2c4e98610052784072c3209f36ef",
+      "source": "https://media.githubusercontent.com/media/grimmory-tools/grimmory-docs/926b9973067d2a1e1810b6b6e69b0eedd6cb1a6d/src/assets/images/pdf-reader/pdf-reader-overview/dark.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official documentation repository grimmory-tools/grimmory-docs at commit 926b997 (src/assets/images/pdf-reader/pdf-reader-overview/dark.png, a Git LFS object). The repository names no licence; it shows Grimmory's AGPL-3.0 interface. The PDF reader on a page of Alice's Adventures in Wonderland (public domain) with the contents sidebar. Reviewed visually 2026-12-01 (YouEye Market curator)."
     }
   ]
 }

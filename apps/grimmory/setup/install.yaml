@@ -1,0 +1,17 @@
+# Grimmory's administrator, before the app has a route: while no user exists, Grimmory's web app sends every visitor
+# to its first-run setup (POST /api/v1/setup, public; 403 once any user exists; SetupController and
+# UserProvisioningService.provisionInitialUser at v3.5.1), which makes that visitor the administrator with every
+# permission. So the install makes "admin" itself with the generated password. A refusal (403: someone already made
+# a user) fails the step and the install, instead of leaving the window open.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /api/v1/healthcheck, timeout: 600}
+  - http:
+      method: POST
+      path: /api/v1/setup
+      body:
+        username: admin
+        email: admin@home.arpa
+        name: Administrator
+        password: ${secret.admin_password}

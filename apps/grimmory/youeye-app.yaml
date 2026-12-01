@@ -1,0 +1,120 @@
+schema: youeye.app.v1
+id: grimmory
+version: 3.5.1
+name: Grimmory
+listing:
+  tagline: Your ebooks, comics and audiobooks in one library, with a reader
+  description: A multi-user digital library for ebooks, PDFs, comics and audiobooks, with a built-in reader, shelves, metadata and Kobo, KOReader and OPDS sync
+  long_description: |
+    Grimmory is a self-hosted digital library for people who take their reading seriously. It keeps your ebooks
+    (EPUB, MOBI, AZW/AZW3, FB2), PDFs, comics (CBZ, CBR, CB7) and audiobooks (M4B, M4A, MP3, OPUS) in libraries,
+    fetches covers and metadata (Amazon, Google Books and Goodreads out of the box; OpenLibrary, Hardcover,
+    ComicVine and Douban can be turned on), and lets you read in the browser: an ebook reader, a PDF viewer and a
+    comic reader, with progress, bookmarks, notes and annotations. Organise books with shelves and "magic shelves"
+    (saved filters), series and authors; drop files into the BookDrop folder or upload them to import them; sync
+    reading progress with Kobo e-readers and KOReader, and browse the library from reading apps over OPDS (turn the
+    OPDS server on in Grimmory's settings). Grimmory is the community continuation of BookLore.
+
+    Libraries are folders you pick in Grimmory's settings. YouEye gives Grimmory two folders for that: /books (put
+    your library here) and /bookdrop (files placed here are offered for import).
+
+    Sign-in: Grimmory has its own accounts. YouEye creates its administrator "admin" with a generated password (under
+    the app's credentials); the administrator adds the household's accounts in Grimmory's settings, choosing each
+    person's permissions and libraries (Grimmory has no self sign-up; a new account is asked to choose its own
+    password at its first sign-in). Sign-in with YouEye ID is not offered yet: Grimmory's sign-in page needs a YouEye ID address it can
+    reach from the browser, which YouEye does not provide yet.
+
+    Grimmory has its own sign-in, so it installs with public access: anyone on your home network (or VPN) can reach
+    its sign-in page, and Kobo, KOReader and OPDS readers can connect with their own Grimmory sync accounts. To keep
+    it to people with a YouEye account, turn public access off in the install dialog or later in the app's access
+    settings.
+  release_notes: |
+    Grimmory 3.5.1, new in the YouEye Market.
+  category: media
+  tags: [books, ebooks, comics, audiobooks, reader, library, opds, kobo]
+  icon: book-open
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/all-books.png, caption: "All books as a cover grid, with libraries, shelves and magic shelves"}
+    - {path: screenshots/book-details.png, caption: "A book's details: metadata, rating, progress and similar books"}
+    - {path: screenshots/pdf-reader.png, caption: "Reading a PDF, with its contents, bookmarks and annotations"}
+  website: https://grimmory.org
+  developer: Grimmory contributors (a continuation of BookLore)
+  license: AGPL-3.0
+  source_code: https://github.com/grimmory-tools/grimmory
+  support: https://github.com/grimmory-tools/grimmory/issues
+  docs: https://grimmory.org/docs
+# Research 2026-12-01, Grimmory v3.5.1 (tag commit dfbf756, 2026-11-20):
+# - Spring Boot (Java 25, Temurin on Alpine) serving the Angular web app and the API on port 6060. The entrypoint
+#   (packaging/docker/entrypoint.sh) runs as root, makes /app/data, /books and /bookdrop and gives them (not
+#   recursively) to USER_ID:GROUP_ID (1000:1000), then `exec su-exec … java …`, so java is PID 1 and stops on SIGTERM.
+# - Health: /api/v1/healthcheck is public and answers 200 once Spring has started, i.e. after Flyway migrated the
+#   database (it does not touch the database afterwards).
+# - Database: MariaDB only (MariaDB driver and flyway-mysql; PostgreSQL is an open upstream epic). Upstream's compose
+#   uses MariaDB 11.4. Flyway creates the schema; the JWT secret is generated into the database.
+# - Data: /app/data (covers, author pictures, icons, fonts, metadata backups, caches), /books (the usual library
+#   folder; libraries are folders the admin picks; Grimmory writes there on upload and when moving/organising or
+#   writing metadata into files, both off by default), /bookdrop (watched import folder; files are moved out).
+# - First admin: while no user exists the web app sends every visitor to /setup (POST /api/v1/setup, public, 403
+#   once a user exists), so setup/install.yaml makes the admin before the app has a route. No self sign-up
+#   (/api/v1/auth/register is admin-only); accounts an admin creates must change their password at first sign-in.
+#   No seeded accounts or constant passwords.
+# - YouEye ID is not possible on 0.6.20: OIDC is configured in Grimmory's database (PUT /api/v1/settings), but the
+#   web app itself fetches `<issuerUri>/.well-known/openid-configuration` from the browser
+#   (frontend/src/app/core/security/oidc.service.ts) and the backend requires the ID token's iss to equal that same
+#   issuerUri (OidcTokenValidator.validateIssuer). YouEye ID's issuer is http://id.youeye:3002/… (app network only;
+#   mixed content in the browser) and the public discovery document sends no CORS headers. When YouEye ID offers an
+#   https issuer reachable from the browser (with CORS), Grimmory can use it with OIDC_ALLOW_UNSAFE_HOSTS=true (its
+#   outbound filter refuses private addresses) and a setup file that writes OIDC_PROVIDER_DETAILS and the group
+#   mapping (/api/v1/admin/oidc-group-mappings) with the admin's token.
+# - Header sign-in (REMOTE_AUTH_*) stays off (never header trust for an app with a login).
+# - Clients: OPDS (Basic auth, separate OPDS accounts, server off by default), Kobo (token in the URL path),
+#   KOReader (separate KOReader accounts), Komga-compatible API (off by default). They work with public access.
+# - Outbound: metadata providers, the Kobo store passthrough, a GitHub release check. No telemetry found.
+# - Memory: the image's JAVA_TOOL_OPTIONS (Shenandoah compact, MaxRAMPercentage 60, uncommit after 5 s) keep the
+#   footprint small; upstream defaults kept.
+# v3.5.1, multi-arch OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/grimmory-tools/grimmory@sha256:678d8e8af92f3587d4cfae28ffbe44854105ea56fed6b9590fc56b454f512585
+port: 6060
+# The first start runs Flyway's migrations (about 150) before Spring answers; upstream reports cold starts near 100 s.
+health: {path: /api/v1/healthcheck, timeout: 600}
+internet: true                    # metadata providers, Kobo store passthrough, release check
+# MariaDB is started first but has no health check the engine can run: wait for its port (at most 3 minutes), then
+# run the image's own entrypoint and command, so java stays PID 1.
+command: [/bin/sh, -c, 'trap "exit 0" TERM; i=0; until nc -z "$DATABASE_HOST" 3306 || [ "$i" -ge 180 ]; do i=$((i+1)); sleep 1; done; exec /usr/local/bin/entrypoint.sh java --enable-native-access=ALL-UNNAMED --enable-preview -XX:-UseBASE64Intrinsics -jar /app/app.jar']
+data:
+  - {path: /app/data, kind: config}  # covers, pictures, fonts, metadata backups, caches
+  - {path: /books, kind: media}      # the library folder
+  - {path: /bookdrop, kind: media}   # watched import folder
+env:
+  DATABASE_HOST: ${sidecar.mariadb.host}
+  DATABASE_PORT: '3306'
+  DATABASE_NAME: grimmory
+  DATABASE_USERNAME: grimmory
+  DATABASE_PASSWORD: ${secret.db_password}
+  TZ: ${platform.timezone}
+secrets:
+  admin_password: {length: 24}
+  db_password: {length: 32}
+  db_root_password: {length: 32}
+# Access: Grimmory has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the LAN;
+# apps behave like upstream"). Kobo, KOReader and OPDS readers need it.
+public_access: true
+credentials:
+  - {label: Grimmory admin, username: admin, password: admin_password}
+sidecars:
+  - name: mariadb
+    # 11.4.14 (the 11.4 LTS line upstream's compose uses), multi-arch index (linux/amd64, linux/arm64, ppc64le, s390x)
+    image: docker.io/library/mariadb@sha256:3142de550b6cd60c30636e2b260eb2f923fe10a5675e88dc86a8ea09eacda8c5
+    port: 3306
+    # Incus gives the container an empty /run: make /run/mysqld, then the image's entrypoint (mariadbd is PID 1).
+    command: [/bin/sh, -c, 'mkdir -p /run/mysqld && chown mysql:mysql /run/mysqld && exec docker-entrypoint.sh mariadbd']
+    data:
+      - /var/lib/mysql
+    env:
+      MARIADB_DATABASE: grimmory
+      MARIADB_USER: grimmory
+      MARIADB_PASSWORD: ${secret.db_password}
+      MARIADB_ROOT_PASSWORD: ${secret.db_root_password}
+      MARIADB_AUTO_UPGRADE: '1'       # a newer MariaDB image upgrades the system tables at start
