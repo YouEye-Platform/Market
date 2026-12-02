@@ -1388,6 +1388,27 @@
       "source": "https://raw.githubusercontent.com/mumble-voip/mumble-www/f15a702967ba20fd6755739acee340de25c44553/hugo/content/documentation/user/audio-settings/audio-input.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the official Mumble website source mumble-voip/mumble-www at commit f15a702 (hugo/content/documentation/user/audio-settings/audio-input.png, the Audio Settings page of the user documentation at mumble.info). Licence: BSD-3-Clause, The Mumble Website Developers (LICENSE at that commit). The Mumble desktop app's settings, Audio Input page: push to talk, voice quality and noise suppression. Reviewed visually 2026-12-03 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/your-spotify/icon.svg",
+      "sha256": "sha256:10bf379606611e3ccda6058101896a5b0548170890ec40a37ffbd7f50de1c245",
+      "source": "https://raw.githubusercontent.com/TheTastyHanuta/your_spotify/1.20.1-fork.9/apps/client/public/logo.svg",
+      "evidence": "exact-source",
+      "notes": "Your Spotify's own logo, copied byte for byte from the fork's repository at tag 1.20.1-fork.9 (apps/client/public/logo.svg); identical to the original project's logo (Yooooomi/your_spotify at 1.20.0, same path and sha256). Repository licence GPL-3.0 (LICENSE at the tag); no separate trademark or logo policy found. Identifies the application; no endorsement implied, and not a Spotify mark."
+    },
+    {
+      "path": "apps/your-spotify/screenshots/overview-dark.png",
+      "sha256": "sha256:0be70b18e5b4bbd51e7873245f0052364a119a9d2f1176d163989c7f1d2b3f2b",
+      "source": "https://raw.githubusercontent.com/TheTastyHanuta/your_spotify/1.20.1-fork.9/docs/screenshots/overview-dark.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the fork's repository at tag 1.20.1-fork.9 (docs/screenshots/overview-dark.png, the README's first picture); GPL-3.0 repository. The Overview page in dark mode at v1.20.1-fork.5 (footer): a made-up listening history built from real songs and artists (README, Screenshots), user \"Demo listener\"; artist photos and album covers come from Spotify's catalogue as the app shows them. Reviewed visually 2026-12-03 (YouEye Market curator): no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/your-spotify/screenshots/habits-light.png",
+      "sha256": "sha256:4304bf0600d84620ba3395359ca9c80f4f1d743cf96a64d5a38142b298d7c767",
+      "source": "https://raw.githubusercontent.com/TheTastyHanuta/your_spotify/1.20.1-fork.9/docs/screenshots/habits-light.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the fork's repository at tag 1.20.1-fork.9 (docs/screenshots/habits-light.png, README Screenshots); GPL-3.0 repository. The Habits page in light mode at v1.20.1-fork.5 (footer): streaks, listening calendar, week heatmap, made-up history (README), user \"Demo listener\". Reviewed visually 2026-12-03 (YouEye Market curator): no passwords, tokens, private addresses or personal data."
     }
   ]
 }

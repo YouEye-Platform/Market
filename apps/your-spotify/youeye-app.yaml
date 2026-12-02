@@ -1,0 +1,123 @@
+schema: youeye.app.v1
+id: your-spotify
+version: 1.20.1-fork.9
+name: Your Spotify
+# inputs: (the Spotify app's client ID and secret) is new in YouEye 0.6.21 (app-format/since.ts).
+requires: { youeye: ">=0.6.21" }
+# Upstream's README (Installation, "Choose how to access YourSpotify"): "Don't put `spotify` in the domain name:
+# Google may then mark the whole domain as deceptive." The box's whole domain would be at stake, so the address
+# is not the id.
+subdomain: music-stats
+listing:
+  tagline: Your own Spotify listening statistics
+  description: Statistics and history of what you play on Spotify
+  long_description: |
+    Your Spotify asks Spotify every few minutes what you played and keeps it, so you get a dashboard of your
+    listening that Spotify itself doesn't show: top songs, artists and albums for any period, a full history,
+    listening habits (streaks, a calendar, time of day), taste (genres, release years), new discoveries, a
+    yearly recap and comparisons with the household's other listeners. Import your past years from Spotify's
+    data export, make playlists from the lists it finds, and share your statistics with a link.
+
+    This is the actively maintained fork of Your Spotify by TheTastyHanuta, based on Yooooomi's original
+    project, which has had no release since May 2026. It is not affiliated with or endorsed by Spotify.
+
+    **Before you install:** you need **Spotify Premium** and a free Spotify developer app. Spotify allows
+    **at most 5 listeners** per developer app (you and up to four people you add under User Management in
+    Spotify's dashboard). At https://developer.spotify.com/dashboard choose Create app, give it the redirect URI
+    the install dialog shows (this app's address followed by /api/oauth/spotify/callback), tick Web API, then
+    copy the client ID and secret into the install dialog. You can change them later in the app's settings.
+
+    Sign-in is with Spotify only, and only for the Spotify accounts your developer app allows. **Sign in
+    yourself first**: the first account becomes Your Spotify's administrator. Registrations stay open for the
+    others you allowed, as upstream ships it; close them in Settings → Admin if you are the only listener.
+
+    Your Spotify has its own sign-in, so it installs with public access: anyone on your network can reach the
+    page, and links you share open for them. To keep it to people with a YouEye account instead, turn public
+    access off in the install dialog or later in the app's access settings. It talks to Spotify and to
+    MusicBrainz (for genres); nothing else leaves the box.
+  release_notes: |
+    Your Spotify 1.20.1-fork.9, new in the YouEye Market: the maintained fork, with your Spotify app's
+    client ID and secret typed at install.
+  category: media
+  tags: [music, spotify, statistics, listening-history, scrobbling]
+  icon: music
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/overview-dark.png, caption: "Overview of a year: top artist, plays, listening over time, top songs and artists"}
+    - {path: screenshots/habits-light.png, caption: "Habits: streaks, a listening calendar and when you listen"}
+  website: https://github.com/TheTastyHanuta/your_spotify
+  developer: TheTastyHanuta, based on Your Spotify by Yooooomi and contributors
+  license: GPL-3.0
+  source_code: https://github.com/TheTastyHanuta/your_spotify
+  support: https://github.com/TheTastyHanuta/your_spotify/issues
+  docs: https://github.com/TheTastyHanuta/your_spotify#readme
+# The web app (main) is the fork's client image: nginx as uid 101 on port 3000, serving the built web app. The
+# server (Node API) and MongoDB are sidecars. The app has one address, so the web container's nginx also
+# proxies /api/ to the server with the prefix taken off (the server has no base path setting; the
+# linuxserver.io image used the same /api layout). The browser then uses API_ENDPOINT = ${app.url}/api, and
+# Spotify's redirect URI is ${app.url}/api/oauth/spotify/callback (server tools/oauth/credentials.ts).
+# 1.20.1-fork.9, multi-arch index (linux/amd64, linux/arm64); revision 726216d6 (tag 1.20.1-fork.9)
+image: ghcr.io/thetastyhanuta/your_spotify_client@sha256:18de65ee42b8f1f54379360fa2bcd8a3d3555dde6acd06744e4036b7e337653e
+port: 3000
+# The server's GET / ("Hello !", routes/index.ts) through the front: 200 only when nginx, the server and its
+# database are up (the server listens only after MongoDB answers and its migrations ran).
+health: {path: /api/, timeout: 300}
+internet: true
+# The image's start (run.sh) writes API_ENDPOINT into build/variables.js and the CSP, then runs nginx with
+# scripts/run/nginx.conf, which has no /api. The command (1) waits until Incus has written the container's name
+# server (nginx resolves the server sidecar's name once at start), (2) adds a `location /api/` in front of
+# `location / {` once (the root file system keeps it across restarts; an update starts from the new image) and
+# stops if it isn't there, so a changed upstream config fails the health check instead of serving a broken app,
+# (3) runs the image's own run.sh. Uploads of the history import go through it: up to 50 files of 20 MB (README).
+# One line without single quotes or backslashes (Incus oci.entrypoint).
+command: [/bin/sh, -c, "i=0; until grep -q \"^nameserver [0-9]\" /etc/resolv.conf || [ $i -ge 50 ]; do i=$((i+1)); sleep 0.2; done; c=/app/apps/client/scripts/run/nginx.conf; grep -q \"location /api/\" $c || sed -i \"s#location / {#location /api/ { client_max_body_size 1024m; proxy_request_buffering off; proxy_read_timeout 600s; proxy_send_timeout 600s; proxy_pass http://${sidecar.server.host}:8080/; } location / {#\" $c; grep -q \"location /api/\" $c || { echo youeye: could not add the /api location to $c; exit 1; }; exec /bin/sh /app/apps/client/scripts/run/run.sh"]
+env:
+  API_ENDPOINT: ${app.url}/api
+# Your Spotify signs in with Spotify only (no OIDC). The first account to sign in becomes admin
+# (routes/oauth.ts: createUser(..., nbUsers === 0)), but only accounts the owner allowed in their own Spotify
+# developer app can sign in at all (Spotify's development mode, at most 5), so no stranger can take it. Public
+# access: its own sign-in protects it (owner rule 2026-11-24: YouEye lives on the LAN; apps behave like upstream).
+# Registrations stay open as upstream ships them (globalPreference allowRegistrations: true).
+public_access: true
+inputs:
+  client_id:
+    label: Spotify client ID
+    help: "Needs Spotify Premium. Create an app in Spotify's developer dashboard with this redirect URI: ${app.url}/api/oauth/spotify/callback (tick Web API), then copy its client ID and secret from its Settings. Spotify lets at most 5 accounts use it: add the others under User Management."
+    link: https://developer.spotify.com/dashboard
+    required: true
+  client_secret:
+    label: Spotify client secret
+    help: From the same Spotify app's Settings (View client secret).
+    link: https://developer.spotify.com/dashboard
+    secret: true
+    required: true
+sidecars:
+  - name: mongo
+    # MongoDB 8.3.17 (upstream's compose: mongo:8), multi-arch index (linux/amd64, linux/arm64). Needs a CPU with
+    # AVX (x86-64) or ARMv8.2-A. Its name makes it the database: started first, stopped last.
+    image: docker.io/library/mongo@sha256:a387ca714af4a646dc05ae2006998315875726f93be45fe83be5f7076b636afa
+    port: 27017
+    data:
+      - /data/db
+    # The image's entrypoint (drops to the mongodb user, adds --bind_ip_all). WiredTiger's cache would otherwise
+    # take half of the box's memory: a household's listening history is small.
+    command: [docker-entrypoint.sh, mongod, --wiredTigerCacheSizeGB, "0.25"]
+  - name: server
+    # 1.20.1-fork.9, multi-arch index (linux/amd64, linux/arm64); revision 726216d6
+    image: ghcr.io/thetastyhanuta/your_spotify_server@sha256:7380365b7a7184b28043f2f526b6f1a8b474aec69cb4da7d0c1fbba763bb1ffb
+    port: 8080
+    health: /
+    data:
+      # Uploaded history files, kept so a paused or failed import can go on after a restart or an update
+      # (README, "Importing past history"). Everything else (accounts, listens, the JWT key) is in MongoDB.
+      - /tmp/imports
+    env:
+      API_ENDPOINT: ${app.url}/api
+      CLIENT_ENDPOINT: ${app.url}
+      SPOTIFY_PUBLIC: ${input.client_id}
+      SPOTIFY_SECRET: ${input.client_secret}
+      MONGO_ENDPOINT: mongodb://${sidecar.mongo.host}:27017/your_spotify
+      TIMEZONE: ${platform.timezone}
+    # The image's run.sh (scripts/run/run.sh: migrations, then the server) with node as PID 1, which has no
+    # SIGTERM handler and would ignore every YouEye stop and update. sh stays PID 1 and passes TERM on.
+    command: [/bin/sh, -c, "cd /app/apps/server && node /app/apps/server/build/index.js --migrate || exit 1; node /app/apps/server/build/index.js & pid=$!; trap \"kill -TERM $pid\" TERM INT; wait $pid; s=$?; if kill -0 $pid 2>/dev/null; then wait $pid; s=$?; fi; exit $s"]
