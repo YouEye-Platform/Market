@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: zigbee2mqtt
-version: 2.14.3
+version: 2.14.4
 name: Zigbee2MQTT
 # usb: (the Zigbee stick) needs YouEye 0.6.21.
 requires: {youeye: ">=0.6.21"}
@@ -24,8 +24,12 @@ listing:
 
     Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
   release_notes: |
-    First release in the YouEye Market: Zigbee2MQTT 2.14.3, with the Zigbee stick and the connection to
-    Mosquitto.
+    Zigbee2MQTT 2.14.4: support for more devices and more settings for many (Aqara FP400 detection zones,
+    Aqara W100, SONOFF TRVZB, Namron and Plugwise firmware updates, and others), and fixes: Home Assistant
+    discovery (power sensors, on/off-only lights, thermostat temperature), the coordinator left out of availability
+    tracking, error answers instead of silent failures for bad group, bind and permit-join requests. The
+    web interface now pings its open pages every 30 seconds so they stay connected. Nothing in your
+    configuration or devices is converted.
   category: home
   tags: [zigbee, mqtt, smart-home, iot]
   icon: radio
@@ -41,8 +45,8 @@ listing:
   source_code: https://github.com/Koenkk/zigbee2mqtt
   support: https://github.com/Koenkk/zigbee2mqtt/discussions
   docs: https://www.zigbee2mqtt.io/guide/getting-started/
-# 2.14.3, multi-arch OCI index (linux/amd64, arm64, arm/v6, arm/v7, riscv64, 386); the same digest on ghcr.io
-image: docker.io/koenkk/zigbee2mqtt@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a
+# 2.14.4, multi-arch OCI index (linux/amd64, arm64, arm/v6, arm/v7, riscv64, 386); the same digest on ghcr.io
+image: docker.io/koenkk/zigbee2mqtt@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
 port: 8080
 # / answers 200 from the frontend and from the onboarding page alike; there is no health API.
 health: {path: /, timeout: 300}
@@ -53,7 +57,7 @@ usb:
     kind: serial
     label: Zigbee stick (at /dev/ttyZigbee)
     path: /dev/ttyZigbee
-    # Zigbee coordinators zigbee-herdsman 11.2.0 knows (adapter/adapterDiscovery.js)
+    # Zigbee coordinators zigbee-herdsman 11.3.0 knows (adapter/adapterDiscovery.js)
     match:
       - {vendorid: '10c4', productid: 'ea60'}   # Sonoff ZBDongle-P/-E V2, SkyConnect/ZBT-1, SLZB (CP210x)
       - {vendorid: '1a86', productid: '55d4'}   # Sonoff ZBDongle-E (CH9102)
