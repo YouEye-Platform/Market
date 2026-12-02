@@ -31,7 +31,7 @@ function block(text, key) {
 }
 
 // Accepted apps passed their own fresh-install acceptance; new apps start in REMAINING_DEBT.
-const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory']);
+const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble']);
 const REMAINING_DEBT = new Set(['razzia', 'filebrowser', 'livesync', 'forgejo', 'romm', 'changedetection', 'kiwix', 'karakeep', 'lidarr', 'wallos', 'donetick', 'sabnzbd', 'firefly-iii', 'radicale', 'onlyoffice', 'rallly', 'home-assistant', 'mosquitto', 'zigbee2mqtt', 'kitchenowl', 'collabora']);
 // Native apps (YouEye 0.6.20): their manifest is the app release's own (Tools/market/native-pin), listed as
 // the release ships it; they implement their own widgets and embeds.
@@ -77,6 +77,7 @@ const MANIFEST_VARIABLES = [
   /^smtp\.(host|port|user|password|from|security)$/,
   /^ai\.(openai_base_url|anthropic_base_url|google_base_url|api_key|default_model|utility_model)$/,
   /^youeye\.(gateway_url|app_token)$/,
+  /^input\.[a-z][a-z0-9_]{0,39}$/,
 ];
 const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
 const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key)$/, /^self\.(host|url|api_key)$/];
@@ -88,6 +89,8 @@ function variableProblems(where, text, allowed, declared) {
     if (!allowed.some(pattern => pattern.test(name))) { problems.push(`${where}: unknown variable \${${name}}`); continue; }
     const sidecar = name.match(/^sidecar\.([a-z0-9-]+)\./)?.[1];
     if (sidecar && !declared.sidecars.includes(sidecar)) problems.push(`${where}: \${${name}} names no declared sidecar`);
+    const input = name.match(/^input\.(.+)$/)?.[1];
+    if (input && !declared.inputs.includes(input)) problems.push(`${where}: \${${name}} names no declared input`);
     for (const feature of ['sso', 'smtp', 'ai', 'database']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
     }
@@ -101,6 +104,7 @@ test('every ${…} variable is in the registry and its feature is declared', () 
     const text = manifest(id);
     const declared = {
       sidecars: [...block(text, 'sidecars').matchAll(/^  - name:\s*([a-z0-9-]+)/gm)].map(match => match[1]),
+      inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
       sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
     };
     problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, MANIFEST_VARIABLES, declared));

@@ -1,0 +1,86 @@
+schema: youeye.app.v1
+id: mumble
+version: 1.5.939.1
+name: Mumble
+# ports:, health.tcp and listing.how_to_connect (an app with no web page) need YouEye 0.6.21; so does inputs:.
+requires: {youeye: ">=0.6.21"}
+listing:
+  tagline: Voice chat for your household, friends and games
+  description: Mumble server, low-latency encrypted voice chat
+  long_description: |
+    Mumble is a voice chat server: people talk to each other in channels with very little delay and good sound,
+    whether they are gaming together, playing music or just talking. Everyone uses a free Mumble app (Mumble for
+    Windows, macOS and Linux from mumble.info, Mumla on Android) and connects to your box. The connection is
+    encrypted.
+
+    Mumble has no web page: open it on your dashboard to see the address and port to type into the Mumble app.
+    Like Mumble's own server, YouEye sets it up open to every device on your network that can reach the box:
+    anyone can join and pick a name. To ask for a password before people can join, set a server password when
+    you install it (or later in the app's Keys and values in Settings).
+
+    Mumble's administrator is the account SuperUser, with a generated password shown in Mumble's credentials in
+    YouEye. Connect as SuperUser to create channels, register people and decide who may speak or move others.
+  release_notes: |
+    First release in the YouEye Market: Mumble server 1.5.939, on port 64738 of your box (TCP and UDP), with a
+    generated SuperUser password and an optional server password.
+  category: social
+  tags: [voice, chat, gaming, voip]
+  icon: headphones
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/main-window.png
+      caption: "The Mumble app: channels, who is in each and who is talking"
+    - path: screenshots/audio-settings.png
+      caption: "Mumble's audio settings: push to talk, voice quality and noise suppression"
+  website: https://www.mumble.info
+  developer: The Mumble Developers
+  license: BSD-3-Clause
+  source_code: https://github.com/mumble-voip/mumble
+  support: https://github.com/mumble-voip/mumble/issues
+  docs: https://www.mumble.info/documentation/
+  # Folded (>): the dashboard keeps line breaks (white-space: pre-line), so only the blank line breaks it.
+  how_to_connect: >
+    Install the Mumble app on your computer or phone (from mumble.info, or Mumla on Android), choose Add server
+    and type the address and port below. Pick any user name. If you set a server password, the app asks for it.
+    Mumble then shows the server's own certificate once: accept it.
+
+    To manage channels and people, connect with the user name SuperUser and the password in Mumble's
+    credentials in YouEye.
+# v1.5.939: upstream's latest stable release (2026-10-11; the 1.6 builds are release candidates). Official image
+# (mumble-voip/mumble-docker), multi-arch OCI index (linux/amd64, arm64, arm/v7).
+image: docker.io/mumblevoip/mumble-server@sha256:2373aaf071dfcea95b0d45bc2ddf6c10318674a313a7e4816e826e9ba4bca942
+# No web page: Mumble speaks only its own protocol (TCP for control and voice fallback, UDP for voice) on 64738,
+# so there is no `port:`, no YouEye sign-in and no access switch; the ports open on the box's own address and
+# Mumble's own server password and SuperUser protect it (owner, 2026-11-24: YouEye lives on the LAN; apps behave
+# like upstream, so no server password unless the owner sets one).
+ports:
+  - name: voice
+    protocol: both
+    container: 64738
+    host: 64738
+    description: Voice chat (the Mumble apps connect here)
+health: {tcp: 64738, timeout: 120}
+data:
+  # The server's SQLite database (users, channels, permissions, its certificate) and the config file the image's
+  # entrypoint writes from MUMBLE_CONFIG_* on every start.
+  - /data
+secrets:
+  # Typed into the Mumble app when signing in as SuperUser; base64url, no characters an ini file or a shell quotes.
+  superuser_password: {length: 20}
+inputs:
+  server_password:
+    label: Server password (optional)
+    help: Leave it empty to let every device on your network join, as Mumble does. With a password, the Mumble app asks for it before anyone can join.
+    secret: true
+credentials:
+  - {label: Mumble administrator (connect as SuperUser), username: SuperUser, password: superuser_password}
+env:
+  MUMBLE_SUPERUSER_PASSWORD: ${secret.superuser_password}
+  # Quoted for Mumble's ini reader (Qt), which would read a comma as a list; empty means no server password.
+  MUMBLE_CONFIG_SERVERPASSWORD: '"${input.server_password}"'
+# The image's entrypoint sets the SuperUser password on every start by running `mumble-server -supw` as root, and
+# then hands /data to uid 10000. YouEye runs the container as root, and the server drops its capabilities, so from
+# the second start on that root `-supw` can no longer open the database uid 10000 owns and the app stops in a loop.
+# So the password is set only on the first start (no database yet); the database keeps it. Everything else is the
+# image's own start (the entrypoint execs the server as uid 10000; it stops at once on SIGTERM).
+command: [/bin/sh, -c, "if [ -e /data/mumble-server.sqlite ] || [ -e /data/murmur.sqlite ]; then unset MUMBLE_SUPERUSER_PASSWORD; fi; exec /entrypoint.sh /usr/bin/mumble-server"]

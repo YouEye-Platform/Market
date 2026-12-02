@@ -1367,6 +1367,27 @@
       "source": "https://media.githubusercontent.com/media/grimmory-tools/grimmory-docs/926b9973067d2a1e1810b6b6e69b0eedd6cb1a6d/src/assets/images/pdf-reader/pdf-reader-overview/dark.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the official documentation repository grimmory-tools/grimmory-docs at commit 926b997 (src/assets/images/pdf-reader/pdf-reader-overview/dark.png, a Git LFS object). The repository names no licence; it shows Grimmory's AGPL-3.0 interface. The PDF reader on a page of Alice's Adventures in Wonderland (public domain) with the contents sidebar. Reviewed visually 2026-12-01 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/mumble/icon.svg",
+      "sha256": "sha256:2956529f41bc0bc53afefb1636e7c8b68445b35dc5dc28fa6c8a4ae61bc8fd56",
+      "source": "https://raw.githubusercontent.com/mumble-voip/mumble/dfbac8d3d9c967003e74b4ffc5610f7d45e8f666/icons/mumble.svg",
+      "evidence": "exact-source",
+      "notes": "Mumble's application logo (the headset), copied byte for byte from the Mumble repository at tag v1.5.939 (commit dfbac8d), icons/mumble.svg (plain vector, no embedded rasters). Mumble is licensed under a BSD-style 3-clause licence (BSD-3-Clause), copyright The Mumble Developers (LICENSE at the tag); the repository has no separate logo licence or trademark notice. Used unmodified to identify the application, with the link to https://www.mumble.info; no endorsement claimed."
+    },
+    {
+      "path": "apps/mumble/screenshots/main-window.png",
+      "sha256": "sha256:c1e5ddfedcb769882e4f897166b798aa89c095e57b62e5bf3ee8947c30ae4578",
+      "source": "https://raw.githubusercontent.com/mumble-voip/mumble/dfbac8d3d9c967003e74b4ffc5610f7d45e8f666/screenshots/Mumble.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the Mumble repository at tag v1.5.939 (commit dfbac8d), screenshots/Mumble.png, the screenshot its README shows. Licence: BSD-3-Clause, The Mumble Developers (LICENSE at the tag). The Mumble desktop app's main window in the light and dark themes: the chat log and the channel tree with who is in each channel and who is talking (demo names). The server itself has no user interface. Reviewed visually 2026-12-03 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/mumble/screenshots/audio-settings.png",
+      "sha256": "sha256:e9c25da22803d7c1bc6d056c2a779d696fd822135777812d15a8cf54efeab8c0",
+      "source": "https://raw.githubusercontent.com/mumble-voip/mumble-www/f15a702967ba20fd6755739acee340de25c44553/hugo/content/documentation/user/audio-settings/audio-input.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official Mumble website source mumble-voip/mumble-www at commit f15a702 (hugo/content/documentation/user/audio-settings/audio-input.png, the Audio Settings page of the user documentation at mumble.info). Licence: BSD-3-Clause, The Mumble Website Developers (LICENSE at that commit). The Mumble desktop app's settings, Audio Input page: push to talk, voice quality and noise suppression. Reviewed visually 2026-12-03 (YouEye Market curator)."
     }
   ]
 }
