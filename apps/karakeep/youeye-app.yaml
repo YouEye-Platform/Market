@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.35.0
+version: 0.35.0.1
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,7 +22,9 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
-    Karakeep 0.35.0, new in the YouEye Market.
+    Karakeep 0.35.0 with its search engine Meilisearch updated from v1.55.0 to v1.59.0 (security fixes from
+    v1.55.1, faster search, typo-tolerance fixes). The search index is upgraded in place on the first start; your
+    bookmarks, lists and settings don't change.
   category: productivity
   tags: [bookmarks, read-later, archive, notes, ai]
   icon: bookmark
@@ -83,8 +85,9 @@ ai:
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
 sidecars:
   - name: meilisearch
-    # v1.55.0 (the version Karakeep 0.35.0's compose pins), multi-arch index (linux/amd64, linux/arm64)
-    image: docker.io/getmeili/meilisearch@sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c
+    # v1.59.0 (Karakeep 0.35.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
+    # place, and v1.55.1 brought security fixes), multi-arch index (linux/amd64, linux/arm64)
+    image: docker.io/getmeili/meilisearch@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
     port: 7700
     health: /health
     data:
