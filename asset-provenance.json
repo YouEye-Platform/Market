@@ -71,7 +71,7 @@
       "sha256": "sha256:ec361e7c3dfd36483a69b6875a5e6a79155637079f8c8f1512d9ceb7cba84781",
       "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v4.0.8/cps/static/img/cwa-logo-round.svg",
       "evidence": "exact-source",
-      "notes": "Calibre-Web Automated's own logo (round CW Automated mark), copied byte for byte from the repo at tag v4.0.8 (cps/static/img/cwa-logo-round.svg, same bytes as README_images/cwa-logo-round-light.svg). Licence: GPL-3.0-or-later repository (pyproject.toml GPLv3+); no trademark or branding file. Replaces cps/static/icon.svg, the teal C inherited from Calibre-Web (YE-155, 2026-11-24)."
+      "notes": "Calibre-Web Automated's own logo (round CW Automated mark), copied byte for byte from the repo at tag v4.0.8 (cps/static/img/cwa-logo-round.svg, same bytes as README_images/cwa-logo-round-light.svg). Licence: GPL-3.0-or-later repository (pyproject.toml GPLv3+); no trademark or branding file. Replaces cps/static/icon.svg, the teal C inherited from Calibre-Web (2026-11-24)."
     },
     {
       "path": "apps/calibre-web-automated/screenshots/book-details.png",
@@ -106,7 +106,7 @@
       "sha256": "sha256:546a7c11ab1eb331395590e5cdbe40e7de4c169a7c7c16f931d1671a8038fadb",
       "source": "https://github.com/docusealco/docuseal",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone, destroyed afterwards) at DocuSeal 3.4.0, with demo data only. Shows the signing form of a demo agreement as a demo recipient fills in the name, date and a typed signature."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at DocuSeal 3.4.0, with demo data only. Shows the signing form of a demo agreement as a demo recipient fills in the name, date and a typed signature."
     },
     {
       "path": "apps/freshrss/icon.svg",
@@ -120,14 +120,14 @@
       "sha256": "sha256:53970099e392b512de53975f4fd159a2a9ae70af0c5bd893619e19fcb7b41cfe",
       "source": "https://raw.githubusercontent.com/FreshRSS/freshrss.org/31c509982e42fafd5dc7ec08f4d1d6a9a39ade11/static/images/screenshot.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the official website repo FreshRSS/freshrss.org at commit 31c5099 (2026-11-09; static/images/screenshot.webp = https://freshrss.org/images/screenshot.webp). Licence: AGPL-3.0 (FreshRSS and its website repo). Shows the main stream with feeds and categories in the sidebar, default light theme; demo feeds dated February 2025 (FreshRSS 1.25 era, same layout as 1.31). Viewed 2026-11-24. Replaces reader-screenshot.png (docs/img/FreshRSS-screenshot.png, 2014 content). YE-155."
+      "notes": "Copied byte for byte from the official website repo FreshRSS/freshrss.org at commit 31c5099 (2026-11-09; static/images/screenshot.webp = https://freshrss.org/images/screenshot.webp). Licence: AGPL-3.0 (FreshRSS and its website repo). Shows the main stream with feeds and categories in the sidebar, default light theme; demo feeds dated February 2025 (FreshRSS 1.25 era, same layout as 1.31). Viewed 2026-11-24. Replaces reader-screenshot.png (docs/img/FreshRSS-screenshot.png, 2014 content)."
     },
     {
       "path": "apps/freshrss/screenshots/reader-dark.webp",
       "sha256": "sha256:75d77c18f27048ea239697e4d0d8c4fe61cb719257f13a7aef87f86124b88642",
       "source": "https://raw.githubusercontent.com/FreshRSS/freshrss.org/31c509982e42fafd5dc7ec08f4d1d6a9a39ade11/static/images/dark-screenshort.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the official website repo FreshRSS/freshrss.org at commit 31c5099 (2026-11-09; static/images/dark-screenshort.webp, upstream's spelling). Licence: AGPL-3.0 (FreshRSS and its website repo). The same main stream in a dark theme; demo feeds dated February 2025. Viewed 2026-11-24. Replaces theme-dark-preview.png (Dark theme thumbnail, 2014 content). YE-155."
+      "notes": "Copied byte for byte from the official website repo FreshRSS/freshrss.org at commit 31c5099 (2026-11-09; static/images/dark-screenshort.webp, upstream's spelling). Licence: AGPL-3.0 (FreshRSS and its website repo). The same main stream in a dark theme; demo feeds dated February 2025. Viewed 2026-11-24. Replaces theme-dark-preview.png (Dark theme thumbnail, 2014 content)."
     },
     {
       "path": "apps/ghostfolio/icon.svg",
@@ -141,7 +141,7 @@
       "sha256": "sha256:b6843f3bf982cd7cbdd87551be0f6bea72acd251c88e6eee9a9e5bf9b52054df",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/ghostfolio/screenshots/phone-app.png",
@@ -211,7 +211,7 @@
       "sha256": "sha256:16c56fbe3db9e0adeea1d030900d82de50d6edfd0822e04b66ca6d8fea53d6be",
       "source": "https://raw.githubusercontent.com/sysadminsmedia/homebox/v0.27.1/docs/src/assets/user-guide/locations-tree.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the user guide in the repo at tag v0.27.1 (docs/src/assets/user-guide/locations-tree.png). Licence: AGPL-3.0 (sysadminsmedia/homebox). Shows the Locations page with a nested tree (Garage > Green Cabinet > Shelf 1-3) and the current sidebar with Templates and Collection Options; demo account, footer shows a main build. Viewed 2026-11-24. Replaces dashboard.png (README .github/screenshots/2.png, older UI without collections). YE-155."
+      "notes": "Copied byte for byte from the user guide in the repo at tag v0.27.1 (docs/src/assets/user-guide/locations-tree.png). Licence: AGPL-3.0 (sysadminsmedia/homebox). Shows the Locations page with a nested tree (Garage > Green Cabinet > Shelf 1-3) and the current sidebar with Templates and Collection Options; demo account, footer shows a main build. Viewed 2026-11-24. Replaces dashboard.png (README .github/screenshots/2.png, older UI without collections)."
     },
     {
       "path": "apps/immich/icon.svg",
@@ -239,7 +239,7 @@
       "sha256": "sha256:817c25b47442b192250448fe48cd5f265fe9183bc75aa12030bbe335495255d1",
       "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-ux/69a2b7b1237732a134dd501ff55b9404cf2d1601/branding/SVG/icon-transparent.svg",
       "evidence": "exact-source",
-      "notes": "Jellyfin's logo, byte-identical (sha256 checked 2026-11-24) to branding/SVG/icon-transparent.svg in Jellyfin's official design repo jellyfin/jellyfin-ux at commit 69a2b7b. Licence: CC BY-SA 4.0 (stated in the file), attribution \"Jellyfin contributors\"; see ASSET-NOTICES.md. Was recorded as project-reference with the source unresolved (YE-155)."
+      "notes": "Jellyfin's logo, byte-identical (sha256 checked 2026-11-24) to branding/SVG/icon-transparent.svg in Jellyfin's official design repo jellyfin/jellyfin-ux at commit 69a2b7b. Licence: CC BY-SA 4.0 (stated in the file), attribution \"Jellyfin contributors\"; see ASSET-NOTICES.md. Was recorded as project-reference with the source unresolved."
     },
     {
       "path": "apps/jellyfin/screenshots/modern-ui-home.png",
@@ -260,7 +260,7 @@
       "sha256": "sha256:b063bcbcb04f780466bbe8f01b0523e5fb3ff67dc32cb0347ad7612fbdfa09f4",
       "source": "https://raw.githubusercontent.com/seerr-team/seerr/v3.5.2/public/os_icon.svg",
       "evidence": "exact-source",
-      "notes": "Seerr's logo (the orb), copied byte for byte from the repo at tag v3.5.2 (public/os_icon.svg). Licence: MIT repository; no trademark or branding file. Replaces a PNG raster of the same design whose origin was unresolved (YE-155, 2026-11-24)."
+      "notes": "Seerr's logo (the orb), copied byte for byte from the repo at tag v3.5.2 (public/os_icon.svg). Licence: MIT repository; no trademark or branding file. Replaces a PNG raster of the same design whose origin was unresolved (2026-11-24)."
     },
     {
       "path": "apps/jellyseerr/screenshots/seerr-preview.jpg",
@@ -344,7 +344,7 @@
       "sha256": "sha256:2da22ccc5bd61db8286d7b1df14c0fcfcc1b06db30d2c11d6eb155588ccb8a00",
       "source": "https://raw.githubusercontent.com/usememos/memos/26.11.2/web/public/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Memos' current logo (the bird mark), copied unmodified from the repo at tag 26.11.2 (web/public/favicon.svg). Licence: MIT repository; usememos/.github BRAND.md says the mark is never redrawn, traced, recoloured or cropped, so the file is used as is. Replaces the old cockatoo logo (a dashboard-icons copy) from before Memos' rebrand (YE-155, 2026-11-24)."
+      "notes": "Memos' current logo (the bird mark), copied unmodified from the repo at tag 26.11.2 (web/public/favicon.svg). Licence: MIT repository; usememos/.github BRAND.md says the mark is never redrawn, traced, recoloured or cropped, so the file is used as is. Replaces the old cockatoo logo (a dashboard-icons copy) from before Memos' rebrand (2026-11-24)."
     },
     {
       "path": "apps/memos/screenshots/timeline-dark.png",
@@ -365,14 +365,14 @@
       "sha256": "sha256:1d2c12346756bc683f91f134a6570c69c972d1fde5c662e23e15bd6e78c777e0",
       "source": "https://raw.githubusercontent.com/miniflux/v2/2.3.6/internal/ui/static/bin/icon.svg",
       "evidence": "exact-source",
-      "notes": "Miniflux's logo (the serif m), copied byte for byte from the repo at tag 2.3.5 (internal/ui/static/bin/icon.svg, the app's own icon). Licence: Apache-2.0 (LICENSE.upstream.txt); no trademark or branding policy in the repo. Replaces the CC0 RSS placeholder drawn for the Market (YE-155, 2026-11-24)."
+      "notes": "Miniflux's logo (the serif m), copied byte for byte from the repo at tag 2.3.5 (internal/ui/static/bin/icon.svg, the app's own icon). Licence: Apache-2.0 (LICENSE.upstream.txt); no trademark or branding policy in the repo. Replaces the CC0 RSS placeholder drawn for the Market (2026-11-24)."
     },
     {
       "path": "apps/miniflux/screenshots/miniflux-feeds.png",
       "sha256": "sha256:5ffbc61ca486a7527158fce356c80cb8ac69152d5d0d9e4754b250f6fd151b71",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/miniflux/screenshots/overview-default-theme.png",
@@ -386,7 +386,7 @@
       "sha256": "sha256:27ae71feedde5195583290f182c85df7895b94e78ed844150b249598fc562d6d",
       "source": "https://raw.githubusercontent.com/navidrome/website/14f8d4d844e4f8b40aab804d1c2d05832e8e3345/static/brand/navidrome-logo.svg",
       "evidence": "exact-source",
-      "notes": "Navidrome's logo, copied byte for byte from the project's brand page in the navidrome/website repo at commit 14f8d4d (static/brand/navidrome-logo.svg = https://www.navidrome.org/brand/navidrome-logo.svg; the app repo at v0.64.2 ships PNGs only). Licence/policy: https://www.navidrome.org/brand/ allows packaging and shipping unmodified Navidrome (NAS app stores and similar) under its name with the logo, linking back to the official project (website and source links in the listing). Replaces the CC0 musical-note placeholder (YE-155, 2026-11-24)."
+      "notes": "Navidrome's logo, copied byte for byte from the project's brand page in the navidrome/website repo at commit 14f8d4d (static/brand/navidrome-logo.svg = https://www.navidrome.org/brand/navidrome-logo.svg; the app repo at v0.64.2 ships PNGs only). Licence/policy: https://www.navidrome.org/brand/ allows packaging and shipping unmodified Navidrome (NAS app stores and similar) under its name with the logo, linking back to the official project (website and source links in the listing). Replaces the CC0 musical-note placeholder (2026-11-24)."
     },
     {
       "path": "apps/navidrome/screenshots/desktop-player.png",
@@ -407,7 +407,7 @@
       "sha256": "sha256:8eeb3144ce5e71ce14594ae246a70298bbd3439569c62035682c8757d7ea9ed8",
       "source": "https://raw.githubusercontent.com/nextcloud/server/v35.0.3/core/img/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Nextcloud's logo (white rings on the blue tile), copied byte for byte from the server repo at tag v35.0.3 (core/img/favicon.svg). Licence: REUSE.toml marks it LicenseRef-NextcloudTrademarks (https://nextcloud.com/trademarks/): the marks may identify Nextcloud in a Docker image or installer of unmodified Nextcloud Server; our setup only adds the app-store app user_oidc and disables no default app. Replaces three filled dots of unresolved origin (YE-155, 2026-11-24)."
+      "notes": "Nextcloud's logo (white rings on the blue tile), copied byte for byte from the server repo at tag v35.0.3 (core/img/favicon.svg). Licence: REUSE.toml marks it LicenseRef-NextcloudTrademarks (https://nextcloud.com/trademarks/): the marks may identify Nextcloud in a Docker image or installer of unmodified Nextcloud Server; our setup only adds the app-store app user_oidc and disables no default app. Replaces three filled dots of unresolved origin (2026-11-24)."
     },
     {
       "path": "apps/nextcloud/screenshots/files-details-hub26.png",
@@ -428,7 +428,7 @@
       "sha256": "sha256:a360f989dbb8f8e7e9a906baccb4648e9a90c460fbaab565247ea401554d0abb",
       "source": "https://raw.githubusercontent.com/open-webui/open-webui/v0.13.4/static/static/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Open WebUI's logo (the OI mark), copied unmodified from the repo at tag v0.13.4 (static/static/favicon.svg; a 500x500 PNG wrapped in an SVG). Licence: Open WebUI License (LICENSE.upstream.txt); clause 4 and static/static/BRANDING.md forbid altering or replacing Open WebUI branding, so the file is used as is. Replaces a generic chat-bubble placeholder of unresolved origin (YE-155, 2026-11-24)."
+      "notes": "Open WebUI's logo (the OI mark), copied unmodified from the repo at tag v0.13.4 (static/static/favicon.svg; a 500x500 PNG wrapped in an SVG). Licence: Open WebUI License (LICENSE.upstream.txt); clause 4 and static/static/BRANDING.md forbid altering or replacing Open WebUI branding, so the file is used as is. Replaces a generic chat-bubble placeholder of unresolved origin (2026-11-24)."
     },
     {
       "path": "apps/open-webui/screenshots/admin-general-settings.png",
@@ -442,7 +442,7 @@
       "sha256": "sha256:e1bbe92969f9155cb3c39ab383c376e6d11662aa4bb4e400f0d5d6d8cd42723d",
       "source": "https://raw.githubusercontent.com/open-webui/docs/74951d2619350d0018ccca1f99d99c586cb43543/static/images/landing/hero.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the official docs repo open-webui/docs at commit 74951d2 (static/images/landing/hero.png, last changed 2026-11-05; the docs landing-page image). Shows the current workspace: the sidebar (models, notes, channels, folders, chats) with a generated page open in a preview tab; demo data, viewed 2026-11-24. Licence: Open WebUI docs repo; app under Open WebUI License. Replaces docs-demo.png (static/images/demo.png of 2025-10, older UI). YE-155, 2026-11-24."
+      "notes": "Copied byte for byte from the official docs repo open-webui/docs at commit 74951d2 (static/images/landing/hero.png, last changed 2026-11-05; the docs landing-page image). Shows the current workspace: the sidebar (models, notes, channels, folders, chats) with a generated page open in a preview tab; demo data, viewed 2026-11-24. Licence: Open WebUI docs repo; app under Open WebUI License. Replaces docs-demo.png (static/images/demo.png of 2025-10, older UI). 2026-11-24."
     },
     {
       "path": "apps/paperless-ngx/icon.svg",
@@ -470,7 +470,7 @@
       "sha256": "sha256:797384b57bab118d2b4598fbfffe315f6b584658686f1996378387ad542ad1b5",
       "source": "https://raw.githubusercontent.com/smp46/pingvin-share-x/v2.1.1/docs/static/img/pingvinshare.svg",
       "evidence": "exact-source",
-      "notes": "Pingvin Share X's logo (the penguin with an X), copied byte for byte from the fork's repo at tag v2.1.1 (docs/static/img/pingvinshare.svg). Licence: BSD-2-Clause (LICENSE.upstream.txt); no trademark or branding file. Replaces the original stonith404 Pingvin Share penguin (a dashboard-icons copy) (YE-155, 2026-11-24)."
+      "notes": "Pingvin Share X's logo (the penguin with an X), copied byte for byte from the fork's repo at tag v2.1.1 (docs/static/img/pingvinshare.svg). Licence: BSD-2-Clause (LICENSE.upstream.txt); no trademark or branding file. Replaces the original stonith404 Pingvin Share penguin (a dashboard-icons copy) (2026-11-24)."
     },
     {
       "path": "apps/pingvin-share/screenshots/pingvin-share-sign-in.png",
@@ -484,14 +484,14 @@
       "sha256": "sha256:9a4309ef1c7ccfe769526f9d92f7534516c9771cb1c56a5ede0ad88b5a981e1a",
       "source": "https://github.com/smp46/pingvin-share-x",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone, destroyed afterwards) at Pingvin Share X 2.1.1, with demo data only. Shows the upload page of a demo account with three demo files queued for a new share."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at Pingvin Share X 2.1.1, with demo data only. Shows the upload page of a demo account with three demo files queued for a new share."
     },
     {
       "path": "apps/prowlarr/icon.svg",
       "sha256": "sha256:a8ed9073263696dcaec3c6dc477c82dae4fc83dd13914899def26388758784f0",
       "source": "https://raw.githubusercontent.com/Prowlarr/Prowlarr/v3.1.0.5799/Logo/Prowlarr.svg",
       "evidence": "exact-source",
-      "notes": "Prowlarr's logo, copied byte for byte from the repo at tag v3.1.0.5799 (Logo/Prowlarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 radar placeholder (YE-155, 2026-11-24)."
+      "notes": "Prowlarr's logo, copied byte for byte from the repo at tag v3.1.0.5799 (Logo/Prowlarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 radar placeholder (2026-11-24)."
     },
     {
       "path": "apps/prowlarr/screenshots/indexers.png",
@@ -512,35 +512,35 @@
       "sha256": "sha256:1930d0ce62e017f677d39150ee5b8746600938c5be27d75a326d631cc87a535b",
       "source": "https://raw.githubusercontent.com/qbittorrent/qBittorrent/release-5.3.0/dist/unix/menuicons/scalable/apps/qbittorrent.svg",
       "evidence": "exact-source",
-      "notes": "qBittorrent's logo (the blue qb ball), copied byte for byte from the repo at tag release-5.3.0 (dist/unix/menuicons/scalable/apps/qbittorrent.svg). Licence: GPL (COPYING: source GPLv2+, binaries GPLv3+ because of GPLv3+ assets such as images; COPYING.GPLv2, COPYING.GPLv3 here). Replaces the CC0 download-arrow placeholder (YE-155, 2026-11-24)."
+      "notes": "qBittorrent's logo (the blue qb ball), copied byte for byte from the repo at tag release-5.3.0 (dist/unix/menuicons/scalable/apps/qbittorrent.svg). Licence: GPL (COPYING: source GPLv2+, binaries GPLv3+ because of GPLv3+ assets such as images; COPYING.GPLv2, COPYING.GPLv3 here). Replaces the CC0 download-arrow placeholder (2026-11-24)."
     },
     {
       "path": "apps/qbittorrent/screenshots/qbittorrent-webui-login.png",
       "sha256": "sha256:c107c4bd42dd67625804c45585b32a86a625076a595f0bbd14b69ecd123b2abb",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/qbittorrent/screenshots/qbittorrent-transfer-list.png",
       "sha256": "sha256:b7591cd32e896d2813325e42a1cf2a2cfd701d27ec3aa0793adc91f1a6140242",
       "source": "https://github.com/qbittorrent/qBittorrent",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone, destroyed afterwards) at qBittorrent 5.3.0 (linuxserver 5.3.0_v2.1.2-ls488), with demo data only. Shows the WebUI transfer list with two legal Debian 13.8.0 netinst torrents (amd64, arm64) downloading."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at qBittorrent 5.3.0 (linuxserver 5.3.0_v2.1.2-ls488), with demo data only. Shows the WebUI transfer list with two legal Debian 13.8.0 netinst torrents (amd64, arm64) downloading."
     },
     {
       "path": "apps/radarr/icon.svg",
       "sha256": "sha256:ad9c1d2e34ed7d03e7dd288a12e49f6a2f5f5d1d49176bf3fbfd2f4a9c7dc0c1",
       "source": "https://raw.githubusercontent.com/Radarr/Radarr/v7.0.3.10918/Logo/Radarr.svg",
       "evidence": "exact-source",
-      "notes": "Radarr's logo, copied byte for byte from the repo at tag v7.0.3.10918 (Logo/Radarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 film-strip placeholder (YE-155, 2026-11-24)."
+      "notes": "Radarr's logo, copied byte for byte from the repo at tag v7.0.3.10918 (Logo/Radarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 film-strip placeholder (2026-11-24)."
     },
     {
       "path": "apps/radarr/screenshots/radarr-movies.png",
       "sha256": "sha256:29f80e90159af25a38cceada87c41458bea67f827bd5b0df844ed98062ccc0b2",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/radarr/screenshots/wiki-importing-existing.png",
@@ -582,35 +582,35 @@
       "sha256": "sha256:b470a546dcd8d397aa71e5c0adb799f27fcad53230ac7ef110035712560a5cf7",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/searxng/screenshots/searxng-results.png",
       "sha256": "sha256:c2f790a79fce548b4a80b21935ff1f3310c19ee2f28618209e202d55c1d1ee55",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/sonarr/icon.svg",
       "sha256": "sha256:e75b18bbf2f662788214437e47bacf6393676231ceddae32e6d02cffabc50c75",
       "source": "https://raw.githubusercontent.com/Sonarr/Sonarr/v4.0.20.3014/Logo/Sonarr.svg",
       "evidence": "exact-source",
-      "notes": "Sonarr's logo, copied byte for byte from the repo at tag v4.0.20.3014 (Logo/Sonarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 TV placeholder (YE-155, 2026-11-24)."
+      "notes": "Sonarr's logo, copied byte for byte from the repo at tag v4.0.20.3014 (Logo/Sonarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 TV placeholder (2026-11-24)."
     },
     {
       "path": "apps/sonarr/screenshots/sonarr-add-series.png",
       "sha256": "sha256:4914edd102a396ccb4406bec2ff7885cb513654f5db05a66de128b126cf25c0a",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/sonarr/screenshots/sonarr-download-clients.png",
       "sha256": "sha256:8bb1cbf7e58ec8d0a3da331165a52e86837ce716a817d9062fd8f69a5b007a40",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/stirling-pdf/icon.svg",
@@ -666,14 +666,14 @@
       "sha256": "sha256:d892e307994b780a66098273dff04ec505c27c8da509b316cf795666edeb1e27",
       "source": "https://github.com/dani-garcia/vaultwarden",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone, destroyed afterwards) at Vaultwarden 1.37.5 (web vault 2026.10.1), with demo data only. Shows the web vault after a YouEye ID sign-in by the test user, with four demo items (two logins, a secure note and a test card number)."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at Vaultwarden 1.37.5 (web vault 2026.10.1), with demo data only. Shows the web vault after a YouEye ID sign-in by the test user, with four demo items (two logins, a secure note and a test card number)."
     },
     {
       "path": "apps/vaultwarden/screenshots/vaultwarden-sign-in.png",
       "sha256": "sha256:fd9909ba35d2a78de8aa5035a8c08073280208bf7386b5b1a22dfcb1a3833220",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
     },
     {
       "path": "apps/vikunja/icon.svg",
@@ -848,7 +848,7 @@
       "sha256": "sha256:9e05a3dd4b7cf805987b6a564e87e11c58f0974157a609e4190dc01e1372e34c",
       "source": "https://creativecommons.org/publicdomain/zero/1.0/",
       "evidence": "project-reference",
-      "notes": "Original Market illustration (a watched page with a clock marker) authored 2026-11-24, CC0-1.0; no upstream logo copied. changedetection.io's NOTICE reserves its name, logo and brand assets (not licensed under Apache-2.0), so the listing uses a neutral mark (YE-87 decision). See ASSET-NOTICES.md."
+      "notes": "Original Market illustration (a watched page with a clock marker) authored 2026-11-24, CC0-1.0; no upstream logo copied. changedetection.io's NOTICE reserves its name, logo and brand assets (not licensed under Apache-2.0), so the listing uses a neutral mark. See ASSET-NOTICES.md."
     },
     {
       "path": "apps/changedetection/screenshots/watch-list.png",
@@ -876,14 +876,14 @@
       "sha256": "sha256:a49aed366d74eec91974a29e0023ff8140b46614d11b4812afd898db583239dd",
       "source": "https://github.com/kiwix/kiwix-tools",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone VM 167, destroyed afterwards) at kiwix-serve 3.8.2 (libkiwix 14.x UI): the library page with one ZIM, Kiwix's own sample wikipedia_en_ray-charles_maxi_2026-10 from download.kiwix.org, placed in the shared Media folder. Own capture because upstream's only screenshots (kiwix-tools docker/server/pictures) show the old 2.x library page. UI GPL-3.0 (libkiwix); the tile picture is the public-domain 1969 photo below. No passwords, tokens, private addresses or personal data."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at kiwix-serve 3.8.2 (libkiwix 14.x UI): the library page with one ZIM, Kiwix's own sample wikipedia_en_ray-charles_maxi_2026-10 from download.kiwix.org, placed in the shared Media folder. Own capture because upstream's only screenshots (kiwix-tools docker/server/pictures) show the old 2.x library page. UI GPL-3.0 (libkiwix); the tile picture is the public-domain 1969 photo below. No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/kiwix/screenshots/article.png",
       "sha256": "sha256:e89673b7e9899c4492a5d5a609d0ba594c511e09c0d048e3d2ab517d13ff3371",
       "source": "https://github.com/kiwix/kiwix-tools",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on the same throw-away test box at kiwix-serve 3.8.2: the Wikipedia article Ray Charles served offline from the ZIM wikipedia_en_ray-charles_maxi_2026-10 (Kiwix viewer). Article text from English Wikipedia, CC BY-SA 4.0 (Wikipedia contributors); infobox photo Ray_Charles_classic_piano_pose.jpg (Maurice Seymour, 1969), public domain per Wikimedia Commons. No passwords, tokens, private addresses or personal data."
+      "notes": "Captured 2026-11-24 on the same throw-away test box at kiwix-serve 3.8.2: the Wikipedia article Ray Charles served offline from the ZIM wikipedia_en_ray-charles_maxi_2026-10 (Kiwix viewer). Article text from English Wikipedia, CC BY-SA 4.0 (Wikipedia contributors); infobox photo Ray_Charles_classic_piano_pose.jpg (Maurice Seymour, 1969), public domain per Wikimedia Commons. No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/karakeep/icon.svg",
@@ -918,14 +918,14 @@
       "sha256": "sha256:911f37a770bb7a4dd87e99a7392a370758114eed577bfeb7d9722fa4471e6ca2",
       "source": "https://github.com/Lidarr/Lidarr",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on a throw-away YouEye test box (template clone VM 164, destroyed afterwards) at Lidarr 3.1.6.5079 (LinuxServer ls49), 1280x800, through YouEye's gate: the library in Table view with one demo artist, Kevin MacLeod (royalty-free composer, added unmonitored from Lidarr's metadata server; 81 albums listed). Own capture because the Lidarr repository at the tag has no screenshots and the website's slider images (lidarr.github.io) carry no licence. Table view keeps third-party artist photos out. UI GPL-3.0 (Team Lidarr). No passwords, tokens, private addresses or personal data."
+      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at Lidarr 3.1.6.5079 (LinuxServer ls49), 1280x800, through YouEye's gate: the library in Table view with one demo artist, Kevin MacLeod (royalty-free composer, added unmonitored from Lidarr's metadata server; 81 albums listed). Own capture because the Lidarr repository at the tag has no screenshots and the website's slider images (lidarr.github.io) carry no licence. Table view keeps third-party artist photos out. UI GPL-3.0 (Team Lidarr). No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/lidarr/screenshots/lidarr-artist-details.png",
       "sha256": "sha256:e58fb59d8e173e35b372cc449982ca6158d242ef91cb5baf3f946f5e46bf7817",
       "source": "https://github.com/Lidarr/Lidarr",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 by Andrew (YouEye Market curator) on the same throw-away test box at Lidarr 3.1.6.5079, 1280x800: the artist page of the demo artist Kevin MacLeod with the album list expanded (titles and dates from MusicBrainz via Lidarr's metadata server, CC0 data). The fanart backdrop (third-party photo, rights unestablished) was hidden by a stylesheet before the capture, so the header shows a plain dark background; nothing else changed. UI GPL-3.0 (Team Lidarr). No passwords, tokens, private addresses or personal data."
+      "notes": "Captured 2026-11-24 on the same throw-away test box at Lidarr 3.1.6.5079, 1280x800: the artist page of the demo artist Kevin MacLeod with the album list expanded (titles and dates from MusicBrainz via Lidarr's metadata server, CC0 data). The fanart backdrop (third-party photo, rights unestablished) was hidden by a stylesheet before the capture, so the header shows a plain dark background; nothing else changed. UI GPL-3.0 (Team Lidarr). No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/wallos/icon.png",
@@ -1037,14 +1037,14 @@
       "sha256": "sha256:5e36e484e4caa9389a5626f9ff33a59ff5997edf8b7964a7c5254312de6d1c0c",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on 2026-11-24 on a throw-away YouEye test box (Radicale 3.9.2 from this catalog, 1280x800), because upstream publishes no screenshots. Radicale's unmodified web page with demo content only: a throw-away test account \"probe\" (removed afterwards), made-up calendar, to-do and contact names, the test domain devvm.test. No passwords, tokens, private addresses or personal data."
+      "notes": "Captured on 2026-11-24 on a throw-away YouEye test box (Radicale 3.9.2 from this catalog, 1280x800), because upstream publishes no screenshots. Radicale's unmodified web page with demo content only: a throw-away test account \"probe\" (removed afterwards), made-up calendar, to-do and contact names, a test domain. No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/radicale/screenshots/new-calendar.png",
       "sha256": "sha256:9e6280bd50947f41e67e178313eddc4ea0249f0674e82c278eb20f83ff0efddf",
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
-      "notes": "Captured by Andrew (YouEye Market curator) on 2026-11-24 on a throw-away YouEye test box (Radicale 3.9.2 from this catalog, 1280x800), because upstream publishes no screenshots. Radicale's unmodified web page with demo content only: a throw-away test account \"probe\" (removed afterwards), made-up calendar, to-do and contact names, the test domain devvm.test. No passwords, tokens, private addresses or personal data."
+      "notes": "Captured on 2026-11-24 on a throw-away YouEye test box (Radicale 3.9.2 from this catalog, 1280x800), because upstream publishes no screenshots. Radicale's unmodified web page with demo content only: a throw-away test account \"probe\" (removed afterwards), made-up calendar, to-do and contact names, a test domain. No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/onlyoffice/icon.svg",
@@ -1149,14 +1149,14 @@
       "sha256": "sha256:e988487d438678a124ee5a5c60782cc44a946e263dd6980d72cc60941bd9f01a",
       "source": "https://github.com/eclipse-mosquitto/mosquitto",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-29 by Andrew (YouEye Market curator) from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the dashboard overview with four demo clients."
+      "notes": "Captured 2026-11-29 from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the dashboard overview with four demo clients."
     },
     {
       "path": "apps/mosquitto/screenshots/listeners.png",
       "sha256": "sha256:aa68bbae50f40eae666cdc157c6a258366a7b93b2e682666a61dd2fece3df94b",
       "source": "https://github.com/eclipse-mosquitto/mosquitto",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-29 by Andrew (YouEye Market curator) from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the Listeners page."
+      "notes": "Captured 2026-11-29 from Mosquitto 2.1.4 (the pinned image, eclipse-mosquitto@sha256:fa12172a…) running with the Market app's configuration in a throw-away container on a YouEye test box (template clone, destroyed afterwards), signed in with a throw-away test account. Upstream publishes no screenshots of the 2.1 dashboard. Demo clients and topics only. Shows the Listeners page."
     },
     {
       "path": "apps/kitchenowl/icon.svg",

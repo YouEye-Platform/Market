@@ -6,7 +6,7 @@
 #
 # Then, written once here (never as files:, which an update rewrites; the household may change it in Settings →
 # System → Network): .storage/core.network pins the discovery adapter to lan0 (the home network NIC). Auto-detect
-# takes the interface of the route to 224.0.0.251 at start, which can still be eth0 (YE-296); without lan0 (the
+# takes the interface of the route to 224.0.0.251 at start, which can still be eth0; without lan0 (the
 # switch off) Home Assistant falls back to auto-detect (components/network/network.py). The restart also lets the
 # start script trust Caddy in .storage/http, which Home Assistant made at its first start.
 schema: youeye.setup.v1

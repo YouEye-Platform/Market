@@ -1,6 +1,6 @@
 # Karakeep presentation and source notices
 
-Reviewed 2026-11-24 for 0.35.0 (YE-177).
+Reviewed 2026-11-24 for 0.35.0.
 
 - Application source and UI: https://github.com/karakeep-app/karakeep/tree/v0.35.0, AGPL-3.0. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://github.com/karakeep-app/karakeep/releases/tag/v0.35.0.

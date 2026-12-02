@@ -2,7 +2,7 @@ schema: youeye.app.v1
 id: navidrome
 version: 0.65.0
 # 0.6.20: an update generates the new admin_password secret for copies installed before and writes the new
-# credentials: entry into the installed record (YE-208), so updated boxes show the admin account too.
+# credentials: entry into the installed record, so updated boxes show the admin account too.
 requires: { youeye: ">=0.6.20" }
 name: Navidrome
 listing:
@@ -58,15 +58,15 @@ data:
   - /data
   - {path: /music, kind: media}
 # Access: Navidrome has no OIDC (0.65.0, the latest release: no OIDC code; its ExtAuth trusts a login header), so it
-# uses its own login and is public on the household network (owner rule 2026-11-24, decisions.md "YouEye ID is
-# convenience, not a gate"; YE-204). No ND_EXTAUTH_* at all: with TrustedSources empty ExtAuth is off
+# uses its own login and is public on the household network (owner rule 2026-11-24, "YouEye ID is
+# convenience, not a gate"). No ND_EXTAUTH_* at all: with TrustedSources empty ExtAuth is off
 # (server/auth.go); set, the default UserHeader Remote-User would be trusted from Caddy, which strips only
 # X-YouEye-*, so anyone could sign in as admin. Sharing is upstream's default (EnableSharing true; LAN rule).
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
 secrets:
-  # Added by 0.64.2.2; YouEye 0.6.20 generates it for copies installed before (YE-208).
+  # Added by 0.64.2.2; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
 env:
   ND_BASEURL: ''

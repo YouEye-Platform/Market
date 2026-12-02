@@ -78,5 +78,5 @@ provides:
 # Access: the browser loads the editors from this address (Nextcloud's page, its phone and desktop apps, share-link
 # guests), and none of those can pass the YouEye gate. Every document request needs a JWT signed with the shared
 # secret; without it only the welcome page, /healthcheck, the formats list and the static editor files answer.
-# Public, as upstream runs it (owner 2026-11-24, YE-192).
+# Public, as upstream runs it (owner 2026-11-24).
 public_access: true

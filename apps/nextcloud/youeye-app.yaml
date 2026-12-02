@@ -61,13 +61,13 @@ port: 80
 #   system value circles.force_nc_base (circles ConfigService::getLoopbackInstance) points it at http://localhost
 #   (a trusted domain); `occ circles:check` then passes. The dot in the name rules out an env var (NC_*), so a
 #   background loop sets it once Nextcloud is installed and not upgrading.
-# - Nextcloud's own setup checks (occ setupchecks; owner 2026-11-24, YE-172): the maintenance window starts at 01:00
+# - Nextcloud's own setup checks (occ setupchecks; owner 2026-11-24): the maintenance window starts at 01:00
 #   UTC unless an admin set one; missing optional database indices are added at every start (a no-op when none are
 #   missing); the expensive repair (mimetype migrations) runs once per Nextcloud version, marked in
 #   data/.youeye-expensive-repair; and Apache sends HSTS (max-age 15552000, the value the check asks for). HSTS is
 #   set in the app, not in YouEye's Caddy route: the route is the platform's, and Nextcloud's docs put it in the web
 #   server config. mod_headers is on in the image; the conf file lives in the container and is written at each start.
-# - Connections (YE-192): YouEye brings up a connection's network interface inside the app with `ip` and `udhcpc`
+# - Connections: YouEye brings up a connection's network interface inside the app with `ip` and `udhcpc`
 #   (or dhclient), which the image lacks; its busybox has both, so they are linked into /usr/local/bin.
 # - Setup files wait for this loop: every occ process writes back the whole config.php it read when it started, so
 #   the expensive repair (minutes, on the first start) dropped a key sso.yaml set meanwhile (allow_local_remote_servers:
@@ -76,7 +76,7 @@ port: 80
 #   allow_local_remote_servers again, which repairs copies that lost it.
 # An update applies `command:`, so installed copies get all of it (a cron sidecar would change the container set,
 # which updates refuse; setup files don't run on update). Keep it ONE line with no single quotes: Incus cannot run
-# a multi-line oci.entrypoint ("/bin/sh: 0: -c requires an argument", the update rolled back; VM 156, 2026-11-23).
+# a multi-line oci.entrypoint ("/bin/sh: 0: -c requires an argument", the update rolled back; 2026-11-23).
 command: [/bin/sh, -c, 'busybox crond -b -L /dev/null; ln -sf /usr/bin/busybox /usr/local/bin/ip; ln -sf /usr/bin/busybox /usr/local/bin/udhcpc; printf "Header always set Strict-Transport-Security \"max-age=15552000\"\n" > /etc/apache2/conf-enabled/youeye-hsts.conf; rm -f /run/youeye-ready; o() { runuser -u www-data -- php /var/www/html/occ "$@"; }; (until o status --output=json 2>/dev/null | grep -q "\"installed\":true,.*\"maintenance\":false,\"needsDbUpgrade\":false"; do sleep 10; done; o config:system:set circles.force_nc_base --value=http://localhost >/dev/null; o config:system:get maintenance_window_start >/dev/null || o config:system:set maintenance_window_start --type=integer --value=1 >/dev/null; o db:add-missing-indices >/dev/null 2>&1; v=$(o config:system:get version); [ "$(cat /var/www/html/data/.youeye-expensive-repair 2>/dev/null)" = "$v" ] || { o maintenance:repair --include-expensive >/dev/null 2>&1 && echo "$v" > /var/www/html/data/.youeye-expensive-repair; }; [ "$(o config:app:get user_oidc enabled 2>/dev/null)" = yes ] && o config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null; touch /run/youeye-ready) & exec /entrypoint.sh apache2-foreground']
 health: {path: /status.php, timeout: 300}
 internet: true
@@ -105,8 +105,8 @@ secrets:
   admin_password: {length: 24}
 # Access: Nextcloud has its own sign-in (YouEye ID, app passwords for clients, the generated local admin), and its
 # own clients (desktop, phone, CalDAV/CardDAV, WebDAV, login flow v2) cannot pass the YouEye gate, so it installs
-# with public access: anyone on the household network (LAN/VPN) can reach it (owner rules 2026-11-13 and 2026-11-24,
-# YE-133/YE-153). YouEye ID still refuses tokens to people without access to the app.
+# with public access: anyone on the household network (LAN/VPN) can reach it (owner rules 2026-11-13 and 2026-11-24).
+# YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}

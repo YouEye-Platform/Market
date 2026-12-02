@@ -83,7 +83,7 @@ env:
   DB_USERNAME: ${database.user}
   DB_PASSWORD: ${database.password}
   # Firefly's own accounts (the upstream default guard "web"). Firefly III has no OIDC, and its header guard
-  # (remote_user_guard) would trust a login header; owner 2026-11-24 (YE-175, decisions.md "YouEye ID is convenience,
+  # (remote_user_guard) would trust a login header; owner 2026-11-24 ("YouEye ID is convenience,
   # not a gate"): an app with its own login uses it, public.
   AUTHENTICATION_GUARD: web
 secrets:

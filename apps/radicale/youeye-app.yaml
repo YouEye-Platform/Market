@@ -44,7 +44,7 @@ listing:
   source_code: https://github.com/Kozea/Radicale
   support: https://github.com/Kozea/Radicale/discussions
   docs: https://radicale.org/v3.html
-# Research 2026-11-24 (YE-178; Notes/sessions/2026-11-24-ye178-research-radicale.md in Andrew's notebook), v3.9.2:
+# Research 2026-11-24, v3.9.2:
 # - Auth: upstream default is denyall. No OIDC (DAV clients can't do a browser sign-in; Radicale's oauth2 is a
 #   password grant YouEye ID doesn't offer), and a login header would serve only the web page. So htpasswd with one
 #   household account "family" (owner 2026-11-24: one shared account). Nothing else can write the file on YouEye.

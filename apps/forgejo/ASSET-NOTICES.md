@@ -1,6 +1,6 @@
 # Forgejo presentation and source notices
 
-Reviewed 2026-11-24 for 17.0.2 (YE-87).
+Reviewed 2026-11-24 for 17.0.2.
 
 - Application source and UI: https://codeberg.org/forgejo/forgejo/src/tag/v17.0.2, GPL-3.0-or-later. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://codeberg.org/forgejo/forgejo/releases/tag/v17.0.2.

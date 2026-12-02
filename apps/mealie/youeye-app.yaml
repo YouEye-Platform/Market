@@ -52,7 +52,7 @@ env:
   TZ: ${platform.timezone}
 # Mealie seeds an admin `changeme@example.com` on first start with its built-in default password (DEFAULT_PASSWORD
 # is ignored since 3.x), and POST /api/auth/token accepts it even with ALLOW_PASSWORD_LOGIN=false (that switch only
-# hides the form). Confirmed on 3.22.0 (Plan 1, 2026-11-17). The script below runs next to Mealie at every start
+# hides the form). Confirmed on 3.22.0 (2026-11-17). The script below runs next to Mealie at every start
 # (so updates fix existing installs too): once the user exists and still has the default password, it gets a random
 # password nobody knows. Admins come from YouEye ID's admin group (sso.env).
 command: [/bin/sh, -c, 'cd /app && (python3 /app/data/youeye-lock-seeded-admin.py &) ; exec /app/run.sh']
@@ -60,8 +60,8 @@ secrets:
   # Unused since 3.31.0 (was DEFAULT_PASSWORD, which Mealie ignores); kept so installed apps keep their secret set.
   admin_password: {length: 24}
 # Access: Mealie has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the
-# LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the app.
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 files:
   - path: /app/data/youeye-lock-seeded-admin.py

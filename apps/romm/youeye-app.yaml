@@ -91,7 +91,7 @@ secrets:
   admin_password: {length: 24}
 # Access: RomM has its own sign-in (YouEye ID and local accounts; the install creates the admin, so there is no
 # first-visitor window), so it installs with public access: anyone on the household network (LAN/VPN) can reach it
-# (owner rule 2026-11-24, decisions.md "YouEye lives on the LAN; apps behave like upstream").
+# (owner rule 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
 public_access: true
 credentials:
   - {label: Admin Account (recovery; sign in with YouEye ID normally), username: _youeye_admin, password: admin_password}

@@ -65,8 +65,8 @@ secrets:
 # no admin role at all (IsSuperuser is never set and has no UI), so there is nothing to map: "no mapping".
 # Local login and registration are off, so there is no first-visitor window and no bootstrap account.
 # Access: Homebox has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives
-# on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the
+# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
 sso:

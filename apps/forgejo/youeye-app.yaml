@@ -86,8 +86,8 @@ secrets:
   admin_password: {length: 24}
 # Access: Forgejo has its own sign-in (YouEye ID and local accounts; the install creates the admin, INSTALL_LOCK
 # closes the wizard, SECRET_KEY is generated), so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, and git over HTTPS works (owner rule 2026-11-24, decisions.md "YouEye lives on the LAN;
-# apps behave like upstream"). Open registration is Forgejo's default and stays (owner decision for YE-87).
+# (LAN/VPN) can reach it, and git over HTTPS works (owner rule 2026-11-24, "YouEye lives on the LAN;
+# apps behave like upstream"). Open registration is Forgejo's default and stays (owner decision).
 public_access: true
 credentials:
   - {label: Admin Account (recovery), username: youeye-admin, password: admin_password}

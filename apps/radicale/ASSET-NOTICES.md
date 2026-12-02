@@ -1,6 +1,6 @@
 # Radicale presentation and source notices
 
-Reviewed 2026-11-24 for 3.9.2 (YE-178).
+Reviewed 2026-11-24 for 3.9.2.
 
 - Application source and web page: https://github.com/Kozea/Radicale/tree/v3.9.2 (commit c21fa45), GPL-3.0. Exact upstream COPYING.md retained in LICENSE.upstream.txt; preserve its notices.
 - Official image: ghcr.io/kozea/radicale:3.9.2 (built by upstream from its Dockerfile), index sha256:c74545ef669a3166646ec13438a31b5d0bfff198d8ba7ecd214c0a5f40f03fb4 (linux/amd64, linux/arm64, linux/arm/v7). The `latest` tag is the nightly build and is never used.

@@ -2,7 +2,7 @@ schema: youeye.app.v1
 id: prowlarr
 version: 3.1.0.5799.1
 name: Prowlarr
-# 0.6.20: an update writes the new credentials: entry into the installed record (YE-208), so updated boxes show the
+# 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
 requires: { youeye: ">=0.6.20" }
 listing:
@@ -69,12 +69,12 @@ env:
   PROWLARR__SERVER__URLBASE: ''
 secrets:
   # Hex, not base64 (kind: key): Sonarr, Radarr and Lidarr put Prowlarr's key unencoded in ?apikey=, so a key with '+'
-  # reads as a space and every call gets 401 (about half of base64 keys; YE-197, 2026-11-24). Only new installs get a
+  # reads as a space and every call gets 401 (about half of base64 keys; 2026-11-24). Only new installs get a
   # hex key; an installed copy keeps the key it was given (an update never regenerates a secret).
   api_key: {kind: hex, length: 32}
 # Access: Prowlarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# decisions.md "YouEye ID is convenience, not a gate"; YE-204). Its account is user admin with the generated api_key
-# as password (the key exists on every box; hex on new installs, base64 on copies installed before YE-197, both fine
+# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
+# as password (the key exists on every box; hex on new installs, base64 on older copies, both fine
 # as a password). The API keeps taking the X-Api-Key header whatever the login method is, so indexer feeds
 # (/{id}/api?apikey=) and the app sync to Sonarr, Radarr and Lidarr keep working, and /ping (health) is anonymous.
 public_access: true

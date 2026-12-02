@@ -73,8 +73,8 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Pingvin Share X has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives
-# on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the
+# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
 # YouEye ID (2.2.0, backend/src/oauth): generic OIDC, callback /api/oauth/callback/oidc (built from general.appUrl),
@@ -101,7 +101,7 @@ files:
         appUrl: "${app.url}"
       # 2.x keys (1.x had general.secureCookies and share.allowRegistration; 2.x still maps those, with a warning).
       # Sign-up stays open as upstream ships it: with public access, anyone on the household network (LAN/VPN) can
-      # make an account (owner, 2026-11-24, decisions.md "YouEye lives on the LAN; apps behave like upstream").
+      # make an account (owner, 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
       security:
         secureCookies: "true"
         allowRegistration: "true"

@@ -66,7 +66,7 @@ env:
   # Required, and must be an email address; the command replaces it with the box's mail sender when it has one.
   SUPPORT_EMAIL: rallly@${platform.domain}
   # Uploads (profile pictures, space logos) go to an S3 store, as in upstream's own stack (rallly-selfhosted bundles
-  # Garage). Garage's image has no shell, which YouEye needs in every container (Notes/for-ceo.md, YE-186), so the
+  # Garage). Garage's image has no shell, which YouEye needs in every container, so the
   # store is `rclone serve s3` in the s3 sidecar. Rallly proxies uploads and downloads (/api/storage/...), so S3
   # stays on the app network; the client uses path-style requests (lib/storage/s3.ts).
   S3_ENDPOINT: ${sidecar.s3.url}
@@ -84,7 +84,7 @@ secrets:                          # formats as upstream's rallly.sh (openssl ran
   s3_access_key: {kind: hex, length: 16}
   s3_secret_key: {kind: hex, length: 32}
 # Access: Rallly has its own sign-in and guests vote by link, so it installs with public access: anyone on the
-# household network (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md
+# household network (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24,
 # "YouEye lives on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to
 # the app. Registration stays as upstream (open; by email code, so only with the box's mail set).
 public_access: true

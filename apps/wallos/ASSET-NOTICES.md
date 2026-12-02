@@ -1,6 +1,6 @@
 # Wallos presentation and source notices
 
-Reviewed 2026-11-24 for 5.11.3 (YE-181).
+Reviewed 2026-11-24 for 5.11.3.
 
 - Application source and UI: https://github.com/ellite/Wallos/tree/v5.11.3, GPL-3.0. Exact upstream LICENSE.md retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://github.com/ellite/Wallos/releases/tag/v5.11.3.

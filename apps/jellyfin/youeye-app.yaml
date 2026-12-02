@@ -52,7 +52,7 @@ env:
   JELLYFIN_PublishedServerUrl: ${app.url}
   # Jellyfin 12 refuses to start with less than 2 GiB free in its cache folder (StorageHelper.
   # TestCommonPathsForStorageCapacity). /cache above is a RAM-sized tmpfs (kind: cache), so a box with less than ~4.5 GB
-  # RAM could never install Jellyfin (1.9 GiB on a 4 GB box; YE-170). The cache (images, transcodes) lives on the
+  # RAM could never install Jellyfin (1.9 GiB on a 4 GB box). The cache (images, transcodes) lives on the
   # config volume instead, on disk, as upstream's own installs keep it. /cache stays declared (an update can't change
   # data paths) and is left empty.
   JELLYFIN_CACHE_DIR: /config/cache
@@ -63,8 +63,8 @@ secrets:
 # /Auth/Keys generates one), so the password is the key, as qBittorrent's is.
 api_key: {secret: admin_password}
 # Access: Jellyfin has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives
-# on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the
+# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
 credentials:

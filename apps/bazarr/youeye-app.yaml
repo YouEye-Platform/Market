@@ -3,7 +3,7 @@ id: bazarr
 version: 1.6.2.373.1
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
-# credentials: entry into the installed record (YE-208), so updated boxes show the admin account too.
+# credentials: entry into the installed record, so updated boxes show the admin account too.
 requires: { youeye: ">=0.6.20" }
 listing:
   tagline: Subtitles for your movies and series, found automatically
@@ -61,7 +61,7 @@ secrets:
   # Bazarr's own key format (32 hex characters); hex keeps it URL-safe.
   api_key: {kind: hex, length: 16}
 # Access: Bazarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# decisions.md "YouEye ID is convenience, not a gate"; YE-204). Its account is user admin with the generated api_key
+# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
 # as password (no update can add a secret on boxes before 0.6.20, and the key is already generated on every box).
 # Bazarr's API always accepts the API key whatever auth.type is (bazarr/api/utils.py authenticate), so the connect
 # files keep working, and /api/system/ping (the health route) needs no sign-in.

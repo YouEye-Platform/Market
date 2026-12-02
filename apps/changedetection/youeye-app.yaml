@@ -2,7 +2,7 @@ schema: youeye.app.v1
 id: changedetection
 version: 0.71.1
 name: changedetection.io
-# Adds a secret to installed copies on update and refreshes their credentials (YE-208): YouEye 0.6.20 and newer.
+# Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer.
 requires: { youeye: ">=0.6.20" }
 listing:
   tagline: Website change detection, monitoring and notifications
@@ -72,15 +72,15 @@ env:
   # upstream ships it (it logs a warning once): only Caddy reaches the app, on the app's own network.
   USE_X_SETTINGS: '1'
   TZ: ${platform.timezone}
-  # The version check (and its anonymous count) stays at upstream's default; the listing says so (YE-87 decision).
+  # The version check (and its anonymous count) stays at upstream's default; the listing says so.
   # The generated password, read once by youeye-start.sh (below), which removes it from the environment before it
   # starts changedetection.io, so the app's process never holds it in plain text.
   YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
 secrets:
-  # Added by 0.70.4.1; YouEye 0.6.20 generates it for copies installed before (YE-208).
+  # Added by 0.70.4.1; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
 # Access: changedetection.io has its own login (one password, no user name), so it uses it and is public on the
-# household network (owner rule 2026-11-24, decisions.md "YouEye ID is convenience, not a gate"; YE-204). The API
+# household network (owner rule 2026-11-24, "YouEye ID is convenience, not a gate"). The API
 # (/api/v1, its own api_access_token, on by default) and RSS (rss_access_token) keep their own tokens.
 public_access: true
 credentials:

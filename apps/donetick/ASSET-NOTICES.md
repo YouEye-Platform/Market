@@ -1,6 +1,6 @@
 # Donetick presentation and source notices
 
-Reviewed 2026-11-24 for 0.1.89 (YE-182).
+Reviewed 2026-11-24 for 0.1.89.
 
 - Application source and UI: https://github.com/donetick/donetick/tree/v0.1.89 and https://github.com/donetick/frontend (the web app the image embeds, built from frontend `main` at image time, around v1.2.78), both AGPL-3.0. Exact upstream LICENSE retained in LICENSE.upstream.txt (donetick/donetick LICENSE.md at v0.1.89); preserve its notices.
 - Release: https://github.com/donetick/donetick/releases/tag/v0.1.89.

@@ -70,7 +70,7 @@ secrets:
 credentials:
   - {label: SiYuan access code (the sign-in page's code field; no user name), username: not needed, password: access_code}
 # Access: SiYuan has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
 # LAN; apps behave like upstream").
 public_access: true
 # No YouEye ID sign-in yet. SiYuan's OIDC (SIYUAN_OIDC_*, free) needs an https issuer (model/oidc.go:

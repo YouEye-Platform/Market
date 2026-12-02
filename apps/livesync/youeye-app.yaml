@@ -42,7 +42,7 @@ listing:
   source_code: https://github.com/apache/couchdb
   support: https://github.com/vrtmrz/obsidian-livesync/issues
   docs: https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/docs/setup_own_server.md
-# Research 2026-11-24 (YE-174; Notes/sessions/2026-11-24-ye174-research-livesync.md), CouchDB 3.5.3, plugin 1.0.52:
+# Research 2026-11-24, CouchDB 3.5.3, plugin 1.0.52:
 # - The plugin needs exactly what its utils/couchdb/provision.ts sets; we set it in a local.d ini (files: below)
 #   because setup http steps can't send Basic auth and the image has no curl.
 # - The entrypoint writes the env admin into local.d/docker.ini before CouchDB starts and refuses to start without

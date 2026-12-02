@@ -98,7 +98,7 @@ secrets:
   db_password: {length: 32}
   db_root_password: {length: 32}
 # Access: Grimmory has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the LAN;
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the LAN;
 # apps behave like upstream"). Kobo, KOReader and OPDS readers need it.
 public_access: true
 credentials:

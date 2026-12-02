@@ -74,8 +74,8 @@ secrets:
   # TREK's password policy needs upper, lower, digit and a special character: 47 bytes of base64 end in '='.
   admin_password: {kind: key, length: 47}
 # Access: TREK has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the
-# LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the app.
+# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 credentials:
   - {label: Recovery admin (password sign-in is off; YouEye ID admins are TREK admins), username: _youeye@youeye.invalid, password: admin_password}

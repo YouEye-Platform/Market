@@ -118,7 +118,7 @@ files:
         oidcLoginButtonText: "Sign in with ${identity.name}"
 # Access: FileBrowser has its own sign-in (YouEye ID or the generated admin password; no sign-up, no first-visitor
 # admin), so it installs with public access: anyone on the household network (LAN/VPN) can reach it, protected by
-# the app (owner rule 2026-11-24, decisions.md "YouEye lives on the LAN; apps behave like upstream").
+# the app (owner rule 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
 public_access: true
 credentials:
   - {label: Admin Account (set again from YouEye at every start), username: admin, password: admin_password}

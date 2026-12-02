@@ -63,7 +63,7 @@ test('the catalog builds into a market the format accepts, twice byte for byte',
   assert.equal(sha256(indexBytes), pointer.index.sha256);
   const index = JSON.parse(indexBytes);
   assert.deepEqual(index.apps.map((app) => app.id), apps);
-  assert.equal(index.native, undefined, 'native apps are app folders (YE-142), not an id list');
+  assert.equal(index.native, undefined, 'native apps are app folders, not an id list');
   assert.deepEqual(index.apps.filter((app) => app.kind === 'native').map((app) => app.id), ['cinema', 'notes', 'search', 'translate', 'weather', 'wiki']);
   assert.deepEqual(index.bundles.map((bundle) => bundle.id), readdirSync(join(root, 'bundles')).sort());
   for (const app of index.apps) {

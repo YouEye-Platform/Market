@@ -52,7 +52,7 @@ data:
 # Stirling-PDF only has user accounts when security/login is enabled. OIDC is free since 3.0, but the free tier
 # allows 5 accounts and maps no admin role from the token (UserLicenseSettingsService, 3.3.0), and switching an
 # installed app to sign-in would need a reinstall; so this install keeps local accounts behind YouEye's
-# platform forward-auth gate (Plan 1, 2026-11-17). The generated bootstrap administrator
+# platform forward-auth gate (2026-11-17). The generated bootstrap administrator
 # can create independent regular users in Stirling-PDF's Admin Settings.
 env:
   SECURITY_ENABLELOGIN: 'true'
@@ -73,8 +73,8 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Stirling-PDF has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives
-# on the LAN; apps behave like upstream"; YE-153). YouEye ID still refuses tokens to people without access to the
+# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
 credentials:

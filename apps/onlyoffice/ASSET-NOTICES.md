@@ -1,6 +1,6 @@
 # ONLYOFFICE Docs presentation and source notices
 
-Reviewed 2026-11-24 for 10.0.0 (YE-192).
+Reviewed 2026-11-24 for 10.0.0.
 
 - Application: ONLYOFFICE Docs Community Edition, https://github.com/ONLYOFFICE/DocumentServer/tree/v10.0.0,
   GNU AGPL v3 (exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices, including the AGPL §7(b)

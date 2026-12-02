@@ -65,7 +65,7 @@ secrets:
   api_key: {kind: hex, length: 16}
   admin_password: {length: 24}
 # Access: SABnzbd has its own sign-in (the generated WebUI password), so it installs with public access: anyone on
-# the household network (LAN/VPN) can reach its sign-in page (owner rules 2026-11-13 and 2026-11-24, decisions.md
+# the household network (LAN/VPN) can reach its sign-in page (owner rules 2026-11-13 and 2026-11-24,
 # "YouEye lives on the LAN; apps behave like upstream"). Upstream's login has no bypass for local addresses unless
 # inet_exposure is 5 ("webui with login for external", sabnzbd/interface.py check_login): the script below turns
 # 5 into 4 on every start (same external access, login kept). Pin >= 5.1.3 (the 2026 auth-bypass fixes, README.mkd).

@@ -1,6 +1,6 @@
 # RomM presentation and source notices
 
-Reviewed 2026-11-24 for 5.4.1 (YE-87).
+Reviewed 2026-11-24 for 5.4.1.
 
 - Application source and UI: https://github.com/rommapp/romm/tree/5.4.1 (commit 9c74d0143fbb876f2f62260b91c6fd0b3f590226), AGPL-3.0-only. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://github.com/rommapp/romm/releases/tag/5.4.1.

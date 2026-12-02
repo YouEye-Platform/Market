@@ -70,8 +70,8 @@ secrets:
   jwt_secret: {kind: key, length: 48}        # Donetick refuses a secret under 32 characters
 # Access: Donetick has its own sign-in (YouEye ID through the app, and its own password accounts with optional TOTP),
 # so it installs with public access: anyone on the household network (LAN/VPN) can reach it, protected by the app
-# (owner rules 2026-11-13 and 2026-11-24, decisions.md "YouEye lives on the LAN; apps behave like upstream"). The
-# mobile apps and calendar feeds need it. Upstream defaults kept (owner, YE-182): every account gets its own circle and
+# (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the LAN; apps behave like upstream"). The
+# mobile apps and calendar feeds need it. Upstream defaults kept (owner): every account gets its own circle and
 # is its admin, sign-up stays open, so there is no instance admin and no first-visitor window to close.
 public_access: true
 sso:

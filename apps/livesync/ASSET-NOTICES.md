@@ -1,6 +1,6 @@
 # Self-hosted LiveSync (Apache CouchDB) presentation and source notices
 
-Reviewed 2026-11-24 for CouchDB 3.5.3 and the plugin 1.0.52 (YE-174).
+Reviewed 2026-11-24 for CouchDB 3.5.3 and the plugin 1.0.52.
 
 - Server source: Apache CouchDB https://github.com/apache/couchdb/tree/3.5.3, Apache-2.0. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices (upstream NOTICE: "Apache CouchDB, Copyright 2009-2025 The Apache Software Foundation. This product includes software developed at The Apache Software Foundation").
 - Official image docker.io/library/couchdb:3.5.3 (Docker Official Image, packaging apache/couchdb-docker, Apache-2.0), index sha256:907eab5b7e55ab7cfd241d39b90b2a335ea40bef82acee5a37388c08bf201dda (linux/amd64, linux/arm64).

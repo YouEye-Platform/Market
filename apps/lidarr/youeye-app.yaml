@@ -2,7 +2,7 @@ schema: youeye.app.v1
 id: lidarr
 version: 3.1.6.5079.2
 name: Lidarr
-# 0.6.20: an update writes the new credentials: entry into the installed record (YE-208), so updated boxes show the
+# 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
 requires: { youeye: ">=0.6.20" }
 listing:
@@ -59,7 +59,7 @@ env:
 secrets:
   api_key: {kind: key}
 # Access: Lidarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# decisions.md "YouEye ID is convenience, not a gate"; YE-204). Its account is user admin with the generated api_key
+# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
 # as password (an update can't add a secret, and the key exists on every box).
 # The API keeps taking the X-Api-Key header whatever the login method is (Startup.cs fallback policy, API scheme), so
 # the install and connect files and Prowlarr keep working, and /ping (the health route) is [AllowAnonymous].

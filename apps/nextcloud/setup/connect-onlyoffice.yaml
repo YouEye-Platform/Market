@@ -38,7 +38,7 @@ steps:
   # The public address of the suite, for the browser. A connect file gets no peer public URL yet, so it is built from
   # Nextcloud's own name: https://onlyoffice.<box domain>/, the suite's DEFAULT address (a changed subdomain is not
   # followed). Moves to a typed connection (type: office-onlyoffice) with the peer's public URL when the engine has
-  # them (Notes/for-ceo.md, YE-192).
+  # them.
   - exec:
       run: [sh, -c, 'd=$(printf %s "$1" | cut -d. -f2-); exec runuser -u www-data -- php /var/www/html/occ config:app:set onlyoffice DocumentServerUrl --type=string --value="https://onlyoffice.$d/"', sh, '${app.fqdn}']
   - exec:
@@ -54,7 +54,7 @@ steps:
   # download); its background check never runs again after a failure. Right after the connection is made the check
   # can fail for a while: Nextcloud answered 404 on /apps/onlyoffice/empty for 5 minutes on one box, and on a test box
   # the suite could not download the file 9 s after the connection NIC came up and passed later. One check that came
-  # too early left the editors off for good (YE-251). So: retry for up to 8 minutes; a passing check clears the error.
+  # too early left the editors off for good. So: retry for up to 8 minutes; a passing check clears the error.
   # It fails the wiring (logged) when either direction still does not work.
   - exec:
       run: [sh, -c, 'for i in $(seq 16); do runuser -u www-data -- php /var/www/html/occ onlyoffice:documentserver --check && exit 0; [ "$i" -lt 16 ] && sleep 30; done; exit 1']

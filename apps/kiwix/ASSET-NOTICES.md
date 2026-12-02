@@ -1,6 +1,6 @@
 # Kiwix presentation and source notices
 
-Reviewed 2026-11-24 for kiwix-serve 3.8.2 (YE-87).
+Reviewed 2026-11-24 for kiwix-serve 3.8.2.
 
 - Application source: https://github.com/kiwix/kiwix-tools/tree/3.8.2 (commit f76e38bdc06b86b73ba8e84a5de234a0d6c3fa3d), GPL-3.0; its web UI comes from libkiwix (https://github.com/kiwix/libkiwix, GPL-3.0). Exact upstream COPYING retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://github.com/kiwix/kiwix-tools/releases/tag/3.8.2.

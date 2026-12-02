@@ -1,6 +1,6 @@
 # Rallly presentation and source notices
 
-Reviewed 2026-11-24 for 4.17.2 (YE-186).
+Reviewed 2026-11-24 for 4.17.2.
 
 - Application source: https://github.com/lukevella/rallly/tree/v4.17.2 (commit ee0603bb), AGPL-3.0. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices.
 - Licensing terms for self-hosting (https://support.rallly.co/self-hosting/licensing): free for personal use; a multi-user setup needs a paid licence key (Rallly Plus or Organization). Without a key Rallly shows a licence reminder once more than one account exists, and shared spaces take one member. YouEye ships the image unmodified and does not remove or bypass this check; the listing states the terms.

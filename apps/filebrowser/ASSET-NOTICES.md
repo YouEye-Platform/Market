@@ -1,6 +1,6 @@
 # FileBrowser Quantum presentation and source notices
 
-Reviewed 2026-11-24 for 2.0.2 (YE-87).
+Reviewed 2026-11-24 for 2.0.2.
 
 - Application source and UI: https://github.com/gtsteffaniak/filebrowser/tree/v2.0.2-stable, Apache-2.0. Exact upstream LICENSE retained in LICENSE.upstream.txt; preserve its notices.
 - Release: https://github.com/gtsteffaniak/filebrowser/releases/tag/v2.0.2-stable (stable; the 2.1.x tags are betas).
