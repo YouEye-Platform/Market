@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.11.3.4
+version: 2026.12.0
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -27,8 +27,8 @@ listing:
     login page shows a "YouEye ID" button. YouEye administrators become Home Assistant administrators, everyone
     else a regular user, decided when they first sign in (change it later under Settings → People). This uses the
     community integration [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth), which YouEye
-    installs for you. The phone apps show a six-digit code at sign-in: sign in to Home Assistant with YouEye ID
-    in a browser, and on its "Logged in!" page enter the code under "Use a code from another device".
+    installs for you. The phone apps show a six-digit code and an address at sign-in: open that address in a
+    browser on another device, enter the code, sign in with YouEye ID and confirm; the app then signs in by itself.
 
     YouEye also creates the owner account `admin` with a generated password, shown in the app's credentials in
     YouEye. Sign in with it first to finish the short setup (your home's location and units): on the login page
@@ -40,11 +40,17 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Sign in with YouEye ID, through the community integration hass-oidc-auth 1.3.0: YouEye administrators
-    become Home Assistant administrators at their first sign-in. A new install has it on; on an installed copy,
-    turn on "YouEye ID sign-in" in the app's settings in YouEye. The owner account `admin` and password login
-    stay. Home Assistant itself is still 2026.11.3; your data and settings are kept. The start-up step now runs
-    as one script, so a failing step can no longer stop Home Assistant from starting.
+    Home Assistant 2026.12: the dialog for blinds, shades and garage doors is redesigned (drag the drawing to
+    move them), remotes and wall switches can trigger on double, triple and quadruple presses and on press and
+    hold (Zigbee first), the Energy dashboard counts home batteries in each direction, a new Storage page shows
+    which sensors fill the database, and a new camera player adds zoom and picture-in-picture. Home Assistant
+    Cloud is now called Home Assistant Link. The Crownstone and Fitbit integrations were removed (Fitbit's
+    replacement is Google Health); some integrations changed entity names or states, listed under
+    "Backward-incompatible changes" in Home Assistant's release notes. Z-Wave needs Z-Wave JS UI 11.26.2 or newer.
+    YouEye ID sign-in moves to hass-oidc-auth 1.4.0, which brings a security fix. The phone apps now sign in at
+    the address they show, with a confirmation step, and a browser sign-in goes straight into Home Assistant.
+    Your data and settings are kept; Home Assistant updates a few of its settings files by itself at the first
+    start.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -60,11 +66,11 @@ listing:
   source_code: https://github.com/home-assistant/core
   support: https://community.home-assistant.io
   docs: https://www.home-assistant.io/docs/
-# 2026.11.3, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
-image: ghcr.io/home-assistant/home-assistant@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+# 2026.12.0, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
+image: ghcr.io/home-assistant/home-assistant@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6
 port: 8123
 # /manifest.json answers 200 without a token at every stage; / redirects to onboarding until it is finished and
-# /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.11.3). First start ~1 min.
+# /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.12.0). First start ~1 min.
 health: {path: /manifest.json, timeout: 600}
 # Integrations talk to cloud services, weather and updates; built-in integrations need no pip install.
 internet: true
@@ -76,7 +82,7 @@ usb:
     kind: serial
     label: Zigbee stick (for ZHA, at /dev/ttyZigbee)
     path: /dev/ttyZigbee
-    # Zigbee coordinators Home Assistant knows (homeassistant/generated/usb.py, 2026.11.3)
+    # Zigbee coordinators Home Assistant knows (homeassistant/generated/usb.py, 2026.12.0)
     match:
       - {vendorid: '10c4', productid: 'ea60'}   # Home Assistant SkyConnect/ZBT-1, Sonoff ZBDongle-P, SLZB (CP210x)
       - {vendorid: '1a86', productid: '55d4'}   # Sonoff ZBDongle-E (CH9102)
@@ -84,7 +90,7 @@ usb:
       - {vendorid: '1cf1', productid: '0030'} # ConBee II
       - {vendorid: '0403', productid: '6015'} # ConBee III, ZiGate (FTDI)
       - {vendorid: '10c4', productid: '8a2a'}   # Nortek HUSBZB-1
-      - {vendorid: '303a', productid: '4001'} # Home Assistant Connect ZBT-2
+      - {vendorid: '303a', productid: '4001'} # Home Assistant Connect ZBT-2, SONOFF Dongle Max
       - {vendorid: '303a', productid: '831a'}   # Home Assistant Connect ZBT-2
   - name: serial
     kind: serial
@@ -97,7 +103,7 @@ data:
 env:
   # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
   YOUEYE_PROXY_NETWORK: ${app.network_cidr}
-  # Home Assistant 2026.11 keeps its HTTP settings in .storage/http and reads the YAML http: block only once, at
+  # Home Assistant (2026.11 on) keeps its HTTP settings in .storage/http and reads the YAML http: block only once, at
   # the first start (components/http/config.py async_load_config). Caddy sends X-Forwarded-For, which Home
   # Assistant answers with 400 unless the proxy is trusted, so the script below trusts the app network in that
   # store before every start: s6-overlay runs S6_STAGE2_HOOK early in stage 2, before the service starts. Not a
@@ -123,9 +129,9 @@ files:
       #   off: that line and the integration YouEye put there are removed again.
       # A configuration.yaml with an auth_oidc: entry of the household's own is left alone. Never fails the start.
       import hashlib, io, json, os, shutil, sys, urllib.request, zipfile
-      VERSION = "1.3.0"
-      URL = "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v1.3.0/hass-oidc-auth.zip"
-      SHA256 = "ff987029cf5888bb922ba3374e758aa44824d28944a5b4e5a1515965e7dddccb"
+      VERSION = "1.4.0"
+      URL = "https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v1.4.0/hass-oidc-auth.zip"
+      SHA256 = "b0d27b8128ccc9bdca9f0962fd5fa44c5c790c34fa6c01851b73a8ac4b43a0fb"
       # The integration asks for joserfc without a version, and pyproject.toml allows ~=1.8.0: pin what it was tested
       # with (HA installs it from PyPI when it loads the integration; the HA image does not have it).
       JOSERFC = "joserfc==1.8.0"
@@ -275,7 +281,7 @@ secrets:
   admin_password: {length: 24}
 # YouEye ID sign-in: Home Assistant has no OIDC upstream; the community integration hass-oidc-auth adds it, set
 # up by setup/sso.yaml (the "YouEye ID sign-in" switch, on by default; an installed copy turns it on after the
-# update). Callback from custom_components/auth_oidc/endpoints/callback.py (v1.3.0).
+# update). Callback from custom_components/auth_oidc/endpoints/callback.py (v1.4.0).
 sso:
   callback: /auth/oidc/callback
 # Home Assistant has its own sign-in as well, so it installs with public access and may join the home

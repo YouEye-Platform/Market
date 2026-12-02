@@ -2,7 +2,7 @@
 # Assistant has no OIDC of its own). This file writes the app's YouEye ID client into /config/youeye-oidc.yaml;
 # /youeye/oidc.py (the start script, see the manifest) then installs the pinned integration and adds
 # `auth_oidc: !include youeye-oidc.yaml` to configuration.yaml, here and before every start, so an update that
-# pins a newer integration installs it. Read at v1.3.0:
+# pins a newer integration installs it. Read at v1.4.0:
 #   - YAML only: the UI flow can't set the display name, force_https or a generic provider's groups, and YAML
 #     and a UI entry exclude each other (config/ui_flow.py, __init__.py).
 #   - Callback /auth/oidc/callback, built from the request origin (tools/helpers.py); force_https because the
@@ -18,10 +18,14 @@
 #     YouEye ID user named admin. The owner account and password login stay; the login page shows a "YouEye ID"
 #     button and the password form behind "use another method" (default_redirect off), and
 #     https://home-assistant.<box>/?skip_oidc_redirect=true always opens the password form.
-#   - A browser sign-in ends on the integration's "Logged in!" page (/auth/oidc/finish, "Continue on this
-#     device"). The phone apps (client_id https://home-assistant.io/…) never redirect: they show a six-digit code,
-#     which the person types on that page after signing in with YouEye ID in a browser ("Use a code from
-#     another device"; endpoints/welcome.py, finish.py, views/templates/finish.html).
+#   - A browser sign-in goes straight back into Home Assistant (endpoints/callback.py; the "Logged in!" page
+#     of 1.3.0 is gone). The phone apps (client_id https://home-assistant.io/…) never redirect: they show a
+#     six-digit code and the address /auth/oidc/device, where the person enters the code in a browser on another
+#     device, signs in with YouEye ID and confirms (endpoints/welcome.py, device.py, device_confirm.py).
+#   - 1.4.0 checks that a sign-in POST comes from Home Assistant's own origin (tools/helpers.py
+#     is_sent_from_here) and raises a repair issue when the browser's origin differs from the one Home
+#     Assistant sees (tools/proxy_check.py): Caddy keeps the Host and sends X-Forwarded-Proto https, and
+#     force_https makes the seen origin https.
 # The integration needs joserfc, which Home Assistant installs from PyPI when it loads it (internet: true).
 schema: youeye.setup.v1
 for: sso
