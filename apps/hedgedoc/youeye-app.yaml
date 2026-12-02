@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hedgedoc
-version: 1.12.3
+version: 1.12.3.1
 name: HedgeDoc
 listing:
   tagline: Ideas grow better together in real-time Markdown
@@ -12,21 +12,22 @@ listing:
     export formats, and collaborative writing workflows.
 
     HedgeDoc has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can
-    reach it, and notes you share by link open for others. To keep it to people with a YouEye account instead,
+    reach it, create guest notes without an account (as upstream HedgeDoc allows), and open notes you share
+    by link. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    HedgeDoc 1.12.3 brings the security and bug fixes of 1.12.1 and 1.12.2 (both withdrawn upstream), with
-    their database steps repaired. Security: a sign-in could take over another account when two sign-in
-    providers report the same profile id, role and group claims could be bypassed, and several ways to inject
-    HTML (display names, slides, iframes) and to crash the server are closed. Mermaid 11.17 adds new diagram
-    types; links, task-list checkboxes, wrapped code line numbers and printing slides are fixed.
+    Anonymous notes are back, as upstream has them: a visitor who isn't signed in can create a note with
+    "New guest note" and share its link, and can edit notes their owner set to "Freely". Signed-in accounts,
+    their notes and permissions are unchanged. Same HedgeDoc 1.12.3; nothing in the database changes.
 
-    On its first start the update converts the user table: each account records which sign-in it came from
-    (YouEye ID accounts get it at their next sign-in and keep their notes), and an email address can belong to
-    one account only. Notes, revisions and uploads are not touched.
+    HedgeDoc 1.12.3 brings the security and bug fixes of 1.12.1 and 1.12.2 (both withdrawn upstream), with
+    their database steps repaired. On its first start after an update from 1.12.0 it converts the user table:
+    each account records which sign-in it came from (YouEye ID accounts get it at their next sign-in and keep
+    their notes), and an email address can belong to one account only.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    copy, turn on public access in the app's access settings if you want that (guests reach HedgeDoc only
+    with public access on).
   category: productivity
   tags: [markdown, collaboration, notes, documents]
   icon: file-edit
@@ -56,7 +57,8 @@ env:
   CMD_URL_ADDPORT: 'false'
   CMD_DB_URL: ${database.url}?sslmode=disable
   CMD_SESSION_SECRET: ${secret.session_secret}
-  CMD_ALLOW_ANONYMOUS: 'false'
+  # Guests may create notes (upstream default, CMD_ALLOW_ANONYMOUS unset = true). Guests may also edit notes
+  # set to "Freely" (upstream's default is false; kept on as every install has had it).
   CMD_ALLOW_ANONYMOUS_EDITS: 'true'
   # No local sign-up; YouEye ID creates accounts.
   CMD_ALLOW_EMAIL_REGISTER: 'false'
