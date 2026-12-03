@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: searxng
-version: 2026.12.1.1
+version: 2026.12.3
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -10,7 +10,9 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
+    This SearXNG build (2026-12-03) knows a new search service for software packages
+    (ecosyste.ms); it stays off, as it needs a contact email of its own. Searching works as before.
+    Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
     Apps, SearXNG, Keys and values. The other search services work as before, and so do your settings.
@@ -29,8 +31,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.1-21ec6283b, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:d33fb80abb0cfc1fcb131d2d6eb85f9de0db11c6b0c37b173f2131611cc5566e
+# 2026.12.3-44427d4a8, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:86536739a79dcc0dfd2d5be129b241333ed0a3134cf393959957ab4f3b3c065d
 port: 8080
 health: /
 internet: true
