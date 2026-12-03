@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.2
+version: 3.4.2.6
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,7 +14,11 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich 3.4.2 is a fix release: slideshows, file names in the timeline, integrity report
+    Immich's job queue Valkey moves from 9.1.4 to 9.2.1, a release with bug fixes. Valkey keeps no
+    data of its own here, so nothing is converted: your photos, albums, people, settings and sign-in
+    stay as they are. No database migration.
+
+    From 3.4.2: Immich 3.4.2 is a fix release: slideshows, file names in the timeline, integrity report
     downloads and hardware video transcoding colours work properly again. Your photos, albums
     and database stay as they are. Its cache moves to Valkey 9.1.4, a security fix.
 
@@ -83,8 +87,8 @@ sidecars:
       POSTGRES_INITDB_ARGS: --data-checksums
     health: {postgres: immich, timeout: 60}
   - name: valkey
-    # 9.1.4, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
-    image: docker.io/valkey/valkey@sha256:3ab0eca823ebbf0fe352476ebac330ac9e5f14b592b9a954eab296d341e81b0e
+    # 9.2.1, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:169567d6288e5f08aa141847c0c3e0864a32e727682ca6f052a20567c7103ef8
   - name: ml
     # v3.4.2, multi-arch index (linux/amd64, linux/arm64)
     image: ghcr.io/immich-app/immich-machine-learning@sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91
