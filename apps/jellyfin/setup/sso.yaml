@@ -1,7 +1,10 @@
 schema: youeye.setup.v1
 for: sso
 # The admin account is created by setup/install.yaml; this file installs the SSO plugin and configures it.
+# Every sign-in waits until Jellyfin has started: its startup server answers /health with 200 while sign-in still
+# answers 503, and the branding settings (open to everyone) answer 200 only once Jellyfin has started.
 steps:
+  - wait: {http: /Branding/Configuration, timeout: 240}
   - http:
       method: POST
       path: /Users/AuthenticateByName
@@ -33,8 +36,12 @@ steps:
           Enabled: true
   - http:
       method: POST
-      # Pinned: SSO-Auth 6.1.0.0 (targetAbi 12.0.0.0, zip MD5 297c1d7eb6d9c324a4337f8f567ad3d8, which Jellyfin checks).
-      path: /Packages/Installed/SSO-Auth?assemblyGuid=505ce9d1-d916-42fa-86ca-673ef241d7df&version=6.1.0.0&repositoryUrl=https%3A%2F%2Fraw.githubusercontent.com%2FMaxRink%2Fjellyfin-plugin-sso%2Fmanifest-release%2Fmanifest.json
+      # The newest SSO-Auth for this Jellyfin's ABI (6.4.0.0 for 12.0.0.0 on 2026-12-03; Jellyfin checks the zip's
+      # MD5 from the manifest). Not pinned: Jellyfin's own daily "Update Plugins" task moves the plugin to its newest
+      # release anyway, and installing an older pinned version again on a re-run (sign-in toggled, address changed)
+      # left two versions loaded, whose routes then answered 500 (12.4.0.6 on a box whose plugin had updated itself
+      # to 6.4.0.0). Installing the newest never goes back.
+      path: /Packages/Installed/SSO-Auth?assemblyGuid=505ce9d1-d916-42fa-86ca-673ef241d7df&repositoryUrl=https%3A%2F%2Fraw.githubusercontent.com%2FMaxRink%2Fjellyfin-plugin-sso%2Fmanifest-release%2Fmanifest.json
       headers:
         Authorization: MediaBrowser Token="${vars.jellyfinToken}"
   - http:
@@ -43,7 +50,9 @@ steps:
       headers:
         Authorization: MediaBrowser Token="${vars.jellyfinToken}"
       allow_failure: true
-  - sleep: 15
+  # The restart takes a moment to begin; until then the old process still answers.
+  - sleep: 10
+  - wait: {http: /Branding/Configuration, timeout: 240}
   - http:
       method: POST
       path: /Users/AuthenticateByName
@@ -104,6 +113,7 @@ steps:
         doNotLoadProfile: false
         schemeOverride: https
 remove:
+  - wait: {http: /Branding/Configuration, timeout: 240}
   - http:
       method: POST
       path: /Users/AuthenticateByName

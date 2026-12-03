@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.2
+version: 12.4.0.8
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -17,7 +17,13 @@ listing:
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
-    Seerr can now be connected to Jellyfin in YouEye: the connection sets up Seerr's Jellyfin side (its
+    YouEye now waits until Jellyfin has fully started before it counts Jellyfin as running and sets it up: right
+    after an update or a restart, setting up sign-in no longer fails while Jellyfin is still loading. Turning
+    YouEye ID sign-in off and on again, a new box address or a restore no longer breaks sign-in once Jellyfin has
+    updated its sign-in plugin by itself: YouEye now installs the plugin's newest release (SSO-Auth 6.4) instead of
+    an older pinned one. Same Jellyfin 12.4.
+
+    From 12.4.0.2: Seerr can now be connected to Jellyfin in YouEye: the connection sets up Seerr's Jellyfin side (its
     address, key and libraries) and lets your household sign in to Seerr with their Jellyfin accounts. For that,
     apps you connect to Jellyfin can use its YouEye Admin account. Jellyfin itself doesn't change.
 
@@ -41,7 +47,10 @@ listing:
 # 12.4, multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
 port: 8096
-health: {path: /health, timeout: 240}
+# Health on an API page, not /health: while Jellyfin starts, its startup server answers /health (and
+# /System/Info/Public) with 200 while the API and sign-in still answer 503. The branding settings are open to
+# everyone and answer 200 only once Jellyfin has started.
+health: {path: /Branding/Configuration, timeout: 240}
 internet: true
 data:
   - /config

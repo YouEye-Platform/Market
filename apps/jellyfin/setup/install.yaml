@@ -10,7 +10,8 @@
 schema: youeye.setup.v1
 for: install
 steps:
-  - sleep: 10
+  # Until Jellyfin has started, its startup server answers 503 (the branding settings answer 200 only then).
+  - wait: {http: /Branding/Configuration, timeout: 240}
   - http:
       method: POST
       path: /Startup/Configuration
