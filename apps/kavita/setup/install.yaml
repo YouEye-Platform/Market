@@ -4,7 +4,8 @@
 # unchanged (Kavita copies them from appsettings.json into its settings at startup; the secret comes masked
 # and Kavita keeps the stored one).
 # Kavita's role sync is not used: it would also take library access from the token, which YouEye ID cannot
-# know, so standard users would lose access to every library. Kavita admins are managed in Kavita.
+# know, so standard users would lose access to every library. Decided by the owner (2026-12-03): Kavita admins
+# are managed in Kavita (the generated admin promotes people), so a household can keep some libraries private.
 schema: youeye.setup.v1
 for: install
 steps:

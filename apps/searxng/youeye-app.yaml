@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: searxng
-version: 2026.12.1
+version: 2026.12.1.1
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -10,9 +10,10 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    This SearXNG build (2026-12-01) refreshes its built-in data (currencies, bangs,
-    map labels, Wikidata units) and keeps map labels on disk instead of in memory.
-    Highlighted results no longer double backslashes. Your settings work as before.
+    SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
+    answer only a search service that names whom to contact, so they are off until you enter
+    your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
+    Apps, SearXNG, Keys and values. The other search services work as before, and so do your settings.
   category: search
   tags: [search, privacy, metasearch]
   icon: search
@@ -33,6 +34,7 @@ image: docker.io/searxng/searxng@sha256:d33fb80abb0cfc1fcb131d2d6eb85f9de0db11c6
 port: 8080
 health: /
 internet: true
+requires: {youeye: ">=0.6.21"}
 data:
   - {path: /etc/searxng, kind: config}
 env:
@@ -40,8 +42,23 @@ env:
   SEARXNG_SECRET: ${secret.secret_key}
   SEARXNG_VALKEY_URL: valkey://${sidecar.redis.host}:6379/0
   SEARXNG_DEFAULT_LANG: ${platform.locale}
+  # Who runs this SearXNG: the box's owner, if they enter it (owner decision 2026-11-27). SearXNG puts it in the
+  # User-Agent it sends to Wikipedia, Wikidata, OpenStreetMap and a few other services (their API policies ask for
+  # the operator's contact) and links it in its footer. Empty (SearXNG's default), those three engines switch
+  # themselves off at start (their setup() wants a contact); never the project's address, which would make every
+  # box one blockable client, and never filled from the owner's account. The env beats settings.yml.
+  SEARXNG_CONTACT_URL: ${input.contact}
 secrets:
   secret_key: {kind: key}
+inputs:
+  contact:
+    label: Your contact for Wikipedia and OpenStreetMap
+    help: >-
+      Optional. Wikipedia, Wikidata and OpenStreetMap answer SearXNG only when it names whom to contact, so they are
+      off while this is empty. Enter an email address as mailto:you@example.com, or the address of a web page of
+      yours. SearXNG sends it with its searches to those and a few other search services, and shows it as a
+      "Contact instance maintainer" link at the foot of its pages.
+    link: https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
 files:
   - path: /etc/searxng/settings.yml
     mode: '0600'
@@ -49,9 +66,7 @@ files:
       use_default_settings: true
       general:
         instance_name: "SearXNG"
-        # Wikipedia, Wikidata and OpenStreetMap switch themselves off without a contact (their API policies want
-        # one in the User-Agent). The project address, not the box's: a box address would be private and gated.
-        contact_url: "https://youeye.me"
+        # contact_url comes from SEARXNG_CONTACT_URL (the owner's contact input, see env).
       server:
         secret_key: "${secret.secret_key}"
         bind_address: "0.0.0.0"
