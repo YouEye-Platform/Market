@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.2.7
+version: 3.4.2.8
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,13 +14,17 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich can now use your box's GPU: videos convert faster on Intel and AMD GPUs, and on an Intel GPU in a
-    box with at least 6 GB of memory face recognition and smart search run on it too. It is on where the box has
-    a GPU; you can turn it off in Immich's settings in YouEye. A box without a GPU keeps using the processor.
-    Your photos, albums, people, settings and sign-in stay as they are. Needs YouEye 0.6.22 or newer.
+    Immich's database moves from PostgreSQL 14, which no longer gets fixes, to PostgreSQL 18 (with VectorChord
+    1.1.1 and pgvector 0.8.7 for smart search and faces). The update copies the database to the new version and
+    checks every table; if anything goes wrong, Immich goes back to how it was before the update, with nothing
+    lost. It takes a few minutes once, longer with a large library, and Immich is unavailable meanwhile. Your
+    photos and videos themselves are not touched. Needs YouEye 0.6.22 or newer.
 
-    From 3.4.2.6: Immich's job queue Valkey moves from 9.1.4 to 9.2.1, a release with bug fixes. Valkey keeps no
-    data of its own here, so nothing is converted. No database migration.
+    From 3.4.2.6: Immich's job queue Valkey moves to 9.2.1, a release with bug fixes; it keeps no data here.
+
+    From 3.4.2.1: Immich can now use your box's GPU: videos convert faster on Intel and AMD GPUs, and on an Intel
+    GPU in a box with at least 6 GB of memory face recognition and smart search run on it too. It is on where the
+    box has a GPU; you can turn it off in Immich's settings in YouEye.
 
     From 3.4.2: Immich 3.4.2 is a fix release: slideshows, file names in the timeline, integrity report
     downloads and hardware video transcoding colours work properly again. Your photos, albums
@@ -51,7 +55,9 @@ requires: {youeye: '>=0.6.22'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
 internet: true
-database: {sidecar: postgres, name: immich, user: immich}
+# PostgreSQL 14 → 18: the update dumps the database with the old engine, starts the new image on the emptied
+# volume and loads the dump (YouEye 0.6.22: database.engine_upgrade).
+database: {sidecar: postgres, name: immich, user: immich, engine_upgrade: dump-restore}
 data:
   - /data
 env:
@@ -81,10 +87,13 @@ sso:
   role_claim: {claim: immich_role, admin_value: admin, default_value: user}
 sidecars:
   # Immich migrated its vector backend from pgvecto.rs to VectorChord (server v1.133+). This
-  # purpose-built image (Postgres 14) bundles VectorChord + a pgvecto.rs compat layer. On a fresh
+  # purpose-built image (PostgreSQL 18 since 3.4.2.8) bundles VectorChord and pgvector. On a fresh
   # install VectorChord is auto-selected, so DB_VECTOR_EXTENSION is intentionally unset.
   - name: postgres
-    image: ghcr.io/immich-app/postgres@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    # ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7, multi-arch index (linux/amd64, linux/arm64).
+    # The tag can't go beside the digest in the image line: Incus pulls with skopeo, which refuses a reference
+    # with both a tag and a digest.
+    image: ghcr.io/immich-app/postgres@sha256:4925961ecf803aac98291f48ce127bbfd9710fbaaedf8520be8edbc14cdefc1d
     data:
       - /var/lib/postgresql/data
     env:
@@ -92,9 +101,12 @@ sidecars:
       POSTGRES_USER: immich
       POSTGRES_DB: immich
       POSTGRES_INITDB_ARGS: --data-checksums
+      # PostgreSQL 18's image keeps its files in /var/lib/postgresql/18/docker by default; this app's are on its
+      # data volume.
+      PGDATA: /var/lib/postgresql/data
     health: {postgres: immich, timeout: 60}
   - name: valkey
-    # 9.2.1, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
+    # 9.2.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/ppc64le)
     image: docker.io/valkey/valkey@sha256:169567d6288e5f08aa141847c0c3e0864a32e727682ca6f052a20567c7103ef8
   - name: ml
     # v3.4.2, multi-arch index (linux/amd64, linux/arm64)
