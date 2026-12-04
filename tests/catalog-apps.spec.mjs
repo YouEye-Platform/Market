@@ -81,6 +81,8 @@ const MANIFEST_VARIABLES = [
 ];
 const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
 const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key)$/, /^self\.(host|url|api_key)$/];
+// Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
+const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 
 function variableProblems(where, text, allowed, declared) {
   const problems = [];
@@ -91,7 +93,7 @@ function variableProblems(where, text, allowed, declared) {
     if (sidecar && !declared.sidecars.includes(sidecar)) problems.push(`${where}: \${${name}} names no declared sidecar`);
     const input = name.match(/^input\.(.+)$/)?.[1];
     if (input && !declared.inputs.includes(input)) problems.push(`${where}: \${${name}} names no declared input`);
-    for (const feature of ['sso', 'smtp', 'ai', 'database']) {
+    for (const feature of ['sso', 'smtp', 'ai', 'database', 'gpu']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
     }
   }
@@ -106,10 +108,12 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       sidecars: [...block(text, 'sidecars').matchAll(/^  - name:\s*([a-z0-9-]+)/gm)].map(match => match[1]),
       inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
       sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
+      gpu: /^\s*gpu:/m.test(text),
     };
     problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, MANIFEST_VARIABLES, declared));
     for (const { name, text: setup } of setupFiles(id)) {
-      const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : [])];
+      const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
+        ...(name === 'gpu.yaml' ? GPU_VARIABLES : [])];
       problems.push(...variableProblems(`${id}/setup/${name}`, setup, allowed, declared));
     }
   }
@@ -125,7 +129,7 @@ test('setup steps use relative paths and act only on the app\'s own containers',
       const where = `${id}/setup/${name}`;
       const forValue = setup.match(/^for:\s*(\S+)/m)?.[1];
       const expected = name === 'sso.yaml' ? 'sso' : name === 'install.yaml' ? 'install' : name === 'url-change.yaml' ? 'url-change'
-        : `connect:${name.replace(/^connect-/, '').replace(/\.yaml$/, '')}`;
+        : name === 'gpu.yaml' ? 'gpu' : `connect:${name.replace(/^connect-/, '').replace(/\.yaml$/, '')}`;
       if (forValue !== expected) problems.push(`${where}: for is ${forValue}, expected ${expected}`);
       for (const [, path] of setup.matchAll(/^\s+path:\s*["']?(\S+?)["']?\s*$/gm)) {
         if (!path.startsWith('/')) problems.push(`${where}: path ${path} is not relative to the app`);

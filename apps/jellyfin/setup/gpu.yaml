@@ -1,0 +1,65 @@
+schema: youeye.setup.v1
+for: gpu
+# Hardware transcoding follows the GPU YouEye gives Jellyfin (${gpu.vendor}: intel, amd or none): Quick Sync on
+# Intel, VA-API on AMD, software without one. The whole encoding object is read and written back with only these
+# keys changed (EncoderAppPath and the rest stay). Jellyfin checks the VA-API device only when it starts, so it
+# restarts at the end; an update resets the type, so YouEye runs this file after every update too.
+# Right after an update Jellyfin's startup screen answers /health with 200 while the API still answers 503: wait for
+# an API page that answers only once Jellyfin has started (the branding settings, open to everyone).
+steps:
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-setup", Version="1.0.0"
+      body:
+        Username: YouEye Admin
+        Pw: ${secret.admin_password}
+      save: {jellyfinToken: AccessToken}
+  - http:
+      method: GET
+      path: /System/Configuration/encoding
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      save: {encoding: $}
+  - http:
+      method: POST
+      path: /System/Configuration/encoding
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body_from: encoding
+      set:
+        HardwareAccelerationType: qsv
+        QsvDevice: ''
+        VaapiDevice: ${gpu.render}
+        HardwareDecodingCodecs: [h264, hevc, vp9]
+      if: {equals: ['${gpu.vendor}', intel]}
+  - http:
+      method: POST
+      path: /System/Configuration/encoding
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body_from: encoding
+      set:
+        HardwareAccelerationType: vaapi
+        VaapiDevice: ${gpu.render}
+        HardwareDecodingCodecs: [h264, hevc, vp9]
+      if: {equals: ['${gpu.vendor}', amd]}
+  - http:
+      method: POST
+      path: /System/Configuration/encoding
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body_from: encoding
+      set:
+        HardwareAccelerationType: none
+      if: {equals: ['${gpu.vendor}', none]}
+  - http:
+      method: POST
+      path: /System/Restart
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      allow_failure: true
+  - sleep: 10
+  - wait: {http: /Branding/Configuration, timeout: 240}

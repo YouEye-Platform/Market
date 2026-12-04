@@ -1,0 +1,64 @@
+schema: youeye.setup.v1
+for: gpu
+# Video transcoding follows the GPU YouEye gives Immich (${gpu.vendor}: intel, amd or none): Quick Sync on Intel,
+# VA-API on AMD, the processor without one (Immich falls back to software by itself when a hardware encode fails).
+# Immich reads the setting for each job, so it needs no restart. The setup account signs in with its password, so
+# password login is turned on for that sign-in only: it is put back as it was (read first from the public features)
+# right after, whether the sign-in worked or not. Its session stays valid, and a file that fails further on leaves
+# Immich's sign-in as it found it.
+steps:
+  - wait: {http: /api/server/ping, timeout: 240}
+  - http:
+      method: GET
+      path: /api/server/features
+      save: {passwordLogin: passwordLogin}
+  - exec:
+      run: [immich-admin, enable-password-login]
+      allow_failure: true
+  - http:
+      method: POST
+      path: /api/auth/login
+      body:
+        email: admin@youeye.local
+        password: ${secret.admin_password}
+      save: {bearerToken: accessToken}
+      allow_failure: true
+  - exec:
+      run: [sh, -c, 'if [ "$1" = false ]; then exec immich-admin disable-password-login; fi', sh, '${vars.passwordLogin}']
+  # Without a session (the sign-in failed) this step fails the file, with password login as it was.
+  - http:
+      method: GET
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      save: {currentConfig: $}
+  - http:
+      method: PUT
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      body_from: currentConfig
+      set:
+        ffmpeg.accel: qsv
+        ffmpeg.accelDecode: true
+      if: {equals: ['${gpu.vendor}', intel]}
+  - http:
+      method: PUT
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      body_from: currentConfig
+      set:
+        ffmpeg.accel: vaapi
+        ffmpeg.accelDecode: true
+      if: {equals: ['${gpu.vendor}', amd]}
+  - http:
+      method: PUT
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      body_from: currentConfig
+      set:
+        ffmpeg.accel: disabled
+        ffmpeg.accelDecode: false
+      if: {equals: ['${gpu.vendor}', none]}

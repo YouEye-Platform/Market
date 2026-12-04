@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.2.6
+version: 3.4.2.7
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,9 +14,13 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich's job queue Valkey moves from 9.1.4 to 9.2.1, a release with bug fixes. Valkey keeps no
-    data of its own here, so nothing is converted: your photos, albums, people, settings and sign-in
-    stay as they are. No database migration.
+    Immich can now use your box's GPU: videos convert faster on Intel and AMD GPUs, and on an Intel GPU in a
+    box with at least 6 GB of memory face recognition and smart search run on it too. It is on where the box has
+    a GPU; you can turn it off in Immich's settings in YouEye. A box without a GPU keeps using the processor.
+    Your photos, albums, people, settings and sign-in stay as they are. Needs YouEye 0.6.22 or newer.
+
+    From 3.4.2.6: Immich's job queue Valkey moves from 9.1.4 to 9.2.1, a release with bug fixes. Valkey keeps no
+    data of its own here, so nothing is converted. No database migration.
 
     From 3.4.2: Immich 3.4.2 is a fix release: slideshows, file names in the timeline, integrity report
     downloads and hardware video transcoding colours work properly again. Your photos, albums
@@ -41,6 +45,9 @@ listing:
   docs: https://immich.app/docs
 # v3.4.2, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/immich-app/immich-server@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+# The box's GPU for video transcoding (setup/gpu.yaml sets ffmpeg.accel: qsv on Intel, vaapi on AMD).
+gpu: {use: [video]}
+requires: {youeye: '>=0.6.22'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
 internet: true
@@ -92,5 +99,17 @@ sidecars:
   - name: ml
     # v3.4.2, multi-arch index (linux/amd64, linux/arm64)
     image: ghcr.io/immich-app/immich-machine-learning@sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91
+    # Face recognition and smart search on an Intel GPU: the OpenVINO build (amd64 only). Immich publishes no
+    # v3.4.2-openvino; v3.4.1's machine learning answers the 3.4.2 server (its API did not change). On AMD it stays
+    # on the processor (no ROCm build here yet).
+    gpu:
+      use: [compute]
+      images:
+        # v3.4.1-openvino, index (linux/amd64)
+        intel: ghcr.io/immich-app/immich-machine-learning@sha256:97f60b06c5938c326d3ba416bcf24bc94d233f34554c05f3b76336f98ffd5ea9
+      # OpenVINO compiles each model for the GPU first: smart search peaks at about 2.3 GiB there (1.4 GiB on the
+      # processor), which starves a 4 GB box. Below 6 GB the machine learning stays on the processor; video still
+      # uses the GPU.
+      memory: 6144
     data:
       - {path: /cache, kind: cache}
