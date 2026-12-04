@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: bazarr
-version: 1.6.2.373.1
+version: 1.6.2.373.2
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
-requires: { youeye: ">=0.6.20" }
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 listing:
   tagline: Subtitles for your movies and series, found automatically
   description: Subtitle manager for Sonarr and Radarr
@@ -19,12 +20,11 @@ listing:
     the app's page. It installs open to everyone on your home network, who see its login page. Change the
     password in Bazarr's settings (Security) if you like; YouEye keeps your change.
   release_notes: |
-    Bazarr now has its own sign-in instead of YouEye's access gate: user admin, with the
-    password shown under Credentials on the app's page (it is also Bazarr's API key). You
-    can change it in Bazarr's settings (Security); YouEye keeps your change. Apps
-    connected to Bazarr keep working through its API key. Your settings, languages and
-    subtitles are kept. To let everyone on your home network open it, turn on public
-    access in the app's access settings. Same Bazarr 1.6.2 (LinuxServer ls373).
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Bazarr needs it, so a new install starts with it on and
+    can reach a Sonarr or Radarr on another device. Connections to other YouEye apps work either way. Nothing
+    changes for a Bazarr you already have: it keeps reaching your home network until you turn the switch off in
+    its settings. Same Bazarr 1.6.2 (LinuxServer ls373).
   category: media
   tags: [media, subtitles, tv, movies, arr, automation]
   icon: captions
@@ -46,6 +46,8 @@ port: 6767
 # Unauthenticated (bazarr/api/system/ping.py); answers once config and database are loaded.
 health: /api/system/ping
 internet: true
+lan_access:
+  reason: Reaches Sonarr and Radarr on your home network.
 data:
   - {path: /config, kind: config}
   - {path: /custom-cont-init.d, kind: config}

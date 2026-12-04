@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: prowlarr
-version: 3.1.0.5799.1
+version: 3.1.0.5799.2
 name: Prowlarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
-requires: { youeye: ">=0.6.20" }
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 listing:
   tagline: One place to manage every indexer
   description: Indexer manager and proxy for the *arr media stack
@@ -23,13 +24,11 @@ listing:
     its login page. Change the password in Prowlarr's settings (General, Security) if you like;
     YouEye keeps your change.
   release_notes: |
-    Prowlarr now has its own sign-in instead of YouEye's access gate: user admin, with the
-    password shown under Credentials on the app's page (it is also Prowlarr's API key). You
-    can change it in Prowlarr's settings (General, Security); YouEye keeps your change.
-    Indexers and the links to Sonarr, Radarr and Lidarr keep working through the API key.
-    Your indexers, settings and connections are kept, and settings such as the theme now
-    also survive updates. To let everyone on your home network open it, turn on public
-    access in the app's access settings. Same Prowlarr 3.1.0.5799 (LinuxServer ls170).
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Prowlarr needs it, so a new install starts with it on and
+    can reach Sonarr, Radarr, a download client or FlareSolverr on another device. Connections to other YouEye
+    apps work either way. Nothing changes for a Prowlarr you already have: it keeps reaching your home network
+    until you turn the switch off in its settings. Same Prowlarr 3.1.0.5799 (LinuxServer ls170).
   category: media
   tags: [media, indexer, automation, arr, torrent, usenet]
   icon: radar
@@ -50,6 +49,8 @@ image: docker.io/linuxserver/prowlarr@sha256:2806c9b763810589c42157730d547c29363
 port: 9696
 health: /ping
 internet: true
+lan_access:
+  reason: Reaches Sonarr, Radarr, download clients and FlareSolverr on your home network.
 data:
   - {path: /config, kind: config}
 env:

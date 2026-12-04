@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: zigbee2mqtt
-version: 2.14.4
+version: 2.14.4.1
 name: Zigbee2MQTT
 # usb: (the Zigbee stick) needs YouEye 0.6.21.
-requires: {youeye: ">=0.6.21"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 listing:
   tagline: Use your Zigbee devices without the vendors' hubs
   description: A Zigbee to MQTT bridge for thousands of devices
@@ -24,12 +25,11 @@ listing:
 
     Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
   release_notes: |
-    Zigbee2MQTT 2.14.4: support for more devices and more settings for many (Aqara FP400 detection zones,
-    Aqara W100, SONOFF TRVZB, Namron and Plugwise firmware updates, and others), and fixes: Home Assistant
-    discovery (power sensors, on/off-only lights, thermostat temperature), the coordinator left out of availability
-    tracking, error answers instead of silent failures for bad group, bind and permit-join requests. The
-    web interface now pings its open pages every 30 seconds so they stay connected. Nothing in your
-    configuration or devices is converted.
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Zigbee2MQTT needs it, so a new install starts with it on
+    and can reach a network Zigbee adapter (Ethernet or Wi-Fi) or an MQTT broker on another device. Connections
+    to other YouEye apps work either way. Nothing changes for a Zigbee2MQTT you already have: it keeps reaching
+    your home network until you turn the switch off in its settings. Same Zigbee2MQTT 2.14.4.
   category: home
   tags: [zigbee, mqtt, smart-home, iot]
   icon: radio
@@ -52,6 +52,8 @@ port: 8080
 health: {path: /, timeout: 300}
 # Device firmware (OTA) updates come from the internet.
 internet: true
+lan_access:
+  reason: Reaches network Zigbee adapters (Ethernet or Wi-Fi coordinators) and an MQTT broker on your home network.
 usb:
   - name: zigbee
     kind: serial

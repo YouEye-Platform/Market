@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: lidarr
-version: 3.1.6.5079.2
+version: 3.1.6.5079.3
 name: Lidarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
-requires: { youeye: ">=0.6.20" }
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 listing:
   tagline: Your music library, automated
   description: Music collection manager for Usenet and BitTorrent
@@ -21,11 +22,11 @@ listing:
     Change the password in Lidarr's settings (General, Security) if you like; YouEye keeps your
     change.
   release_notes: |
-    Connecting Lidarr to Prowlarr no longer hides a failure. Before, when Prowlarr could not
-    save the link (a key changed in either app, Lidarr not answering), the setup carried on
-    as if it had worked and no indexers ever arrived. Now the setup stops there and the
-    Control Panel's log says the wiring failed. Prowlarr sends its indexers to Lidarr
-    once you add one in Prowlarr. Your data and settings are kept. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Lidarr needs it, so a new install starts with it on and
+    can reach a download client or a media server such as Plex or Kodi on another device. Connections to other
+    YouEye apps work either way. Nothing changes for a Lidarr you already have: it keeps reaching your home
+    network until you turn the switch off in its settings. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
   category: media
   tags: [media, music, pvr, automation, arr]
   icon: music
@@ -47,6 +48,8 @@ port: 8686
 health: /ping
 # The metadata server (api.lidarr.audio) and indexers are on the internet.
 internet: true
+lan_access:
+  reason: Reaches download clients and media servers (Plex, Kodi) on your home network.
 data:
   - {path: /config, kind: config}
   - {path: /custom-cont-init.d, kind: config}

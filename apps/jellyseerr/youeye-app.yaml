@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.4
+version: 3.5.2.5
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
-requires: {youeye: ">=0.6.20"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 name: Seerr
 listing:
   tagline: Let your users request the media they want
@@ -30,12 +31,11 @@ listing:
     keeps your choice when the connection is made again. The Media Automation bundle installs
     and connects all of these for you.
   release_notes: |
-    Connecting Seerr to Sonarr and Radarr in YouEye now sets them up in Seerr: each becomes Seerr's
-    default server, with the shared media folder and the HD-1080p quality profile, so approved
-    TV and movie requests go straight to them. Before, the connection only opened the network
-    path and the servers had to be added in Seerr by hand. A Sonarr or Radarr server you already
-    added in Seerr under that name is updated, keeping your profile and folder. Seerr restarts
-    once when a connection is made. Your requests, users and settings are kept.
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Seerr needs it, so a new install starts with it on and
+    can reach a Jellyfin, Plex, Sonarr or Radarr on another device. Connections to other YouEye apps work either
+    way. Nothing changes for a Seerr you already have: it keeps reaching your home network until you turn the
+    switch off in its settings. Same Seerr 3.5.2.
   category: media
   tags: [media, requests, discovery, jellyfin, plex, emby, arr]
   icon: popcorn
@@ -56,6 +56,8 @@ image: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c4
 port: 5055
 health: /api/v1/settings/public
 internet: true
+lan_access:
+  reason: Reaches Jellyfin, Plex, Sonarr and Radarr on your home network.
 data:
   - /app/config
 env:

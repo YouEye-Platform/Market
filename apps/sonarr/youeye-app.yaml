@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.2
+version: 4.0.20.3014.6.3
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
-requires: { youeye: ">=0.6.20" }
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 listing:
   tagline: Your TV library, automated
   description: Smart PVR for your TV series
@@ -19,11 +20,11 @@ listing:
     Change the password in Sonarr's settings (General, Security) if you like; YouEye keeps your
     change.
   release_notes: |
-    Connecting Sonarr to Prowlarr no longer hides a failure. Before, when Prowlarr could not
-    save the link (a key changed in either app, Sonarr not answering), the setup carried on
-    as if it had worked and no indexers ever arrived. Now the setup stops there and the
-    Control Panel's log says the wiring failed. Prowlarr sends its indexers to Sonarr
-    once you add one in Prowlarr. Your data and settings are kept. Same Sonarr 4.0.20.3014 (LinuxServer ls6).
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Sonarr needs it, so a new install starts with it on and
+    can reach a download client or a media player such as Kodi or Plex on another device. Connections to other
+    YouEye apps work either way. Nothing changes for a Sonarr you already have: it keeps reaching your home
+    network until you turn the switch off in its settings. Same Sonarr 4.0.20.3014 (LinuxServer ls6).
   category: media
   tags: [media, tv, pvr, automation, arr]
   icon: tv
@@ -44,6 +45,8 @@ image: docker.io/linuxserver/sonarr@sha256:339814bbf50599ac3b59077c252f29833d013
 port: 8989
 health: /ping
 internet: true
+lan_access:
+  reason: Reaches download clients and media players (Kodi, Plex) on your home network.
 data:
   - {path: /config, kind: config}
   - {path: /custom-cont-init.d, kind: config}

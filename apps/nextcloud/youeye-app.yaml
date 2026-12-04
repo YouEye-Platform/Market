@@ -1,7 +1,8 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.3.8
-requires: { youeye: ">=0.6.15" }
+version: 35.0.3.9
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
 name: Nextcloud
 listing:
   tagline: Your files, contacts and calendars at home
@@ -27,9 +28,11 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
-    Nextcloud 35.0.3 with its cache Valkey updated from 9.2.0 to 9.2.1 (bug fixes: crashes with IO threads
-    and in cluster setups, TLS certificate loading). The cache holds no data of yours; files, contacts,
-    calendars, settings and sign-in don't change. No database migration.
+    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    with it off unless the app needs the home network. Nextcloud needs it, so a new install starts with it on
+    and can reach WebDAV, SFTP or FTP shares on your NAS (External storage). Connections to other YouEye apps
+    work either way. Nothing changes for a Nextcloud you already have: it keeps reaching your home network until
+    you turn the switch off in its settings. Same Nextcloud 35.0.3 and Valkey 9.2.1.
   category: productivity
   tags: [cloud, storage, files, collaboration, office]
   icon: cloud
@@ -76,6 +79,8 @@ port: 80
 command: [/bin/sh, -c, 'busybox crond -b -L /dev/null; ln -sf /usr/bin/busybox /usr/local/bin/ip; ln -sf /usr/bin/busybox /usr/local/bin/udhcpc; printf "Header always set Strict-Transport-Security \"max-age=15552000\"\n" > /etc/apache2/conf-enabled/youeye-hsts.conf; rm -f /run/youeye-ready; o() { runuser -u www-data -- php /var/www/html/occ "$@"; }; (until o status --output=json 2>/dev/null | grep -q "\"installed\":true,.*\"maintenance\":false,\"needsDbUpgrade\":false"; do sleep 10; done; o config:system:set circles.force_nc_base --value=http://localhost >/dev/null; o config:system:get maintenance_window_start >/dev/null || o config:system:set maintenance_window_start --type=integer --value=1 >/dev/null; o db:add-missing-indices >/dev/null 2>&1; v=$(o config:system:get version); [ "$(cat /var/www/html/data/.youeye-expensive-repair 2>/dev/null)" = "$v" ] || { o maintenance:repair --include-expensive >/dev/null 2>&1 && echo "$v" > /var/www/html/data/.youeye-expensive-repair; }; [ "$(o config:app:get user_oidc enabled 2>/dev/null)" = yes ] && o config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null; touch /run/youeye-ready) & exec /entrypoint.sh apache2-foreground']
 health: {path: /status.php, timeout: 300}
 internet: true
+lan_access:
+  reason: Opens WebDAV, SFTP and FTP shares on your NAS and other devices (External storage).
 database: postgres
 data:
   - /var/www/html
