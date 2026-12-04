@@ -1,0 +1,11 @@
+# The first model: Hermes's seeded config.yaml names a model on its built-in providers (cli-config.yaml.example,
+# provider auto). Point it at the `youeye` provider that /youeye/start.sh writes into the managed scope while AI
+# Settings are on, with Pointer's alias `default` (the group's first model). Written once into the owner's own
+# config, so they can switch models or providers in Hermes afterwards. With AI Settings off at install (a CLI
+# install) the provider appears when they are turned on. Runs as the hermes user so the file stays its own.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /api/health, timeout: 600}
+  - exec: {run: [/command/s6-setuidgid, hermes, /opt/hermes/.venv/bin/hermes, config, set, model.provider, "custom:youeye"]}
+  - exec: {run: [/command/s6-setuidgid, hermes, /opt/hermes/.venv/bin/hermes, config, set, model.default, default]}

@@ -1,0 +1,137 @@
+schema: youeye.app.v1
+id: hermes
+version: 0.23.6
+name: Hermes Agent
+# default_access (and the home-network switch it relies on: no lan_access, so it starts off) are 0.6.22.
+requires: {youeye: ">=0.6.22"}
+# An agent that acts for one person: one memory and one set of tools for everyone who signs in, so a new install
+# is "Only me" unless the installer chooses everyone (owner, 2026-12-02).
+default_access: owner
+listing:
+  tagline: An AI agent that runs commands and browses the web for you
+  description: Nous Research's self-improving AI agent, with your YouEye AI models
+  long_description: |
+    Hermes Agent is an AI assistant that does things, not only chats: it runs commands, writes and edits files,
+    browses the web, searches, schedules jobs and learns skills it can reuse, and remembers what you tell it
+    across sessions. You use it from the Hermes workspace in your browser; later you can also reach it from
+    Telegram, Discord, Signal, WhatsApp, Slack and other messaging apps by adding their tokens under Messaging.
+
+    **What it can reach.** Everything Hermes does runs inside its own container on your box: the commands it
+    runs and the files it writes stay in the app's data, and it can't see your other apps' files or the box
+    itself. It has internet access, because browsing and its tools need it. It can't reach the other devices on
+    your home network (your NAS, printer or router) unless you turn on "Can reach devices on your home network"
+    in the app's settings in YouEye.
+
+    **Only you, to start with.** Hermes has one memory and one set of tools, and everyone who signs in acts as
+    the same person, so the app starts as "Only me": only the person who installed it has it in YouEye. Share it with
+    others in the app's access settings only if you want them to use your agent.
+
+    **Models.** With "Use AI Settings" on, Hermes uses the model group you choose in YouEye AI through YouEye's
+    AI gateway, and your provider keys stay in YouEye. The model must handle tool calls and a context of at
+    least 64,000 tokens. You can add other providers in Hermes too.
+
+    **Signing in.** Hermes has its own sign-in: the user `admin` and a password YouEye generates, shown in the
+    app's credentials in YouEye. YouEye ID sign-in isn't possible yet. The app installs with public access, so
+    anyone on your network can reach its sign-in page and only people with the password get in; to keep it to
+    people with a YouEye account as well, turn public access off in the install dialog or later in the app's
+    access settings.
+
+    Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
+  release_notes: |
+    Hermes Agent 0.23.6, the current stable release.
+  category: ai
+  tags: [ai, agent, assistant, automation, chat]
+  icon: bot
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/workspace.png
+      caption: "The Hermes workspace: sessions from the browser, scheduled jobs and messaging apps"
+    - path: screenshots/profile-menu.png
+      caption: "A profile's menu: its personality (SOUL.md), export and a remote host"
+  website: https://hermes-agent.nousresearch.com
+  developer: Nous Research and contributors
+  license: MIT
+  source_code: https://github.com/NousResearch/hermes-agent
+  support: https://github.com/NousResearch/hermes-agent/issues
+  docs: https://hermes-agent.nousresearch.com/docs/
+# v0.23.6 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+# s6-overlay must be PID 1 (Incus makes an entrypoint PID 1 only when it is /init), and the image's CMD is empty
+# (main-wrapper.sh with no arguments starts the interactive CLI). This is what the image's entrypoint-dispatch.sh
+# runs for `gateway run`: one gateway process serves the Webapp, messaging, cron and the API server, and s6
+# supervises it (docker/s6-rc.d). The gateway drops to the `hermes` user (UID 10000).
+command: [/init, /opt/hermes/docker/main-wrapper.sh, gateway, run]
+# The Webapp (Hermes Desktop in a browser), served by the gateway when webapp.enabled (/youeye/start.sh).
+port: 9120
+# /api/health answers without a sign-in (hermes_cli/dashboard_auth/public_paths.py). The first start seeds
+# /opt/data and resolves the image's lazy installs, so give it time.
+health: {path: /api/health, timeout: 600}
+internet: true
+data:
+  # HERMES_HOME: config.yaml, .env (the owner's tokens), SOUL.md, state.db (sessions), memories, skills, cron,
+  # workspace and home (the files its commands write), logs. Nothing else is persistent.
+  - /opt/data
+  # The start script below (files: must live on a declared volume).
+  - {path: /youeye, kind: config}
+env:
+  # The Webapp's sign-in. Binding 0.0.0.0 turns Hermes's sign-in gate on (it refuses to start without a
+  # provider); the basic provider takes these and env wins over config (plugins/dashboard_auth/basic). The
+  # secret keeps sessions across restarts.
+  HERMES_DASHBOARD_BASIC_AUTH_USERNAME: admin
+  HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ${secret.admin_password}
+  HERMES_DASHBOARD_BASIC_AUTH_SECRET: ${secret.session_secret}
+  # Read by /youeye/start.sh.
+  YOUEYE_APP_URL: ${app.url}
+  # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
+  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  # s6-overlay runs the hook early in stage 2 of every start, before the image's own cont-init (stage2-hook.sh)
+  # and the gateway; without a shell, so it names one script. s6-overlay 3 has cleared the environment by then
+  # (the image doesn't set S6_KEEP_ENV), so with-contenv gives the script the container's env back.
+  S6_STAGE2_HOOK: /command/with-contenv sh /youeye/start.sh
+secrets:
+  admin_password: {length: 24}
+  session_secret: {kind: key, length: 64}
+# Access: Hermes has its own sign-in (a generated password), so it installs with public access: anyone on the
+# household network (LAN/VPN) reaches its sign-in page (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# LAN; apps behave like upstream"). YouEye ID is impossible at 0.23.6: Hermes's own OIDC provider takes only a
+# public PKCE client and an https issuer (plugins/dashboard_auth/self_hosted), and YouEye ID's issuer is http.
+public_access: true
+credentials:
+  - {label: Hermes sign-in, username: admin, password: admin_password}
+ai:
+  env:
+    # Read by /youeye/start.sh into a named provider `youeye`; empty while AI Settings are off. Hermes's own
+    # OPENAI_BASE_URL is only for its `openai-api` provider (Responses API), so the provider is written instead.
+    YOUEYE_AI_BASE_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+files:
+  - path: /youeye/start.sh
+    template: |
+      # Written by YouEye on every install and update; run by s6-overlay before Hermes starts (S6_STAGE2_HOOK).
+      # Hermes reads /etc/hermes/config.yaml as its managed scope: the keys there win over the user's
+      # /opt/data/config.yaml and Hermes can't change them (root-owned, outside its data). The file is rebuilt
+      # from the container's env at every start, so a new address, network or AI setting arrives with the
+      # restart YouEye does then. Everything else (models, tools, messaging) stays the owner's, in Hermes.
+      umask 022
+      mkdir -p /etc/hermes
+      f=/etc/hermes/config.yaml.youeye
+      {
+        echo "# Written by YouEye at every start (/youeye/start.sh); edit Hermes's settings in Hermes instead."
+        echo "webapp:"
+        echo "  enabled: true"
+        echo "  host: 0.0.0.0"
+        echo "  port: 9120"
+        echo "  public_url: '$YOUEYE_APP_URL'"
+        echo "dashboard:"
+        echo "  trusted_proxies: ['$YOUEYE_PROXY_NETWORK']"
+        if [ -n "$YOUEYE_AI_BASE_URL" ]; then
+          echo "providers:"
+          echo "  youeye:"
+          echo "    name: YouEye AI"
+          echo "    api: '$YOUEYE_AI_BASE_URL'"
+          echo "    key_env: YOUEYE_AI_KEY"
+          echo "    transport: chat_completions"
+          echo "    default_model: default"
+        fi
+      } > "$f" && mv "$f" /etc/hermes/config.yaml
+      exit 0
