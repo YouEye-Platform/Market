@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.102.0
+version: 3.103.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,9 +22,10 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
-    Ghostfolio 3.102.0: market prices and manually entered historical prices no longer shift by a day for people
-    in time zones behind UTC, admins can manage an asset profile from a benchmark and the currencies from the
-    base currency setting, better German and Spanish translations, and newer Ionic libraries. No database change.
+    Ghostfolio 3.103.0: the fee ratio check in X-ray shows its percentages the right way round, watchlist items
+    get their market history from before your first activity, the benchmark details show an empty and an error
+    state, and the French translation is better. The update adds one empty column to the database for the
+    experimental AI assistant connection (MCP); your portfolios and settings are not changed.
     Portfolio tracking for every member of the household, signed in with YouEye ID.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
@@ -47,7 +48,7 @@ listing:
 # The main container is a small Caddy front for the Ghostfolio sidecar. Ghostfolio has no OIDC-only switch: its
 # sign-up setting (IS_USER_SIGNUP_ENABLED) also gates YouEye ID's account creation, so it must stay on, and with it
 # anyone admitted could create a password-less "security token" account by POST /api/v1/user (user.controller.ts,
-# 3.102.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
+# 3.103.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
 # only way in.
 # 2.11.9, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x, windows/amd64)
 image: docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
@@ -96,13 +97,13 @@ sidecars:
   # needs it for its own health check.
   - name: valkey
     # 9.2.1-alpine, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/ppc64le)
-    image: docker.io/valkey/valkey@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    image: docker.io/valkey/valkey@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     port: 6379
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.102.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:1a4b3fb13239eea2f4866fcfaf62e70958cdf621d2b8c2116430c79e59d3afa8
+    # 3.103.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:1c4609aa9f44d8fc7f0b41d5a7ecc462c257edc96c711e39060c60dc9ff16d89
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:
