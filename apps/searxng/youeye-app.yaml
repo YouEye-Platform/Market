@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: searxng
-version: 2026.12.4
+version: 2026.12.6
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -10,8 +10,9 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    This SearXNG build (2026-12-04) updates the libraries it is built on (Babel, lxml, msgspec).
-    Searching, your settings and your data stay as they are.
+    This SearXNG build (2026-12-06) sends the language you search in the way a real browser does, so
+    DuckDuckGo stops answering with a CAPTCHA instead of results. It also refreshes its built-in data
+    (currencies, bangs, map labels, Wikidata units). Your settings and your data stay as they are.
     Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
@@ -31,8 +32,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.4-e734a72f5, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+# 2026.12.6-8db8dcca1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:14f88ab9eea04b0ac5466d9b55bb6d8bb0cc513b016e24cc126fc095636ed583
 port: 8080
 health: /
 internet: true
