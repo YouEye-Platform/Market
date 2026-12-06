@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.35.0.1
+version: 0.36.0
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,9 +22,13 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
-    Karakeep 0.35.0 with its search engine Meilisearch updated from v1.55.0 to v1.59.0 (security fixes from
-    v1.55.1, faster search, typo-tolerance fixes). The search index is upgraded in place on the first start; your
-    bookmarks, lists and settings don't change.
+    Karakeep 0.36.0: a new year recap (2026 Wrapped, once you've saved 20 bookmarks this year), "Move to list" for
+    bookmarks in a list, case-insensitive #tag searches, a remembered sort order, a faster stats page and crawler,
+    less memory, and pages in other character sets no longer garbled. Security fixes: crawled pages can no longer
+    reach internal addresses through shared workers, feed and crawl downloads are capped, and new text bookmarks are
+    capped at 100,000 characters and notes at 50,000 (existing ones are kept as they are). Its page-capture browser
+    moves to Chrome 158. The database gets one new index on the first start; your bookmarks, lists and settings don't
+    change.
   category: productivity
   tags: [bookmarks, read-later, archive, notes, ai]
   icon: bookmark
@@ -38,8 +42,8 @@ listing:
   source_code: https://github.com/karakeep-app/karakeep
   support: https://github.com/karakeep-app/karakeep/issues
   docs: https://docs.karakeep.com
-# 0.35.0, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/karakeep-app/karakeep@sha256:6f7d32ef296ddf1fc7c67ff56b8a201b7006a6a47b92b202afee1338841b353d
+# 0.36.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/karakeep-app/karakeep@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2
 port: 3000
 # 200 from the web service, which s6 starts only after the database migration (init-db-migration).
 health: {path: /api/health, timeout: 300}
@@ -85,7 +89,7 @@ ai:
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
 sidecars:
   - name: meilisearch
-    # v1.59.0 (Karakeep 0.35.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
+    # v1.59.0 (Karakeep 0.36.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
     # place, and v1.55.1 brought security fixes), multi-arch index (linux/amd64, linux/arm64)
     image: docker.io/getmeili/meilisearch@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
     port: 7700
@@ -99,8 +103,8 @@ sidecars:
       # --help: env MEILI_UPGRADE_DB, the former experimental dumpless upgrade).
       MEILI_UPGRADE_DB: 'true'
   - name: chrome
-    # 157.0.8103.78-r1 (= release), multi-arch index (linux/amd64, linux/arm64)
-    image: ghcr.io/karakeep-app/karakeep-chrome@sha256:00fb4fa9c37aa74c58e74d0bdd16c4e3b81dddb5f264917c879f9579c3b3ad95
+    # 158.0.8127.88-r2 (= release at Karakeep 0.36.0), multi-arch index (linux/amd64, linux/arm64)
+    image: ghcr.io/karakeep-app/karakeep-chrome@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
     port: 9222
     health: /json/version
     # Incus sets HOME from the passwd entry of the image's user (65534: /nonexistent) instead of the image's HOME=/tmp;
