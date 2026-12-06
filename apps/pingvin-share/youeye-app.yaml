@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pingvin-share
-version: 2.2.0
+version: 2.2.1
 name: Pingvin Share X
 listing:
   tagline: Secure, expiring file transfers from your own server
@@ -15,20 +15,15 @@ listing:
     upload link to can open it. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Pingvin Share X 2.2.0 adds files and folders from the clipboard, collapsible folder trees
-    and remembers the reverse-share e-mail choice; sign-in with OpenID Connect now checks the
-    ID token fully. No data change: shares and accounts are kept.
+    Pingvin Share X 2.2.1 closes the bare /admin page to people who aren't admins (only the
+    pages under it were closed before) and updates libraries with known security problems.
+    No data change: shares, accounts and settings are kept.
 
-    Fixed in YouEye's packaging: earlier releases here could not read their settings, so
-    Pingvin ran without its address and the admin account under Credentials was never
-    created (the first person to sign up became admin). This update creates it when the app
-    has no admin yet.
-
-    New: sign-in with your YouEye account. YouEye admins are Pingvin admins, everyone else a
-    standard user (set again at each sign-in). On an installed copy it is off until you turn it
-    on (Settings → Apps → Pingvin Share X → YouEye ID sign-in). Existing Pingvin accounts keep
-    their password; to use YouEye ID for one, sign in with its password and link YouEye ID
-    under My account.
+    From 2.2.0 (for copies updating from an older release): files and folders from the
+    clipboard, collapsible folder trees, the admin account under Credentials created when the
+    app has none yet, and sign-in with your YouEye account (YouEye admins are Pingvin admins;
+    on an installed copy it is off until you turn it on in Settings → Apps → Pingvin Share X →
+    YouEye ID sign-in; existing accounts link YouEye ID under My account).
   category: utilities
   tags: [files, sharing, upload, transfer]
   icon: share-2
@@ -44,8 +39,8 @@ listing:
   source_code: https://github.com/smp46/pingvin-share-x
   support: https://github.com/smp46/pingvin-share-x/issues
   docs: https://smp46.github.io/pingvin-share-x/
-# v2.2.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/smp46/pingvin-share-x@sha256:2daf5bc4ea85e29d9480d5e3d25412d66d9e195a5002740b6f766f0aa46ccf5a
+# v2.2.1, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/smp46/pingvin-share-x@sha256:970428f5ca12842fbfda50b8eb0f2a227a57f30749a9bf00eec0b97096fc5875
 port: 3000
 health: /api/health
 # Pingvin reads config.yaml once at start and refuses config changes from its admin UI while CONFIG_FILE is set
@@ -77,7 +72,7 @@ secrets:
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
-# YouEye ID (2.2.0, backend/src/oauth): generic OIDC, callback /api/oauth/callback/oidc (built from general.appUrl),
+# YouEye ID (2.2.1, backend/src/oauth): generic OIDC, callback /api/oauth/callback/oidc (built from general.appUrl),
 # start /api/oauth/auth/oidc, secret in the form (client_secret_post), ID token checked against the discovery jwks,
 # issuer, audience and nonce. Username from preferred_username, email (email_verified false is refused), users keyed
 # by (oidc, sub). Admin = ${sso.admin_group} in the groups claim, applied at every sign-in (oauth.service.ts). No
@@ -105,7 +100,7 @@ files:
       security:
         secureCookies: "true"
         allowRegistration: "true"
-  # Added only while Pingvin has no admin and no account with this e-mail (youeye-config.mjs): Pingvin 2.2.0 skips
+  # Added only while Pingvin has no admin and no account with this e-mail (youeye-config.mjs): Pingvin 2.2.1 skips
   # initUser only when exactly one admin exists (config.service.ts migrateInitUser, userCount === 1), so with a
   # second admin (a YouEye admin who signed in) it would create this user again, fail on the unique e-mail and stop.
   - path: /opt/app/config/youeye-init-user.yaml
