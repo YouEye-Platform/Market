@@ -1430,6 +1430,13 @@
       "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v0.23.6/apps/desktop/pr-assets/profile-launch-menu.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v0.23.6 (apps/desktop/pr-assets/profile-launch-menu.png): a profile's menu in the Hermes Desktop/Webapp interface (open in a new window, set as default, colour, rename, edit SOUL.md, export, connect to a remote host, delete). MIT. Reviewed visually 2026-12-02 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/byparr/icon.svg",
+      "sha256": "sha256:5a42fe47ec03fe16757929c8cd092cc8b1201dd10d86dd3d4f78bf8f32500094",
+      "source": "https://raw.githubusercontent.com/ThePhaseless/Byparr/v3.1.1/icon/logo-byparr.svg",
+      "evidence": "exact-source",
+      "notes": "Byparr's logo, copied byte for byte from the repo at tag v3.1.1 (icon/logo-byparr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo."
     }
   ]
 }

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: prowlarr
-version: 3.1.0.5799.2
+version: 3.1.0.5799.3
 name: Prowlarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -24,10 +24,18 @@ listing:
     its login page. Change the password in Prowlarr's settings (General, Security) if you like;
     YouEye keeps your change.
 
+    Some indexer sites put a Cloudflare check in front of their pages. Install Byparr and connect Prowlarr to it:
+    Prowlarr then gets an indexer proxy with the tag "flaresolverr". Add that tag to each indexer that fails with a
+    Cloudflare error (Indexers, the indexer, Tags), and Prowlarr sends it through Byparr.
+
     Use it only for content you have the right to download.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
-    with it off unless the app needs the home network. Prowlarr needs it, so a new install starts with it on and
+    Prowlarr can connect to Byparr, a new app in the Market that gets indexers past Cloudflare checks: connect
+    them, then add the tag "flaresolverr" to each indexer that fails with a Cloudflare error. Same Prowlarr
+    3.1.0.5799 (LinuxServer ls170).
+
+    From 3.1.0.5799.2: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network",
+    and new installs start with it off unless the app needs the home network. Prowlarr needs it, so a new install starts with it on and
     can reach Sonarr, Radarr, a download client or FlareSolverr on another device. Connections to other YouEye
     apps work either way. Nothing changes for a Prowlarr you already have: it keeps reaching your home network
     until you turn the switch off in its settings. Same Prowlarr 3.1.0.5799 (LinuxServer ls170).
@@ -129,5 +137,11 @@ files:
       exec sleep infinity
 provides:
   - {type: indexer, description: Torrent/Usenet indexer management and search, port: 9696, scope: service}
+connects:
+  - app: byparr
+    name: Byparr
+    description: Get indexers that use the tag "flaresolverr" past Cloudflare checks
+    scope: service
+    setup: setup/connect-byparr.yaml
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

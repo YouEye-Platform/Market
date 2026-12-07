@@ -1,0 +1,58 @@
+schema: youeye.app.v1
+id: byparr
+version: 3.1.1
+name: Byparr
+# listing.web_page needs YouEye 0.6.21.
+requires: {youeye: ">=0.6.21"}
+listing:
+  web_page: false
+  tagline: Gets Prowlarr past Cloudflare checks
+  description: Solves Cloudflare challenges for Prowlarr's indexers, a drop-in replacement for FlareSolverr
+  long_description: |
+    Some indexer sites put a Cloudflare check in front of their pages, and Prowlarr then can't search them.
+    Byparr opens such a page in a hidden browser, passes the check and hands the result back to Prowlarr. It
+    answers on the same API as FlareSolverr, so Prowlarr uses it as its FlareSolverr indexer proxy.
+
+    Byparr has no page for people. Install it, then press Connect between Prowlarr and Byparr: Prowlarr gets an
+    indexer proxy named Byparr with the tag "flaresolverr". Prowlarr sends an indexer through it only when the
+    indexer carries the same tag, so edit each indexer that fails with a Cloudflare error in Prowlarr (Indexers,
+    the indexer, Tags) and add the tag "flaresolverr".
+
+    It stays behind your YouEye sign-in: it has no login of its own, and only Prowlarr reaches it, over the
+    connection. Each check starts a browser for a few seconds, so give the box some memory to spare.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    Byparr 3.1.1 in the Market.
+  category: media
+  tags: [media, indexer, arr, proxy, cloudflare]
+  icon: shield
+  icon_file: icon.svg
+  screenshots: []
+  website: https://github.com/ThePhaseless/Byparr
+  developer: ThePhaseless
+  license: GPL-3.0-only
+  source_code: https://github.com/ThePhaseless/Byparr
+  support: https://github.com/ThePhaseless/Byparr/issues
+  docs: https://github.com/ThePhaseless/Byparr#readme
+# 3.1.1, OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/thephaseless/byparr@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
+# Its own address (behind the YouEye sign-in) answers with the API's documentation page; Prowlarr reaches it over
+# the connection. An app without a web page would have to open its port on the box's address by default, outside
+# the sign-in, and Byparr has no login: any device on the network could then use it as a browser.
+port: 8191
+# /docs answers once the server is up: Byparr downloads a GeoIP database before it opens its port (a few seconds,
+# longer on a slow network). /health starts a browser and fetches google.com, too heavy for a health check.
+health: {path: /docs, timeout: 300}
+internet: true
+# No data: Byparr keeps nothing. /cache holds the browser built into the image, so it must stay the image's (a
+# volume over it makes Byparr download the browser again at every start).
+env:
+  # The image runs as uid 1000, whose entry in its passwd file has HOME /home/ubuntu; Byparr's files are in
+  # /home/byparr and /cache.
+  HOME: /home/byparr
+  XDG_CACHE_HOME: /cache
+  # A download of its GeoIP database that crawls can't hold the port closed for half an hour.
+  INVISIBLE_DOWNLOAD_DEADLINE: '120'
+provides:
+  - {type: flaresolverr, description: Cloudflare challenge solver (FlareSolverr API), port: 8191, scope: service}

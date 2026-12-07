@@ -1,0 +1,53 @@
+schema: youeye.setup.v1
+for: connect:byparr
+# Prowlarr gets an indexer proxy "Byparr" (Prowlarr's FlareSolverr proxy; Byparr answers on the same API) with the
+# tag "flaresolverr". Prowlarr uses a proxy only for indexers that share one of its tags, and a proxy with no tag is
+# off (IndexerProxyDefinition.Enable), so the household adds the tag to the indexers that hit a Cloudflare check
+# (the listing says so). Indexers are the household's: this file never tags them.
+steps:
+  - wait: {http: /ping, timeout: 180}
+  # Byparr opens its port only after it downloaded its GeoIP database; wait for it from inside Prowlarr.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 150); do curl -fsS -o /dev/null "$1/docs" && exit 0; sleep 2; done; exit 1', sh, '${peer.url}']
+      timeout: 310
+  # One solve first, so the browser is warm: Prowlarr tests the proxy before it saves it (a solve of its own ping
+  # page through Byparr), and a setup request may take 30 s at most.
+  - http:
+      method: POST
+      path: /v1
+      target: peer
+      body: {cmd: request.get, url: 'https://prowlarr.servarr.com/v1/ping', maxTimeout: 25000}
+      allow_failure: true
+  # Returns the existing tag when the label is taken (TagService.Add), so this runs again safely.
+  - http:
+      method: POST
+      path: /api/v1/tag
+      headers: {X-Api-Key: '${self.api_key}'}
+      body: {label: flaresolverr}
+      save: {tag_id: id}
+  - http:
+      method: DELETE
+      path: /api/v1/indexerProxy/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/indexerProxy, where: {name: Byparr}}
+  # Prowlarr reads the tag id from a string (its JSON allows numbers as strings).
+  - http:
+      method: POST
+      path: /api/v1/indexerProxy
+      headers: {X-Api-Key: '${self.api_key}'}
+      body:
+        name: Byparr
+        implementation: FlareSolverr
+        configContract: FlareSolverrSettings
+        fields:
+          - {name: host, value: '${peer.url}/'}
+          - {name: requestTimeout, value: 60}
+        tags: ['${vars.tag_id}']
+remove:
+  # The tag stays: indexers the household tagged keep it.
+  - http:
+      method: DELETE
+      path: /api/v1/indexerProxy/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/indexerProxy, where: {name: Byparr}}
+      allow_failure: true
