@@ -12,8 +12,8 @@ const youeye = process.env.YOUEYE_ROOT || resolve(root, '..', 'YouEye');
 const skip = existsSync(join(youeye, 'control-panel', 'node_modules', 'yaml')) ? false : `no YouEye checkout with control-panel/node_modules at ${youeye} (set YOUEYE_ROOT)`;
 const run = (...args) => spawnSync(process.execPath, [join(root, 'scripts', 'integrations.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, YOUEYE_ROOT: youeye } });
 
-test('every integrations.yaml is valid', { skip }, () => {
-  const result = run('--check');
+test('every app has a valid integrations.yaml', { skip }, () => {
+  const result = run('--check', '--strict');
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 

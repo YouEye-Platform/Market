@@ -3,7 +3,8 @@
 #
 # Environment (set by scripts/checks/run.sh or the update runner):
 #   BOX_SSH   the full command that reaches the box as root (default: ssh -o BatchMode=yes root@<box-ip>)
-#   APP_ID    the app's id; its main container is app-<id>, a sidecar app-<id>-<name>
+#   APP_ID    the app's id. Its container is app-<id> when the app has one container; with sidecars the main one is
+#             app-<id>-main and each sidecar app-<id>-<name> (docs/maintaining.md)
 #   BOX_DOMAIN the box's name (for checks that call the app's address)
 # Output convention: a line that begins with "~ " is a reading that an update may change (a migration name, a
 # version); the runner shows it but does not compare it. Every other line must be the same before and after.
@@ -61,5 +62,8 @@ files_snapshot() {
   local container=$1 dir=$2; shift 2
   local tmp="/tmp/youeye-check-$APP_ID-$$-files"
   local extra="$*"
-  box "rm -rf $tmp && mkdir -p $tmp && incus file pull -r -p $container$dir $tmp/ >/dev/null 2>&1 || true; cd $tmp/\$(basename $dir) 2>/dev/null && find . -type f $extra -exec sha256sum {} + | sort -k2 | cut -c1-16,65-; rm -rf $tmp" | sed "s#^#file $dir #"
+  # A folder that can't be read (a wrong container or path, the app's volume not mounted) fails the snapshot, never
+  # an empty reading: two empty readings would compare equal. An existing empty folder prints only its count.
+  box "rm -rf $tmp && mkdir -p $tmp && incus file pull -r -p $container$dir $tmp/ >/dev/null && cd $tmp/\$(basename $dir) && { find . -type f $extra | wc -l | sed 's/^/count /'; find . -type f $extra -exec sha256sum {} + | sort -k2 | cut -c1-16,65-; }; rc=\$?; rm -rf $tmp; exit \$rc" | sed "s#^#file $dir #" \
+    || { echo "files_snapshot: cannot read $container$dir" >&2; return 1; }
 }
