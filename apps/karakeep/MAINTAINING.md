@@ -19,5 +19,6 @@
 - Always: no `command:` on the main container. s6-overlay's `/init` must be PID 1, and Incus makes an entrypoint PID 1 only when it is exactly `/init`; a shell wrapper fails with "s6-overlay-suexec: fatal: can only run as pid 1".
 - Always: Incus sets `HOME` from the image user's passwd entry (`/nonexistent`); the Chrome sidecar's crash handler then exits ("--database is required"), so the manifest gives it `HOME=/tmp`.
 - Always: the install creates the admin account (`admin@youeye.local`, generated password) because Karakeep makes its first account admin and sign-up is open. People signing in with YouEye ID are regular users.
+- 2026-12-07: Meilisearch v1.59.0 to v1.60.0 shipped as 0.36.0.1; the index upgraded in place (an `upgradeDatabase` task, succeeded) with the same documents and search hits. The journey's sign-in click on a fresh template clone sometimes doesn't reach YouEye ID ("never reached YouEye ID"); a retry passes.
 - 2026-12-03: Meilisearch v1.55.0 to v1.59.0 shipped as a rebuild; the index upgraded in place and search worked afterwards.
 - 2026-11-24: AI with a real model group was not verified live (the test box's group had no provider).

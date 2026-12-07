@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.36.0
+version: 0.36.0.1
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,13 +22,9 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
-    Karakeep 0.36.0: a new year recap (2026 Wrapped, once you've saved 20 bookmarks this year), "Move to list" for
-    bookmarks in a list, case-insensitive #tag searches, a remembered sort order, a faster stats page and crawler,
-    less memory, and pages in other character sets no longer garbled. Security fixes: crawled pages can no longer
-    reach internal addresses through shared workers, feed and crawl downloads are capped, and new text bookmarks are
-    capped at 100,000 characters and notes at 50,000 (existing ones are kept as they are). Its page-capture browser
-    moves to Chrome 158. The database gets one new index on the first start; your bookmarks, lists and settings don't
-    change.
+    Karakeep 0.36.0 with its search engine Meilisearch updated from v1.59.0 to v1.60.0 (security fixes: API keys
+    no longer appear in its logs, and renaming an index checks permission on the new name; a typo-tolerance indexing
+    fix). The search index is upgraded in place on the first start; your bookmarks, lists and settings don't change.
   category: productivity
   tags: [bookmarks, read-later, archive, notes, ai]
   icon: bookmark
@@ -89,9 +85,9 @@ ai:
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
 sidecars:
   - name: meilisearch
-    # v1.59.0 (Karakeep 0.36.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
-    # place, and v1.55.1 brought security fixes), multi-arch index (linux/amd64, linux/arm64)
-    image: docker.io/getmeili/meilisearch@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
+    # v1.60.0 (Karakeep 0.36.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
+    # place, and v1.55.1 and v1.60.0 brought security fixes), multi-arch index (linux/amd64, linux/arm64)
+    image: docker.io/getmeili/meilisearch@sha256:baad19324a589607f2d3782923ebbfecc20c1fd57e09a2491234256d35f269c3
     port: 7700
     health: /health
     data:
