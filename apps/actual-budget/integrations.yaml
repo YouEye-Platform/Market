@@ -1,0 +1,35 @@
+# What upstream Actual Budget can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.12.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/actualbudget/actual/blob/v26.12.0/packages/sync-server/src/load-config.js
+  - https://actualbudget.org/docs/config/oauth-auth/
+  - https://actualbudget.org/docs/advanced/bank-sync/
+  - https://actualbudget.org/docs/api/
+  - https://actualbudget.org/docs/community-repos/
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (ACTUAL_OPENID_* variables)
+  - name: SimpleFIN Bridge
+    how: Bank sync for North American banks (Settings → Bank sync)
+  - name: Enable Banking
+    how: Bank sync for European banks (Settings → Bank sync)
+  - name: GoCardless Bank Account Data
+    how: Bank sync for European banks (no new accounts upstream)
+  - protocol: smtp
+    decision: declined
+    reason: Actual sends no mail
+  - protocol: notifications
+    decision: declined
+    reason: Actual sends no notifications
+offers:
+  - protocol: api
+    how: "@actual-app/api Node package and the actual CLI against the sync server, with budget API keys (no HTTP API)"
+  - name: actual-mcp
+    how: Community MCP servers over the API for AI assistants
+  - name: actual-wallos-import
+    how: Community script that turns Wallos subscriptions into Actual schedules
+notes: |
+  Actual has no AI feature, webhooks or MCP server of its own; community tools (an AI categorizer, MCP servers,
+  importers) use the Node API. Pluggy.ai and Akahu are further bank-sync providers. Home Assistant has a community
+  integration (ha-actualbudget), not a core one.

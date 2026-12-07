@@ -1,0 +1,21 @@
+# Maintaining FileBrowser Quantum (`filebrowser`)
+
+## Upstream
+- Project: https://github.com/gtsteffaniak/filebrowser (FileBrowser Quantum, not the original `filebrowser/filebrowser`); image: `ghcr.io/gtsteffaniak/filebrowser` (built by upstream, multi-arch index)
+- Versions: semver tags with a channel suffix (`2.0.2-stable`; pin the stable ones); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/gtsteffaniak/filebrowser/releases
+
+## Data that matters
+- `/home/filebrowser/data` (`database.sqlite` and an automatic `.bak` on schema changes), `/home/filebrowser/config` (only the `config.yaml` YouEye writes), `/srv` (the household's own files, source `household`, media), shared media at `/data` (source `media`)
+- Checks: none beyond the generic checks (a snapshot would read `/home/filebrowser/data/database.sqlite`)
+
+## Updating
+- `config.yaml` is written again on every update from the manifest; FileBrowser never writes it itself. Compare the config keys with upstream's docs on a bump.
+- Health answers 200 only after the database, admin and sources are set up. The admin password is set again from the env at every start.
+- The server must start with OIDC configured and reachable, or it refuses to start; sign-in is always on (no `setup/sso.yaml`).
+
+## Gotchas and past incidents
+- The image runs as uid 1000 and cannot bind port 80, so `http.port` is 8080. The config sits in its own folder because the control panel sets a `files:` parent directory to `dir_mode`, which must not touch the database folder.
+- The `$YOUEYE_OIDC_*` values in `config.yaml` are FileBrowser's own env expansion, not YouEye variables; they are kept in env so an update carries them over.
+- Everyone starts view and download only (upstream); admins grant more in Settings, Users. The admin group is granted at sign-in and never taken away.
+- Without `FILEBROWSER_ADMIN_PASSWORD`, 2.0.2 generates a password and prints it to the log.

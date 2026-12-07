@@ -1,0 +1,59 @@
+# What upstream SiYuan can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.8.12"
+checked: 2026-12-07
+sources:
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/conf/ai.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/app/src/config/tabs/ai/aiProviderPresets.ts
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/conf/oidc.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/conf/sync.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/model/repository.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/mcp/server.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/server/serve.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/model/session.go
+  - https://github.com/siyuan-note/siyuan/blob/v3.8.12/kernel/conf/publish.go
+  - https://github.com/siyuan-note/siyuan-chrome
+uses:
+  - protocol: openai
+    how: AI providers with a custom base URL (Settings → AI; SIYUAN_OPENAI_API_* on first start)
+  - protocol: anthropic
+    how: Custom AI provider with the Anthropic Messages protocol
+  - protocol: google-ai
+    how: Gemini provider with the Gemini Interactions protocol and its own base URL
+  - protocol: ollama
+    decision: declined
+    reason: SiYuan's Ollama preset is Ollama's OpenAI-compatible endpoint (/v1), which the openai entry covers
+  - protocol: mcp
+    how: The AI agent uses tools of MCP servers, local commands or over HTTP (Settings → AI → MCP)
+  - protocol: oidc
+    how: OIDC sign-in (SIYUAN_OIDC_*, custom provider with claim rules)
+    decision: waiting
+    on: YouEye ID naming the app's https issuer in its discovery document
+  - protocol: s3
+    how: Data repository sync and cloud snapshots to S3 (Settings → Cloud)
+    decision: declined
+    reason: sync to S3, WebDAV or a local folder needs SiYuan's paid PRO features or subscription
+  - protocol: webdav
+    how: Data repository sync and cloud snapshots to WebDAV (Settings → Cloud)
+    decision: declined
+    reason: sync to S3, WebDAV or a local folder needs SiYuan's paid PRO features or subscription
+  - app: nextcloud
+    how: WebDAV sync target
+    decision: declined
+    reason: WebDAV sync needs SiYuan's paid PRO features or subscription
+offers:
+  - protocol: api
+    how: Kernel API with the API token from its settings (header "Authorization Token <token>")
+  - protocol: mcp
+    how: MCP server at /mcp (Streamable HTTP), with the API token
+  - protocol: webdav
+    how: The workspace over WebDAV (/webdav), Basic auth with the workspace name and the access code
+  - protocol: caldav
+    how: Calendars and tasks (/caldav, /.well-known/caldav)
+  - protocol: carddav
+    how: Contacts (/carddav, /.well-known/carddav)
+  - name: SiYuan web clipper
+    how: Browser extension that clips pages into SiYuan through its API
+notes: |
+  The publish service (read-only sharing of chosen documents, Basic auth accounts) listens on its own port (6808
+  by default), which the manifest does not expose. The AI agent's web search uses Exa only (no SearXNG setting).
+  No webhooks, RSS or push notifications in 3.8.12. SiYuan's own cloud sync is a paid SiYuan service.

@@ -1,0 +1,62 @@
+# What upstream Hermes Agent can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.23.6"
+checked: 2026-12-07
+sources:
+  - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
+  - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
+  - https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
+  - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search
+  - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-vault
+  - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ntfy
+  - https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/reference/environment-variables.md
+  - https://github.com/NousResearch/hermes-agent/blob/v0.23.6/plugin-catalog/homeassistant.yaml
+  - https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant
+uses:
+  - protocol: openai
+    how: Named custom provider with a base URL (providers in config.yaml, chat_completions transport)
+  - protocol: anthropic
+    how: anthropic_messages transport or ANTHROPIC_BASE_URL
+  - protocol: google-ai
+    how: Google AI Studio provider with GEMINI_BASE_URL
+  - protocol: mcp
+    how: MCP client for stdio and remote HTTP servers (mcp_servers in config.yaml, hermes mcp add)
+  - app: searxng
+    how: SearXNG as the web_search backend (SEARXNG_URL)
+  - app: home-assistant
+    how: Official homeassistant plugin (HASS_URL, HASS_TOKEN) with entity and service tools, state events in and notifications out
+  - app: siyuan
+    how: siyuan optional skill over SiYuan's API (SIYUAN_TOKEN)
+  - app: nextcloud
+    how: Nextcloud Talk bot (community nextcloud-talk platform plugin)
+  - app: vaultwarden
+    how: The credential vault fills website logins from a signed-in Bitwarden CLI (bw), which can point at a Vaultwarden server
+  - app: anki
+    decision: declined
+    reason: the community Anki plugin talks to AnkiConnect in Anki desktop, not to a sync server
+  - protocol: rss
+    how: rss-feeds optional skill reads RSS, Atom and JSON feeds
+  - protocol: notifications
+    how: ntfy messaging platform (NTFY_SERVER_URL for a self-hosted server)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: smtp
+    decision: declined
+    reason: the Email messaging platform needs an IMAP mailbox to read as well; the box's mail only sends
+  - protocol: oidc
+    how: Dashboard sign-in with the self-hosted OIDC provider (HERMES_DASHBOARD_OIDC_ISSUER)
+    decision: waiting
+    on: YouEye ID with an https issuer (Hermes takes only a public PKCE client and an https issuer)
+  - name: Telegram
+    how: Telegram messaging platform
+  - name: Matrix
+    how: Matrix messaging platform (MATRIX_HOMESERVER)
+offers:
+  - protocol: openai
+    how: API server, an OpenAI-compatible endpoint (/v1/chat/completions, /v1/responses; API_SERVER_ENABLED)
+  - protocol: api
+    how: API server runs and sessions endpoints with API_SERVER_KEY
+  - protocol: webhooks
+    how: Webhooks platform takes HMAC-signed events and starts agent runs
+  - protocol: mcp
+    decision: declined
+    reason: the mcp-serve plugin serves MCP over stdio only, for clients on the same machine

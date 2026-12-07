@@ -1,0 +1,21 @@
+# Maintaining Sonarr (`sonarr`)
+
+## Upstream
+- Project: https://github.com/Sonarr/Sonarr; image: `docker.io/linuxserver/sonarr` (built by linuxserver.io)
+- Versions: upstream four-part (`4.0.20.3014`); linuxserver.io adds a build number (`ls6`); ours is `4.0.20.3014.6`, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/Sonarr/Sonarr/releases
+
+## Data that matters
+- `/config`: `config.xml` (host settings, rewritten by Sonarr), the SQLite databases, logs; `/custom-cont-init.d` holds YouEye's start scripts
+- Shared media folder at `/data` (series in `/data/media/tv`, downloads in `/data/torrents`)
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/sonarr.db`)
+
+## Updating
+- `config.xml` is not a `files:` template (it reset the household's theme and other settings on every update). The per-start script `20-youeye-sonarr-config` (busybox awk) sets only BindAddress, Port, EnableSsl, UrlBase, ApiKey, the login (Forms unless the household picked Forms or Basic; Enabled unless DisabledForLocalAddresses) and writes `<Username>admin</Username><Password>` (the api key).
+- Sonarr seeds that user only while its Users table is empty and then deletes the values (`UserService`, `ConfigFileProvider.DeleteOldValues`), so the account is created once and later changes are kept. Re-read both at the new version.
+- `X-Api-Key` keeps working whatever the login, so connect files, Prowlarr and Bazarr work; `/ping` is anonymous (health).
+- Connect files: Prowlarr, qBittorrent, Jellyfin, Cleanuparr (in `setup/`).
+
+## Gotchas and past incidents
+- 2026-11-26: after the own-login update on test boxes the default route sat briefly on Prowlarr's bridge until the engine's guard restored it; an uninstall on 0.6.20-alpha.4 failed and left data volumes that a reinstall silently reused (engine issues, reported).
+- 2026-11-30: `connect-prowlarr` has no `allow_failure` (Prowlarr's save test needs no indexer), so a failure there is a real broken link.

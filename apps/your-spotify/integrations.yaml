@@ -1,0 +1,20 @@
+# What upstream Your Spotify (the maintained fork) can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.20.1-fork.9"
+checked: 2026-12-07
+sources:
+  - https://github.com/TheTastyHanuta/your_spotify/blob/1.20.1-fork.9/README.md
+  - https://github.com/TheTastyHanuta/your_spotify/blob/1.20.1-fork.9/apps/server/README.md
+uses:
+  - name: Spotify
+    how: Sign-in and listening history through the Spotify Web API (the owner's own Spotify developer app)
+  - protocol: oidc
+    decision: declined
+    reason: Your Spotify signs in only with Spotify, which also gives it the account's listening data
+offers:
+  - protocol: api
+    how: Server REST API (apps/server/README.md)
+  - protocol: metrics
+    how: Prometheus endpoint (/metrics, basic auth with PROMETHEUS_USERNAME and PROMETHEUS_PASSWORD)
+notes: |
+  Imports Spotify's privacy and extended streaming history exports. Public tokens share a user's statistics by
+  link. FRAME_ANCESTORS lets other sites frame the web app. No SMTP, notifications or AI upstream.

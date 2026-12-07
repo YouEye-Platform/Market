@@ -1,0 +1,61 @@
+# What upstream Paperless-ngx can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.5.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/docs/configuration.md
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/docs/usage.md
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/src/paperless_ai/client.py
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/src/paperless/settings/__init__.py
+  - https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects
+uses:
+  - protocol: oidc
+    how: django-allauth OpenID Connect provider (PAPERLESS_SOCIALACCOUNT_PROVIDERS)
+  - protocol: smtp
+    how: Email sending (PAPERLESS_EMAIL_*), used by e-mail sharing and workflow Email actions
+  - protocol: openai
+    how: AI features with the openai-like backend and a custom endpoint (PAPERLESS_AI_LLM_BACKEND, PAPERLESS_AI_LLM_ENDPOINT); suggestions, document chat, embeddings
+  - protocol: ollama
+    how: AI features with the ollama backend (PAPERLESS_AI_LLM_BACKEND=ollama)
+  - protocol: webhooks
+    how: Webhook action in workflows (POST with placeholders on document events)
+  - protocol: notifications
+    how: no push service of its own; a workflow Webhook action can post to an ntfy or Gotify URL
+    decision: waiting
+    on: YouEye notifications
+  - protocol: ldap
+    decision: declined
+    reason: no LDAP backend upstream; sign-in is local accounts, OpenID Connect or a Remote-User header
+  - protocol: s3
+    decision: declined
+    reason: documents are stored only on the local file system (PAPERLESS_MEDIA_ROOT)
+  - name: Apache Tika
+    how: Text extraction from Office documents and e-mails (PAPERLESS_TIKA_ENDPOINT)
+  - name: Gotenberg
+    how: Converts Office documents and e-mails to PDF (PAPERLESS_TIKA_GOTENBERG_ENDPOINT)
+  - name: Azure AI Document Intelligence
+    decision: declined
+    reason: remote OCR is a paid cloud service outside the box; local OCR covers it
+offers:
+  - protocol: api
+    how: REST API with per-user tokens (/api/), including document upload
+  - protocol: page
+    decision: declined
+    reason: Paperless sends X-Frame-Options SAMEORIGIN, so other sites can't frame it
+  - name: Paperless Mobile
+    how: Android app over the API
+  - name: Swift Paperless
+    how: iOS and iPadOS app over the API
+  - name: paperless-ai
+    how: Tags and classifies documents with an LLM through the API
+  - name: paperless-gpt
+    how: Titles, tags and OCR with an LLM through the API
+  - name: paperless-mcp
+    how: MCP server over the Paperless API for AI assistants
+notes: |
+  Mail fetching (Settings → Mail) consumes documents from IMAP accounts, including Gmail and Outlook through OAuth;
+  there is no protocol word for IMAP, and YouEye's mail is outgoing only.
+  The consume folder imports every file put into it; no shared folder connects it to other apps today.
+  Home Assistant's Paperless-ngx integration reads document counts and storage (its own file lists it).
+  A Remote-User header sign-in exists (PAPERLESS_ENABLE_HTTP_REMOTE_USER); OpenID Connect is the one used.
+  The AI endpoints may be internal addresses by default (PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS true), and the
+  AI settings can also be set in the Application Configuration page.

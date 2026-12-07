@@ -1,0 +1,52 @@
+# What upstream Radarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "7.0.3.10918"
+checked: 2026-12-07
+sources:
+  - https://wiki.servarr.com/radarr/settings
+  - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Notifications
+  - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Authentication
+  - https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Http/Authentication/AuthenticationBuilderExtensions.cs
+uses:
+  - app: prowlarr
+    how: Prowlarr adds its indexers to Radarr through Radarr's API (Prowlarr → Settings → Apps)
+  - app: qbittorrent
+    how: Download client (Settings → Download Clients)
+  - app: sabnzbd
+    how: Usenet download client (Settings → Download Clients)
+  - app: jellyfin
+    how: Emby / Jellyfin connection refreshes the library after an import (Settings → Connect)
+  - app: cleanuparr
+    how: Cleanuparr removes stalled and failed downloads from Radarr's queue
+  - app: byparr
+    decision: declined
+    reason: Radarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it
+  - name: Plex Media Server
+    how: Library refresh after an import (Settings → Connect); Plex Watchlist import list
+  - name: Kodi
+    how: Library refresh after an import (Settings → Connect)
+  - name: Trakt
+    how: Trakt connection and import lists
+  - protocol: oidc
+    how: OpenID Connect login (Settings → General → Security); one allowed user, the issuer must be https
+  - protocol: smtp
+    how: Email connection (Settings → Connect → Email), set through the API
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook connection on grab, import, rename and health events (Settings → Connect)
+  - protocol: rss
+    how: RSS List import list
+offers:
+  - protocol: api
+  - protocol: ical
+    how: Calendar feed of upcoming movies (/feed/v3/calendar/Radarr.ics)
+  - name: Recyclarr
+    how: Syncs TRaSH quality profiles and custom formats into Radarr
+  - name: Homepage
+    how: Dashboard widget with the queue and calendar
+notes: |
+  Radarr 7 added an OpenID Connect login (AuthenticationType Oidc) that Sonarr 4 does not have: it admits one
+  configured user (OidcUserIdentifier, matched against the sub, email or user name claims) and accepts only an
+  https authority (IsOidcAuthoritySecure), so it needs YouEye ID's https address, not the app-network issuer.

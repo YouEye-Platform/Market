@@ -1,0 +1,25 @@
+# Maintaining Nextcloud (`nextcloud`)
+
+## Upstream
+- Project: https://github.com/nextcloud/server; image: `docker.io/library/nextcloud` (Docker Official Image, the `-apache` variant, multi-arch index) with a Valkey sidecar
+- Versions: four-part (`35.0.3`, major.minor.patch plus the build); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one (many have been: Valkey bumps, start-loop fixes). The image is rebuilt under the same tag, so re-pin the digest even when the tag is unchanged.
+- Release notes: https://nextcloud.com/changelog/ and https://github.com/nextcloud/server/releases
+
+## Data that matters
+- `/var/www/html` (code, `config/config.php`, `data/` with every user's files, apps from the store); media is not split out
+- Database: the shared YouEye PostgreSQL; Valkey sidecar for locking and cache
+- Checks: none beyond the generic checks (a snapshot would read `occ user:list`, `occ app:list` and hash the files under `data/`)
+
+## Updating
+- Nextcloud upgrades one major at a time and never downgrades; the update runs the upgrade at start (`maintenance:repair` and `db:add-missing-indices` run from the start-up loop).
+- A new app version needs the lived-in test: users, files, apps and the YouEye ID provider identical afterwards, and both sign-ins working.
+- The one-line `command:` carries everything installed copies get on update (cron, HSTS, the circles loopback key, busybox `ip` and `udhcpc` for connections, the readiness marker). Keep it one line with no single quotes: Incus cannot run a multi-line entrypoint and the update rolled back.
+- Setup files (`sso`, `url-change`, `connect-*`) wait for `/run/youeye-ready`, written when the start-up loop is done.
+- Trusted proxies are `${app.network_cidr}` (needs YouEye 0.6.15); `lan_access` needs 0.6.22.
+
+## Gotchas and past incidents
+- 2026-11-30: every `occ` call writes back the whole `config.php` it read at its start, so the expensive repair (minutes, on a first start) dropped `allow_local_remote_servers` set meanwhile and YouEye ID sign-in answered 404. Hence the readiness marker, and the loop sets the key again while YouEye ID is on (this also repairs affected copies).
+- `connect-onlyoffice.yaml` and `connect-collabora.yaml` each own their own trusted-domain index (20 and 21) and app, so removing one connection leaves the other working. With both on, Microsoft Office files open in ONLYOFFICE and OpenDocument files in Collabora.
+- 2026-11-23: a multi-line entrypoint failed with `/bin/sh: 0: -c requires an argument`.
+- Recovery: `/login?direct=1` and `occ user:resetpassword admin`. With one provider and `allow_multiple_user_backends=0`, `/login` goes straight to YouEye ID.
+- The `circles` app calls its own public address, which is behind the gate; `circles.force_nc_base` points it at `http://localhost`.

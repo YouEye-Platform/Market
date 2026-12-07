@@ -1,0 +1,43 @@
+# What upstream Sonarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "4.0.20.3014"
+checked: 2026-12-07
+sources:
+  - https://wiki.servarr.com/sonarr/settings
+  - https://github.com/Sonarr/Sonarr/tree/v5-develop/src/NzbDrone.Core/Notifications
+uses:
+  - app: prowlarr
+    how: Prowlarr adds its indexers to Sonarr through Sonarr's API (Prowlarr → Settings → Apps)
+  - app: qbittorrent
+    how: Download client (Settings → Download Clients)
+  - app: sabnzbd
+    how: Usenet download client (Settings → Download Clients)
+  - app: jellyfin
+    how: Emby / Jellyfin connection refreshes the library after an import (Settings → Connect)
+  - app: cleanuparr
+    how: Cleanuparr removes stalled and failed downloads from Sonarr's queue
+  - app: byparr
+    decision: declined
+    reason: Sonarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it
+  - name: Plex Media Server
+    how: Library refresh after an import (Settings → Connect)
+  - name: Kodi
+    how: Library refresh after an import (Settings → Connect)
+  - protocol: smtp
+    how: Email connection (Settings → Connect → Email), set through the API
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook connection on grab, import, rename and health events (Settings → Connect)
+  - protocol: oidc
+    decision: declined
+    reason: Sonarr has no OpenID Connect sign-in (forms, basic, or external authentication only)
+offers:
+  - protocol: api
+  - protocol: ical
+    how: Calendar feed of upcoming episodes (/feed/v3/calendar/Sonarr.ics)
+  - name: Recyclarr
+    how: Syncs TRaSH quality profiles and custom formats into Sonarr
+  - name: Homepage
+    how: Dashboard widget with the queue and calendar

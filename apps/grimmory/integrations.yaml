@@ -1,0 +1,35 @@
+# What upstream Grimmory can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.5.1"
+checked: 2026-12-07
+sources:
+  - https://grimmory.org/docs/getting-started
+  - https://github.com/grimmory-tools/grimmory/blob/v3.5.1/README.md
+  - https://github.com/grimmory-tools/grimmory/blob/v3.5.1/docs/Komga-API.md
+  - https://github.com/grimmory-tools/grimmory/tree/v3.5.1/backend/src/main/java/org/booklore/service
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in with group mapping (Settings → Authentication)
+    decision: waiting
+    on: a YouEye ID issuer the browser reaches over https (Grimmory's web app fetches the discovery document itself)
+  - protocol: smtp
+    how: Email providers for sending books to a Kindle or an address (Settings → Email)
+  - name: Hardcover
+    how: Reading progress sync and metadata (Hardcover API token)
+  - name: Google Books
+    how: Metadata and covers (also Open Library, Amazon, Goodreads, ComicVine and others)
+  - protocol: notifications
+    decision: declined
+    reason: Grimmory's notifications are only shown in its own web app
+offers:
+  - protocol: opds
+    how: OPDS server with its own OPDS accounts (off by default)
+  - protocol: api
+    how: Komga-compatible API for Komga clients (off by default)
+  - name: Kobo
+    how: Kobo e-readers sync shelves and reading progress
+  - name: KOReader
+    how: KOReader progress sync with KOReader accounts
+  - name: Mihon
+    how: Reads the library through the Komga-compatible API (also Komelia)
+notes: |
+  Forward auth (REMOTE_AUTH_*) trusts a login header and stays off. No AI, S3 or webhook features upstream.

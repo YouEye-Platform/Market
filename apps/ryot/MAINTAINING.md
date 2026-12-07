@@ -1,0 +1,21 @@
+# Maintaining Ryot (`ryot`)
+
+## Upstream
+- Project: https://github.com/IgnisDa/ryot; image: `docker.io/ignisda/ryot` (built by upstream, multi-arch OCI index)
+- Versions: semver with a `v` tag prefix (v10.6.1); ours is the upstream version, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/IgnisDa/ryot/releases
+
+## Data that matters
+- The shared PostgreSQL (version 15 or later) holds all state; the app has no data volume. Extensions `uuid-ossp` and `pg_trgm` are trusted and created by the app's role.
+- Checks: none beyond the generic checks. A snapshot could read the shared PostgreSQL database read-only (row counts per table).
+
+## Updating
+- Migrations run at every start, and the first start loads the exercise library from GitHub. Check that users, entries and history are unchanged.
+- One container runs three processes under `concurrently` (Caddy on 8000, the Rust backend, the Remix frontend); node is PID 1 and passes TERM on. The health check `/health` fails until both backend and frontend are up. Re-read `ci/run-container.sh` and `ci/Caddyfile` on a major update.
+- Config is env only. `SESSION_SECRET` is generated (upstream's fallback is the literal "secret"). `setup/install.yaml` registers `admin` through GraphQL `registerUser` with `SERVER_ADMIN_ACCESS_TOKEN`; it runs on install only.
+
+## Gotchas and past incidents
+- 2026-12-01: the very first account Ryot creates becomes Admin, and there is no claim mapping, so the install registers `admin` before anyone signs in. Its admin pages can only disable, reset or delete, not promote.
+- Metadata keys (TMDB, IGDB, ...) are env only and optional, with no defaults since v9: films, shows and games search nothing without them (the listing says so).
+- Picture uploads and exports need S3 used by the browser through presigned URLs, so a sidecar on the app network would not work; not configured (upstream's own compose has none).
+- Upstream defaults kept: the pages load Ryot's Umami analytics script and the GraphQL playground at `/backend/graphql` is on.

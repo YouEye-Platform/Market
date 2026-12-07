@@ -1,0 +1,23 @@
+# Maintaining changedetection.io (`changedetection`)
+
+## Upstream
+- Project: https://github.com/dgtlmoon/changedetection.io; image: `ghcr.io/dgtlmoon/changedetection.io` (built by upstream, multi-arch)
+- Versions: semver (`0.71.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/dgtlmoon/changedetection.io/releases
+- Brand assets are reserved in upstream's NOTICE: the listing uses a neutral icon.
+
+## Data that matters
+- `/datastore`: the watches, history snapshots, settings and the API key, as JSON files and folders (`changedetection.json`); no database. Also `youeye-start.sh` and the marker `.youeye-password-set`.
+- Checks: none beyond the generic checks (a snapshot would hash the watch and history files under `/datastore`, not `changedetection.json` secrets)
+
+## Updating
+- Upstream migrates the datastore itself (update_NN steps) and keeps `before-update-3x-*.tar.gz` and a per-version settings copy in `/datastore`. Check that every watch and history file is identical and the password hash is unchanged.
+- Keep `command: [/bin/bash, /datastore/youeye-start.sh]`: it sets the generated password once (marker file), removes `YOUEYE_ADMIN_PASSWORD` from the environment, then execs the image's own entrypoint so Python stays PID 1 and saves on SIGTERM. If upstream changes `/docker-entrypoint.sh`, its arguments or the workdir `/app`, fix the script's last line. If it changes the password format (base64 of a 32-byte salt plus PBKDF2-SHA256, 100000 rounds), fix the script.
+- The `SALTED_PASS` variable is not used permanently: it would lock the password in Settings.
+- There is no browser sidecar (plain-requests fetcher only); one can be added later only by a reinstall.
+- The manifest needs YouEye 0.6.20 (it generates the new `admin_password` secret for older copies).
+
+## Gotchas and past incidents
+- 2026-12-01: 0.71.1 migrations update_35 (password marker) and update_36 (each notification group's `notification_group_mode`: `fallback` with URLs, `off` without) took the schema from 34 to 36. Tested on a test box with watches: all files identical, group fallback queued. From 0.71 a login cookie carries a fingerprint of the stored hash, so a fresh install's first browser is signed out once when the password moves from the env into the file.
+- Recovery for a lost password: delete `.youeye-password-set` (with no password set in Settings) and restart.
+- `USE_X_SETTINGS_TRUSTED_PROXIES` stays unset as upstream ships it (a warning is logged once); the upstream version check stays on and the listing says so.

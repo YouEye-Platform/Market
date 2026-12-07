@@ -1,0 +1,15 @@
+# What upstream OmniTools can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.7.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/iib0011/omni-tools
+  - https://github.com/iib0011/omni-tools/blob/v0.7.0/Dockerfile
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: a static site with no accounts; it stays behind the YouEye sign-in
+offers: []
+notes: |
+  A static site served by nginx: every tool runs in the browser, nothing is stored and there is no server API. The
+  browser loads the FFmpeg and Ghostscript engines from public CDNs (unpkg.com, b-cdn.net) the first time those
+  tools are used.

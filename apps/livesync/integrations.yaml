@@ -1,0 +1,29 @@
+# What upstream Apache CouchDB can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.5.3"
+checked: 2026-12-07
+sources:
+  - https://docs.couchdb.org/en/3.5.3/api/server/authn.html
+  - https://docs.couchdb.org/en/3.5.3/api/server/common.html
+  - https://docs.couchdb.org/en/3.5.3/replication/intro.html
+  - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/README.md
+  - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/docs/settings.md
+  - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/docs/p2p.md
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: CouchDB has no OpenID Connect sign-in (Basic, cookie, proxy-header and JWT with configured keys only), and the Obsidian plugin has no sign-in flow
+offers:
+  - protocol: api
+    how: CouchDB HTTP API and replication protocol
+  - protocol: metrics
+    how: Prometheus endpoint (/_node/_local/_prometheus, or an optional unauthenticated port)
+  - name: Obsidian Self-hosted LiveSync plugin
+    how: Syncs Obsidian vaults through a CouchDB database, end-to-end encrypted
+notes: |
+  Upstream here is Apache CouchDB, the server; the Obsidian plugin Self-hosted LiveSync (1.0.x) is the client.
+  CouchDB replication (/_replicate, the _replicator database) can copy databases to or from another CouchDB, e.g.
+  for an off-box copy; there is no protocol word for it.
+  The plugin can also sync through S3-compatible object storage (MinIO, S3, R2) instead of CouchDB, or peer to peer
+  over WebRTC with a Nostr-compatible signalling relay; those are features of the plugin, not of this server.
+  The plugin has an experimental JWT option for CouchDB; JWT keys are configured in CouchDB (jwt_keys), not fetched
+  from an identity provider.

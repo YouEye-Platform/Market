@@ -1,0 +1,37 @@
+# What upstream Immich can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.4.2"
+checked: 2026-12-07
+sources:
+  - https://docs.immich.app/administration/oauth/
+  - https://docs.immich.app/administration/email-notification/
+  - https://docs.immich.app/features/monitoring/
+  - https://docs.immich.app/api/
+  - https://github.com/immich-app/immich/tree/v3.4.2/server/src/services
+uses:
+  - protocol: oidc
+    how: OAuth sign-in with auto-register and a role claim (Administration → Settings → OAuth)
+  - protocol: smtp
+    how: Email notifications for new accounts and shared albums (Administration → Settings → Notification Settings)
+  - protocol: notifications
+    decision: declined
+    reason: Immich notifies only by email and in its own apps; no ntfy, Gotify or webhook target upstream
+  - protocol: openai
+    decision: declined
+    reason: smart search, faces and OCR run in Immich's own machine-learning container; no setting for an outside AI API
+  - protocol: s3
+    decision: declined
+    reason: Immich stores media only on its file system; no S3 storage upstream
+  - name: Google Cast
+    how: Casting photos and videos from the web app
+offers:
+  - protocol: api
+    how: REST API with API keys (OpenAPI)
+  - protocol: metrics
+    how: Prometheus endpoints (IMMICH_TELEMETRY_INCLUDE, off by default)
+  - name: ImmichFrame
+    how: Photo frame display through the API (also Immich Kiosk)
+  - name: immich-go
+    how: Bulk upload from Google Photos takeouts and folders
+notes: |
+  Workflows (asset triggers with plugin actions, core plugin only) can archive, tag and add to albums; they don't
+  call other services. External libraries read photo folders already on disk.

@@ -1,0 +1,30 @@
+# What upstream wallabag can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.6.19"
+checked: 2026-12-07
+sources:
+  - https://doc.wallabag.org/
+  - https://github.com/wallabag/wallabag/blob/2.6.19/doc/content/user/configuration/rss.md
+  - https://github.com/wallabag/wallabag/tree/2.6.19/src/Wallabag/ImportBundle/Import
+uses:
+  - protocol: smtp
+    how: MAILER_DSN, for two-factor codes by email and password reset
+  - protocol: oidc
+    decision: declined
+    reason: wallabag has no OpenID Connect or other external sign-in; its OAuth2 server only issues API tokens
+  - name: Omnivore
+    how: Import of an Omnivore export
+  - name: Instapaper
+    how: Import of an Instapaper export
+  - name: Pocket
+    how: Import of a Pocket export
+offers:
+  - protocol: api
+    how: REST API with OAuth2 clients (API clients management)
+  - protocol: rss
+    how: Per-user Atom feeds of unread, starred, archived and tagged articles (feed token)
+  - name: KOReader
+    how: wallabag plugin syncs articles to the e-reader
+notes: |
+  Imports also cover Shaarli, Pinboard, Delicious, Readability, Elcurator, browser bookmarks and other wallabag
+  instances. Imports can run asynchronously through Redis or RabbitMQ workers. Feed readers that save to wallabag
+  (Miniflux, FreshRSS) list it under their own uses. No AI, push notification or S3 support upstream.

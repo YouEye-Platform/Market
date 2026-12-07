@@ -1,0 +1,44 @@
+# What upstream Forgejo can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "17.0.2"
+checked: 2026-12-07
+sources:
+  - https://forgejo.org/docs/v17.0/admin/config-cheat-sheet/
+  - https://forgejo.org/docs/v17.0/user/repository/webhooks/
+  - https://forgejo.org/docs/v17.0/user/authentication/oauth2-provider/
+  - https://forgejo.org/docs/v17.0/admin/actions/
+  - https://forgejo.org/docs/v17.0/user/packages/
+uses:
+  - protocol: oidc
+    how: OAuth2 authentication source of type OpenID Connect
+  - protocol: ldap
+    how: LDAP authentication sources (via BindDN or simple auth) with group sync
+  - protocol: smtp
+    how: Mailer (FORGEJO__mailer__*)
+  - protocol: webhooks
+    how: Repository, organization and system webhooks (Forgejo, Gitea or Gogs JSON, Matrix, Slack, Discord, Telegram, Teams and others)
+  - protocol: notifications
+    how: Chat webhooks only; no ntfy or Gotify webhook type
+    decision: waiting
+    on: YouEye notifications
+  - protocol: s3
+    how: MINIO storage type for attachments, LFS, packages, avatars and Actions artifacts ([storage])
+    decision: waiting
+    on: box storage over S3
+  - name: Forgejo Runner
+    how: Forgejo Actions run their jobs on a separate runner
+  - name: GitHub
+    how: Migrations and pull mirrors from GitHub, GitLab, Gitea and others
+offers:
+  - protocol: api
+    how: REST API with access tokens (/api/v1, Swagger at /api/swagger)
+  - protocol: oidc
+    how: OAuth2 and OpenID Connect provider for other apps ([oauth2] ENABLED)
+    decision: declined
+    reason: YouEye ID is the box's sign-in for every app; signing in to other apps with Forgejo accounts would duplicate it
+  - protocol: rss
+    how: RSS and Atom feeds of users, organizations and repositories
+  - protocol: metrics
+    how: Prometheus endpoint /metrics ([metrics] ENABLED)
+notes: |
+  Also: incoming email replies over IMAP ([email.incoming]), package registries (container, npm, PyPI, Maven and
+  others) and experimental federation. Git over SSH is not routed on YouEye; git works over HTTPS.

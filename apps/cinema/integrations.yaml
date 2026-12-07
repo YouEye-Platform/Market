@@ -1,0 +1,17 @@
+# What Cinema, a YouEye app, can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.6.5-dev.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/YouEye-Platform/Cinema
+uses:
+  - protocol: oidc
+    how: YouEye ID sign-in (IDENTITY_CLIENT_ID and IDENTITY_CLIENT_SECRET)
+  - name: TMDB
+    how: Movie and TV data and images through the YouEye internet proxy (TMDB API key)
+  - app: jellyfin
+    how: Connected by the manifest; Cinema 0.6.5 has no Jellyfin code yet
+notes: |
+  Cinema is built for YouEye: dashboard widgets, timeline cards, a settings panel and a search provider are
+  YouEye surfaces in its manifest, and it reads the user's YouEye notifications for its header. It sends no mail
+  or push notifications and offers no API to other apps. The manifest connects Jellyfin, but the 0.6.5 source
+  has no code that calls it (no library, availability or watch-state sync).

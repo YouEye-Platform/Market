@@ -1,0 +1,49 @@
+# What upstream Nextcloud can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "35.0.3"
+checked: 2026-12-07
+sources:
+  - https://docs.nextcloud.com/server/latest/admin_manual/
+  - https://apps.nextcloud.com/apps/user_oidc
+  - https://apps.nextcloud.com/apps/integration_openai
+uses:
+  - protocol: oidc
+    how: user_oidc app
+  - protocol: smtp
+    how: Email server settings (occ config:system:set mail_*)
+  - app: collabora
+    how: Nextcloud Office (richdocuments app) over WOPI
+  - app: onlyoffice
+    how: ONLYOFFICE connector app
+  - protocol: openai
+    how: OpenAI and LocalAI integration app (integration_openai) with a custom service URL, used by the Nextcloud Assistant
+  - protocol: ollama
+    decision: declined
+    reason: Nextcloud reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
+  - protocol: ldap
+    how: LDAP user and group backend (user_ldap app)
+  - protocol: s3
+    how: S3 as primary storage or as External storage
+    decision: waiting
+    on: box storage over S3
+  - protocol: webdav
+    how: External storage app mounts WebDAV shares
+  - protocol: notifications
+    how: Nextcloud sends push only to its own clients; no ntfy or Gotify target upstream
+    decision: declined
+    reason: no upstream way to send its notifications to another push service
+offers:
+  - protocol: webdav
+    how: Files over WebDAV (/remote.php/dav/files/<user>)
+  - protocol: caldav
+    how: Calendar and Tasks apps (/remote.php/dav)
+  - protocol: carddav
+    how: Contacts app (/remote.php/dav)
+  - protocol: ical
+    how: Public calendar links (.ics)
+  - protocol: api
+    how: OCS API and WebDAV
+  - protocol: page
+    decision: declined
+    reason: Nextcloud refuses to be framed by other sites (its own Content-Security-Policy)
+  - name: DAVx5
+    how: Android sync of calendars, contacts and tasks

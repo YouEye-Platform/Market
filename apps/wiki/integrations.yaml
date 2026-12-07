@@ -1,0 +1,27 @@
+# What upstream Wiki can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.6.5-dev.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/YouEye-Platform/Wiki/blob/v0.6.5-dev.1/README.md
+  - https://github.com/YouEye-Platform/Wiki/blob/v0.6.5-dev.1/src/lib/wikipedia/client.ts
+  - https://github.com/YouEye-Platform/Wiki/blob/v0.6.5-dev.1/src/app/api/inter-app/provide/route.ts
+uses:
+  - protocol: oidc
+    how: YouEye ID sign-in (/api/auth/callback)
+  - name: Wikipedia
+    how: Articles, search and images from Wikipedia's REST and Action APIs, through the YouEye gateway's proxy
+  - app: kiwix
+    decision: declined
+    reason: Wiki reads only wikipedia.org's own APIs; it has no Kiwix or offline source
+  - protocol: notifications
+    how: The manifest declares a notification surface; nothing at this version sends one yet
+offers:
+  - protocol: page
+    decision: declined
+    reason: its dashboard widgets are YouEye surfaces; the reader itself is not meant for other apps
+notes: |
+  A YouEye native app: it talks to the platform through the UI gateway, not through shared protocols. It gives
+  YouEye dashboard widgets (featured article, today in history), a settings panel, an info card for wikipedia.org
+  links, timeline cards for articles read and edited, and search results to YouEye's search (inter-app "search").
+  Its HTTP API is the app's own (YouEye session only), not an API for other apps.
+  Wikiless, also in the Market, is another private Wikipedia front end, not something Wiki connects to.

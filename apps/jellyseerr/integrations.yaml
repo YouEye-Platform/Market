@@ -1,0 +1,39 @@
+# What upstream Seerr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.5.2"
+checked: 2026-12-07
+sources:
+  - https://docs.seerr.dev/
+  - https://github.com/seerr-team/seerr/tree/v3.5.2/server/lib/notifications/agents
+  - https://github.com/seerr-team/seerr/blob/v3.5.2/server/lib/settings/index.ts
+  - https://github.com/seerr-team/seerr/tree/v3.5.2/server/api
+uses:
+  - app: jellyfin
+    how: Media server (Settings → Jellyfin) for libraries, availability and Jellyfin account sign-in
+  - app: sonarr
+    how: Sends TV requests to Sonarr (Settings → Services)
+  - app: radarr
+    how: Sends movie requests to Radarr (Settings → Services)
+  - name: Plex Media Server
+    how: Media server and Plex account sign-in, watchlist sync
+  - name: Emby
+    how: Media server and Emby account sign-in
+  - name: Tautulli
+    how: Watch history from Tautulli (Settings → Plex)
+  - name: The Movie Database
+    how: Metadata and discovery (TMDB, optionally TheTVDB for series)
+  - protocol: smtp
+    how: Email notification agent (Settings → Notifications → Email)
+  - protocol: notifications
+    how: ntfy, Gotify, Pushover, Pushbullet, Telegram, Discord and Slack agents (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook notification agent with a JSON template (Settings → Notifications → Webhook)
+  - protocol: oidc
+    decision: declined
+    reason: Seerr 3.5.2 has no OpenID Connect sign-in (local, Plex, Jellyfin or Emby accounts only)
+offers:
+  - protocol: api
+    how: REST API with an API key (/api/v1, documented at /api-docs)
+  - name: Homepage
+    how: Dashboard widget with pending and approved requests

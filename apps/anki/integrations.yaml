@@ -1,0 +1,21 @@
+# What the upstream Anki sync server can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.09.4"
+checked: 2026-12-07
+sources:
+  - https://docs.ankiweb.net/manual/sync-server
+  - https://github.com/ankitects/anki/tree/26.09.4/rslib/src/sync/http_server
+  - https://github.com/michiwerner/anki-sync-docker
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: the server has only its own accounts (SYNC_USER1, SYNC_USER2, …) and the Anki apps sign in with a user name and password
+offers:
+  - name: Anki
+    how: Anki desktop syncs through it (Preferences → Syncing → Self-hosted sync server)
+  - name: AnkiDroid
+    how: Custom sync server in AnkiDroid's sync settings
+  - name: AnkiMobile
+    how: Custom sync server in AnkiMobile's sync settings
+notes: |
+  The server speaks only Anki's own sync protocol (/sync, /msync), which has no protocol word; no web page, no mail,
+  no API.

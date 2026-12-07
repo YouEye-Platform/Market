@@ -1,0 +1,45 @@
+# What upstream Linkwarden can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.17.0"
+checked: 2026-12-07
+sources:
+  - https://docs.linkwarden.app/self-hosting/environment-variables
+  - https://github.com/linkwarden/linkwarden/blob/v2.17.0/.env.sample
+  - https://github.com/linkwarden/linkwarden/blob/v2.17.0/apps/worker/lib/autoTagLink.ts
+  - https://github.com/linkwarden/linkwarden/tree/v2.17.0/apps/web/lib/api/controllers/migration
+uses:
+  - protocol: oidc
+    how: NextAuth SSO providers (Authentik provider with a custom issuer, Keycloak, Authelia and others)
+  - protocol: openai
+    how: AI tagging with OPENAI_API_KEY, OPENAI_MODEL and CUSTOM_OPENAI_BASE_URL (any OpenAI-compatible server)
+  - protocol: ollama
+    how: AI tagging with NEXT_PUBLIC_OLLAMA_ENDPOINT_URL and OLLAMA_MODEL
+  - protocol: anthropic
+    decision: declined
+    reason: no custom server address (API key and model only); the openai entry reaches the box's AI
+  - protocol: smtp
+    how: Email provider (NEXT_PUBLIC_EMAIL_PROVIDER, EMAIL_SERVER, EMAIL_FROM) for email verification, sign-in links and password reset
+  - protocol: rss
+    how: RSS subscriptions add new items to a collection (Settings → RSS Subscriptions)
+  - app: wallabag
+    how: Import of a wallabag export (Settings → Import)
+  - name: Meilisearch
+    how: Full-text search (MEILI_HOST, MEILI_MASTER_KEY)
+  - name: Wayback Machine
+    how: Archive option sends each link to the Internet Archive
+  - protocol: s3
+    how: Archives and previews in an S3 bucket (SPACES_ENDPOINT, SPACES_BUCKET_NAME and keys)
+    decision: waiting
+    on: box storage over S3
+  - protocol: notifications
+    decision: declined
+    reason: Linkwarden sends no push notifications
+offers:
+  - protocol: api
+    how: REST API with access tokens (Settings → Access Tokens)
+  - protocol: rss
+    how: RSS feed of a public collection (/public/collections/<id>/rss)
+notes: |
+  Linkwarden blocks server-side fetches of addresses on private networks unless ALLOW_PRIVATE_NETWORK_ACCESS=true;
+  RSS subscriptions to another app's feed on the same network need it. Imports also cover browser bookmarks
+  (HTML), Pocket, Omnivore and other Linkwarden instances. Feed readers that save to Linkwarden (Miniflux, FreshRSS)
+  list it under their own uses.

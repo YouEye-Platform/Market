@@ -1,0 +1,41 @@
+# What upstream Prowlarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.1.0.5799"
+checked: 2026-12-07
+sources:
+  - https://wiki.servarr.com/prowlarr/settings
+  - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/Applications
+  - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/IndexerProxies
+  - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/Notifications
+uses:
+  - app: byparr
+    how: FlareSolverr indexer proxy for indexers behind Cloudflare checks (Settings → Indexers → Proxies)
+  - app: qbittorrent
+    how: Download client for releases grabbed from Prowlarr's own search (Settings → Download Clients)
+  - app: sabnzbd
+    how: Download client for releases grabbed from Prowlarr's own search (Settings → Download Clients)
+  - name: LazyLibrarian
+    how: Syncs its indexers into LazyLibrarian (Settings → Apps)
+  - name: Mylar
+    how: Syncs its indexers into Mylar (Settings → Apps)
+  - protocol: smtp
+    how: Email notification (Settings → Notifications → Email)
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook notification on grabs, health issues and updates (Settings → Notifications)
+  - protocol: oidc
+    decision: declined
+    reason: Prowlarr has no OpenID Connect sign-in (forms, basic, or external authentication only)
+offers:
+  - protocol: api
+  - protocol: torznab
+    how: Torznab feed per indexer (/{id}/api)
+  - protocol: newznab
+    how: Newznab feed per indexer (/{id}/api)
+  - name: Homepage
+    how: Dashboard widget with grabs and queries
+notes: |
+  The app sync (Settings → Apps) writes Torznab and Newznab indexers into Sonarr, Radarr, Lidarr and Chaptarr (as a
+  Readarr application) that point back at Prowlarr's feeds; each of those apps records the pair under its own uses.

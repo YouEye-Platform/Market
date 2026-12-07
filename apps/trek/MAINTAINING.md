@@ -1,0 +1,23 @@
+# Maintaining TREK (`trek`)
+
+## Upstream
+- Project: https://github.com/liketrek/TREK; image: `docker.io/mauriceboe/trek` (built by upstream, multi-arch index)
+- Versions: semver (5.2.2); ours is the upstream version, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/liketrek/TREK/releases
+
+## Data that matters
+- `/app/data`: the SQLite database and `.encryption_key`. `/app/uploads`: trip files and photos. No external database.
+- `ENCRYPTION_KEY` is a generated secret and must never change: TREK refuses to start when it differs from `data/.encryption_key`.
+- Checks: none beyond the generic checks. A snapshot would read the SQLite file under `/app/data` and hash `/app/uploads`.
+
+## Updating
+- Migrations run before the health check passes (`/api/health/ready` pings the database). Compare trips, places and uploads afterwards.
+- Admin comes from the YouEye ID `admin` group: `OIDC_ADMIN_CLAIM` promotes and demotes at every sign-in (server auth code, checked at 5.1.4). Re-check on an update that the claim handling is unchanged.
+- `OIDC_ONLY` is on; the recovery admin `_youeye@youeye.invalid` is made by `setup/install.yaml` (install only). Recovery: `node server/reset-admin.js` as user `node` in the container.
+
+## Gotchas and past incidents
+- TREK makes the first account on a fresh instance admin, and under `OIDC_ONLY` the register route stays open until one exists, so the install creates the recovery admin before the route exists.
+- TREK refuses a non-https `OIDC_ISSUER` in production: the issuer is the public per-app URL, and discovery goes to the internal `OIDC_DISCOVERY_URL`.
+- With password sign-in off the sign-in suite may never see a "Sign in with" button (the app goes straight to YouEye ID); the suite's click is optional.
+- Plugins are third-party code from a GitHub registry: `TREK_PLUGINS_ENABLED` is `false`. Place lookups go through liketrek.com (disclosed); `TREK_PLACES_CONTRIBUTE` is `off`.
+- The recovery password secret must satisfy TREK's password policy (upper, lower, digit, special): a base64 value of 47 bytes ends in `=`.

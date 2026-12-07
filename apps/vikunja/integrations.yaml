@@ -1,0 +1,56 @@
+# What upstream Vikunja can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.8.0"
+checked: 2026-12-07
+sources:
+  - https://vikunja.io/docs/config-options/
+  - https://vikunja.io/docs/openid/
+  - https://vikunja.io/docs/ldap/
+  - https://vikunja.io/docs/caldav/
+  - https://vikunja.io/docs/webhooks/
+  - https://vikunja.io/docs/metrics/
+  - https://github.com/go-vikunja/vikunja/tree/v2.8.0/pkg/modules/migration
+  - https://github.com/go-vikunja/vikunja/tree/v2.8.0/pkg/modules/mcp
+uses:
+  - protocol: oidc
+    how: OpenID Connect providers (auth.openid.providers), with team sync from a vikunja_groups claim
+  - protocol: smtp
+    how: Mailer settings for reminders, notifications and password reset
+  - protocol: ldap
+    how: LDAP sign-in with optional group sync to teams (auth.ldap)
+  - protocol: webhooks
+    how: Per-project webhooks on task and project events (webhooks.enabled, on by default)
+  - protocol: s3
+    how: S3-compatible storage for attachments (files.s3)
+    decision: waiting
+    on: box storage over S3
+  - protocol: notifications
+    decision: declined
+    reason: Vikunja sends reminders only by email, in the app and through its webhooks; no ntfy, Gotify or Apprise target upstream
+  - protocol: openai
+    decision: declined
+    reason: Vikunja has no AI feature of its own; AI assistants reach it through its MCP server instead
+  - name: Todoist
+    how: Importer (migration.todoist, needs a Todoist OAuth app)
+  - name: Trello
+    how: Importer (migration.trello, needs a Trello API key)
+  - name: Microsoft To Do
+    how: Importer (migration.microsofttodo, needs a Microsoft app registration)
+  - name: Unsplash
+    how: Project backgrounds from Unsplash (backgrounds.providers.unsplash, needs an access token)
+offers:
+  - protocol: api
+    how: REST API (/api/v1, /api/v2) with API tokens
+  - protocol: caldav
+    how: CalDAV server for projects and tasks (/dav, service.enablecaldav, on by default)
+  - protocol: mcp
+    how: Built-in MCP server (/api/v2/mcp) used with an API token
+  - protocol: rss
+    how: Atom feed of a person's notifications (/feeds/notifications.atom)
+  - protocol: metrics
+    how: Prometheus metrics (/api/v1/metrics, metrics.enabled, off by default)
+  - name: Tasks.org
+    how: Android task app that syncs over Vikunja's CalDAV
+notes: |
+  Typesense search was removed upstream (a 2026 migration drops its table); there is no search backend to connect. File imports from
+  TickTick (CSV), Planka, WeKan and a Vikunja export need no external service. Instance admin, time tracking,
+  audit logs and user invites are paid licence features (license.key).

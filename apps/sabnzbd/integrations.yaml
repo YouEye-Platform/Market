@@ -1,0 +1,29 @@
+# What upstream SABnzbd can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.1.3"
+checked: 2026-12-07
+sources:
+  - https://sabnzbd.org/wiki/
+  - https://sabnzbd.org/wiki/configuration/5.1/notifications
+  - https://github.com/sabnzbd/sabnzbd/blob/5.1.3/sabnzbd/cfg.py
+uses:
+  - protocol: rss
+    how: RSS feeds of Usenet indexers with filters (Config → RSS)
+  - protocol: smtp
+    how: Email notifications on job end, full disk and RSS downloads (Config → Notifications → Email)
+  - protocol: notifications
+    how: Apprise URLs (ntfy, Gotify and many others), Pushover, Pushbullet and Prowl (Config → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: oidc
+    decision: declined
+    reason: SABnzbd has no OpenID Connect sign-in (its own user name and password only)
+offers:
+  - protocol: api
+    how: HTTP API with an API key or NZB key (/api)
+  - name: Homepage
+    how: Dashboard widget with the queue and speed
+  - name: nzb360
+    how: Android app that controls the queue through the API
+notes: |
+  Sonarr, Radarr, Lidarr, Chaptarr and Prowlarr send it downloads and Cleanuparr removes its failed jobs: each records
+  the pair under its own uses.

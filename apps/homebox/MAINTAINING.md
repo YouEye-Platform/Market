@@ -1,0 +1,20 @@
+# Maintaining Homebox (`homebox`)
+
+## Upstream
+- Project: https://github.com/sysadminsmedia/homebox (the maintained fork; `hay-kot/homebox` is archived); image: `ghcr.io/sysadminsmedia/homebox` (built by upstream, multi-arch index)
+- Versions: semver (0.27.1), pre-1.0; ours is the upstream version, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/sysadminsmedia/homebox/releases
+
+## Data that matters
+- `/data`: the SQLite database and item attachments. No external database.
+- `HBOX_AUTH_API_KEY_PEPPER` (required since 0.27, at least 32 bytes) is a generated secret. Never rotate it: that would invalidate every API key.
+- Checks: none beyond the generic checks. A snapshot would read the SQLite file under `/data`.
+
+## Updating
+- Migrations run at start; compare collections, items, locations and attachments. Re-read the release notes for changed options (pre-1.0).
+- Every new OIDC user gets their own collection; Homebox has no admin role (nothing to map). Local login and registration are off, so there is no bootstrap account.
+
+## Gotchas and past incidents
+- `HBOX_OPTIONS_HOSTNAME` plus `HBOX_OPTIONS_TRUST_PROXY` are needed so the OIDC redirect is `https://`; without them YouEye ID refuses it.
+- `HBOX_OIDC_ISSUER_URL` must be the issuer itself (go-oidc `NewProvider()`).
+- Sharing between people was not tested.

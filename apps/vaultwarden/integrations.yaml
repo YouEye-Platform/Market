@@ -1,0 +1,34 @@
+# What upstream Vaultwarden can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.37.5"
+checked: 2026-12-07
+sources:
+  - https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template
+  - https://github.com/dani-garcia/vaultwarden/blob/1.37.5/docker/Dockerfile.debian
+  - https://github.com/dani-garcia/vaultwarden/wiki/Enabling-Mobile-Client-push-notification
+  - https://github.com/dani-garcia/vaultwarden/wiki/Third-party-packages
+uses:
+  - protocol: oidc
+    how: SSO with an OpenID Connect provider (SSO_ENABLED, SSO_AUTHORITY)
+  - protocol: smtp
+    how: Mail for invitations, verification, emergency access and email two-step login (SMTP_*)
+  - protocol: s3
+    decision: declined
+    reason: an S3 data folder needs a build with the s3 feature; the official image is built with the database features only
+  - protocol: notifications
+    decision: declined
+    reason: no outgoing notifications besides mail and the Bitwarden apps' own push
+  - name: Bitwarden push relay
+    how: Instant sync to the Bitwarden mobile apps through Bitwarden's push relay (PUSH_ENABLED, installation id and key from bitwarden.com/host)
+  - name: Have I Been Pwned
+    how: Data breach report (HIBP_API_KEY, a paid key)
+  - name: Duo
+    how: Duo two-step login
+offers:
+  - protocol: api
+    how: The Bitwarden client API
+  - name: Bitwarden clients
+    how: The official Bitwarden apps, browser extensions and command line
+  - name: vaultwarden_ldap
+    how: Invites LDAP users through the admin page
+notes: |
+  No LDAP, webhooks or metrics in the server itself.

@@ -1,0 +1,21 @@
+# Maintaining Calibre-Web Automated (`calibre-web-automated`)
+
+## Upstream
+- Project: https://github.com/crocodilestick/Calibre-Web-Automated; image: `docker.io/crocodilestick/calibre-web-automated` (built by upstream, multi-arch index)
+- Versions: semver tags (`v4.0.8`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/crocodilestick/Calibre-Web-Automated/releases
+
+## Data that matters
+- `/config` (Calibre-Web's `app.db`: users, the `oauthProvider` and `settings` tables that hold the sign-in setup), `/calibre-library` (the Calibre library, `metadata.db` and the books; media), `/cwa-book-ingest` (the import folder)
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/app.db` and hash the library folder)
+
+## Updating
+- Setup files do not run on update. The sign-in rows live in `app.db` and survive; check that the YouEye ID button still works and the recovery admin `_youeye` still exists.
+- Every new container re-runs Calibre's post-install, so the first start after an update is slow (health timeout is 600 s).
+- Keep `OAUTHLIB_INSECURE_TRANSPORT` (the OAuth back channel is plain HTTP on the app network).
+
+## Gotchas and past incidents
+- The image creates `admin/admin123` on first start: `setup/install.yaml` renames it to `_youeye` with the generated password before the route exists. A new upstream default account would need the same treatment.
+- Calibre-Web's password policy needs upper, lower, digit and a special character; the generated secret is 47 bytes of base64 and must contain no `:` (`cps.py -s user:password` splits on it).
+- Admin follows YouEye ID's admin group at every sign-in, but OAuth-created admins get only the admin bit; new users get read, download and shelf rights (role value 338).
+- Kobo sync, OPDS and KOReader sync cannot pass the YouEye gate, so the app installs with public access.

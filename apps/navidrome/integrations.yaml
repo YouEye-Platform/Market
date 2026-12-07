@@ -1,0 +1,27 @@
+# What upstream Navidrome can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.65.0"
+checked: 2026-12-07
+sources:
+  - https://www.navidrome.org/docs/usage/configuration-options/
+  - https://www.navidrome.org/docs/usage/monitoring/
+  - https://github.com/navidrome/navidrome/blob/v0.65.0/conf/configuration.go
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: Navidrome has no OpenID Connect sign-in (its own login, or a trusted login header)
+  - name: Last.fm
+    how: Scrobbling and artist and album information (LastFM.*)
+  - name: ListenBrainz
+    how: Scrobbling (ListenBrainz.*, its server address can be changed)
+  - name: Deezer
+    how: Artist images (Deezer.*)
+offers:
+  - protocol: subsonic
+    how: Subsonic / OpenSubsonic API for music apps
+  - protocol: metrics
+    how: Prometheus endpoint (Prometheus.Enabled, off by default)
+  - name: Feishin
+    how: Desktop and web player over the Subsonic API (also Symfonium, Substreamer, DSub)
+notes: |
+  No SMTP, AI, push notifications or S3 upstream. Plugins (WebAssembly, Plugins.Enabled) can add more metadata
+  agents and scrobblers. Sharing links are on, as upstream ships it.

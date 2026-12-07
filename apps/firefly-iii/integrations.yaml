@@ -1,0 +1,37 @@
+# What upstream Firefly III can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "6.7.15"
+checked: 2026-12-07
+sources:
+  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.15/.env.example
+  - https://github.com/firefly-iii/firefly-iii/tree/v6.7.15/app/Notifications
+  - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/notifications/
+  - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/authentication/
+  - https://docs.firefly-iii.org/how-to/firefly-iii/features/webhooks/
+  - https://docs.firefly-iii.org/references/firefly-iii/third-parties/apps/
+uses:
+  - protocol: smtp
+    how: MAIL_MAILER=smtp and MAIL_* variables (bill reminders, security and admin notices)
+  - protocol: notifications
+    how: ntfy (own server), Pushover and Slack (Preferences → Notifications, Administration for the owner)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhooks on transaction, budget and budget-limit events (Automation → Webhooks), signed
+  - protocol: oidc
+    decision: declined
+    reason: no OpenID Connect sign-in; only remote_user_guard, which trusts a login header from an auth proxy without checks
+  - protocol: ldap
+    decision: declined
+    reason: LDAP is no longer supported upstream
+offers:
+  - protocol: api
+    how: REST API (/api/v1) with OAuth clients and personal access tokens (Options → Profile → OAuth)
+  - name: Firefly III Data Importer
+    how: Upstream's separate importer (CSV, CAMT, GoCardless, SimpleFIN, Salt Edge) writes through the API
+  - name: Waterfly III
+    how: Android app over the API
+  - name: fireflyiii-mcp
+    how: Community MCP server over the API for AI assistants
+notes: |
+  Firefly III has no AI feature and no MCP server of its own; community MCP servers and an AI categorizer (driven by
+  its webhooks) use the API. Home Assistant has a core Firefly III integration (its own file lists it).

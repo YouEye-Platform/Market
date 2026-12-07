@@ -1,0 +1,50 @@
+# What upstream Bazarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.6.2"
+checked: 2026-12-07
+sources:
+  - https://wiki.bazarr.media/
+  - https://github.com/morpheus65535/bazarr/blob/v1.6.2/bazarr/app/config.py
+  - https://github.com/morpheus65535/bazarr/tree/v1.6.2/bazarr/jellyfin
+  - https://github.com/morpheus65535/bazarr/tree/v1.6.2/bazarr/subtitles/tools/translate/services
+  - https://github.com/morpheus65535/bazarr/blob/v1.6.2/bazarr/app/notifier.py
+uses:
+  - app: sonarr
+    how: Reads series and episodes and their files from Sonarr (Settings → Sonarr)
+  - app: radarr
+    how: Reads movies and their files from Radarr (Settings → Radarr)
+  - app: jellyfin
+    how: Refreshes the Jellyfin library after a subtitle download (Settings → Jellyfin)
+  - name: Plex Media Server
+    how: Refreshes the Plex library after a subtitle download (Settings → Plex), optionally through Autopulse
+  - name: whisper-asr-webservice
+    how: Whisper provider transcribes audio into subtitles (Settings → Providers → Whisper)
+  - name: Lingarr
+    how: Lingarr translator for subtitle translation (Settings → Subtitles → Translating)
+  - name: OpenSubtitles.com
+    how: One of many subtitle providers (Settings → Providers)
+  - protocol: google-ai
+    how: Gemini translator for subtitle translation
+    decision: declined
+    reason: the Gemini translator calls Google's own address with no setting for another server, so it can't use the box's AI
+  - protocol: notifications
+    how: Apprise URLs (ntfy, Gotify, Pushover and many others) on downloads and upgrades (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: smtp
+    how: An Apprise mailto URL with the SMTP server's address (Settings → Notifications)
+  - protocol: webhooks
+    how: External webhook called after a subtitle download (Settings → General, external webhook)
+  - protocol: oidc
+    decision: declined
+    reason: Bazarr has no OpenID Connect sign-in (form or basic authentication only)
+offers:
+  - protocol: api
+    how: REST API with an API key (/api, Swagger UI at /api/swaggerui)
+  - protocol: webhooks
+    how: Sonarr, Radarr and Plex webhooks start a subtitle search for a new file (/api/webhooks/sonarr, /radarr, /plex)
+  - name: Homepage
+    how: Dashboard widget with missing subtitles
+notes: |
+  Sonarr and Radarr can call Bazarr's webhook (their Webhook connection pointed at /api/webhooks/sonarr or
+  /api/webhooks/radarr with the API key) so a new file gets its subtitles at once instead of at the next scheduled
+  search. Their files list webhooks in general; this pairing would be wired from Bazarr's connect files.

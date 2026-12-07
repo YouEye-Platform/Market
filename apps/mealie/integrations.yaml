@@ -1,0 +1,43 @@
+# What upstream Mealie can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.32.0"
+checked: 2026-12-07
+sources:
+  - https://mealie.io/documentation/getting-started/features/
+  - https://mealie.io/documentation/getting-started/installation/backend-config/
+  - https://mealie.io/documentation/getting-started/installation/ai-providers/
+  - https://mealie.io/documentation/getting-started/authentication/oidc-v2/
+  - https://mealie.io/documentation/community-guide/bring-api/
+  - https://github.com/mealie-recipes/mealie/blob/v3.32.0/mealie/core/settings/settings.py
+  - https://github.com/mealie-recipes/mealie/blob/v3.32.0/mealie/routes/households/controller_mealplan_ical.py
+uses:
+  - protocol: oidc
+    how: OIDC_* settings (web sign-in; native apps through /api/auth/oauth/native)
+  - protocol: smtp
+    how: SMTP_* settings (invitations, password reset)
+  - protocol: openai
+    how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser)
+  - protocol: ollama
+    decision: declined
+    reason: Mealie reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
+  - protocol: ldap
+    how: LDAP_* settings, next to Mealie's own accounts
+  - protocol: notifications
+    how: Household notifiers through Apprise (ntfy, Gotify and others) on recipe, shopping list and meal plan events
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Household webhooks send the day's meal plan at a set time; recipe actions POST a recipe to a URL
+  - name: Bring!
+    how: Recipe action link adds a recipe's ingredients to a Bring! shopping list
+offers:
+  - protocol: api
+    how: REST API with user API tokens (/docs)
+  - protocol: ical
+    how: Household meal plan feed with a secret token (/api/households/mealplans/ical/<token>)
+  - name: Mealie-Bring-API
+    how: Pushes recipes to Bring! from inside the network
+notes: |
+  AI providers live in Mealie's database per group (since the AI provider settings replaced the OPENAI_* variables,
+  which are only read once to migrate old installs), so wiring the box's AI means setting a provider through the API,
+  not through env. Mealie also signs in from a trusted reverse-proxy header (REVERSE_PROXY_AUTH_*) and imports
+  exported data from Tandoor, Nextcloud Cookbook, Paprika and others (files, not a live link).

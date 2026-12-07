@@ -1,0 +1,19 @@
+# What upstream Wikiless can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.12.5 (commit 317fd6c)"
+checked: 2026-12-07
+sources:
+  - https://github.com/tiekoetter/Wikiless/blob/317fd6c/README.md
+  - https://github.com/tiekoetter/Wikiless/blob/317fd6c/wikiless.config
+  - https://github.com/libredirect/browser_extension
+uses:
+  - name: Wikipedia
+    how: Fetches articles and media from Wikimedia (optional outbound proxy WIKILESS_HTTP_PROXY)
+  - protocol: oidc
+    decision: declined
+    reason: Wikiless has no accounts or sign-in; preferences live in a cookie
+offers:
+  - name: LibRedirect
+    how: The browser extension sends Wikipedia links to a chosen Wikiless instance
+notes: |
+  Wikiless is a reading front end: no API, feeds, mail, AI or notifications upstream. SearXNG's Hostnames plugin can
+  point Wikipedia results at it (SearXNG's file). Its Valkey sidecar is a page cache, not an integration.

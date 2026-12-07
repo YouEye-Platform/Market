@@ -1,0 +1,19 @@
+# Maintaining Mealie (`mealie`)
+
+## Upstream
+- Project: https://github.com/mealie-recipes/mealie; image: `ghcr.io/mealie-recipes/mealie` (built by upstream, multi-arch index)
+- Versions: semver with a `v` tag prefix (v3.32.0), a release every few weeks; ours is the upstream version, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/mealie-recipes/mealie/releases
+
+## Data that matters
+- `/app/data`: the SQLite database `mealie.db`, recipe images and assets, backups. No external database.
+- Checks: none beyond the generic checks. A snapshot would read `/app/data/mealie.db` (recipes, meal plans, shopping lists, users).
+
+## Updating
+- Alembic migrations run at start (3.32.0 added two columns and numbered existing meal-plan entries); recipes, plans and lists must be unchanged. Check OIDC behaviour in the release notes (3.22 started enforcing verified emails).
+- The per-start script `youeye-lock-seeded-admin.py` (a `files:` entry, run by `command:`) must keep working: it gives the seeded `changeme@example.com` admin a random password while it still has Mealie's built-in default.
+
+## Gotchas and past incidents
+- 2026-11-17: Mealie 3.22 still seeded the admin `changeme@example.com` with its built-in password, and `POST /api/auth/token` accepted it even with `ALLOW_PASSWORD_LOGIN=false` (that switch only hides the form). `DEFAULT_PASSWORD` is ignored since 3.x. The lock script fixed it, and it also fixes installed copies on update. Check the seeded account by a read-only hash check in the container, never by signing in.
+- The `admin_password` secret is unused since 3.31.0; it stays so installed apps keep their secret set.
+- Admins come from the YouEye ID `admin` group (`OIDC_ADMIN_GROUP`). Password login is off; recovery is setting `ALLOW_PASSWORD_LOGIN=true` on the container.

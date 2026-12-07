@@ -1,0 +1,21 @@
+# Maintaining Radarr (`radarr`)
+
+## Upstream
+- Project: https://github.com/Radarr/Radarr; image: `docker.io/linuxserver/radarr` (built by linuxserver.io)
+- Versions: upstream four-part (`7.0.3.10918`); linuxserver.io adds a build number (`ls328`) that is not in our version; ours is the upstream version plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/Radarr/Radarr/releases
+
+## Data that matters
+- `/config`: `config.xml` (host settings, rewritten by Radarr), the SQLite databases, logs; `/custom-cont-init.d` holds YouEye's start scripts
+- Shared media folder at `/data` (movies in `/data/media/movies`, downloads in `/data/torrents`)
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/radarr.db`)
+
+## Updating
+- `config.xml` is not a `files:` template. The per-start script `20-youeye-radarr-config` edits only bind address, port, no TLS, no URL base, the API key and the login (Forms unless the household picked Forms, Basic or OIDC; Enabled unless DisabledForLocalAddresses). Radarr 7 itself turns Basic into Forms.
+- It writes `<Username>admin</Username><Password>` (the api key), which Radarr seeds only while its Users table is empty and then deletes; later changes by the household are kept.
+- `X-Api-Key` keeps working whatever the login, so connect files, Prowlarr, Bazarr and Seerr work; `/ping` is anonymous (health).
+- Connect files: Prowlarr, qBittorrent, Jellyfin, Cleanuparr (in `setup/`).
+
+## Gotchas and past incidents
+- 2026-11-26: after the own-login update on test boxes the default route sat briefly on Prowlarr's bridge until the engine's guard restored it at `instance-started`; check it if an update shows no internet.
+- 2026-11-30: `connect-prowlarr` has no `allow_failure` (Prowlarr's save test needs no indexer), so a failure there is a real broken link.

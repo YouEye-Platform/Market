@@ -1,0 +1,49 @@
+# What upstream Memos can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.11.3"
+checked: 2026-12-07
+sources:
+  - https://usememos.com/docs/integrations
+  - https://usememos.com/docs/integrations/mcp
+  - https://usememos.com/docs/integrations/webhooks
+  - https://usememos.com/docs/integrations/telegram-bot
+  - https://github.com/usememos/memos/blob/26.11.3/proto/store/instance_setting.proto
+  - https://github.com/usememos/memos/blob/26.11.3/provider/ai/catalog.go
+  - https://github.com/usememos/memos/blob/26.11.3/core/notification/email.go
+uses:
+  - protocol: oidc
+    how: OAuth2 identity provider (Settings → SSO)
+  - protocol: openai
+    how: OpenAI-compatible provider with its endpoint (Settings → AI), for tag suggestions and transcription
+  - protocol: anthropic
+    how: Anthropic-compatible provider with its endpoint (Settings → AI)
+  - protocol: google-ai
+    how: Gemini provider (Settings → AI)
+  - protocol: ollama
+    decision: declined
+    reason: Memos reaches Ollama through its OpenAI-compatible endpoint (/v1), which the openai entry covers
+  - protocol: smtp
+    how: Email notifications for comments, mentions and Space invitations (Settings → Notification)
+  - protocol: s3
+    how: S3-compatible attachment storage (Settings → Storage)
+    decision: waiting
+    on: box storage over S3
+  - protocol: webhooks
+    how: Per-user webhooks on memo create, update, delete and comment (Settings → Webhooks)
+  - protocol: notifications
+    decision: declined
+    reason: no push-service target upstream; only email and webhooks
+offers:
+  - protocol: api
+    how: REST API with personal access tokens
+  - protocol: mcp
+    how: MCP server at /mcp (Streamable HTTP), with a personal access token
+  - name: Memogram
+    how: Telegram bot that saves messages and images to Memos
+  - name: Memos Web Clipper
+    how: Browser extension that saves pages and selections as memos
+notes: |
+  Webhook targets on private addresses are refused unless MEMOS_ALLOW_PRIVATE_WEBHOOKS or
+  MEMOS_WEBHOOK_PRIVATE_NETWORK_ALLOWLIST allows them, which a webhook to another app on the box needs.
+  Instance settings (identity providers, AI providers, email) can also be declared in JSON files and applied
+  at start (`memos config apply`), besides the API that the setup files use. Sign-in providers are OAuth2 only
+  (no LDAP). The source at this tag has no RSS feed.

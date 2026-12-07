@@ -1,0 +1,45 @@
+# What upstream Collabora Online can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.04.6.2"
+checked: 2026-12-07
+sources:
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/coolwsd.xml.in
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/wsd/ClientRequestDispatcher.cpp
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/wsd/metrics.txt
+  - https://www.collaboraonline.com/integrations/
+uses:
+  - protocol: openai
+    how: AI assistant (ai.enabled, ai.api_url, ai.model in coolwsd.xml), any OpenAI-compatible /v1/chat/completions endpoint, server-wide or per user
+  - protocol: ollama
+    decision: declined
+    reason: Collabora reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
+  - protocol: oidc
+    decision: declined
+    reason: Collabora has no user accounts; people sign in to the app that opens the document, and the admin console has only a password or PAM
+  - name: LanguageTool
+    how: Remote spelling and grammar checker (languagetool.base_url)
+  - name: LibreTranslate
+    how: Machine translation of Writer text (libretranslate.base_url)
+offers:
+  - protocol: wopi
+    how: WOPI client for document hosts (discovery at /hosting/discovery)
+  - protocol: api
+    how: REST conversion and thumbnails (/cool/convert-to, get-thumbnail, extract-document-structure)
+  - protocol: metrics
+    how: Prometheus text format at /cool/getMetrics (admin console credentials unless enable_metrics_unauthenticated)
+  - protocol: page
+    decision: declined
+    reason: the editor opens only inside a WOPI host with an access token; on its own it shows nothing useful
+  - name: ownCloud
+    how: Collabora Online app for ownCloud (WOPI)
+  - name: Seafile
+    how: Seafile's Collabora Online integration (WOPI)
+  - name: Moodle
+    how: Collabora plugin for Moodle (collaborative document editing)
+  - name: Mattermost
+    how: Collabora Online integration for Mattermost
+  - name: EGroupware
+    how: Collabora Online in EGroupware
+notes: |
+  CODE 26.04 also has DeepL translation, the Duden and Grammalecte checkers, a Zotero plugin and image generation
+  through an OpenAI-style /v1/images/generations endpoint (ai.image_api_url); the cloud services need the internet,
+  which the manifest keeps off. The AI requests to ai.api_url need no net.lok_allow entry.

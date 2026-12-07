@@ -1,0 +1,22 @@
+# Maintaining KitchenOwl (`kitchenowl`)
+
+## Upstream
+- Project: https://github.com/TomBursch/kitchenowl; image: `docker.io/tombursch/kitchenowl` (built by upstream, multi-arch index; the all-in-one image, not the separate web image)
+- Versions: semver with a `v` tag prefix (v0.9.1); ours is the upstream version, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/TomBursch/kitchenowl/releases
+
+## Data that matters
+- The shared PostgreSQL (database and user `kitchenowl`) holds everything but uploads; `/data` holds uploads (`/data/upload`).
+- `JWT_SECRET_KEY` is a generated secret; it must stay stable.
+- Checks: none beyond the generic checks. A snapshot could read the shared PostgreSQL database read-only and hash `/data/upload`.
+
+## Updating
+- `entrypoint.sh` runs `flask db upgrade` at every start, then the default-items upgrade. Compare households, shopping lists, recipes and meal plans afterwards. 0.9.0 added the trusted extension `unaccent` (created by the app's own role), `shoppinglist_location` and `oidc_request.code_verifier`.
+- The health path is upstream's own HEALTHCHECK path; re-read it from the Dockerfile on an update.
+- Phone and desktop sign-in uses the extra callback `kitchenowl:/signin/redirect`.
+
+## Gotchas and past incidents
+- The image ships `JWT_SECRET_KEY=PLEASE_CHANGE_ME` and the code falls back to "super-secret": anyone could sign tokens. The manifest generates one per install; the anonymous checks send a token signed with `PLEASE_CHANGE_ME` and expect a refusal.
+- Onboarding makes the first visitor the admin; `setup/install.yaml` creates the local `admin` so the window never opens. OIDC users are never admin; the local `admin` promotes people.
+- 2026-11-30: the web sign-in bug was fixed upstream in 0.9.0. The first admin sign-in after an install once sat on the YouEye ID authorize page for 60 s, then worked.
+- Not verified: the phone and desktop apps.

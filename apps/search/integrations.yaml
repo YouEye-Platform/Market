@@ -1,0 +1,20 @@
+# What YouEye Search can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.6.5-dev.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/YouEye-Platform/Search
+uses:
+  - protocol: oidc
+    how: YouEye ID sign-in (native app)
+  - app: searxng
+    how: SearXNG provider, web/image/news/video search and suggestions over SearXNG's JSON API through the UI gateway
+  - name: Whoogle
+    how: Named in the manifest's connections; no Whoogle provider in the code yet
+    decision: waiting
+    on: a Whoogle search provider in Search (only SearXNG is implemented)
+notes: |
+  The generic search-engine connection takes any app that provides that type; today only SearXNG does, and the
+  code speaks only SearXNG's API (search and autocompleter). What Search offers is YouEye's own native-app surfaces
+  (a Quick Search dashboard widget, timeline cards for searches and result clicks, a settings panel) and answers to
+  other native apps' "search" requests over the inter-app API; none of these has a protocol word. No AI, mail or
+  push notification use.

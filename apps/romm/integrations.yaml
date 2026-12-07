@@ -1,0 +1,45 @@
+# What upstream RomM can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.4.1"
+checked: 2026-12-07
+sources:
+  - https://docs.romm.app/latest/administration/oidc/
+  - https://docs.romm.app/latest/using/notifications/
+  - https://docs.romm.app/latest/getting-started/metadata-providers/
+  - https://docs.romm.app/latest/developers/client-api-tokens/
+  - https://docs.romm.app/latest/ecosystem/feed-clients/
+  - https://docs.romm.app/latest/ecosystem/retroarch-cloud-sync/
+  - https://github.com/rommapp/romm/tree/5.4.1/backend/handler/notification_channels
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in with roles from a claim (OIDC_*)
+  - protocol: smtp
+    how: Mail for password resets, invitations and Email notification channels (SMTP_*)
+  - protocol: notifications
+    how: Apprise notification channels (admins), per user (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook notification channel
+  - name: IGDB
+    how: Game metadata (Twitch client ID and secret)
+  - name: ScreenScraper
+    how: Metadata and media (ScreenScraper account)
+  - name: RetroAchievements
+    how: Achievements per user (API key)
+  - name: SteamGridDB
+    how: Cover art (API key)
+offers:
+  - protocol: api
+    how: REST API with client API tokens (pairing codes for devices)
+  - protocol: webdav
+    how: RetroArch cloud sync of saves and states over WebDAV
+  - name: Playnite
+    how: Official Playnite plugin imports the library
+  - name: Argosy
+    how: Official Android launcher
+  - name: Grout
+    how: Official client for handheld custom firmwares (muOS, Knulli, ROCKNIX and others)
+  - name: Tinfoil
+    how: Download feeds for Tinfoil, pkgi, FPKGi, WebRcade and Kekatsu
+notes: |
+  Keyless metadata (Hasheous, Libretro thumbnails, LaunchBox) needs no setting. No AI or S3 upstream.

@@ -1,0 +1,35 @@
+# What upstream qBittorrent can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.3.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/qbittorrent/qBittorrent/blob/release-5.3.1/Changelog
+  - https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29
+  - https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins
+  - https://github.com/qbittorrent/search-plugins/blob/master/nova3/engines/jackett.py
+uses:
+  - protocol: rss
+    how: RSS reader and downloader rules that add torrents from feeds (RSS tab)
+  - protocol: smtp
+    how: Email notification upon download completion (Options → Downloads)
+  - protocol: notifications
+    decision: declined
+    reason: no push service target upstream; only the completion email or an external program run on completion
+  - protocol: oidc
+    decision: declined
+    reason: qBittorrent has no OpenID Connect sign-in (its WebUI password, or a subnet whitelist that skips the login)
+  - app: prowlarr
+    how: Unofficial Prowlarr search plugin queries Prowlarr's indexers from the search tab (search plugins need Python)
+  - name: Jackett
+    how: Official Jackett search plugin queries Jackett's indexers from the search tab
+  - name: Dynamic DNS
+    how: DynDNS and No-IP updates (Options → WebUI)
+offers:
+  - protocol: api
+    how: WebUI API v2 (/api/v2)
+  - name: VueTorrent
+    how: Alternative WebUI served by qBittorrent
+  - name: Homepage
+    how: Dashboard widget with speeds and torrent counts
+notes: |
+  Sonarr, Radarr, Lidarr, Chaptarr and Prowlarr send it downloads and Cleanuparr cleans its torrents: each records
+  the pair under its own uses.

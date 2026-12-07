@@ -1,0 +1,48 @@
+# What upstream FreshRSS can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.31.0"
+checked: 2026-12-07
+sources:
+  - https://freshrss.github.io/FreshRSS/en/admins/16_OpenID-Connect.html
+  - https://freshrss.github.io/FreshRSS/en/admins/05_Configuring_email_validation.html
+  - https://freshrss.github.io/FreshRSS/en/users/08_sharing_services.html
+  - https://freshrss.github.io/FreshRSS/en/users/user_queries.html
+  - https://freshrss.github.io/FreshRSS/en/users/06_Mobile_access.html
+  - https://github.com/FreshRSS/FreshRSS/blob/1.31.0/app/shares.php
+  - https://github.com/FreshRSS/Extensions#readme
+uses:
+  - protocol: oidc
+    how: OpenID Connect through mod_auth_openidc (Debian image)
+  - protocol: smtp
+    how: Mailer smtp in data/config.php, used for email address validation (the image can't send with PHP mail())
+  - protocol: rss
+    how: Subscribes to RSS, Atom and JSON feeds, WebSub pushes, and HTML/XPath scraping
+  - app: wallabag
+    how: Share service wallabag v2 (sharing menu, per user)
+  - app: linkwarden
+    how: Share To Linkwarden extension (third-party)
+  - app: karakeep
+    how: Karakeep Button extension (third-party)
+  - name: RSS-Bridge
+    how: Feeds for sites without one
+  - name: Linkding
+    how: Share service (sharing menu)
+  - protocol: openai
+    how: LLM Classification extension (FreshRSS/Extensions) tags articles through an OpenAI-compatible API; third-party extensions summarise
+  - protocol: webhooks
+    how: Webhook extension (FreshRSS/Extensions) calls a URL when new articles match keywords
+  - protocol: notifications
+    decision: declined
+    reason: FreshRSS sends no push notifications; the Webhook extension is the only way out and the webhooks entry covers it
+offers:
+  - protocol: api
+    how: Google Reader and Fever compatible APIs (per-user API password), for mobile and desktop apps
+  - protocol: rss
+    how: Shared user queries as RSS, HTML or OPML
+  - name: NetNewsWire
+    how: Native reader over the Google Reader API
+  - name: Read You
+    how: Android reader over the Google Reader API
+notes: |
+  Extensions are files in the extensions folder (no install button upstream), so the extension entries need the
+  manifest to ship the extension. FreshRSS blocks feed requests to internal addresses by default
+  (internal_host_allowlist in config.php); reading another app's feed on the same network needs it.

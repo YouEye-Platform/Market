@@ -1,0 +1,33 @@
+# What upstream KitchenOwl can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.9.1"
+checked: 2026-12-07
+sources:
+  - https://docs.kitchenowl.org/latest/self-hosting/advanced/
+  - https://docs.kitchenowl.org/latest/self-hosting/oidc/
+  - https://docs.kitchenowl.org/latest/self-hosting/ingredient_parsing/
+  - https://docs.kitchenowl.org/latest/reference/MCP/
+  - https://github.com/TomBursch/kitchenowl/blob/v0.9.1/backend/app/service/mail.py
+  - https://github.com/TomBursch/kitchenowl/blob/v0.9.1/backend/app/service/ingredient_parsing.py
+  - https://github.com/TomBursch/kitchenowl-ha
+uses:
+  - protocol: oidc
+    how: OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET (web and phone apps)
+  - protocol: smtp
+    how: SMTP_* settings (password reset, email verification); STARTTLS or implicit TLS only, no plain SMTP
+  - protocol: openai
+    how: LLM_MODEL openai/<model> with LLM_API_URL (LiteLLM) for ingredient parsing and the AI recipe generator
+  - protocol: ollama
+    how: LLM_MODEL ollama/<model> with LLM_API_URL (LiteLLM)
+offers:
+  - protocol: api
+    how: REST API with long-lived tokens (Profile, Sessions)
+  - protocol: mcp
+    how: MCP server at /mcp (KITCHENOWL_MCP_ENABLED), signed in with a KitchenOwl token
+  - protocol: metrics
+    how: Prometheus endpoint /metrics/ (COLLECT_METRICS), behind basic auth
+notes: |
+  Any LLM_MODEL turns the AI buttons on; other LiteLLM providers (Anthropic, Gemini and others) take LLM_MODEL and
+  the provider's key, not checked here whether LLM_API_URL reaches each of them. The metrics basic-auth password has a
+  fixed upstream default (METRICS_PASSWORD), so turning metrics on needs a generated one. MESSAGE_BROKER (an AMQP
+  broker such as RabbitMQ) only scales the workers. Home Assistant has a KitchenOwl integration (kitchenowl-ha, HACS)
+  for shopping list items; that is Home Assistant's use and belongs in its file.

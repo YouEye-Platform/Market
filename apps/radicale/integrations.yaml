@@ -1,0 +1,33 @@
+# What upstream Radicale can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.9.3"
+checked: 2026-12-07
+sources:
+  - https://radicale.org/v3.html
+  - https://github.com/Kozea/Radicale/blob/v3.9.3/DOCUMENTATION.md
+  - https://github.com/Kozea/Radicale/blob/v3.9.3/SHARING.md
+  - https://github.com/Kozea/Radicale/tree/v3.9.3/radicale/auth
+  - https://github.com/Kozea/Radicale/blob/v3.9.3/Dockerfile
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: calendar and contacts apps can't do a browser sign-in; Radicale's oauth2 type only relays a user name and password to a token endpoint
+  - protocol: ldap
+    how: "[auth] type = ldap, with groups"
+  - protocol: smtp
+    how: "[hook] type = email sends invitations to event attendees"
+offers:
+  - protocol: caldav
+    how: Calendars and to-do lists
+  - protocol: carddav
+    how: Address books
+  - protocol: ical
+    how: GET on a calendar returns it as .ics; share-by-token links ([sharing], off by default)
+  - name: DAVx5
+    how: Android sync of calendars, contacts and tasks
+  - name: Thunderbird
+    how: Calendars and address books over CalDAV and CardDAV
+notes: |
+  Other sign-in types: IMAP, Dovecot, PAM, and a user name from a proxy header (remote_user, http_x_remote_user); a
+  header would serve only the web page, not the DAV apps. The [hook] type rabbitmq publishes every change to a
+  RabbitMQ (AMQP) server; there is no protocol word for AMQP and no AMQP broker in the Market. The [storage] hook runs
+  a command after each change (upstream's example commits the collections to git).

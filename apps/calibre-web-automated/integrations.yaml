@@ -1,0 +1,32 @@
+# What upstream Calibre-Web Automated can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "4.0.8"
+checked: 2026-12-07
+sources:
+  - https://github.com/crocodilestick/Calibre-Web-Automated/blob/v4.0.8/README.md
+  - https://github.com/crocodilestick/Calibre-Web-Automated/tree/v4.0.8/cps/services
+  - https://github.com/janeczku/calibre-web/wiki/LDAP-Login
+  - https://github.com/janeczku/calibre-web/wiki/Setup-Mailserver
+uses:
+  - protocol: oidc
+    how: Generic OAuth / OpenID Connect provider (Admin → Edit Basic Configuration → Feature Configuration)
+  - protocol: smtp
+    how: SMTP mail server for Send to eReader (Admin → Edit E-mail Server Settings)
+  - protocol: ldap
+    how: LDAP login (Admin → Edit Basic Configuration → Feature Configuration)
+  - name: Hardcover
+    how: Metadata provider and reading progress sync (Hardcover API token)
+  - name: Goodreads
+    how: Author information (Goodreads API key)
+  - protocol: notifications
+    decision: declined
+    reason: no upstream notifications yet (Telegram, Gotify and ntfy are on its roadmap)
+offers:
+  - protocol: opds
+    how: OPDS catalog (/opds)
+  - name: KOReader
+    how: Built-in KOReader progress sync (KOSync, plugin from /kosync)
+  - name: Kobo
+    how: Kobo e-readers sync the library and reading state (Kobo sync)
+notes: |
+  The ingest folder (/cwa-book-ingest) imports any book dropped there, so a downloader that saves books into it
+  feeds the library, but that is a shared folder, not an integration. Calibre-Web has no documented API of its own.

@@ -1,0 +1,53 @@
+# What upstream Open WebUI can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.13.5"
+checked: 2026-12-07
+sources:
+  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/config.py
+  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/main.py
+  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/utils/webhook.py
+  - https://github.com/open-webui/open-webui/tree/v0.13.5/backend/open_webui/retrieval/web
+  - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
+uses:
+  - protocol: oidc
+    how: OAuth / OpenID Connect sign-in with role management (OPENID_PROVIDER_URL)
+  - protocol: openai
+    how: OpenAI-compatible connections with a custom base URL (chat, task model, embeddings, speech and images have their own base URLs)
+  - protocol: ollama
+    how: Ollama connections (OLLAMA_BASE_URL)
+  - protocol: mcp
+    how: MCP tool servers over Streamable HTTP (Settings → External Tools)
+  - protocol: ldap
+    how: LDAP sign-in (ENABLE_LDAP, LDAP_SERVER_HOST)
+  - app: searxng
+    how: Web search engine SearXNG (SEARXNG_QUERY_URL)
+  - app: hermes
+    how: Hermes Agent's API server as an OpenAI-compatible connection (Admin → Connections)
+  - protocol: webhooks
+    how: Admin webhook on new sign-ups (WEBHOOK_URL) and per-user notification webhooks
+  - protocol: notifications
+    how: Notification targets are webhooks only (Slack, Discord, Teams, Google Chat or any URL); no ntfy or Gotify type
+    decision: waiting
+    on: YouEye notifications
+  - protocol: s3
+    how: S3 storage for uploaded files (STORAGE_PROVIDER=s3)
+    decision: waiting
+    on: box storage over S3
+  - name: Jupyter
+    how: Code execution and code interpreter on a Jupyter server (CODE_EXECUTION_JUPYTER_URL)
+  - name: ComfyUI
+    how: Image generation and editing (COMFYUI_BASE_URL)
+  - name: Apache Tika
+    how: Document text extraction for knowledge bases (TIKA_SERVER_URL)
+offers:
+  - protocol: openai
+    how: OpenAI-compatible chat API with user API keys (/api/chat/completions, /api/models)
+  - protocol: anthropic
+    how: Anthropic Messages-compatible endpoint (/api/v1/messages)
+  - protocol: api
+    how: REST API with user API keys
+  - protocol: webhooks
+    how: Automations can be started by an incoming webhook URL
+notes: |
+  OpenTelemetry metrics are pushed to an OTLP collector (ENABLE_OTEL_METRICS); there is no Prometheus endpoint, so no
+  metrics entry. SCIM provisioning (ENABLE_SCIM) exists but has no protocol word. It speaks the Anthropic API only
+  to Anthropic's own server (api.anthropic.com), so it has no anthropic use; the box's AI arrives through openai.

@@ -1,0 +1,38 @@
+# What upstream DocuSeal can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.4.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/docusealco/docuseal/blob/3.4.1/README.md
+  - https://github.com/docusealco/docuseal/blob/3.4.1/config/storage.yml
+  - https://github.com/docusealco/docuseal/blob/3.4.1/lib/webhook_urls.rb
+  - https://github.com/docusealco/docuseal/blob/3.4.1/app/controllers/mcp_controller.rb
+  - https://github.com/docusealco/docuseal/blob/3.4.1/app/controllers/embed_scripts_controller.rb
+  - https://www.docuseal.com/docs
+uses:
+  - protocol: smtp
+    how: SMTP settings (SMTP_* env or Settings → Email) for signing requests and completion e-mails
+  - protocol: webhooks
+    how: Webhooks on form, submission and template events (Settings → Webhooks)
+  - protocol: s3
+    how: Files on S3-compatible storage (S3_ATTACHMENTS_BUCKET, S3_ENDPOINT or Settings → Storage)
+    decision: waiting
+    on: box storage over S3
+  - protocol: oidc
+    decision: declined
+    reason: the open-source edition has no external sign-in; SSO is SAML only, in the paid Pro edition
+  - protocol: openai
+    decision: declined
+    reason: the open-source edition has no AI provider setting
+offers:
+  - protocol: api
+    how: REST API with per-user tokens (Settings → API)
+  - protocol: mcp
+    how: MCP server at /mcp (Settings → MCP tokens) to search templates and send documents
+  - protocol: page
+    decision: declined
+    reason: embedded signing forms and the form builder are Pro features; the open-source edition serves a placeholder
+  - name: n8n
+    how: DocuSeal and DocuSeal Trigger nodes (API and webhooks)
+notes: |
+  Pro only (not in the open-source image): SAML SSO, SMS invitations, embedded components, automated reminders and
+  user roles. Google Cloud Storage and Azure Blob storage work like S3.

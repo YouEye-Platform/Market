@@ -1,0 +1,40 @@
+# What upstream Donetick can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.1.89"
+checked: 2026-12-07
+sources:
+  - https://github.com/donetick/donetick/blob/v0.1.89/README.md
+  - https://github.com/donetick/donetick/blob/v0.1.89/config/selfhosted.yaml.example
+  - https://github.com/donetick/donetick/tree/v0.1.89/internal/notifier/service
+  - https://docs.donetick.com/advance-settings/openid-connect-setup
+  - https://github.com/donetick/donetick-hass-integration
+uses:
+  - protocol: oidc
+    how: OAuth2 / OpenID Connect sign-in (oauth2 settings), with optional admin and manager groups
+  - protocol: smtp
+    how: Email settings for password reset and email verification
+  - protocol: notifications
+    how: Per-person Telegram, Pushover and Discord targets, push to the mobile apps (Donetick Bridge or FCM)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Circle webhook URL that receives task events (set by the circle admin, PUT /api/v1/users/webhook)
+  - protocol: s3
+    how: S3-compatible storage for photos and attachments (storage settings; the manifest uses local storage)
+    decision: waiting
+    on: box storage over S3
+  - name: Telegram
+    how: Reminders through a Telegram bot (telegram.token)
+  - name: Pushover
+    how: Reminders through Pushover (pushover.token)
+offers:
+  - protocol: api
+    how: REST API with long-lived API tokens (secretkey header)
+  - protocol: mcp
+    how: Built-in MCP server at /mcp with a Donetick API token (mcp.enabled, off by default)
+  - protocol: ical
+    how: Per-person chores calendar feed (/api/v1/chores/calendar/<token>.ics)
+notes: |
+  Home Assistant uses Donetick through the official Donetick integration (HACS, donetick-hass-integration):
+  to-do lists per person, "things" as entities, create and complete services. That pairing belongs in Home
+  Assistant's file. Circle webhooks to a Home Assistant webhook trigger work too (upstream allows LAN receivers by
+  default).

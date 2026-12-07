@@ -1,0 +1,16 @@
+# What the YouEye Weather app can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.6.5-dev.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/YouEye-Platform/YE-App-Weather
+  - https://open-meteo.com/en/docs
+uses:
+  - protocol: oidc
+    how: YouEye ID sign-in (IDENTITY_CLIENT_ID); data kept per YouEye ID user
+  - name: Open-Meteo
+    how: Forecasts and place search (api.open-meteo.com, geocoding-api.open-meteo.com) through the YouEye UI gateway; no API key
+offers: []
+notes: |
+  A YouEye native app. Its dashboard widgets, timeline cards and settings panel are YouEye surfaces, not shared
+  protocols; it declares no notifications. Researched from its manifest at this version; the repository's code was
+  not read.

@@ -1,0 +1,21 @@
+# Maintaining Paperless-ngx (`paperless-ngx`)
+
+## Upstream
+- Project: https://github.com/paperless-ngx/paperless-ngx; image: `ghcr.io/paperless-ngx/paperless-ngx` (built by upstream, multi-arch index)
+- Versions: semver tags (`3.5.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one (`3.5.1.1` moved the Valkey sidecar to 9.2.1 and fixed bugs)
+- Release notes: https://github.com/paperless-ngx/paperless-ngx/releases
+
+## Data that matters
+- `/usr/src/paperless/data` (search index, classifier, app state), `/usr/src/paperless/media` (originals and archive, media), `/usr/src/paperless/consume` (inbox), `/usr/src/paperless/export`
+- Database: the shared PostgreSQL (`paperless`); a Valkey sidecar (`/data`) as the task queue
+- Checks: none beyond the generic checks (a snapshot would read the `paperless` database and hash `media`)
+
+## Updating
+- Migrations run at start. A new Valkey major reads the old queue file; check that nothing needs migrating (9.1.4 to 9.2.1 did not).
+- Setup files do not run on update. The `youeye-users` group and the inactive placeholder user come from `setup/install.yaml` and stay in the database.
+
+## Gotchas and past incidents
+- Until the first user exists, Paperless opens `/accounts/signup/` to anyone and makes that first account a superuser, ignoring `PAPERLESS_ACCOUNT_ALLOW_SIGNUPS`. The install creates an inactive placeholder user `_youeye_signup_closed` (the name starts with `_`, which YouEye ID usernames cannot) to close it. There is no local admin: regular login is off; recovery is `manage.py createsuperuser` in the container.
+- From 3.5.0 with `PAPERLESS_URL` set, Django accepts only localhost and the URL's host, and the control panel's health probe (by container IP) got 400. `PAPERLESS_ALLOWED_HOSTS: '*'` fixes it; Caddy routes only the app's own host.
+- YouEye ID callback uses the provider id `authentik` (`/accounts/oidc/authentik/login/callback/`); the provider name in the JSON env is fixed text on purpose, since a box's display name could break the JSON.
+- Everyone with `admin` in the groups claim is made superuser and staff at every sign-in; others join `youeye-users`.

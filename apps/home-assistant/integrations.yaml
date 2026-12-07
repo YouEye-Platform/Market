@@ -1,0 +1,80 @@
+# What upstream Home Assistant can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.12.0"
+checked: 2026-12-07
+sources:
+  - https://www.home-assistant.io/integrations/
+  - https://github.com/christiaangoossens/hass-oidc-auth
+uses:
+  - protocol: oidc
+    how: hass-oidc-auth (community integration, shipped by the manifest)
+  - protocol: mqtt
+    how: MQTT integration with discovery
+  - app: zigbee2mqtt
+    how: Zigbee devices appear through MQTT discovery on the shared broker; its front end can be a sidebar panel (panel_iframe / Webpage dashboard)
+  - protocol: page
+    how: Webpage dashboards and sidebar panels show other apps' pages
+    decision: waiting
+    on: pages inside other apps
+  - app: jellyfin
+    how: Jellyfin integration (media player, media source)
+  - app: sonarr
+    how: Sonarr integration (queue, upcoming, disk space)
+  - app: radarr
+    how: Radarr integration
+  - app: lidarr
+    how: Lidarr integration
+  - app: qbittorrent
+    how: qBittorrent integration (speeds, torrents, alternative speed switch)
+  - app: sabnzbd
+    how: SABnzbd integration (queue, pause and resume)
+  - app: immich
+    how: Immich integration (media source, storage sensors)
+  - app: nextcloud
+    how: Nextcloud integration (server sensors)
+  - app: paperless-ngx
+    how: Paperless-ngx integration (document counts, storage)
+  - app: firefly-iii
+    how: Firefly III integration (accounts, budgets, categories)
+  - app: donetick
+    how: Donetick integration from HACS (to-do lists per person, create and complete chores)
+  - app: kitchenowl
+    how: KitchenOwl integration from HACS (shopping lists as to-do lists)
+  - app: mealie
+    how: Mealie integration (meal plans as calendars, shopping lists as to-do lists)
+  - protocol: caldav
+    how: CalDAV integration (calendars and to-do lists from Radicale or Nextcloud)
+  - protocol: ical
+    how: Remote Calendar integration subscribes to .ics feeds
+  - protocol: rss
+    how: Feedreader integration
+  - protocol: webdav
+    how: WebDAV backup location
+  - protocol: s3
+    how: S3-compatible backup location
+    decision: waiting
+    on: box storage over S3
+  - protocol: smtp
+    how: SMTP notify integration (configured in YAML)
+  - protocol: notifications
+    how: ntfy integration and notify services
+    decision: waiting
+    on: YouEye notifications
+  - protocol: ollama
+    how: Ollama conversation agent
+  - protocol: openai
+    decision: declined
+    reason: the core OpenAI Conversation integration has no custom server address, so it can't use the box's AI
+  - protocol: mcp
+    how: Model Context Protocol integration uses tools of MCP servers in its voice assistants
+offers:
+  - protocol: api
+    how: REST and WebSocket APIs with long-lived tokens
+  - protocol: webhooks
+    how: Webhook automation trigger (/api/webhook/<id>)
+  - protocol: mcp
+    how: Model Context Protocol Server integration exposes its Assist API
+  - protocol: metrics
+    how: Prometheus integration (/api/prometheus)
+  - protocol: page
+    decision: declined
+    reason: Home Assistant shows other apps' pages; its own page is the main screen, not a panel for others

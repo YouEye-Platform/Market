@@ -1,0 +1,19 @@
+# Maintaining Profilarr (`profilarr`)
+
+## Upstream
+- Project: https://github.com/Dictionarry-Hub/profilarr; image: `ghcr.io/dictionarry-hub/profilarr` (built by upstream)
+- Versions: semver (`2.3.1`); ours is the same, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/Dictionarry-Hub/profilarr/releases
+
+## Data that matters
+- `/config`: SQLite (accounts, the Sonarr/Radarr entries with their API keys, sync settings), the cloned databases, logs and Profilarr's daily backups. The image's entrypoint makes the folders and gives them to its user (uid 1000) at every start.
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file under `/config/data`)
+
+## Updating
+- Profilarr 2.3 has no API for adding a Sonarr/Radarr, only the form of its Arrs page. `/config/youeye/connect-arr.js` (Deno, the image has no jq) signs in as the admin made at install and posts that form; `setup/install.yaml` runs it with `check` to prove the admin signs in. Re-test it on a bump: it depends on the page's form fields and on session cookie `session`.
+- The settings form replaces every field, so an update of an entry sends back tags, external URL and refresh interval as they are.
+- `ORIGIN` (`${app.url}`) and `PROFILARR_API_KEY` (at least 32 characters) are set in the environment.
+
+## Gotchas and past incidents
+- 2026-12-07: SvelteKit form actions answer JSON (`{"type":"redirect"}` or `failure`) to a client that accepts JSON, and refuse a post whose `Origin` differs from `ORIGIN` with 403; the script sends `Origin`.
+- 2026-12-07: every path redirects (303) to `/auth/setup` until an account exists; wait on that page, or on `/api/v1/health` with the key. The first start clones the Dictionarry database from GitHub, so the first answer can be slow (health timeout 300 s).

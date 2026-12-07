@@ -1,0 +1,42 @@
+# What upstream AirTrail can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.14.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/administration/environment-variables.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/features/oauth.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/features/import.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/features/export.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/api/getting-started.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/api/model-context-protocol.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.14.0/docs/content/docs/administration/basemaps.mdx
+uses:
+  - protocol: oidc
+    how: OAuth sign-in (Settings → OAuth or OAUTH_* variables), role mapping from claims
+  - protocol: smtp
+    decision: declined
+    reason: AirTrail sends no mail (no mail settings upstream)
+  - protocol: notifications
+    decision: declined
+    reason: AirTrail sends no notifications
+  - name: AeroDataBox
+    how: Flight lookup by flight number (INTEGRATIONS_AERO_DATA_BOX_KEY)
+  - name: Planespotters.net
+    how: Aircraft photos (INTEGRATIONS_AIRCRAFT_PHOTOS_ENABLED)
+  - name: OpenAIP
+    how: Aviation map overlay (INTEGRATIONS_OPEN_AIP_KEY)
+  - name: Protomaps
+    how: Self-hosted basemap provider (Settings → Appearance → Basemap Provider)
+  - name: JetLog
+    how: Import of a JetLog CSV export (Settings → Import)
+offers:
+  - protocol: api
+    how: Versioned REST API (/api/v1, OpenAPI document) with personal API keys or OAuth tokens
+  - protocol: mcp
+    how: MCP server at /api/mcp (Streamable HTTP, OAuth or API key)
+  - protocol: ical
+    how: Calendar feed of a user's flights (/api/calendar/<token>.ics, Settings → Export)
+notes: |
+  Imports are one-off file uploads (CSV, TXT, JSON or ICS) from myFlightradar24, App in the Air, JetLog, TripIt,
+  Flighty, byAir, JetLovers, OpenFlights, Miles & More, LogMyTrip and AirTrail's own JSON; none of them is a live
+  link. AirTrail is also its own OAuth authorization server for API and MCP clients (dynamic client registration,
+  PKCE); that is not an OpenID Connect provider for other apps.

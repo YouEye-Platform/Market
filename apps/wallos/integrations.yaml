@@ -1,0 +1,41 @@
+# What upstream Wallos can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.13.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/ellite/Wallos/blob/v5.13.1/README.md
+  - https://github.com/ellite/Wallos/tree/v5.13.1/endpoints/notifications
+  - https://github.com/ellite/Wallos/blob/v5.13.1/includes/ai_client.php
+  - https://api.wallosapp.com/
+uses:
+  - protocol: oidc
+    how: OIDC/OAuth sign-in (admin page or OIDC_* environment variables)
+  - protocol: smtp
+    how: SMTP settings on the admin page (verification and password-reset mail) and per-user email notifications
+  - protocol: notifications
+    how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost and browser push (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook notification with its own payload and headers, before a payment or a cancellation date
+  - protocol: openai
+    how: AI Recommendations, "OpenAI Compatible" provider with its own base URL (Settings → AI Recommendations)
+  - protocol: ollama
+    decision: declined
+    reason: the "OpenAI Compatible" provider reaches the same servers; the openai entry covers it
+  - protocol: google-ai
+    decision: declined
+    reason: the Gemini provider calls only Google's own address with a key, no custom server address
+  - name: Fixer
+    how: Exchange rates for currency conversion (Fixer API key in Settings)
+offers:
+  - protocol: api
+    how: REST API with each user's API key (api.wallosapp.com)
+  - protocol: ical
+    how: Calendar subscription link of upcoming payments, with its own read-only token
+  - name: actual-wallos-import
+    how: Community script that turns Wallos subscriptions into Actual Budget schedules
+notes: |
+  Wallos refuses webhook, ntfy, SMTP, OIDC and AI addresses on private networks unless their host is in the admin's
+  SSRF allowlist (Security settings, or SSRF_ALLOWLIST, which replaces the whole list). Wiring the box's mail or AI
+  needs that entry too, as YouEye ID's back channel does. SMTP and AI settings live only in the database (admin page,
+  and the AI provider per user), not in environment variables: wiring them means a setup step that writes them.

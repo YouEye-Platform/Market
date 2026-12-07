@@ -1,0 +1,53 @@
+# What upstream Lidarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.1.6.5079"
+checked: 2026-12-07
+sources:
+  - https://wiki.servarr.com/lidarr/settings
+  - https://github.com/Lidarr/Lidarr/tree/v3.1.6.5079/src/NzbDrone.Core/Notifications
+  - https://github.com/Lidarr/Lidarr/tree/v3.1.6.5079/src/NzbDrone.Core/ImportLists
+uses:
+  - app: prowlarr
+    how: Prowlarr adds its indexers to Lidarr through Lidarr's API (Prowlarr → Settings → Apps)
+  - app: qbittorrent
+    how: Download client (Settings → Download Clients)
+  - app: sabnzbd
+    how: Usenet download client (Settings → Download Clients)
+  - app: jellyfin
+    how: Emby / Jellyfin connection meant to refresh the music library after an import (Settings → Connect)
+    decision: declined
+    reason: >-
+      At this version it sends the collection type "music" instead of the folder paths to Jellyfin's
+      /Library/Media/Updated (MediaBrowserService.Update), so Jellyfin refreshes nothing; Jellyfin's own library
+      monitor and scheduled scan find the new music
+  - app: navidrome
+    how: Subsonic connection starts a library scan after an import (Settings → Connect → Subsonic, startScan)
+  - app: cleanuparr
+    how: Cleanuparr removes stalled and failed downloads from Lidarr's queue
+  - app: byparr
+    decision: declined
+    reason: Lidarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it
+  - name: Plex Media Server
+    how: Library refresh after an import (Settings → Connect)
+  - name: Kodi
+    how: Library refresh after an import (Settings → Connect)
+  - name: Spotify
+    how: Import lists of followed artists, playlists and saved albums
+  - name: Last.fm
+    how: Import lists of a user's or tag's top artists
+  - protocol: smtp
+    how: Email connection (Settings → Connect → Email), set through the API
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook connection on grab, import, retag and health events (Settings → Connect)
+  - protocol: oidc
+    decision: declined
+    reason: Lidarr has no OpenID Connect sign-in (forms, basic, or external authentication only)
+offers:
+  - protocol: api
+  - protocol: ical
+    how: Calendar feed of upcoming albums (/feed/v1/calendar/Lidarr.ics)
+  - name: Homepage
+    how: Dashboard widget with the queue and wanted albums

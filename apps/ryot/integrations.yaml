@@ -1,0 +1,66 @@
+# What upstream Ryot can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "10.6.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/integrations/overview.md
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/importing/overview.md
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/guides/authentication.md
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/guides/file-storage.md
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/crates/config/definition/src/lib.rs
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/crates/services/notification/src/lib.rs
+  - https://github.com/IgnisDa/ryot/tree/v10.6.1/crates/services/integration/src
+  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/website/app/routes/features.tsx
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (SERVER_OIDC_* variables)
+  - protocol: smtp
+    how: Email notification platform (SERVER_SMTP_SERVER, SERVER_SMTP_USER, SERVER_SMTP_PASSWORD, SERVER_SMTP_MAILBOX)
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Discord, Telegram, Pushover, Pushbullet and Pushsafer (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: s3
+    how: File storage for picture uploads and exports (FILE_STORAGE_S3_* variables)
+    decision: waiting
+    on: box storage over S3
+  - app: jellyfin
+    how: Jellyfin import of watched history and Jellyfin Sink (Jellyfin's Webhook plugin posts plays to Ryot)
+  - app: audiobookshelf
+    how: Audiobookshelf import and yank integration (API token)
+  - app: sonarr
+    how: Sonarr push integration adds shows of chosen collections (Settings → Integrations)
+  - app: radarr
+    how: Radarr push integration adds films of chosen collections (Settings → Integrations)
+  - name: Plex Media Server
+    how: Plex import, Plex Sink (Plex webhooks) and Plex Yank (libraries into the Owned collection)
+  - name: Emby
+    how: Emby Sink through Emby's webhook notifications
+  - name: Kodi
+    how: Ryot's Kodi addon sends what is playing
+  - name: Komga
+    how: Komga yank integration (API key)
+  - name: YouTube Music
+    decision: declined
+    reason: needs a paid tier (the YouTube Music integration is Ryot Pro only)
+  - name: Trakt
+    how: Trakt import (export ZIP, or username with SERVER_IMPORTER_TRAKT_CLIENT_ID)
+  - name: Goodreads
+    how: Goodreads CSV import
+  - name: MediaTracker
+    how: MediaTracker import
+offers:
+  - protocol: api
+    how: GraphQL API (/backend/graphql) with auth tokens made in Settings → Integrations
+  - protocol: webhooks
+    how: Sink integration URLs (/_i/<slug>) for Jellyfin, Emby, Plex, Kodi and generic JSON
+notes: |
+  Ryot Pro (a paid key, SERVER_PRO_KEY) gates a few integrations: Jellyfin Push (marks items watched in Jellyfin),
+  the YouTube Music yank and the Ryot Browser Extension sink. Jellyfin import and Sink, Audiobookshelf, Komga, Plex,
+  Emby, Kodi, Sonarr, Radarr and every notification platform are in the free edition.
+  Email needs SERVER_SMTP_SERVER, SERVER_SMTP_USER and SERVER_SMTP_PASSWORD all set (no unauthenticated relay) and
+  connects with implicit TLS (lettre's relay, port 465); there is no port setting.
+  S3 storage is used by the browser through presigned URLs, so the bucket must be reachable from people's devices,
+  not only from the app.
+  Other imports: AniList, Grouvee, Hardcover, Hevy, IGDB, IMDb, Movary, MyAnimeList, Netflix, OpenScale, Plex,
+  StoryGraph, Strong, Watcharr and Ryot's generic JSON. Films and shows need a TMDB key and games an IGDB (Twitch)
+  key, read only from the environment (MOVIES_AND_SHOWS_TMDB_*, VIDEO_GAMES_TWITCH_*).

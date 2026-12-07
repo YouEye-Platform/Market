@@ -1,0 +1,44 @@
+# What upstream FileBrowser Quantum can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.0.2-stable"
+checked: 2026-12-07
+sources:
+  - https://filebrowserquantum.com/en/docs/integrations/
+  - https://filebrowserquantum.com/en/docs/integrations/office/about/
+  - https://filebrowserquantum.com/en/docs/integrations/media/about/
+  - https://github.com/gtsteffaniak/filebrowser/blob/v2.0.2-stable/backend/pkg/settings/structs.go
+  - https://github.com/gtsteffaniak/filebrowser/blob/v2.0.2-stable/backend/pkg/settings/auth.go
+  - https://github.com/gtsteffaniak/filebrowser/blob/v2.0.2-stable/backend/internal/web/webdav.go
+  - https://github.com/gtsteffaniak/filebrowser/blob/v2.0.2-stable/backend/swagger/docs/swagger.yaml
+uses:
+  - protocol: oidc
+    how: auth.methods.oidc (issuer, groups claim, admin group)
+  - protocol: ldap
+    how: auth.methods.ldap (bind account, user filter, admin group)
+  - app: onlyoffice
+    how: Office integration (integrations.office url, secret, internalUrl) to view and co-edit Office files
+  - app: collabora
+    decision: waiting
+    on: Collabora support upstream (ONLYOFFICE is the only office integration in 2.0.2)
+  - protocol: smtp
+    decision: declined
+    reason: FileBrowser sends no mail (no mail settings upstream)
+  - protocol: notifications
+    decision: declined
+    reason: no push notification targets upstream; its notifications are in-app messages only
+  - protocol: s3
+    decision: declined
+    reason: sources are local folders only (server.sources path)
+offers:
+  - protocol: webdav
+    how: WebDAV per source (/dav/<source>) with an API token
+  - protocol: api
+    how: REST API with API tokens (/api/auth/token; Swagger documented)
+notes: |
+  The Office integration needs ONLYOFFICE Docs reachable by the browser (url) and FileBrowser reachable by
+  ONLYOFFICE (http.internalUrl or integrations.office.internalUrl), with the shared JWT secret.
+  Media previews (video thumbnails, subtitles, HEIC conversion) use FFmpeg, which the regular image ships (not the
+  slim one): nothing to wire.
+  Other sign-in methods upstream: a trusted proxy header (auth.methods.proxy), JWT in a header (auth.methods.jwt)
+  and passkeys; OpenID Connect is the one used.
+  Its "media" source is YouEye's shared media folder, the same files Jellyfin and the download apps use; that is a
+  shared folder, not an integration.

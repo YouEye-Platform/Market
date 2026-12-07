@@ -1,0 +1,24 @@
+# What YouEye Translate can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.6.6-dev.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/YouEye-Platform/Translate
+  - https://mymemory.translated.net/doc/spec.php
+uses:
+  - protocol: oidc
+    how: YouEye ID sign-in (native app)
+  - name: MyMemory
+    how: Translation and language detection over MyMemory's public API, through the UI gateway (no key)
+  - protocol: openai
+    how: Translation by the box's AI instead of MyMemory, keeping the text on the box
+    decision: waiting
+    on: an AI translation provider in Translate (only MyMemory is implemented)
+  - name: LibreTranslate
+    how: Self-hosted translation server
+    decision: waiting
+    on: a LibreTranslate provider in Translate, and LibreTranslate in the Market
+notes: |
+  The text a person translates leaves the box for MyMemory (the listing says so). What Translate offers is YouEye's
+  own native-app surfaces (dashboard widgets, a timeline card, a settings panel) and answers to other native apps'
+  "translate" and "search" requests over the inter-app API; none of these has a protocol word. No mail or push
+  notification use.

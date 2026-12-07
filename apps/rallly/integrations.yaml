@@ -1,0 +1,40 @@
+# What upstream Rallly can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "4.17.2"
+checked: 2026-12-07
+sources:
+  - https://support.rallly.co/self-hosting/configuration
+  - https://support.rallly.co/self-hosting/single-sign-on.md
+  - https://support.rallly.co/self-hosting/conferencing
+  - https://github.com/lukevella/rallly/blob/v4.17.2/apps/web/src/env.ts
+  - https://github.com/lukevella/rallly/blob/v4.17.2/apps/web/src/lib/feature-flags/config.ts
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (OIDC_DISCOVERY_URL, OIDC_CLIENT_ID)
+  - protocol: smtp
+    how: SMTP for sign-in codes, invitations and notifications (SMTP_HOST, SMTP_PORT)
+  - protocol: s3
+    how: S3 bucket for uploads (profile pictures, space logos); the manifest runs its own rclone S3 sidecar
+    decision: waiting
+    on: box storage over S3
+  - protocol: openai
+    decision: declined
+    reason: OPENAI_API_KEY only feeds the optional spam moderation (MODERATION_ENABLED), with a fixed OpenAI model name the box's AI does not serve
+  - protocol: notifications
+    decision: declined
+    reason: Rallly notifies participants and organisers only by email
+  - protocol: webhooks
+    decision: declined
+    reason: outgoing webhooks are cloud-only (feature flag off when self-hosted)
+  - name: Google Calendar
+    how: Connect a Google calendar (CALENDARS_ENABLED, needs a Google OAuth app)
+  - name: Zoom
+    how: Conferencing links on polls (CONFERENCING_PROVIDERS, needs a Zoom app); also Google Meet, Microsoft Teams and Webex
+offers:
+  - protocol: ical
+    how: Add-to-calendar .ics file for a finalised event (/api/event/<id>/ics), also attached to the event's invitation emails
+  - protocol: api
+    decision: declined
+    reason: the public API is cloud-only (feature flag off when self-hosted)
+notes: |
+  Sign-in with Google or Microsoft accounts is also possible (GOOGLE_*, MICROSOFT_* settings); YouEye ID covers
+  sign-in on a box. More than one registered account needs a paid licence key (rallly.co), see the manifest.

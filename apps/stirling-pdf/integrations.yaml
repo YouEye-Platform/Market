@@ -1,0 +1,39 @@
+# What upstream Stirling PDF can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.5.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/app/core/src/main/resources/settings.yml.template
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/app/proprietary/src/main/java/stirling/software/proprietary/security/filter/EnterpriseEndpointFilter.java
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/engine/LICENSE
+  - https://docs.stirlingpdf.com/
+uses:
+  - protocol: oidc
+    how: OAuth2 / OpenID Connect login (security.oauth2 with any issuer)
+    decision: declined
+    reason: the free tier allows only a few accounts and maps no admin role from the token, so Stirling keeps its own accounts
+  - protocol: smtp
+    how: Mail settings (mail.*) for invites and share and signing e-mails
+  - protocol: openai
+    decision: declined
+    reason: AI runs in a separate AI engine under Stirling's proprietary user license, not in the image
+  - protocol: s3
+    decision: declined
+    reason: S3 file storage needs a Pro or Enterprise license
+  - name: Telegram
+    how: Telegram bot sends uploaded files through a pipeline (telegram.*)
+offers:
+  - protocol: api
+    how: REST API for nearly every tool, with per-user API keys (X-API-KEY)
+  - protocol: mcp
+    how: MCP server at /mcp, off by default (mcp.enabled, mcp.auth.mode apikey or oauth)
+  - protocol: metrics
+    decision: declined
+    reason: /actuator/prometheus answers only with a Pro license
+  - protocol: page
+    decision: declined
+    reason: a full app with its own sign-in that sends X-Frame-Options DENY by default
+notes: |
+  Also upstream, not in the protocol words: SAML 2 login (paid enterprise), SCIM 2.0 user provisioning
+  (security.scimToken), Google Drive and OneDrive pickers (Pro), watched-folder pipelines and the Info API
+  (/api/v1/info/*). The AI engine supports anthropic, openai, ollama or any OpenAI-compatible base URL once
+  licensed. No integration with Paperless-ngx, Nextcloud or other Market apps upstream.

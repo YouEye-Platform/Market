@@ -1,0 +1,50 @@
+# What upstream Jellyfin can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "12.4"
+checked: 2026-12-07
+sources:
+  - https://jellyfin.org/docs/
+  - https://github.com/jellyfin/jellyfin/releases/tag/v12.0
+  - https://github.com/jellyfin/jellyfin/blob/v12.4/MediaBrowser.Model/Configuration/ServerConfiguration.cs
+  - https://repo.jellyfin.org/files/plugin/manifest.json
+  - https://github.com/jellyfin/jellyfin-plugin-webhook/tree/master/Jellyfin.Plugin.Webhook/Destinations
+  - https://github.com/9p4/jellyfin-plugin-sso
+uses:
+  - protocol: oidc
+    how: SSO-Auth plugin (community plugin, installed by the manifest)
+  - protocol: ldap
+    how: LDAP Authentication plugin
+  - protocol: smtp
+    how: Webhook plugin, SMTP destination
+  - protocol: mqtt
+    how: Webhook plugin, MQTT destination
+  - protocol: webhooks
+    how: Webhook plugin, generic destinations on playback, new items and user events
+  - protocol: notifications
+    how: Webhook plugin, Gotify, Pushover and Pushbullet destinations
+    decision: waiting
+    on: YouEye notifications
+  - name: OpenSubtitles.com
+    how: Open Subtitles plugin downloads subtitles
+  - name: Trakt
+    how: Trakt plugin syncs watched state
+  - name: HDHomeRun
+    how: Live TV tuner (Dashboard → Live TV); M3U tuners and XMLTV guides too
+  - name: TVHeadend
+    how: TVHeadend plugin for Live TV and recordings
+offers:
+  - protocol: api
+    how: REST API with API keys
+  - protocol: metrics
+    how: Prometheus endpoint (/metrics) once EnableMetrics is set in system.xml
+  - protocol: opds
+    how: OPDS plugin serves the book libraries as an OPDS feed
+  - name: Kodi
+    how: Jellyfin for Kodi add-on plays the libraries (Kodi Sync Queue plugin)
+  - name: Jellystat
+    how: Playback statistics read through the API
+  - name: DLNA players
+    how: DLNA plugin serves the libraries to TVs and players on the network
+notes: |
+  Sonarr, Radarr, Lidarr and Bazarr refresh Jellyfin after an import, Seerr reads its libraries and users, and Home
+  Assistant shows it as a media player: each of those records the pair under its own uses. The Webhook plugin's MQTT
+  destination publishes to a broker (Mosquitto in the Market). DLNA has no protocol word; it is listed by name.

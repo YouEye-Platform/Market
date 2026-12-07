@@ -1,0 +1,38 @@
+# What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.12.6-8db8dcca1"
+checked: 2026-12-07
+sources:
+  - https://docs.searxng.org/admin/settings/settings_general.html
+  - https://docs.searxng.org/admin/settings/settings_search.html
+  - https://docs.searxng.org/dev/engines/index.html
+  - https://github.com/searxng/searxng/blob/8db8dcca1d56edcc537a5094384b6d32fa264ae4/searx/settings.yml
+  - https://github.com/searxng/searxng/tree/8db8dcca1d56edcc537a5094384b6d32fa264ae4/searx/engines
+uses:
+  - app: forgejo
+    how: Gitea engine searches repositories of a Gitea or Forgejo server (base_url)
+  - app: prowlarr
+    how: Torznab engine searches through Prowlarr's indexers (base_url, api_key)
+  - app: wikiless
+    how: Hostnames plugin rewrites Wikipedia result links to the Wikiless address (hostnames.replace)
+  - name: LibreTranslate
+    how: LibreTranslate engine for translation answers
+  - name: Tube Archivist
+    how: Tube Archivist engine searches a self-hosted video archive
+  - protocol: oidc
+    decision: declined
+    reason: SearXNG has no accounts or sign-in; preferences live in a cookie
+offers:
+  - protocol: api
+    how: Search results as JSON (/search?format=json, enabled in search.formats)
+  - protocol: rss
+    how: Search results as RSS (/search?format=rss)
+  - protocol: metrics
+    how: OpenMetrics endpoint /metrics behind a password (general.open_metrics)
+  - name: Perplexica
+    how: AI answer engine that searches through SearXNG's JSON API
+  - name: Web browsers
+    how: OpenSearch description, so a browser can add it as its search engine
+notes: |
+  Apps that search through SearXNG (Search, Open WebUI, AI agents) list it under their own uses; the manifest
+  provides the search-engine connection type for them. Its own result sources are the many public search engines in
+  settings.yml; it has no OpenAI-compatible AI setting, sends no mail and has no push notifications.

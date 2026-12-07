@@ -1,0 +1,26 @@
+# What upstream Zigbee2MQTT can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.14.4"
+checked: 2026-12-07
+sources:
+  - https://www.zigbee2mqtt.io/guide/configuration/mqtt.html
+  - https://www.zigbee2mqtt.io/guide/configuration/frontend.html
+  - https://www.zigbee2mqtt.io/guide/usage/integrations/home_assistant.html
+  - https://www.zigbee2mqtt.io/guide/usage/integrations/openhab.html
+  - https://www.zigbee2mqtt.io/guide/usage/ota_updates.html
+uses:
+  - protocol: mqtt
+    how: Publishes devices to an MQTT broker (mqtt.server, user, password)
+  - app: mosquitto
+    how: Mosquitto as its MQTT broker
+  - protocol: oidc
+    decision: declined
+    reason: no sign-in of its own; the frontend has only an optional shared token (frontend.auth_token)
+offers:
+  - protocol: page
+    how: Its frontend as a Home Assistant sidebar panel
+  - name: openHAB
+    how: openHAB uses its devices over MQTT
+notes: |
+  Home Assistant finds its devices through MQTT discovery (homeassistant.enabled); Home Assistant's own file lists
+  that. Its other API is MQTT topics (zigbee2mqtt/bridge/request/…), not HTTP. Device firmware (OTA) comes from the
+  internet.

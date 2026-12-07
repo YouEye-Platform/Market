@@ -1,0 +1,20 @@
+# What upstream Mosquitto can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.1.4"
+checked: 2026-12-07
+sources:
+  - https://mosquitto.org/man/mosquitto-conf-5.html
+  - https://github.com/eclipse-mosquitto/mosquitto/blob/v2.1.4/man/mosquitto.conf.5.xml
+  - https://github.com/eclipse-mosquitto/mosquitto/blob/v2.1.4/src/http_api.c
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: MQTT clients sign in with a user name and password or a certificate; no OpenID Connect upstream
+offers:
+  - protocol: mqtt
+    how: MQTT broker (listener 1883), also MQTT over WebSockets (protocol websockets)
+  - protocol: api
+    how: Read-only HTTP API (/api/v1/systree, /api/v1/listeners, /api/v1/version) on the http_api listener
+notes: |
+  Bridges (connections to other MQTT brokers) can forward topics to a broker elsewhere. Broker statistics are $SYS
+  topics and the HTTP API's systree, not a Prometheus endpoint. Accounts and ACLs come from the password-file,
+  acl-file or dynamic-security plugins; no LDAP upstream.

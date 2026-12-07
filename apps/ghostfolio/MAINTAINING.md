@@ -1,0 +1,20 @@
+# Maintaining Ghostfolio (`ghostfolio`)
+
+## Upstream
+- Project: https://github.com/ghostfolio/ghostfolio; image: `docker.io/ghostfolio/ghostfolio` (built by upstream) as the sidecar `ghostfolio`; the main container is a Caddy front (`docker.io/library/caddy`), plus a `valkey` sidecar (`docker.io/valkey/valkey`)
+- Versions: semver (3.103.0), releases are frequent; ours is the upstream version, plus `.N` for a YouEye rebuild of the same one (3.100.0.1)
+- Release notes: https://github.com/ghostfolio/ghostfolio/releases
+
+## Data that matters
+- The shared PostgreSQL holds everything (users, accounts, activities, market data). Valkey's `/data` is a cache; the Caddy front's `/etc/caddy` is config written by the manifest.
+- Checks: `checks/snapshot.sh` (the shared PostgreSQL database `ghostfolio`; `_prisma_migrations` and `MarketData` are shown, not compared).
+
+## Updating
+- Prisma migrations run at start; portfolios, accounts and settings must be unchanged. Read the release notes for schema changes (3.103.0 added one empty column for the experimental MCP connection).
+- Update both the front's rules and the sidecar together: the Caddyfile refuses `POST /api/v1/user`, `/api/v1/auth/anonymous*` and `/api/v1/auth/google*`. Re-check on each update that those are still the routes that create token or Google accounts, so YouEye ID stays the only way in.
+- Sidecars start in the listed order and each must be healthy first: Valkey stays before Ghostfolio.
+
+## Gotchas and past incidents
+- Ghostfolio has no OIDC-only switch: `IS_USER_SIGNUP_ENABLED` also gates YouEye ID account creation, so it stays on and the Caddy front closes the password-less sign-up routes.
+- The first user created is ADMIN; there is no claim mapping. More admins: `UPDATE "User" SET role='ADMIN' WHERE id='<uuid>'` in the app's database.
+- `ENABLE_FEATURE_AUTH_TOKEN: 'false'` only hides the token sign-in button; that is why the front blocks the API route.

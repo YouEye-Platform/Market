@@ -1,0 +1,80 @@
+# What upstream TREK can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.2.2"
+checked: 2026-12-07
+sources:
+  - https://github.com/liketrek/TREK/blob/v5.2.2/README.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Environment-Variables.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Admin-Notifications.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Photo-Providers.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Document-Sync.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/AI-Connections.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/AI-Booking-Import.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/User-Settings.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Admin-Storage.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Calendar-Feeds.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Public-API.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/MCP-Overview.md
+  - https://github.com/liketrek/TREK/blob/v5.2.2/wiki/Booking-Mail-Import.md
+  - https://github.com/liketrek/TREK/tree/v5.2.2/server/src/nest/ai-connections
+uses:
+  - protocol: oidc
+    how: OIDC sign-in by discovery with PKCE (OIDC_* variables), admin by claim
+  - protocol: smtp
+    how: Email channel (Admin → Notifications; SMTP_HOST, SMTP_PORT, SMTP_FROM variables)
+  - protocol: notifications
+    how: ntfy channel per user, admin ntfy alerts, Web Push (Admin → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook channel, a URL per user for notification events (Discord and Slack shapes too)
+  - protocol: openai
+    how: AI connection "Own server", any OpenAI-compatible address, for the AI assistant and AI parsing (set in the app, no variables)
+  - protocol: anthropic
+    decision: declined
+    reason: the assistant's Anthropic connection has a fixed address; the own-server (OpenAI-compatible) connection is the way to the box's AI
+  - protocol: google-ai
+    decision: declined
+    reason: the Gemini connection has a fixed Google address; the own-server (OpenAI-compatible) connection is the way to the box's AI
+  - protocol: ollama
+    how: AI parsing with Local (Ollama) reads booking files through Ollama's own API
+  - protocol: s3
+    how: S3-compatible storage backends and mirror targets per content category (Admin → Storage)
+    decision: waiting
+    on: box storage over S3
+  - protocol: webdav
+    how: Document sync with Nextcloud and OpenCloud folders over WebDAV
+  - app: immich
+    how: Immich photo provider for journeys and photo books, optional mirroring of uploads (Settings → Integrations, API key)
+  - app: airtrail
+    how: AirTrail addon imports flights and keeps them in sync (Settings → Integrations, API key)
+  - app: paperless-ngx
+    how: Document sync binds a trip to a Paperless-ngx tag (Files → Document sync)
+  - app: nextcloud
+    how: Document sync binds a trip to a Nextcloud folder with an app password (Files → Document sync)
+  - name: Dawarich
+    how: Dawarich addon for recorded tracks, stays and visited countries
+  - name: wanderer
+    how: Trail import from a wanderer instance (Tours)
+  - name: Synology Photos
+    how: Synology Photos photo provider for journeys
+  - name: Papra
+    how: Document sync binds a trip to a Papra tag
+offers:
+  - protocol: api
+    how: Read-only public API (/api/v1) with personal API keys (Settings → Integrations)
+  - protocol: ical
+    how: Calendar feeds per trip and for all trips (/api/feed/trip/<token>.ics, /api/feed/user/<token>.ics)
+  - protocol: mcp
+    how: MCP server addon at /mcp with OAuth 2.1 and API tokens (off by default)
+  - protocol: webhooks
+    how: Booking mail import takes raw mail posted to /api/mail-ingest/inbound (MAIL_INGEST_TRANSPORT=webhook)
+notes: |
+  Most integrations are addons an admin switches on under Admin → Addons (Journey with its photo providers, the
+  Documents stores, AirTrail, Dawarich, MCP, AI assistant, AI parsing); they ship off. Services on the box's own
+  network (Immich, Paperless-ngx, Nextcloud, AirTrail, an own AI server) also need ALLOW_INTERNAL_NETWORK=true:
+  TREK blocks private addresses otherwise. The AI connection is set inside TREK only (no environment variable), so
+  wiring the box's AI needs a setup step through TREK's admin API. Email and the other channels are all off on a
+  fresh install, even with SMTP_* set.
+  Booking mail import can also read a mailbox over IMAP (MAIL_INGEST_IMAP_*): there is no protocol word for IMAP.
+  Geocoding and routing can point at self-hosted Nominatim, Overpass, Photon and Valhalla (NOMINATIM_URL,
+  OVERPASS_URL, TREK_PHOTON_URL, TREK_VALHALLA_URL); Leaflet maps take any raster tile URL.

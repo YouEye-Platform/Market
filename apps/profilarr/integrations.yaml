@@ -1,0 +1,40 @@
+# What upstream Profilarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.3.1"
+checked: 2026-12-07
+sources:
+  - https://dictionarry.dev/
+  - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/README.md
+  - https://github.com/Dictionarry-Hub/profilarr/tree/v2.3.1/src/lib/server/utils/arr/clients
+  - https://github.com/Dictionarry-Hub/profilarr/tree/v2.3.1/src/lib/server/notifications/notifiers
+  - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/src/lib/server/utils/ai/client.ts
+uses:
+  - app: sonarr
+    how: Syncs quality profiles, custom formats, delay profiles and media management settings into Sonarr (Arr instances)
+  - app: radarr
+    how: Syncs quality profiles, custom formats, delay profiles and media management settings into Radarr (Arr instances)
+  - app: lidarr
+    how: A Lidarr instance type exists, but its client is a stub and the requirements name only Sonarr and Radarr
+    decision: waiting
+    on: Profilarr's sync for Lidarr
+  - app: chaptarr
+    how: A Chaptarr instance type exists, but its client is a stub and the requirements name only Sonarr and Radarr
+    decision: waiting
+    on: Profilarr's sync for Chaptarr
+  - name: Dictionarry database
+    how: Profile and format database pulled from GitHub (also TRaSH Guides and Dumpstarr databases)
+  - protocol: oidc
+    how: OpenID Connect sign-in (OIDC_DISCOVERY_URL, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET; callback /auth/oidc/callback)
+  - protocol: openai
+    how: AI settings with an OpenAI-compatible API address, used to write commit messages for database changes
+  - protocol: notifications
+    how: ntfy, Discord and Telegram notifiers for sync, upgrade, rename and backup jobs (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook notifier with the raw job payload
+offers:
+  - protocol: api
+    how: REST API with an API key (/api/v1, PROFILARR_API_KEY)
+notes: |
+  The AI setting only helps people who edit a profile database in Profilarr (it drafts the commit message); syncing
+  profiles does not use it.

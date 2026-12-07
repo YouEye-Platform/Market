@@ -1,0 +1,21 @@
+# Maintaining SABnzbd (`sabnzbd`)
+
+## Upstream
+- Project: https://github.com/sabnzbd/sabnzbd; image: `docker.io/linuxserver/sabnzbd` (built by linuxserver.io, multi-arch index)
+- Versions: upstream semver (`5.1.3`); ours is the upstream version plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/sabnzbd/sabnzbd/releases
+
+## Data that matters
+- `/config`: `sabnzbd.ini` (SABnzbd rewrites it constantly), history database, logs; `/custom-cont-init.d` holds YouEye's start script
+- Shared media folder at `/data`: downloads in `/data/usenet/{incomplete,complete}`, so imports are moves, not copies
+- Checks: none beyond the generic checks (a snapshot would read the queue and history through the API, never the password)
+
+## Updating
+- Never template `sabnzbd.ini`. The per-start script edits only YouEye's keys with SABnzbd's own configobj (`/lsiopy`): `api_key` and `host_whitelist` at every start; the login and the usenet folders once (marker `/config/.youeye-credential-ready`). Recovery for a lost password: delete the marker and restart.
+- Keep SABnzbd at 5.1.3 or later (2026 authentication-bypass fixes). The script turns `inet_exposure` 5 into 4, because 5 skips the login for every local address, the app network and the gate included.
+- SABnzbd is the consumer in its connect files (Sonarr, Radarr, Lidarr, Chaptarr; Cleanuparr gets only the client, no category): it reads its category list, creates or updates the peer's category (`tv`, `movies`, `music`, `audiobooks`/`ebooks`) with its own folder, then registers itself in the peer with `target: peer` (`remove:` deletes it). The category must exist before the peer's client test. Sonarr and Radarr speak `/api/v3`, Lidarr and Chaptarr `/api/v1`.
+- Health is `/api?mode=version&output=json` (`/` only redirects).
+
+## Gotchas and past incidents
+- 2026-11-24: Sonarr's own test made SABnzbd create its default categories after `tv` was set, wiping `tv`'s folder; the connect files now read the list first.
+- 2026-11-24: on test boxes a consumer with a connection network card often got its default route via the peer's bridge after a restart (no internet), and uninstalling SABnzbd left its client in Sonarr/Radarr; both are engine matters, check the engine version before blaming the app.

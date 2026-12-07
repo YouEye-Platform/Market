@@ -1,0 +1,31 @@
+# What upstream Gramps Web can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.11.3"
+checked: 2026-12-07
+sources:
+  - https://www.grampsweb.org/install_setup/configuration/
+  - https://www.grampsweb.org/install_setup/oidc/
+  - https://www.grampsweb.org/install_setup/chat/
+  - https://www.grampsweb.org/install_setup/s3/
+  - https://www.grampsweb.org/administration/sync/
+  - https://github.com/gramps-project/gramps-web-api/blob/v3.26.2/gramps_webapi/api/__init__.py
+uses:
+  - protocol: oidc
+    how: OIDC sign-in with role claim (GRAMPSWEB_OIDC_*)
+  - protocol: openai
+    how: AI chat assistant through an OpenAI-compatible API (LLM_BASE_URL, LLM_MODEL)
+  - protocol: smtp
+    how: Mail for password resets, registration and new-user notices (EMAIL_HOST, DEFAULT_FROM_EMAIL)
+  - protocol: s3
+    how: Media files on S3 (MEDIA_BASE_DIR=s3://<bucket>)
+    decision: waiting
+    on: box storage over S3
+offers:
+  - protocol: api
+    how: Gramps Web API (REST, OpenAPI)
+  - protocol: ical
+    how: Anniversaries calendar feed (/api/anniversaries.ics)
+  - name: Gramps
+    how: Gramps desktop syncs a tree and its media with the Gramps Web Sync addon
+notes: |
+  Gramps Web 26.11.3 ships Gramps Web API 3.26. Semantic search with an embedding model was removed in API 3.25; AI
+  chat only needs LLM_MODEL.

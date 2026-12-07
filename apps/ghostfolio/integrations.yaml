@@ -1,0 +1,31 @@
+# What upstream Ghostfolio can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.103.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/README.md
+  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/apps/api/src/services/configuration/configuration.service.ts
+  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/apps/api/src/app/endpoints/ai/ai.service.ts
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (ENABLE_FEATURE_AUTH_OIDC, OIDC_* variables)
+  - name: OpenRouter
+    how: AI features with an OpenRouter API key and model set by the admin (stored as instance properties)
+  - protocol: openai
+    decision: declined
+    reason: the AI features call only OpenRouter's own address (no custom server address), so they can't use the box's AI
+  - name: Yahoo Finance
+    how: Default data source for prices and exchange rates (DATA_SOURCES)
+  - name: CoinGecko
+    how: Crypto prices (optional demo or pro API key)
+  - name: Financial Modeling Prep
+    how: Optional data provider with an API key (API_KEY_FINANCIAL_MODELING_PREP)
+offers:
+  - protocol: mcp
+    how: MCP server at /mcp (ENABLE_FEATURE_MCP, experimental), with an MCP access token granted per user under Access
+  - protocol: api
+    how: Public API for importing and exporting activities, with a Bearer token
+notes: |
+  The Public API's Bearer token comes from POST /api/v1/auth/anonymous with a security token, a route the YouEye
+  front refuses (it is also a way to make accounts outside YouEye ID), so the API is not usable as installed. The MCP
+  server has its own access tokens and is off by default upstream; it accepts only requests to ROOT_URL's host name.
+  The "Copy AI prompt to clipboard" action on the analysis page needs no integration.

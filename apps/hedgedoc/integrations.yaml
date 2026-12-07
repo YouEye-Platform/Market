@@ -1,0 +1,47 @@
+# What upstream HedgeDoc can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.12.3"
+checked: 2026-12-07
+sources:
+  - https://github.com/hedgedoc/hedgedoc/blob/1.12.3/docs/content/configuration.md
+  - https://github.com/hedgedoc/hedgedoc/blob/1.12.3/docs/content/dev/api.md
+  - https://github.com/hedgedoc/hedgedoc/blob/1.12.3/docs/content/guides/auth/nextcloud.md
+  - https://github.com/hedgedoc/hedgedoc/blob/1.12.3/package.json
+  - https://github.com/hedgedoc/cli
+uses:
+  - protocol: oidc
+    how: Generic OAuth2 login (CMD_OAUTH2_*)
+  - protocol: ldap
+    how: LDAP login (CMD_LDAP_*)
+  - app: nextcloud
+    decision: declined
+    reason: Nextcloud only as an OAuth2 sign-in provider (upstream guide); YouEye ID already signs people in
+  - protocol: s3
+    how: Image uploads to S3 or MinIO (CMD_IMAGE_UPLOAD_TYPE s3 / minio, CMD_S3_ENDPOINT)
+    decision: waiting
+    on: box storage over S3
+  - protocol: smtp
+    decision: declined
+    reason: HedgeDoc 1.x sends no mail (no mail settings, no mailer in 1.12.3)
+  - name: Dropbox
+    how: Import from and export to Dropbox (CMD_DROPBOX_APPKEY, Dropbox Chooser and Saver)
+  - name: GitHub
+    how: Export a note as a Gist (/<note>/gist)
+    decision: declined
+    reason: needs people to sign in with GitHub instead of YouEye ID
+  - name: GitLab
+    how: Snippet import and export
+    decision: declined
+    reason: needs people to sign in with GitLab (api scope) instead of YouEye ID
+offers:
+  - protocol: api
+    how: Note API (/new, /<note>/download, /<note>/info, /me/export, /history)
+  - protocol: metrics
+    how: Prometheus endpoint /metrics and JSON /status (CMD_ENABLE_STATS_API, on by default)
+  - name: hedgedoc-cli
+    how: Command line to create, import and export notes through the note API
+notes: |
+  SAML login (CMD_SAML_*) has no protocol word; YouEye ID is wired through the generic OAuth2 login. Other
+  upstream sign-ins: GitHub, GitLab, Google, Dropbox, Facebook, Twitter, Mattermost and OpenID 2.0.
+  Image uploads can also go to Azure Blob Storage, imgur or Lutim; the manifest keeps them on the filesystem.
+  1.12.3 has no PlantUML server setting (that is in the HedgeDoc 2 line), no webhooks and no notifications.
+  Its pages may be framed by default (CMD_CSP_ALLOW_FRAMING).

@@ -1,0 +1,31 @@
+# What upstream Kavita can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.9.1.4"
+checked: 2026-12-07
+sources:
+  - https://wiki.kavitareader.com/
+  - https://wiki.kavitareader.com/guides/admin-settings/email/
+  - https://wiki.kavitareader.com/guides/features/opds/
+  - https://wiki.kavitareader.com/kavita+/
+  - https://github.com/Kareadita/Kavita/tree/v0.9.1.4/Kavita.Server/Controllers
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (Server Settings → Security; authority in appsettings.json)
+  - protocol: smtp
+    how: Email settings for Send to device, password resets and email changes (Server Settings → Email)
+  - name: Kavita+ subscription
+    decision: declined
+    reason: a paid subscription (metadata, AniList and MyAnimeList scrobbling, recommendations)
+  - protocol: notifications
+    decision: declined
+    reason: Kavita has no push notifications to another service
+offers:
+  - protocol: opds
+    how: OPDS-PS feed per user (API key in the URL)
+  - protocol: api
+    how: REST API with per-user API keys (OpenAPI document)
+  - name: KOReader
+    how: KOReader progress sync endpoint
+  - name: Mihon
+    how: Kavita extension (Tachiyomi API) for Mihon and Tachiyomi forks
+  - name: Komf
+    how: Fetches and writes series metadata through Kavita's API

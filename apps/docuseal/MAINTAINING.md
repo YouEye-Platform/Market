@@ -1,0 +1,21 @@
+# Maintaining DocuSeal (`docuseal`)
+
+## Upstream
+- Project: https://github.com/docusealco/docuseal; image: `docker.io/docuseal/docuseal` (built by upstream, multi-arch index)
+- Versions: semver tags (`3.4.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/docusealco/docuseal/releases
+
+## Data that matters
+- `/data` holds everything: the SQLite database `docuseal/db.sqlite3`, uploaded and signed documents, and YouEye's start script, admin script and marker file.
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/data/docuseal/db.sqlite3`)
+
+## Updating
+- Setup files do not run on update, so the admin is created by `command:` (`/data/youeye-start.sh`), which runs `rails runner /data/youeye-create-admin.rb` before puma while the marker `/data/.youeye-admin-ready` is missing. The script mirrors `SetupController#create`: re-read upstream's controller on each update and keep the script in step.
+- The script does nothing when a user exists, so a copy someone set up keeps its accounts (and its Credentials entry is then not one of them). Any error stops the start and the update rolls back, rather than opening `/setup`.
+- Requires YouEye 0.6.20 so the update can generate the `admin_password` secret.
+
+## Gotchas and past incidents
+- DocuSeal sends every anonymous request to `/setup` until a user exists, and `/setup` makes its first visitor the administrator; this is why the install creates the admin.
+- 2026-11-30: the files sit in the volume root, which YouEye sets to `dir_mode`; DocuSeal drops to uid 2000 and must pass through `/data`, so `dir_mode: '0755'` and the `.rb` file mode 0644 are required. Run the runner from `/app`, because the migrations path is relative (elsewhere an empty database gets no tables).
+- SSO/SAML is a Pro feature: own accounts only, public access for the working local login. The admin e-mail `admin@home.arpa` is fixed (it passes DocuSeal's e-mail check).
+- 3.4.1's one migration is PostgreSQL-only and does nothing on SQLite.

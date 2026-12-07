@@ -1,0 +1,51 @@
+# What upstream ONLYOFFICE Docs can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "10.0.0"
+checked: 2026-12-07
+sources:
+  - https://github.com/ONLYOFFICE/server/blob/v10.0.0.169/Common/config/default.json
+  - https://github.com/ONLYOFFICE/server/blob/v10.0.0.169/DocService/sources/server.js
+  - https://github.com/ONLYOFFICE/Docker-DocumentServer/blob/v10.0.0.1/run-document-server.sh
+  - https://github.com/ONLYOFFICE/DocumentServer/blob/master/CHANGELOG.md
+  - https://api.onlyoffice.com/docs/ai/guides/ai-plugin
+  - https://api.onlyoffice.com/docs/ai/guides/server-ai-providers
+  - https://www.onlyoffice.com/all-connectors.aspx
+uses:
+  - protocol: openai
+    decision: declined
+    reason: upstream says the Community Edition does not include AI Tools; server-wide AI providers need the Admin Panel of the paid editions
+  - protocol: oidc
+    decision: declined
+    reason: ONLYOFFICE Docs has no user accounts; people sign in to the app that opens the document
+  - protocol: smtp
+    decision: declined
+    reason: its mail settings only send license warnings of the paid editions
+  - protocol: s3
+    how: S3 storage for the document cache (storage.name storage-s3)
+    decision: waiting
+    on: box storage over S3
+offers:
+  - protocol: onlyoffice-docs
+    how: Document Server API with a JWT secret (editors, callbacks, /converter, /command, /docbuilder)
+  - protocol: wopi
+    how: WOPI client, off by default (WOPI_ENABLED; discovery at /hosting/discovery)
+  - protocol: api
+    how: Conversion, command and Document Builder APIs (signed with the JWT secret)
+  - protocol: page
+    decision: declined
+    reason: the editors open only inside a host app with a signed configuration; its own address shows a welcome page
+  - name: ownCloud
+    how: ONLYOFFICE connector for ownCloud
+  - name: Seafile
+    how: Seafile's ONLYOFFICE integration
+  - name: Moodle
+    how: ONLYOFFICE plugin for Moodle
+  - name: Mattermost
+    how: ONLYOFFICE connector for Mattermost
+  - name: Redmine
+    how: ONLYOFFICE plugin for Redmine
+notes: |
+  The YouEye listing says the AI plugin can use your own AI provider's key. Upstream's 10.0 docs say the Community
+  Edition does not include AI Tools, while the plugin store still lists the AI plugin: check on a box before
+  relying on either.
+  Metrics: StatsD only (METRICS_ENABLED, METRICS_HOST), pushed to a StatsD server; no Prometheus endpoint.
+  The AI Admin Panel of the paid editions also connects MCP servers.

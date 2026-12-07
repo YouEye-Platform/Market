@@ -1,0 +1,51 @@
+# What upstream Karakeep can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.36.0"
+checked: 2026-12-07
+sources:
+  - https://docs.karakeep.app/configuration/environment-variables
+  - https://docs.karakeep.app/configuration/different-ai-providers
+  - https://docs.karakeep.app/integrations/rss-feeds
+  - https://docs.karakeep.app/integrations/mcp
+  - https://docs.karakeep.app/integrations/singlefile
+  - https://github.com/karakeep-app/karakeep/blob/v0.36.0/apps/web/components/settings/ImportExport.tsx
+uses:
+  - protocol: oidc
+    how: OAuth / OpenID Connect sign-in (OAUTH_WELLKNOWN_URL, OAUTH_CLIENT_ID)
+  - protocol: openai
+    how: AI tagging, summaries and embeddings (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL)
+  - protocol: ollama
+    how: Local inference (OLLAMA_BASE_URL)
+  - protocol: smtp
+    how: SMTP_HOST, SMTP_FROM and the rest, for email verification and password reset
+  - protocol: rss
+    how: RSS feeds create bookmarks every hour (Settings → RSS Feeds)
+  - app: linkwarden
+    how: Import of a Linkwarden export (Settings → Import)
+  - protocol: webhooks
+    how: Webhooks on bookmark created, changed and crawled (Settings → Webhooks)
+  - protocol: s3
+    how: Asset store in an S3 bucket (ASSET_STORE_S3_ENDPOINT and the rest)
+    decision: waiting
+    on: box storage over S3
+  - name: Browserless
+    how: Crawler on a remote browser (BROWSER_WEBSOCKET_URL)
+  - protocol: notifications
+    decision: declined
+    reason: Karakeep sends no push notifications; its webhooks are the way out
+offers:
+  - protocol: api
+    how: REST API with API keys
+  - protocol: rss
+    how: A list as an RSS feed (per-list token)
+  - protocol: mcp
+    how: Karakeep MCP server (@karakeep/mcp) over its API with an API key
+  - protocol: metrics
+    how: Prometheus endpoint /api/metrics (PROMETHEUS_AUTH_TOKEN)
+  - name: SingleFile
+    how: The browser extension uploads full-page archives as bookmarks
+notes: |
+  The MCP server is a separate program run next to the AI client (npx or its own image), not a route of the web app.
+  Karakeep's workers block requests to private and loopback addresses by default (CRAWLER_ALLOWED_INTERNAL_HOSTNAMES
+  allowlists hosts); feeds, crawls and webhooks to another app on the same network need it. Imports also cover
+  browser bookmarks, Pocket, Omnivore, Instapaper, Matter, mymind, Readwise Reader and OneTab. Feed readers that save
+  to Karakeep (Miniflux, FreshRSS) list it under their own uses.

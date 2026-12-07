@@ -1,0 +1,20 @@
+# Maintaining Miniflux (`miniflux`)
+
+## Upstream
+- Project: https://github.com/miniflux/v2; image: `docker.io/miniflux/miniflux` (built by upstream, multi-arch)
+- Versions: semver (`2.3.6`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/miniflux/v2/releases
+
+## Data that matters
+- The shared YouEye PostgreSQL (`database: postgres`); the app has no data folder.
+- Checks: none beyond the generic checks (a snapshot would read the database with `pg_snapshot`: users, feeds, entries, API keys)
+
+## Updating
+- `RUN_MIGRATIONS=1`: Miniflux migrates its own schema at start. Check that feeds, entries and users are identical afterwards.
+- `CREATE_ADMIN` creates the `admin` account (generated password) at first start only; it stays as a recovery admin next to the YouEye ID admins, whose role follows the `groups` claim at every sign-in (`OAUTH2_ADMIN_GROUP`, 2.3.5+).
+- Existing API keys and Fever keys must keep working across an update.
+
+## Gotchas and past incidents
+- 2026-12-01: 2.3.6's migration converts the stored API keys and the Fever key to SHA-256 digests. Tested on a test box with keys, feeds and entries: all identical and the old keys still worked. Said in the release notes.
+- 2026-12-01: 2.3.6 caps request bodies at 15 MiB, which limits OPML imports; blocks more private addresses for feeds.
+- `OAUTH2_OIDC_DISCOVERY_ENDPOINT` takes the issuer, not a discovery URL (go-oidc discovers itself), despite its name.

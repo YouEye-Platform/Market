@@ -1,0 +1,33 @@
+# What upstream Pingvin Share X can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.2.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/config.example.yaml
+  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/oauth2login.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/s3.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/integrations.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/backend/src/main.ts
+uses:
+  - protocol: oidc
+    how: Generic OpenID Connect provider (oauth.oidc-* in the config file), admin by role claim
+  - protocol: smtp
+    how: smtp section of the config file; share recipients, reverse-share and download notices, invites, password reset
+  - protocol: ldap
+    how: ldap section of the config file (bind DN, search base, admin groups)
+  - protocol: s3
+    how: S3 storage for shares (s3 section of the config file)
+    decision: waiting
+    on: box storage over S3
+  - protocol: notifications
+    decision: declined
+    reason: its notices (download notifications, share recipients) go only by e-mail, which the smtp entry covers
+  - name: ClamAV
+    how: Scans uploaded shares and removes malicious files (CLAMAV_HOST, CLAMAV_PORT)
+offers:
+  - protocol: api
+    how: REST API under /api, used by its web page (session sign-in; Swagger only in development builds)
+notes: |
+  While CONFIG_FILE is set, Pingvin takes every setting from its config file and refuses changes from the admin
+  page, so SMTP (like YouEye ID) has to be written into that file by YouEye, not set through environment variables.
+  Reverse shares let someone without an account upload to you through a link.
+  An optional Redis cache (cache.redis-url) exists; the built-in cache is the default.

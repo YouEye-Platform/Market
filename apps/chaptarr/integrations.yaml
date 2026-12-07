@@ -1,0 +1,52 @@
+# What upstream Chaptarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.9.1000"
+checked: 2026-12-07
+sources:
+  - https://github.com/Chaptarr/chaptarr/blob/v0.9.1000/README.md
+  - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/Notifications
+  - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/ImportLists
+  - https://github.com/Chaptarr/chaptarr/blob/v0.9.1000/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+uses:
+  - app: prowlarr
+    how: Prowlarr adds its indexers to Chaptarr through its Readarr-compatible API (Prowlarr → Settings → Apps)
+  - app: qbittorrent
+    how: Download client (Settings → Download Clients)
+  - app: sabnzbd
+    how: Usenet download client (Settings → Download Clients)
+  - app: audiobookshelf
+    how: AudioBookShelf connection scans the mapped library after an import (Settings → Connect)
+  - app: kavita
+    how: Kavita connection scans the library after an import (Settings → Connect)
+  - app: cleanuparr
+    how: Cleanuparr removes stalled and failed downloads from Chaptarr's queue (its Chaptarr instance type)
+    decision: waiting
+    on: a network client in the Chaptarr or Cleanuparr image, so a connection's network card can come up
+  - app: byparr
+    decision: declined
+    reason: Chaptarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it
+  - name: Calibre
+    how: A root folder can be a Calibre content server library (Settings → Media Management)
+  - name: Plex Media Server
+    how: Library refresh after an import (Settings → Connect); Plex sign-in as a login method
+  - name: Hardcover
+    how: Metadata source and import lists
+  - name: Goodreads
+    how: Metadata source and import lists
+  - protocol: oidc
+    how: OpenID Connect login (Settings → General → Security); allowed e-mails or domains, the issuer must be https
+  - protocol: smtp
+    how: Email connection (Settings → Connect → Email)
+  - protocol: notifications
+    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Webhook connection on grab, import and health events (Settings → Connect)
+offers:
+  - protocol: api
+    how: Readarr-compatible v1 API with an API key
+  - protocol: ical
+    how: Calendar feed of upcoming books (/feed/v1/calendar/Chaptarr.ics)
+notes: |
+  Chaptarr also has a Subsonic connection (startScan after an import), inherited from Lidarr; it is left out here
+  because the Market's Subsonic server, Navidrome, does not serve books.

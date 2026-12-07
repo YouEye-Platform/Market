@@ -1,0 +1,24 @@
+# Maintaining Hermes Agent (`hermes`)
+
+## Upstream
+- Project: https://github.com/NousResearch/hermes-agent; image: `docker.io/nousresearch/hermes-agent` (built by upstream, multi-arch, about 1.1 GB)
+- Versions: semver with a `v` tag (`v0.23.6`), a new release nearly every day; ours drops the `v`, plus `.N` for a YouEye rebuild of the same one (`0.23.6.2`)
+- Release notes: https://github.com/NousResearch/hermes-agent/releases
+
+## Data that matters
+- `/opt/data` (Hermes's home): `config.yaml`, `.env` (the owner's tokens), `SOUL.md`, `state.db` (sessions), memories, skills, cron, the workspace and home folders its tools write to, logs. Nothing else is persistent.
+- `/youeye` (config): the start script, rewritten by YouEye on every install and update.
+- Checks: none beyond the generic checks (a snapshot would hash `config.yaml`, `.env`, `state.db` and the files under `/opt/data`, never print `.env`)
+
+## Updating
+- Needs YouEye 0.6.22 (an engine change the manifest relies on; an older box shows "could not be loaded").
+- s6-overlay must be PID 1, so `command:` is `/init /opt/hermes/docker/main-wrapper.sh gateway run`; compare with the image's `entrypoint-dispatch.sh` after each bump. The gateway drops to the `hermes` user (UID 10000).
+- `S6_STAGE2_HOOK` runs `/youeye/start.sh`, which rebuilds the managed `/etc/hermes/config.yaml` (Webapp address, trusted proxy network, the `youeye` AI provider) from the environment at every start. Everything else (models, tools, messaging) stays the owner's, in `/opt/data`. Check that these keys still exist upstream (`webapp.*`, `dashboard.trusted_proxies`, `providers`).
+- The sign-in is Hermes's own basic auth (`admin` and a generated password); `/api/health` answers without a sign-in. A new install defaults to "Only me" (`default_access: owner`) and the home network is off (no `lan_access`).
+- Check after an update: `config.yaml`, `.env`, `state.db` and files identical; a Pointer chat still works.
+
+## Gotchas and past incidents
+- Always: the first start seeds `/opt/data` and resolves lazy installs, so the health timeout is 600 s.
+- 2026-12: YouEye ID is impossible at 0.23.6: Hermes's own OIDC provider takes only a public PKCE client and an https issuer, and YouEye ID's issuer is http. Look again when upstream changes that.
+- `setup/install.yaml` writes `model.provider` and `model.default` once into the owner's own config, so they can change models afterwards.
+- The CLI prints a harmless "install out of sync" warning.

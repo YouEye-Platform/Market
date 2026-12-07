@@ -1,0 +1,45 @@
+# What upstream changedetection.io can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.71.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/README.md
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/changedetectionio/llm/evaluator.py
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/changedetectionio/blueprint/mcp/__init__.py
+  - https://github.com/dgtlmoon/changedetection.io/tree/0.71.1/changedetectionio/blueprint/rss
+  - https://github.com/caronc/apprise/wiki
+  - https://changedetection.io/docs/api_v1/index.html
+uses:
+  - protocol: notifications
+    how: Apprise URLs (ntfy://, gotify://, apprise:// and many more) per watch, tag or globally
+    decision: waiting
+    on: YouEye notifications
+  - protocol: smtp
+    how: Apprise mailto:// notification URL (Settings → Notifications)
+  - protocol: webhooks
+    how: Apprise json://, form:// and xml:// URLs post the change to any URL
+  - protocol: mqtt
+    how: Apprise mqtt:// URL publishes the change to a broker
+  - app: home-assistant
+    how: Apprise hassio:// URL sends a persistent notification to Home Assistant
+  - protocol: openai
+    how: AI change summaries and alert rules through litellm (LLM_MODEL, LLM_API_BASE, LLM_API_KEY, or Settings → AI)
+  - protocol: ollama
+    how: Ollama as the AI provider (Settings → AI)
+  - protocol: rss
+    how: Watches RSS and Atom feeds, shown as readable text
+  - name: sockpuppetbrowser
+    how: Chrome over Playwright (PLAYWRIGHT_DRIVER_URL) for JavaScript pages, browser steps and screenshots
+  - protocol: oidc
+    decision: declined
+    reason: one shared password only; no OpenID Connect or user accounts upstream
+offers:
+  - protocol: api
+    how: REST API /api/v1 (api_access_token)
+  - protocol: rss
+    how: RSS feeds of changes, for all watches, a tag or one watch (rss_access_token)
+  - protocol: mcp
+    how: MCP server /mcp/v1 (Streamable HTTP, its own access tokens; off until switched on in Settings → AI)
+notes: |
+  The manifest ships no browser sidecar, so JavaScript-heavy pages, browser steps and screenshots are not available;
+  a sidecar can only be added by a reinstall. The AI settings take any litellm model; for an OpenAI-compatible
+  server the model is given as openai/<model> with LLM_API_BASE. The LLM_* environment settings take precedence over the AI settings page.

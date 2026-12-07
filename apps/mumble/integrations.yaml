@@ -1,0 +1,22 @@
+# What the upstream Mumble server can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.5.939"
+checked: 2026-12-07
+sources:
+  - https://www.mumble.info/documentation/administration/config-file/
+  - https://github.com/mumble-voip/mumble/blob/v1.5.939/auxiliary_files/mumble-server.ini
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: Mumble clients sign in with a certificate and an optional password; there is no web sign-in
+  - protocol: ldap
+    decision: declined
+    reason: not in the server; only through an external authenticator script over the Ice interface
+offers:
+  - name: Mumble client
+    how: The Mumble desktop client (Windows, macOS, Linux)
+  - name: Mumla
+    how: Mumble client for Android
+notes: |
+  Administration from other programs goes through ZeroC Ice RPC (ice= in mumble-server.ini, bound to localhost by
+  default), not an HTTP API, so there is no api entry. The server can also announce itself on the public server list
+  (registerName) and over Bonjour.

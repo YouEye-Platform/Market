@@ -1,0 +1,43 @@
+# What upstream Homebox can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.27.1"
+checked: 2026-12-07
+sources:
+  - https://homebox.software/en/quick-start/configure/
+  - https://homebox.software/en/quick-start/configure/oidc/
+  - https://homebox.software/en/quick-start/configure/storage/
+  - https://homebox.software/en/quick-start/configure/search/
+  - https://homebox.software/en/user-guide/notifiers/
+  - https://homebox.software/en/advanced/external-label-service/
+  - https://github.com/sysadminsmedia/homebox/tree/v0.27.1/backend/internal/sys/config
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (HBOX_OIDC_*), with optional allowed groups
+  - protocol: smtp
+    decision: declined
+    reason: Homebox mails only password resets, and the install signs in with YouEye ID only (no local passwords)
+  - protocol: notifications
+    how: Maintenance reminders through Shoutrrr notifier URLs (ntfy, Gotify, Pushover, Matrix, generic webhook, …), per person
+    decision: waiting
+    on: YouEye notifications
+  - protocol: s3
+    how: S3-compatible storage for attachments (HBOX_STORAGE_CONN_STRING s3://…)
+    decision: waiting
+    on: box storage over S3
+  - protocol: webhooks
+    how: Generic webhook notifier (Shoutrrr generic://) for maintenance reminders
+  - name: Meilisearch
+    how: Optional search backend (HBOX_SEARCH_DRIVER=meilisearch)
+  - name: Open Food Facts
+    how: Product lookup by barcode when adding an item (barcode settings)
+  - name: Barcodespider
+    how: Product lookup by barcode, with an API token (barcode settings)
+offers:
+  - protocol: api
+    how: REST API (/api/v1) with API keys
+  - name: External label service
+    how: Homebox calls a web service of your own to render item and location labels (HBOX_LABEL_MAKER_LABEL_SERVICE_URL)
+notes: |
+  Home Assistant can read Homebox through community HACS integrations (for example ha-homebox: inventory
+  sensors, linking Home Assistant devices to items, areas to locations); none is official. That pairing belongs in
+  Home Assistant's file. Homebox also exports traces, metrics and logs over OpenTelemetry (OTLP push to a
+  collector, HBOX_OTEL_*), which is not the pull-style metrics endpoint the metrics word means.

@@ -1,0 +1,20 @@
+# What upstream Kiwix (kiwix-serve) can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.8.2"
+checked: 2026-12-07
+sources:
+  - https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html
+  - https://github.com/kiwix/kiwix-tools/blob/3.8.2/src/server/kiwix-serve.cpp
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: kiwix-serve has no sign-in at all; it stays behind the YouEye gate
+offers:
+  - protocol: opds
+    how: OPDS catalog of the served ZIM files (/catalog/v2)
+  - protocol: api
+    how: Full-text search and suggestions per ZIM file (/search, /suggest, OpenSearch description)
+  - name: Kiwix apps
+    how: Kiwix desktop and mobile readers browse a kiwix-serve catalog over OPDS
+notes: |
+  kiwix-serve reads local ZIM files only. On YouEye it serves the ZIM files in the shared Media folder, where
+  qBittorrent saves the downloads; that is a shared folder, not an integration of either app.

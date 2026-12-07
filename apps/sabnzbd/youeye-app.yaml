@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: sabnzbd
-version: 5.1.3.2
+version: 5.1.3.3
 name: SABnzbd
 listing:
   tagline: Usenet downloads, fully automated
@@ -14,8 +14,8 @@ listing:
     anything without them. The first time you open it, its setup wizard asks for your provider's server details.
 
     As a download client for the media apps it saves finished downloads to the shared media folder
-    (usenet/complete), where Sonarr and Radarr import them. Connect it to them from SABnzbd's Connections: it adds
-    itself as a download client in each.
+    (usenet/complete), where Sonarr, Radarr, Lidarr and Chaptarr import them. Connect it to them from SABnzbd's
+    Connections: it adds itself as a download client in each.
 
     SABnzbd has its own sign-in (user admin and the password YouEye generates, shown under Credentials), so it
     installs with public access: anyone on your network can reach the sign-in page, and phone apps for SABnzbd work
@@ -24,7 +24,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    SABnzbd can now be connected to Chaptarr in YouEye: it makes an audiobooks and an ebooks category and adds
+    SABnzbd can now be connected to Lidarr in YouEye: it makes a music category and adds itself to Lidarr as its
+    usenet client. Connect them on SABnzbd's page. Same SABnzbd 5.1.3.
+
+    From 5.1.3.2: SABnzbd can now be connected to Chaptarr in YouEye: it makes an audiobooks and an ebooks category and adds
     itself to Chaptarr as its usenet client. Connect them on SABnzbd's page. Same SABnzbd 5.1.3.
 
     From 5.1.3.1: SABnzbd can now be connected to Cleanuparr in YouEye: it adds itself to Cleanuparr's settings, so
@@ -159,6 +162,11 @@ connects:
     description: Receive movie downloads from Radarr
     scope: service
     setup: setup/connect-radarr.yaml
+  - app: lidarr
+    name: Lidarr
+    description: Receive music downloads from Lidarr
+    scope: service
+    setup: setup/connect-lidarr.yaml
   - app: cleanuparr
     name: Cleanuparr
     description: Let Cleanuparr clear failed downloads

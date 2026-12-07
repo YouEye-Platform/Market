@@ -1,0 +1,21 @@
+# Maintaining Lidarr (`lidarr`)
+
+## Upstream
+- Project: https://github.com/Lidarr/Lidarr; image: `docker.io/linuxserver/lidarr` (built by linuxserver.io)
+- Versions: upstream four-part (`3.1.6.5079`); linuxserver.io adds a build number (`ls49`) that is not in our version; ours is the upstream version plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/Lidarr/Lidarr/releases
+
+## Data that matters
+- `/config`: `config.xml` (host settings, rewritten by Lidarr), the SQLite databases, logs; `/custom-cont-init.d` holds YouEye's start scripts
+- Shared media folder at `/data`: music in `/data/media/music`, downloads in `/data/torrents`
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/lidarr.db`)
+
+## Updating
+- `config.xml` is not a `files:` template (it would reset theme, log level and so on). The per-start script `20-youeye-lidarr-config` edits only bind address, port, no TLS, no URL base, the API key and the login (Forms unless the household picked Forms or Basic; Enabled unless DisabledForLocalAddresses).
+- It also writes `<Username>admin</Username><Password>` (the api key), which Lidarr reads only while its Users table is empty and then deletes, so the account is created once and later changes are kept.
+- The API keeps taking `X-Api-Key` whatever the login, so connect files, Prowlarr and Cleanuparr work; `/ping` is anonymous (health).
+- `setup/install.yaml` makes the Music root folder, metadata profile 1 (Standard) and quality profile 1 (Any).
+
+## Gotchas and past incidents
+- 2026-11-26: the own-login update on test boxes briefly left the default route on Prowlarr's bridge; the engine's guard restored it at `instance-started` (a 0.6.20-alpha issue). Check the route if an update test shows no internet.
+- 2026-11-30: `connect-prowlarr` runs without `allow_failure`: Prowlarr's save test needs no indexer, so a failure there is a real broken link.

@@ -1,0 +1,21 @@
+# Maintaining Gramps Web (`gramps-web`)
+
+## Upstream
+- Project: https://github.com/gramps-project/gramps-web; image: `ghcr.io/gramps-project/grampsweb` (built by upstream, multi-arch); sidecar Valkey (`docker.io/valkey/valkey`)
+- Versions: date-based `YY.M.patch` (`26.11.3`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/gramps-project/gramps-web/releases
+
+## Data that matters
+- `/root/.gramps`: the family tree database; `/app/users`: the user database; `/app/media`: uploaded media; `/app/indexdir`: the search index; `/app/cache`: imports, exports and reports (shared by the web and worker). `/app/thumbnail_cache` is a cache.
+- No shared PostgreSQL: the tree is stored in files.
+- Checks: none beyond the generic checks (a snapshot would count the tree's people and families through the API or hash the files under `/root/.gramps`)
+
+## Updating
+- The Celery worker sidecar runs the same image as the main container: keep the two digests equal, and keep the worker's repeated `env` and its `from: main` volumes in step with main.
+- Check that the tree (people, families, media) is intact after an update.
+- Roles come from the `gramps_role` claim at every sign-in: `admin` gives Gramps admin (role 5), everyone else editor (role 3). Local sign-in is off (YouEye ID only); recovery is `GRAMPSWEB_OIDC_DISABLE_LOCAL_AUTH=false` plus `python3 -m gramps_webapi user add`.
+
+## Gotchas and past incidents
+- Always: while Gramps Web has no users, anyone can create the first owner. `setup/install.yaml` adds a disabled placeholder user `_youeye` (role -1, random password) before the app has a route to close that window.
+- 2026-11-18: the Celery worker and Valkey were added (imports, exports, reports and reindexing need them); the manifest needs YouEye 0.6.9, and copies installed before had to be removed and reinstalled.
+- The OIDC sign-in has a rate limit (`GRAMPSWEB_RATELIMIT_STORAGE_URI` points at Valkey).

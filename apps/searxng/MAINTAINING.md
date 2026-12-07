@@ -1,0 +1,20 @@
+# Maintaining SearXNG (`searxng`)
+
+## Upstream
+- Project: https://github.com/searxng/searxng; image: `docker.io/searxng/searxng` (built by upstream, multi-arch), with a Valkey sidecar (`docker.io/valkey/valkey`)
+- Versions: date-based, built almost daily (`2026.12.6-8db8dcca1`: date, then the commit); ours is the date part
+- Release notes: https://github.com/searxng/searxng/releases (there are no release notes per build; read the commit log)
+
+## Data that matters
+- `/etc/searxng` (config): the generated `settings.yml`. No user data; Valkey holds only caches and rate state.
+- Checks: none beyond the generic checks (nothing to snapshot)
+
+## Updating
+- `settings.yml` is rewritten from the manifest at every update; `use_default_settings: true` keeps upstream's engine list, so new engines and defaults arrive on their own.
+- Keep `formats` html, json and rss: the Search app talks to this one through the connection (`/search*`, `/autocompleter*`).
+- The Private Search bundle uses this app (see `integrations.yaml`).
+- Needs YouEye 0.6.21 (the optional contact input).
+
+## Gotchas and past incidents
+- 2026-11-27: there is no contact URL by default, so Wikipedia, Wikidata and OpenStreetMap switch themselves off at start (their setup wants a contact) until the box owner enters one in the install dialog. Never ship the project's address or fill it from the owner's account.
+- Always: the environment beats `settings.yml` for `SEARXNG_CONTACT_URL`, the secret and the Valkey address.

@@ -1,0 +1,17 @@
+# What upstream Byparr can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.1.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/ThePhaseless/Byparr/blob/v3.1.1/README.md
+uses: []
+offers:
+  - protocol: flaresolverr
+    how: FlareSolverr-compatible API (/v1) that solves Cloudflare and similar browser checks
+  - protocol: api
+    how: /load endpoint that fetches pages as text for an external web loader (OWUI_API_KEY), documented at /docs
+  - name: Jackett
+    how: FlareSolverr setting for indexers behind Cloudflare checks
+notes: |
+  Byparr also serves Open WebUI as its external web loader (WEB_LOADER_ENGINE=external, EXTERNAL_WEB_LOADER_URL
+  pointed at /load); that pairing belongs in Open WebUI's file. Its only outbound setting is an HTTP or SOCKS proxy
+  (PROXY_SERVER).

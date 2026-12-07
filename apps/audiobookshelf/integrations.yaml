@@ -1,0 +1,31 @@
+# What upstream Audiobookshelf can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.38.0"
+checked: 2026-12-07
+sources:
+  - https://www.audiobookshelf.org/docs/
+  - https://www.audiobookshelf.org/guides/oidc_authentication/
+  - https://www.audiobookshelf.org/guides/send_to_ereader/
+  - https://github.com/advplyr/audiobookshelf/tree/v2.38.0/server/managers
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (Settings → Authentication), role from a claim
+  - protocol: smtp
+    how: Email settings for Send to e-reader (Settings → Email)
+  - protocol: notifications
+    how: Notifications through an Apprise API server on new episodes, backups and failed feeds (Settings → Notifications)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: rss
+    how: Podcasts follow their RSS feeds and download new episodes
+  - name: Audible
+    how: Book metadata and covers (also Audnexus, Google Books, Open Library, iTunes)
+offers:
+  - protocol: api
+    how: REST API with API keys (Settings → API Keys)
+  - protocol: rss
+    how: Open RSS feed of a podcast, book or collection for any podcast player
+  - name: ShelfPlayer
+    how: Third-party iOS player for an Audiobookshelf server
+notes: |
+  Notifications go only to an Apprise API server (a URL that takes Apprise's JSON); Apprise then reaches ntfy,
+  Gotify and others. No OPDS, LDAP, S3 or AI features upstream.

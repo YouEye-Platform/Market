@@ -1,0 +1,20 @@
+# Maintaining Cleanuparr (`cleanuparr`)
+
+## Upstream
+- Project: https://github.com/Cleanuparr/Cleanuparr; image: `ghcr.io/cleanuparr/cleanuparr` (built by upstream, multi-arch)
+- Versions: semver (`2.11.3`); ours is the same, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/Cleanuparr/Cleanuparr/releases
+
+## Data that matters
+- `/config`: SQLite (`cleanuparr.db`, `events.db`, `users.db` with the account and the API key), `cleanuparr.json`, logs
+- Shared media folder at `/data`, mounted at the same place as in the download clients: its cleaners read and delete files at the paths the clients report
+- Checks: none beyond the generic checks (a snapshot would read the SQLite files under `/config`)
+
+## Updating
+- `setup/install.yaml` makes the single admin account through the setup API, closes setup and writes the generated `api_key` into `users.db` (Cleanuparr has no setting to choose its key). Keep that working after a bump.
+- Every cleaner stays off, as upstream ships it. Sonarr, Radarr, Lidarr, qBittorrent and SABnzbd connect to it and update their own entry in place (ids kept).
+- OIDC needs an https issuer and makes any signed-in OIDC user admin unless one subject is set, so no YouEye ID sign-in. Leave "Disable auth for local addresses" off.
+
+## Gotchas and past incidents
+- 2026-12-07: health is `/health` (liveness, answers once migrations ran), not `/health/ready`, which returns 503 when over half of the download clients are down.
+- 2026-12-07: it must run as root (`PUID`/`PGID` 0) to delete what the download clients wrote.

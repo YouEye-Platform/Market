@@ -1,0 +1,20 @@
+# Maintaining Chaptarr (`chaptarr`)
+
+## Upstream
+- Project: https://github.com/Chaptarr/chaptarr (a Readarr fork, beta); image: `docker.io/chaptarr/chaptarr` (built by upstream)
+- Versions: `0.9.NNNN` build numbers (`0.9.1000`); ours is the same, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/Chaptarr/chaptarr/releases
+
+## Data that matters
+- `/config`: `config.xml`, `chaptarr.db` (SQLite), logs, covers and Chaptarr's own backups; `/config/youeye/start.sh` is YouEye's start script
+- Shared media folder at `/data`; root folders Audiobooks `/data/media/books/audiobooks` and Ebooks `/data/media/books/ebooks`
+- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/chaptarr.db`)
+
+## Updating
+- The API key comes from the environment (`Chaptarr__Auth__ApiKey`), so it is known to YouEye and never regenerated; keep it that way.
+- `start.sh` writes `config.xml` (Forms login) only when it does not exist, so the household's later choices are kept, then hands over to the image's own entrypoint. Check the image's `ENTRYPOINT`/`CMD` and the `-nobrowser -data=/config` arguments after a bump.
+- The admin is made at install by `setup/install.yaml` (PUT of the host settings, admin password generated); OIDC needs an https issuer, so no YouEye ID sign-in.
+
+## Gotchas and past incidents
+- 2026-12-07: the image has no DHCP client (no `udhcpc`, `dhclient` or `ip`), so it cannot bring up a connection's network card: it has no `connects:` of its own. Prowlarr, qBittorrent and SABnzbd connect to it; Cleanuparr cannot yet (its image has none either). Re-check each image on a bump.
+- 2026-12-07: importing a Project Gutenberg EPUB was checked on a test box.

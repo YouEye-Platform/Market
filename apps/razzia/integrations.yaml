@@ -1,0 +1,14 @@
+# What upstream Razzia can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "4.1.1"
+checked: 2026-12-07
+sources:
+  - https://github.com/Ralex91/Razzia/blob/4.1.1/docs/configuration.md
+  - https://github.com/Ralex91/Razzia/blob/4.1.1/docs/http-api.md
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: no user accounts; one manager password unlocks hosting and players join with a game PIN
+offers: []
+notes: |
+  Its HTTP API and WebSocket protocol are documented as internal and not version-stable, so there is no api entry.
+  The server makes no outbound requests.
