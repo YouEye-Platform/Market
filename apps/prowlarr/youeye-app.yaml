@@ -48,10 +48,10 @@ listing:
   icon: radar
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/indexers.png
-      caption: "Indexer list with status and categories"
-    - path: screenshots/wiki-indexer-detail.png
-      caption: "Editing an indexer"
+    - path: screenshots/applications.png
+      caption: "Sonarr, Radarr, Lidarr and Chaptarr connected as applications"
+    - path: screenshots/indexer-proxies.png
+      caption: "Byparr as the indexer proxy for sites behind a challenge"
   website: https://prowlarr.com
   developer: Team Prowlarr
   license: GPL-3.0-only

@@ -494,18 +494,18 @@
       "notes": "Prowlarr's logo, copied byte for byte from the repo at tag v3.1.0.5799 (Logo/Prowlarr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo. Replaces the CC0 radar placeholder (2026-11-24)."
     },
     {
-      "path": "apps/prowlarr/screenshots/indexers.png",
-      "sha256": "sha256:a76f86c59a3d40fd98dcb04a88cfdf90f3e1215e67496baac577b54f08786b4c",
-      "source": "https://prowlarr.com/img/indexer-index.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://prowlarr.com/. Licence: GPL-3.0 (Prowlarr/Prowlarr). Official website image, not version-pinned; the website does not state the version shown (the *arr UI has changed little across recent majors), owner check that it looks current. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/prowlarr/screenshots/applications.png",
+      "sha256": "sha256:7e563e2e8390d8dfbdebd8298a61389099753cd887e6957f32d65ac02a71c016",
+      "source": "https://github.com/Prowlarr/Prowlarr",
+      "evidence": "local-capture",
+      "notes": "Settings, Apps: Sonarr, Radarr, Lidarr and Chaptarr as applications with full sync. Own capture instead of upstream's pictures, which list public trackers by name (the Market shows no download source). Captured 2026-12-07 at 1440x900 on the curator's test box, in a scratch Prowlarr 3.1.0.5799 container from the pinned image (deleted afterwards), with sign-in off for the capture and placeholder entries that point at no real app; no indexer added. UI GPL-3.0 (Prowlarr contributors). No passwords, tokens, private addresses or personal data."
     },
     {
-      "path": "apps/prowlarr/screenshots/wiki-indexer-detail.png",
-      "sha256": "sha256:98169a7f76be8a88fa75acf7d6ad392c6f79e34803968c5a8edac46cc890d8bd",
-      "source": "https://wiki.servarr.com/assets/prowlarr/ind_3_indexer2.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://wiki.servarr.com/prowlarr/indexers. Licence: Servarr wiki content; app GPL-3.0. Official wiki image, not version-pinned; age unknown. Dialog crop (622x800), not a full window. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/prowlarr/screenshots/indexer-proxies.png",
+      "sha256": "sha256:6d4342c70a5f3621a9fe6f7b641c1c945cf725e0bcf9bf80d164e109151fc91c",
+      "source": "https://github.com/Prowlarr/Prowlarr",
+      "evidence": "local-capture",
+      "notes": "Settings, Indexers: Byparr as the FlareSolverr-type indexer proxy with the flaresolverr tag. Own capture instead of upstream's pictures, which list public trackers by name (the Market shows no download source). Captured 2026-12-07 at 1440x900 on the curator's test box, in a scratch Prowlarr 3.1.0.5799 container from the pinned image (deleted afterwards), with sign-in off for the capture and placeholder entries that point at no real app; no indexer added. UI GPL-3.0 (Prowlarr contributors). No passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/qbittorrent/icon.svg",
