@@ -40,9 +40,68 @@ steps:
       path: /api/v1/settings/main
       headers: {X-Api-Key: '${secret.api_key}'}
       body: {mediaServerLogin: true}
+  # Jellyfin's Movies and Shows libraries on the shared media folder (/data/media/movies, /data/media/tv), where
+  # Radarr and Sonarr file their downloads, as Jellyfin's own install makes them (apps/jellyfin/setup/install.yaml,
+  # 12.4.0.12+). A Jellyfin installed before has none (Seerr's library sync then answers 500 and nothing shows as
+  # available), so connecting again repairs it. A library on the folder, or with the name, is left alone (Jellyfin
+  # would add "Movies2"): each match saves a value, and a create runs only while none was saved. A Jellyfin older
+  # than 12.4.0.12 may not have the folders yet and refuses the create; the connection goes on without it.
+  - http:
+      target: peer
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/movies}}
+      save: {moviesLibrary: Id}
+  - http:
+      target: peer
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Movies}}
+      save: {moviesLibrary: Id}
+  - http:
+      target: peer
+      method: POST
+      path: /Library/VirtualFolders?name=Movies&collectionType=movies&paths=/data/media/movies&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true}
+      if: {empty: '${vars.moviesLibrary}'}
+      allow_failure: true
+  - http:
+      target: peer
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/tv}}
+      save: {showsLibrary: Id}
+  - http:
+      target: peer
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Shows}}
+      save: {showsLibrary: Id}
+  - http:
+      target: peer
+      method: POST
+      path: /Library/VirtualFolders?name=Shows&collectionType=tvshows&paths=/data/media/tv&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true}
+      if: {empty: '${vars.showsLibrary}'}
+      allow_failure: true
   # Read Jellyfin's libraries and use every movie and show library (Seerr leaves out music, books and home videos).
-  # A Jellyfin with no library yet answers 404/500 here (SyncErrorNoLibraries): then there is nothing to turn on, and
-  # libraries added later are turned on in Seerr (Settings > Jellyfin > Sync Libraries) or by connecting again.
+  # A Jellyfin with no library (the creates above refused) answers 404/500 here (SyncErrorNoLibraries): then there
+  # is nothing to turn on, and libraries added later are turned on in Seerr (Settings > Jellyfin > Sync Libraries) or
+  # by connecting again.
   - http:
       method: POST
       path: /api/v1/settings/jellyfin/library/sync

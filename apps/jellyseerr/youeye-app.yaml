@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.5
+version: 3.5.2.6
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
@@ -28,11 +28,19 @@ listing:
     Connect Seerr to Sonarr and Radarr in YouEye and they become Seerr's default servers: approved
     TV requests go to Sonarr and movie requests to Radarr, into the shared media folder, with the
     HD-1080p quality profile. Change the profile or folder in Seerr (Settings > Services); YouEye
-    keeps your choice when the connection is made again. The Media Automation bundle installs
-    and connects all of these for you.
+    keeps your choice when the connection is made again.
+
+    Install the media apps you want one at a time and press Connect when YouEye suggests a connection: Seerr to
+    Jellyfin, Sonarr and Radarr; Sonarr and Radarr to Prowlarr and to qBittorrent or SABnzbd.
+
+    Use it only for content you have the right to download.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
-    with it off unless the app needs the home network. Seerr needs it, so a new install starts with it on and
+    Connecting Seerr to Jellyfin now makes sure Jellyfin has its Movies and Shows libraries on the shared media
+    folder, where Radarr and Sonarr save their downloads, and turns them on in Seerr. If Seerr found no libraries
+    before, remove its connection to Jellyfin and connect them again after updating both. Same Seerr 3.5.2.
+
+    From 3.5.2.5: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network", and new
+    installs start with it off unless the app needs the home network. Seerr needs it, so a new install starts with it on and
     can reach a Jellyfin, Plex, Sonarr or Radarr on another device. Connections to other YouEye apps work either
     way. Nothing changes for a Seerr you already have: it keeps reaching your home network until you turn the
     switch off in its settings. Same Seerr 3.5.2.

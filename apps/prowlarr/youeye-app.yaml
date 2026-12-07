@@ -23,6 +23,8 @@ listing:
     Credentials on the app's page. It installs open to everyone on your home network, who see
     its login page. Change the password in Prowlarr's settings (General, Security) if you like;
     YouEye keeps your change.
+
+    Use it only for content you have the right to download.
   release_notes: |
     From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
     with it off unless the app needs the home network. Prowlarr needs it, so a new install starts with it on and

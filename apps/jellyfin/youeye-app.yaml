@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.10
+version: 12.4.0.12
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -17,8 +17,14 @@ listing:
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
-    with it off unless the app needs the home network. Jellyfin needs it, so a new install starts with it on and
+    A new Jellyfin starts with two libraries, Movies and Shows, on the shared media folder where Radarr and Sonarr
+    save what they download, so Seerr finds them as soon as you connect it. Connect Sonarr and Radarr to Jellyfin
+    too, and what they import shows up in Jellyfin within a minute, even the first movie or show of an empty
+    library. On a Jellyfin you already have, this update makes the two folders; to get the libraries too, add them
+    in Jellyfin's Dashboard, or remove the Seerr connection to Jellyfin and connect it again. Same Jellyfin 12.4.
+
+    From 12.4.0.10: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network", and new
+    installs start with it off unless the app needs the home network. Jellyfin needs it, so a new install starts with it on and
     can reach a TV tuner such as HDHomeRun or a DLNA player. Connections to other YouEye apps work either way.
     Nothing changes for a Jellyfin you already have: it keeps reaching your home network until you turn the
     switch off in its settings. Same Jellyfin 12.4.
@@ -59,6 +65,15 @@ image: docker.io/jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2
 gpu: {use: [video]}
 # lan_access (asks to reach devices on the home network) and gpu: need YouEye 0.6.22.
 requires: {youeye: '>=0.6.22'}
+# The image's own start (ENTRYPOINT /jellyfin/jellyfin), after making the folders of the Movies and Shows libraries
+# in the shared media folder: Jellyfin refuses a library whose folder doesn't exist, and on a box where Jellyfin is
+# the first media app nothing else has made them yet (Sonarr, Radarr and qBittorrent make them at their start too).
+# Each folder also gets a hidden .youeye-library file: Jellyfin's scan skips a library whose folder is empty
+# ("inaccessible or empty, skipping"), and a change report under a skipped folder (Sonarr's and Radarr's
+# /Library/Media/Updated after an import) then finds no item to refresh and is dropped, so the household's first
+# movie or show would wait for the 12-hour scan. Jellyfin counts hidden files (ManagedFileSystem: AttributesToSkip
+# 0) and its scan ignores this one (no media extension).
+command: [/bin/sh, -c, mkdir -p /data/media/movies /data/media/tv && touch /data/media/movies/.youeye-library /data/media/tv/.youeye-library && exec /jellyfin/jellyfin]
 port: 8096
 # Health on an API page, not /health: while Jellyfin starts, its startup server answers /health (and
 # /System/Info/Public) with 200 while the API and sign-in still answer 503. The branding settings are open to

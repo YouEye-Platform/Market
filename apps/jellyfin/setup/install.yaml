@@ -7,6 +7,9 @@
 # The admin is named "YouEye Admin": the SSO plugin signs a YouEye ID user in as the local user with the
 # same name (case-insensitive), and YouEye ID usernames cannot contain a space, so no YouEye ID user can
 # become this account. Admin rights for YouEye ID users come from the admin group only (adminRoles).
+# Then the Movies and Shows libraries on the shared media folder (/data/media/movies, /data/media/tv), where Radarr
+# and Sonarr file what they download, so Seerr finds them whichever app is installed first. Seerr's
+# connect-jellyfin.yaml makes the same two (when missing) on a Jellyfin installed before they existed.
 schema: youeye.setup.v1
 for: install
 steps:
@@ -49,3 +52,62 @@ steps:
       path: /Startup/Complete
       headers:
         Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-setup", Version="1.0.0"
+  # The libraries, as the admin. Jellyfin refuses a library whose folder doesn't exist; the start command makes both.
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-setup", Version="1.0.0"
+      body:
+        Username: YouEye Admin
+        Pw: ${secret.admin_password}
+      save: {jellyfinToken: AccessToken}
+  # A library on the folder already, or one with the name, is left alone: Jellyfin would add a second one ("Movies2").
+  # Each match saves a value (any small answer), and the create below runs only while none was saved.
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/movies}}
+      save: {moviesLibrary: Id}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Movies}}
+      save: {moviesLibrary: Id}
+  # Real-time monitoring on, as Jellyfin's own add-library dialog has it. Jellyfin starts watching only after a library
+  # scan (LibraryMonitor.Start runs at the end of one, not at startup), so imports reach Jellyfin through Sonarr's and
+  # Radarr's Jellyfin connections (their connect-jellyfin.yaml), which ask it to refresh the folder.
+  - http:
+      method: POST
+      path: /Library/VirtualFolders?name=Movies&collectionType=movies&paths=/data/media/movies&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true}
+      if: {empty: '${vars.moviesLibrary}'}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/tv}}
+      save: {showsLibrary: Id}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Shows}}
+      save: {showsLibrary: Id}
+  - http:
+      method: POST
+      path: /Library/VirtualFolders?name=Shows&collectionType=tvshows&paths=/data/media/tv&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true}
+      if: {empty: '${vars.showsLibrary}'}

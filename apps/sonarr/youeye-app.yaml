@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.3
+version: 4.0.20.3014.6.4
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -19,12 +19,22 @@ listing:
     on the app's page. It installs open to everyone on your home network, who see its login page.
     Change the password in Sonarr's settings (General, Security) if you like; YouEye keeps your
     change.
+
+    Connect Sonarr to Prowlarr (indexers), to qBittorrent or SABnzbd (downloads) and to Jellyfin (new TV
+    files show up there at once) when YouEye suggests it.
+
+    Use it only for content you have the right to download.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
-    with it off unless the app needs the home network. Sonarr needs it, so a new install starts with it on and
-    can reach a download client or a media player such as Kodi or Plex on another device. Connections to other
-    YouEye apps work either way. Nothing changes for a Sonarr you already have: it keeps reaching your home
-    network until you turn the switch off in its settings. Same Sonarr 4.0.20.3014 (LinuxServer ls6).
+    Sonarr can now be connected to Jellyfin in YouEye: each episode it imports, upgrades, renames or deletes is
+    refreshed in Jellyfin straight away, so it shows there (and as available in Seerr) without waiting for
+    Jellyfin's next library scan. Connect them on Sonarr's page. Same Sonarr 4.0.20.
+
+    From 4.0.20.3014.6.3: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network",
+    and new installs start with it off unless the app needs the home network. Sonarr needs it, so a new install
+    starts with it on and can reach a download client or a media player such as Kodi or Plex on another device.
+    Connections to other YouEye apps work either way. Nothing changes for a Sonarr you already have: it keeps
+    reaching your home network until you turn the switch off in its settings. Same Sonarr 4.0.20.3014 (LinuxServer
+    ls6).
   category: media
   tags: [media, tv, pvr, automation, arr]
   icon: tv
@@ -137,5 +147,10 @@ connects:
     description: Send TV downloads to qBittorrent
     scope: service
     setup: setup/connect-qbittorrent.yaml
+  - app: jellyfin
+    name: Jellyfin
+    description: Show new TV files in Jellyfin as soon as they are imported
+    scope: service
+    setup: setup/connect-jellyfin.yaml
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

@@ -28,7 +28,7 @@ build and host a market of their own in the same format.
 | `apps/<app-id>/ASSET-NOTICES.md`, `LICENSE*`, `COPYING*` | Licence and notice files, published as text under `notices/<app-id>/` (a name without `.txt` or `.md` gets `.txt`; other extensions are refused) |
 | `bundles/<bundle-id>/bundle.yaml` | Curated multi-app install recipes (`youeye.bundle.v1`); every folder here is offered |
 | `asset-provenance.json` | One source record per icon and screenshot; not an assertion of ownership or rights |
-| `drafts/` | Kept but not published (e.g. the hidden media-automation bundle) |
+| `drafts/` | Kept but not published (e.g. the media-automation bundle, no longer offered) |
 | `RETIRED.md` | Delisted app decisions and their explicit re-entry gates |
 | `tests/*.spec.mjs` | Catalog tests (`node:test`); `market-build.spec.mjs` runs the generator from a YouEye checkout |
 | `out/` | Local build output (git-ignored) |

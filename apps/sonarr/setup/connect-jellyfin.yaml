@@ -1,0 +1,73 @@
+# Tells Jellyfin about every import, as Sonarr's own "Emby / Jellyfin" connection does (Settings > Connect): after a
+# series is imported, upgraded, renamed or deleted, Sonarr asks Jellyfin to refresh that folder (POST
+# /Library/Media/Updated, MediaBrowserProxy.cs), so it shows in Jellyfin (and as available in Seerr) without waiting
+# for Jellyfin's scheduled scan. Both apps see the shared media folder at /data, so no path mapping is needed.
+# - Jellyfin's api_key is its "YouEye Admin" password (apps/jellyfin): this file signs in with it once and gives Sonarr
+#   the session token (Jellyfin takes it as X-MediaBrowser-Token). Its own device id, so signing in again replaces
+#   only this connection's previous token.
+# - "Send notifications" stays off: Jellyfin has no notification API (Sonarr's test fails with it on).
+# - Delete-then-create by name, so connecting again leaves one connection with the new token.
+schema: youeye.setup.v1
+for: connect:jellyfin
+steps:
+  # The app's API may still be starting right after install.
+  - wait: { http: /ping, timeout: 180 }
+  - http:
+      target: peer
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="Sonarr", Device="Sonarr", DeviceId="youeye-sonarr", Version="4.0.20"
+      body:
+        Username: YouEye Admin
+        Pw: ${peer.api_key}
+      save: {jellyfinToken: AccessToken}
+  - http:
+      method: DELETE
+      path: /api/v3/notification/${item.id}
+      headers:
+        X-Api-Key: ${self.api_key}
+      for_each:
+        path: /api/v3/notification
+        where: {name: Jellyfin}
+  # Sonarr tests the connection before it saves it (GET /System/Configuration with the token), so a refused token fails here.
+  - http:
+      method: POST
+      path: /api/v3/notification
+      headers:
+        X-Api-Key: ${self.api_key}
+      body:
+        name: Jellyfin
+        implementation: MediaBrowser
+        configContract: MediaBrowserSettings
+        onDownload: true
+        onUpgrade: true
+        onImportComplete: true
+        onRename: true
+        onSeriesDelete: true
+        onEpisodeFileDelete: true
+        onEpisodeFileDeleteForUpgrade: true
+        tags: []
+        fields:
+          - name: host
+            value: ${peer.host}
+          - name: port
+            value: 8096
+          - name: useSsl
+            value: false
+          - name: apiKey
+            value: ${vars.jellyfinToken}
+          - name: notify
+            value: false
+          - name: updateLibrary
+            value: true
+remove:
+  - http:
+      method: DELETE
+      path: /api/v3/notification/${item.id}
+      headers:
+        X-Api-Key: ${self.api_key}
+      for_each:
+        path: /api/v3/notification
+        where: {name: Jellyfin}
+      allow_failure: true
