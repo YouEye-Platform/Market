@@ -1,0 +1,67 @@
+schema: youeye.setup.v1
+for: install
+# Runs once, before the app's address exists. start.sh wrote a config.xml with the Forms login, so nobody can take
+# Chaptarr's first-run screen; this file makes its one account and the two library folders.
+steps:
+  - wait: {http: /ping, timeout: 300}
+  # The admin: Chaptarr keeps its one user with the host settings (HostConfigController: username, password and
+  # passwordConfirmation on a PUT of the whole resource). Read-modify-write keeps every other host setting.
+  - http:
+      method: GET
+      path: /api/v1/config/host
+      headers: {X-Api-Key: '${secret.api_key}'}
+      save: {host: $}
+  - http:
+      method: PUT
+      path: /api/v1/config/host
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body_from: host
+      set:
+        authenticationMethod: forms
+        authenticationRequired: enabled
+        username: admin
+        password: ${secret.admin_password}
+        passwordConfirmation: ${secret.admin_password}
+  # Two root folders on the shared media folder (start.sh makes the directories): audiobooks with the Audiobook
+  # quality profile (2) and the Audiobook Default metadata profile (1), ebooks with E-Book (1) and Ebook Default (2),
+  # the profiles a new Chaptarr database is seeded with. Each is made only when no root folder has its path yet.
+  - http:
+      method: GET
+      path: /api/v1/rootfolder/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each: {path: /api/v1/rootfolder, where: {path: /data/media/books/audiobooks}}
+      save: {audiobooks: id}
+  - http:
+      method: POST
+      path: /api/v1/rootfolder
+      headers: {X-Api-Key: '${secret.api_key}'}
+      if: {empty: '${vars.audiobooks}'}
+      body:
+        name: Audiobooks
+        path: /data/media/books/audiobooks
+        folderType: 1
+        audiobookQualityProfileId: 2
+        audiobookMetadataProfileId: 1
+        defaultTags: []
+        isCalibreLibrary: false
+      ok: [201]
+  - http:
+      method: GET
+      path: /api/v1/rootfolder/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each: {path: /api/v1/rootfolder, where: {path: /data/media/books/ebooks}}
+      save: {ebooks: id}
+  - http:
+      method: POST
+      path: /api/v1/rootfolder
+      headers: {X-Api-Key: '${secret.api_key}'}
+      if: {empty: '${vars.ebooks}'}
+      body:
+        name: Ebooks
+        path: /data/media/books/ebooks
+        folderType: 2
+        ebookQualityProfileId: 1
+        ebookMetadataProfileId: 2
+        defaultTags: []
+        isCalibreLibrary: false
+      ok: [201]

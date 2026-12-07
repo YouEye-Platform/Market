@@ -1,0 +1,100 @@
+schema: youeye.app.v1
+id: chaptarr
+version: 0.9.1000
+name: Chaptarr
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
+listing:
+  tagline: Your audiobooks and ebooks, organised
+  description: Book collection manager for audiobooks and ebooks, for Usenet and BitTorrent
+  long_description: |
+    Chaptarr keeps your book library in order: follow the authors you like, and it finds their new books through
+    your indexers (via Prowlarr), sends them to your download client and files them into your library with
+    metadata, narrators, series and covers. Audiobooks and ebooks live side by side in one Chaptarr, each with
+    its own folder and quality profile; MP3 audiobooks can be turned into one chaptered M4B.
+
+    Your books go to the shared media folder: audiobooks to media/books/audiobooks and ebooks to
+    media/books/ebooks, where Audiobookshelf, Kavita or Jellyfin can read them.
+
+    Connect Prowlarr, qBittorrent and SABnzbd to Chaptarr in YouEye, on each of their pages, and they are wired to
+    it: Prowlarr sends it your indexers, the download clients add themselves. Chaptarr is beta software, built by a small team: upstream asks you to keep backups (YouEye's
+    backups cover it). Its book metadata comes from Chaptarr's own server and from Goodreads and Audible.
+
+    Chaptarr signs you in with its own login: user admin, with the password shown under Credentials on the app's
+    page. It installs open to everyone on your home network, who see its login page. Change the password in
+    Chaptarr's settings (General, Security) if you like; YouEye keeps your change.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    Chaptarr 0.9.1000 in the Market.
+  category: media
+  tags: [media, books, audiobooks, ebooks, pvr, automation, arr]
+  icon: book-open
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/library.png
+      caption: "The library: authors with their next book, ebooks and audiobooks side by side"
+    - path: screenshots/root-folders.png
+      caption: "Media management: the audiobook and ebook folders YouEye sets up on the shared media folder"
+  website: https://github.com/Chaptarr/chaptarr
+  developer: Chaptarr
+  license: GPL-3.0-only
+  source_code: https://github.com/Chaptarr/chaptarr
+  support: https://github.com/Chaptarr/chaptarr/issues
+  docs: https://github.com/Chaptarr/chaptarr#readme
+# 0.9.1000, OCI index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/chaptarr/chaptarr@sha256:bacb27cc04abe1900412df45ad5ad4e392368fe3e783012824b2ad768c72daa1
+port: 8789
+# [AllowAnonymous]; reads the database, so it answers once migrations have run (Chaptarr.Http/Ping/PingController.cs).
+health: {path: /ping, timeout: 300}
+# Its metadata server (api2.chaptarr.com), Goodreads and Audible search, indexers and the update check.
+internet: true
+lan_access:
+  reason: Reaches download clients and book servers on your home network.
+data:
+  # config.xml, chaptarr.db (SQLite), logs, covers and Chaptarr's own backups.
+  - {path: /config, kind: config}
+shared:
+  media: /data
+env:
+  # The download clients and the other media apps write the media folder as root; Chaptarr runs as the same user
+  # (docker-entrypoint.sh runs it as root when PUID or PGID is 0).
+  PUID: '0'
+  PGID: '0'
+  TZ: Etc/UTC
+  # The API key comes from the environment, so it is known to YouEye (connections) and never regenerated
+  # (ConfigFileProvider.ApiKey: the env key wins; ResetApiKeyCommand refuses to replace it).
+  Chaptarr__Auth__ApiKey: ${secret.api_key}
+secrets:
+  api_key: {kind: key}
+  admin_password: {length: 24}
+# Own login (Forms; the admin is made at install, before the address exists). Its OIDC needs an https issuer.
+public_access: true
+credentials:
+  - {label: Admin Account, username: admin, password: admin_password}
+command: [/bin/bash, /config/youeye/start.sh]
+files:
+  # Runs at every start, then hands over to the image's own entrypoint and command (CMD in Dockerfile.build). The
+  # media folders are made here because the shared folder is new on a box that has no other media app yet. A new
+  # config.xml starts with the Forms login: Chaptarr then never sees a switch from "no login" (which would make a
+  # new API key or pin the env key with a lasting warning, ConfigFileProvider.SaveConfigDictionary), and nobody can
+  # take the first-run screen before install.yaml makes the admin. The household's later changes to config.xml
+  # (another login method, OIDC) are kept: the file is written only when it doesn't exist.
+  - path: /config/youeye/start.sh
+    mode: '0700'
+    template: |
+      #!/bin/bash
+      set -e
+      install -d -m 0775 /data/media/books/audiobooks /data/media/books/ebooks
+      if [ ! -s /config/config.xml ]; then
+        printf '<Config>\n  <AuthenticationMethod>Forms</AuthenticationMethod>\n  <AuthenticationRequired>Enabled</AuthenticationRequired>\n</Config>\n' > /config/config.xml
+      fi
+      exec /entrypoint.sh dotnet /app/Chaptarr.dll -nobrowser -data=/config
+provides:
+  - {type: pvr, description: Book PVR (Chaptarr), port: 8789, scope: service}
+# No connects of its own: the image has no DHCP client (no udhcpc, dhclient or ip), so the Control Panel can't bring
+# up a connection's network card while Chaptarr runs. Prowlarr, qBittorrent and SABnzbd connect to it instead (the
+# provider takes a new connection without a restart). Cleanuparr's image has none either, so the two can't be
+# connected yet.
+# How connected apps read this app's API key (${peer.api_key} in their connect setup).
+api_key: {secret: api_key}

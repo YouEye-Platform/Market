@@ -1,0 +1,40 @@
+schema: youeye.setup.v1
+for: connect:chaptarr
+# Registers Chaptarr as an application in Prowlarr, which then pushes its book indexers to Chaptarr (now and whenever
+# an indexer is added). Prowlarr is the side that connects (Chaptarr's image has no DHCP client, so it can't take a
+# connection while it runs). Prowlarr has no Chaptarr type: Chaptarr keeps Readarr's v1 API, so it is registered as
+# Readarr (Prowlarr 3.1 Applications/Readarr: ReadarrV1Proxy calls /api/v1/system/status, /indexer,
+# /indexer/schema and /indexer/test), and Prowlarr's list names it Chaptarr. Prowlarr tests the application before
+# it saves it, so a wrong key or an unreachable Chaptarr fails this setup run instead of saving a broken entry.
+# Categories: Readarr's default, 3030 (audiobooks) and the 7000 book range. Delete-then-create by name, so a re-run
+# leaves exactly one application.
+steps:
+  # Our own API may still be starting right after install.
+  - wait: {http: /ping, timeout: 300}
+  - http:
+      method: DELETE
+      path: /api/v1/applications/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/applications, where: {name: Chaptarr}}
+  - http:
+      method: POST
+      path: /api/v1/applications
+      headers: {X-Api-Key: '${self.api_key}'}
+      body:
+        name: Chaptarr
+        implementation: Readarr
+        configContract: ReadarrSettings
+        syncLevel: fullSync
+        tags: []
+        fields:
+          - {name: prowlarrUrl, value: '${self.url}'}
+          - {name: baseUrl, value: '${peer.url}'}
+          - {name: apiKey, value: '${peer.api_key}'}
+          - {name: syncCategories, value: [3030, 7000, 7010, 7020, 7030, 7040, 7050, 7060]}
+remove:
+  - http:
+      method: DELETE
+      path: /api/v1/applications/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/applications, where: {name: Chaptarr}}
+      allow_failure: true

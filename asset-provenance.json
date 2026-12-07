@@ -1479,6 +1479,27 @@
       "source": "https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/v2.11.3/docs/static/img/screenshots/download_clients.webp",
       "evidence": "exact-source",
       "notes": "Cleanuparr's own documentation screenshot, copied byte for byte from the repo at tag v2.11.3: the Download Clients page (example clients, no titles or sources). Licence: GPL-3.0 (LICENSE.upstream.txt). The docs' dashboard picture was not used: it shows a commercial release name."
+    },
+    {
+      "path": "apps/chaptarr/icon.svg",
+      "sha256": "sha256:c3071ab62085409ea9021fa74d1248e8b244722aca61301653f3ad5df220ffc9",
+      "source": "https://raw.githubusercontent.com/Chaptarr/chaptarr/v0.9.1000/Logo/Chaptarr.svg",
+      "evidence": "exact-source",
+      "notes": "Chaptarr's logo, copied byte for byte from the repo at tag v0.9.1000 (Logo/Chaptarr.svg; the same picture the app shows). Licence: GPL-3.0 (LICENSE.upstream.txt); COPYRIGHT.md says product names and logos belong to their owners, no separate branding policy."
+    },
+    {
+      "path": "apps/chaptarr/screenshots/library.png",
+      "sha256": "sha256:81c0a3109d95e52c98fbe0f73095b2ea2ff3e81d5d42fce28932737aa2ad5f33",
+      "source": "https://github.com/Chaptarr/chaptarr",
+      "evidence": "local-capture",
+      "notes": "The Authors page in Table view (no author photos or covers). Own capture because the Chaptarr repository at the tag has no screenshots. Captured 2026-12-07 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards), in a scratch Chaptarr 0.9.1000 container from the pinned image. Demo library: five public-domain authors (Jane Austen, Lewis Carroll, Charles Dickens, Arthur Conan Doyle, Mark Twain) added unmonitored from Chaptarr's metadata server, and one imported Project Gutenberg EPUB (#1342, Pride and Prejudice). UI GPL-3.0 (Chaptarr contributors). No passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/chaptarr/screenshots/root-folders.png",
+      "sha256": "sha256:9adf5be8b01ea4bc1c452b3dcdd3da8844fcdf17b909d984131132841bad32bf",
+      "source": "https://github.com/Chaptarr/chaptarr",
+      "evidence": "local-capture",
+      "notes": "Settings, Media Management: the Audiobooks and Ebooks root folders. Own capture because the Chaptarr repository at the tag has no screenshots. Captured 2026-12-07 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards), in a scratch Chaptarr 0.9.1000 container from the pinned image. Demo library: five public-domain authors (Jane Austen, Lewis Carroll, Charles Dickens, Arthur Conan Doyle, Mark Twain) added unmonitored from Chaptarr's metadata server, and one imported Project Gutenberg EPUB (#1342, Pride and Prejudice). UI GPL-3.0 (Chaptarr contributors). No passwords, tokens, private addresses or personal data."
     }
   ]
 }

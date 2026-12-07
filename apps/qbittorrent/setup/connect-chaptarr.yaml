@@ -1,0 +1,45 @@
+schema: youeye.setup.v1
+for: connect:chaptarr
+# qBittorrent registers itself as Chaptarr's torrent client (target: peer; Chaptarr calls it back on this
+# connection's NIC). qBittorrent is the side that connects: Chaptarr's image has no DHCP client, so it can't take a
+# connection while it runs. Chaptarr tests the client before it saves it (the Servarr provider test), so a wrong
+# password or an unreachable qBittorrent fails this setup run instead of saving a broken client. Audiobooks and
+# ebooks get their own qBittorrent category (Chaptarr's QBittorrentSettings: audiobookCategory and ebookCategory;
+# Chaptarr creates them in qBittorrent). Delete-then-create by name, so a re-run leaves exactly one client.
+steps:
+  - wait: {http: /, timeout: 180}
+  - http:
+      method: DELETE
+      path: /api/v1/downloadclient/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      for_each: {path: /api/v1/downloadclient, where: {name: qBittorrent}}
+  - http:
+      method: POST
+      path: /api/v1/downloadclient
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body:
+        enable: true
+        protocol: torrent
+        priority: 1
+        name: qBittorrent
+        implementation: QBittorrent
+        configContract: QBittorrentSettings
+        tags: []
+        fields:
+          - {name: host, value: '${self.host}'}
+          - {name: port, value: 8080}
+          - {name: username, value: admin}
+          - {name: password, value: '${self.api_key}'}
+          - {name: audiobookCategory, value: chaptarr-audiobooks}
+          - {name: ebookCategory, value: chaptarr-ebooks}
+remove:
+  # Runs on disconnect, and when qBittorrent is uninstalled (only Chaptarr must be up).
+  - http:
+      method: DELETE
+      path: /api/v1/downloadclient/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      for_each: {path: /api/v1/downloadclient, where: {name: qBittorrent}}
+      allow_failure: true
