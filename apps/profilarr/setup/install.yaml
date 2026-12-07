@@ -1,0 +1,19 @@
+schema: youeye.setup.v1
+for: install
+# Profilarr hands its one account to whoever opens it first (/auth/setup while no account exists). Make it now, as
+# admin with the generated password, before the app's address exists. The form needs Profilarr's own Origin.
+# Success and "already set up" both answer 303, so a sign-in afterwards checks that the account works.
+steps:
+  # While no account exists every path, /api/v1/health too, answers 303 to /auth/setup; the setup page itself
+  # answers 200 once Profilarr has started.
+  - wait: {http: /auth/setup, timeout: 300}
+  - http:
+      method: POST
+      path: /auth/setup
+      headers: {Origin: '${app.url}'}
+      form: {username: admin, password: '${secret.admin_password}', confirmPassword: '${secret.admin_password}'}
+      # SvelteKit answers a client that accepts JSON with 200 and {"type":"redirect","status":303}, others with 303.
+      ok: [200, 303]
+  # The script signs in as admin and needs Profilarr's session cookie back: a 303 alone could be the redirect to
+  # /auth/setup that every page answers while no account exists.
+  - exec: {run: [deno, run, --allow-net, --allow-env, /config/youeye/connect-arr.js, check, '-', '-', '-'], timeout: 360}

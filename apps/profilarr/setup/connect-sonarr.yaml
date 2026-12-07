@@ -1,0 +1,10 @@
+schema: youeye.setup.v1
+for: connect:sonarr
+# Adds Sonarr to Profilarr's Arrs (or updates it, keeping its tags and refresh interval), then checks that Profilarr
+# reaches it with its API key. /config/youeye/connect-arr.js (a files: entry in youeye-app.yaml) does both: Profilarr
+# 2.3 adds an app only through its Arrs page form, which needs a signed-in session.
+steps:
+  - wait: {http: /api/v1/health, timeout: 300}
+  - exec: {run: [deno, run, --allow-net, --allow-env, /config/youeye/connect-arr.js, add, sonarr, '${peer.host}', '${peer.api_key}'], timeout: 360}
+remove:
+  - exec: {run: [deno, run, --allow-net, --allow-env, /config/youeye/connect-arr.js, remove, sonarr, '', ''], timeout: 360, allow_failure: true}

@@ -1,0 +1,155 @@
+schema: youeye.app.v1
+id: profilarr
+version: 2.3.1
+name: Profilarr
+listing:
+  tagline: Quality profiles for Sonarr and Radarr, kept up to date
+  description: Syncs quality profiles, custom formats and naming from a shared database into Sonarr and Radarr
+  long_description: |
+    Profilarr keeps the quality settings of Sonarr and Radarr in one place: quality profiles, custom formats,
+    release profiles and naming. It starts with the Dictionarry database, a community collection of profiles
+    that it pulls from GitHub every hour, and syncs the profiles you pick into Sonarr and Radarr, by hand, after
+    each pull or on a schedule. You can also make your own changes on top of the database.
+
+    Connect Profilarr to Sonarr and to Radarr in YouEye and they show up in Profilarr's Arrs page, ready to
+    sync. When it adds one, Profilarr also replaces that app's default delay profile with its own, as it does
+    when you add an app by hand.
+
+    Profilarr signs you in with its own login: user admin, with the password shown under Credentials on the
+    app's page. It has one account, and whoever signs in can change everything. YouEye's connections sign in
+    with this account too: if you change its password in Profilarr, connect Sonarr and Radarr again after
+    changing it back, or add them in Profilarr yourself.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    Profilarr 2.3.1 in the Market.
+  category: media
+  tags: [media, arr, quality, automation]
+  icon: sliders-horizontal
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/quality-profiles.png
+      caption: "Quality profiles from the Dictionarry database, ready to sync"
+    - path: screenshots/upgrades.png
+      caption: "Upgrades: filters that search for better versions on a schedule"
+  website: https://dictionarry.dev
+  developer: Dictionarry
+  license: AGPL-3.0-only
+  source_code: https://github.com/Dictionarry-Hub/profilarr
+  support: https://github.com/Dictionarry-Hub/profilarr/issues
+  docs: https://dictionarry.dev
+# 2.3.1, OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/dictionarry-hub/profilarr@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d
+port: 6868
+# Every request waits for Profilarr's start-up, which on the first start clones the Dictionarry database from
+# GitHub, so the first answer can take a while.
+health: {path: /api/v1/health, timeout: 300}
+# GitHub: the Dictionarry database (pulled every hour) and Profilarr's announcements.
+internet: true
+data:
+  # SQLite (accounts, the arr apps with their API keys, sync settings), the cloned databases, logs and Profilarr's
+  # own daily backups. The image's entrypoint makes the folders and gives them to its user (1000) at every start.
+  - {path: /config, kind: config}
+env:
+  # Profilarr's address as people open it: SvelteKit refuses form posts whose Origin differs, and the cookie is
+  # Secure on https.
+  ORIGIN: ${app.url}
+  # An API key for /api/v1 (at least 32 characters); YouEye's connections and checks use it.
+  PROFILARR_API_KEY: ${secret.api_key}
+  TZ: Etc/UTC
+secrets:
+  api_key: {kind: hex, length: 48}
+  admin_password: {kind: hex, length: 32}
+public_access: true
+credentials:
+  - {label: Admin Account, username: admin, password: admin_password}
+api_key: {secret: api_key}
+connects:
+  - app: sonarr
+    name: Sonarr
+    description: Sync quality profiles and custom formats into Sonarr
+    scope: service
+    setup: setup/connect-sonarr.yaml
+  - app: radarr
+    name: Radarr
+    description: Sync quality profiles and custom formats into Radarr
+    scope: service
+    setup: setup/connect-radarr.yaml
+files:
+  # Adds, updates or removes a Sonarr or Radarr in Profilarr. Profilarr 2.3 has no API for that, only the form of its
+  # Arrs page, which needs a signed-in session: the script signs in as the admin made at install (inside the
+  # container), then posts the same form the page does. JavaScript for the image's Deno (it has no jq). Run by the
+  # connect files; install.yaml runs it with check to prove the admin account signs in.
+  - path: /config/youeye/connect-arr.js
+    mode: '0700'
+    template: |
+      // connect-arr.js check|add|remove [sonarr|radarr] [host] [api key]
+      const [act, type, host, key] = Deno.args;
+      const base = 'http://127.0.0.1:6868';
+      const origin = Deno.env.get('ORIGIN');
+      const apiKey = Deno.env.get('PROFILARR_API_KEY');
+      const apps = { sonarr: ['Sonarr', 8989], radarr: ['Radarr', 7878] };
+      const fail = (message) => { console.log('youeye: ' + message); Deno.exit(1); };
+      if (act !== 'check' && !apps[type]) fail('unknown app ' + type);
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const api = async (path) => {
+        const response = await fetch(base + '/api/v1/' + path, { headers: { 'X-Api-Key': apiKey } });
+        if (!response.ok) throw new Error(path + ' answered ' + response.status);
+        return response.json();
+      };
+      for (let i = 0; i < 150; i++) {
+        try { await api('health'); break; } catch { await sleep(2000); }
+      }
+      // Sign in as the admin made at install. A good sign-in sets the session cookie (SvelteKit answers 200 with a JSON
+      // redirect, or 303); a wrong password sets none.
+      const login = await fetch(base + '/auth/login', {
+        method: 'POST', redirect: 'manual',
+        headers: { Origin: origin, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ username: 'admin', password: '${secret.admin_password}' }),
+      });
+      await login.body?.cancel();
+      const session = (login.headers.getSetCookie?.() ?? [login.headers.get('set-cookie') ?? ''])
+        .map((cookie) => /^session=([^;]+)/.exec(cookie)?.[1]).find(Boolean);
+      if (!session) fail('signing in to Profilarr as admin failed (' + login.status + '); was its password changed?');
+      if (act === 'check') { console.log('youeye: admin signs in to Profilarr'); Deno.exit(0); }
+      // A form action of Profilarr's pages, as the page posts it; the JSON answer says redirect (done) or failure.
+      const action = async (path, fields) => {
+        const response = await fetch(base + path, {
+          method: 'POST', redirect: 'manual',
+          headers: { Origin: origin, Accept: 'application/json', Cookie: 'session=' + session,
+            'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(fields),
+        });
+        const text = await response.text();
+        let answer = {};
+        try { answer = JSON.parse(text); } catch { /* not JSON */ }
+        if (response.status === 303 || answer.type === 'redirect' || answer.type === 'success') return;
+        fail('Profilarr refused ' + path + ' (' + response.status + '): ' + text.slice(0, 300));
+      };
+      const [name, port] = apps[type];
+      const instance = (await api('arr')).find((item) => item.name === name);
+      if (act === 'remove') {
+        if (instance) await action('/arr/' + instance.id + '/settings?/delete', {});
+        console.log('youeye: removed ' + name + ' from Profilarr');
+        Deno.exit(0);
+      }
+      const url = 'http://' + host + ':' + port;
+      if (!instance) {
+        await action('/arr/new', { name, type, url, api_key: key });
+      } else {
+        // The settings form replaces every field: send the ones the household may have set back as they are.
+        const tags = Array.isArray(instance.tags) ? instance.tags
+          : (() => { try { return JSON.parse(instance.tags || '[]'); } catch { return []; } })();
+        await action('/arr/' + instance.id + '/settings?/update', {
+          name, url, api_key: key, external_url: instance.external_url ?? '', tags: JSON.stringify(tags),
+          library_refresh_interval: String(instance.library_refresh_interval ?? 0),
+        });
+      }
+      const validate = await fetch(base + '/arr/validate', {
+        method: 'POST',
+        headers: { Cookie: 'session=' + session, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ type, url, apiKey: key }),
+      });
+      const result = await validate.json().catch(() => ({}));
+      if (result.success !== true) fail(name + ' is in Profilarr, but Profilarr can\'t reach it with its API key: ' + (result.error ?? validate.status));
+      console.log('youeye: ' + (instance ? 'updated ' : 'added ') + name + ' in Profilarr (' + (result.version ?? '?') + ')');

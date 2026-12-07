@@ -1437,6 +1437,27 @@
       "source": "https://raw.githubusercontent.com/ThePhaseless/Byparr/v3.1.1/icon/logo-byparr.svg",
       "evidence": "exact-source",
       "notes": "Byparr's logo, copied byte for byte from the repo at tag v3.1.1 (icon/logo-byparr.svg). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo."
+    },
+    {
+      "path": "apps/profilarr/icon.svg",
+      "sha256": "sha256:017c0aa2818a9fcf5f25b532220ebe8f7c9b372a5e34bc99e2dec4f4adf20c5f",
+      "source": "https://raw.githubusercontent.com/Dictionarry-Hub/profilarr/v2.3.1/src/lib/client/assets/logo.svg",
+      "evidence": "exact-source",
+      "notes": "Profilarr's logo, copied byte for byte from the repo at tag v2.3.1 (src/lib/client/assets/logo.svg, the logo its own pages show). Licence: AGPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo."
+    },
+    {
+      "path": "apps/profilarr/screenshots/quality-profiles.png",
+      "sha256": "sha256:a099a7e53b8d2dc774f3fc684d7b66045b4719ef848d7e36ec91a82f835d8c3e",
+      "source": "https://raw.githubusercontent.com/Dictionarry-Hub/profilarr/v2.3.1/.github/assets/qp-list-dark.png",
+      "evidence": "exact-source",
+      "notes": "Profilarr's own README screenshot, copied byte for byte from the repo at tag v2.3.1: the Quality Profiles page (no titles or sources). Licence: AGPL-3.0 (LICENSE.upstream.txt). The README's hero picture was not used: it shows a commercial film and a release name."
+    },
+    {
+      "path": "apps/profilarr/screenshots/upgrades.png",
+      "sha256": "sha256:a39ec0848f5e2e3250b9e28e6bc09bc66bcdcdee4fa27b619bd6e6c9db3b8535",
+      "source": "https://raw.githubusercontent.com/Dictionarry-Hub/profilarr/v2.3.1/.github/assets/upgrades-dark.png",
+      "evidence": "exact-source",
+      "notes": "Profilarr's own README screenshot, copied byte for byte from the repo at tag v2.3.1: the Upgrades page (no titles or sources). Licence: AGPL-3.0 (LICENSE.upstream.txt). The README's hero picture was not used: it shows a commercial film and a release name."
     }
   ]
 }
