@@ -1,0 +1,83 @@
+schema: youeye.app.v1
+id: cleanuparr
+version: 2.11.3
+name: Cleanuparr
+listing:
+  tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
+  description: Watches the download queues of Sonarr, Radarr and Lidarr and removes stalled, slow, failed and harmful downloads so they search again
+  long_description: |
+    Cleanuparr looks after the download queues of Sonarr, Radarr and Lidarr. It finds downloads that are stuck
+    (stalled, too slow, never get their metadata), that failed to import, or that carry files no media library
+    should have (executables, malware patterns), removes them from the queue, blocks the release in the app so it
+    searches for another one, and can clean up finished downloads once they have seeded. A Seeker searches for
+    missing episodes and better versions on a schedule.
+
+    Connect Sonarr, Radarr, Lidarr, qBittorrent and SABnzbd to Cleanuparr in YouEye and each one adds itself to
+    Cleanuparr's settings, ready to use. With qBittorrent it can do all of the above; with SABnzbd it handles failed
+    imports, failed downloads and harmful files.
+
+    Every cleaner starts switched off, as upstream ships it. Turn on the ones you want in Cleanuparr's settings;
+    a dry-run mode there shows what a cleaner would remove before it removes anything.
+
+    Cleanuparr signs you in with its own login: user admin, with the password shown under Credentials on the
+    app's page. It has one account. YouEye's connections use Cleanuparr's API key: if you make a new key in
+    Cleanuparr's account settings, the connected apps can no longer add themselves until you reinstall it.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    Cleanuparr 2.11.3 in the Market.
+  category: media
+  tags: [media, arr, downloads, automation]
+  icon: brush-cleaning
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/queue-cleaner.webp
+      caption: "Queue Cleaner settings: schedule, ignored downloads and strikes for failed imports"
+    - path: screenshots/download-clients.webp
+      caption: "The download clients Cleanuparr watches"
+  website: https://cleanuparr.github.io/Cleanuparr/
+  developer: Cleanuparr
+  license: GPL-3.0-only
+  source_code: https://github.com/Cleanuparr/Cleanuparr
+  support: https://github.com/Cleanuparr/Cleanuparr/issues
+  docs: https://cleanuparr.github.io/Cleanuparr/docs/
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
+requires: {youeye: ">=0.6.22"}
+# 2.11.3, OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/cleanuparr/cleanuparr@sha256:cdfeff21366be8a1018b90af9e98467f555ace2b738a5a50961546bdf673c1f5
+port: 11011
+# Anonymous and answers once the database migrations have run (Program.cs: liveness only). Not /health/ready: that
+# one turns 503 when more than half the download clients are down.
+health: {path: /health, timeout: 300}
+# Its update check, the malware blocklists it downloads and the notification services (Discord, Telegram, ...).
+internet: true
+lan_access:
+  reason: Reaches Sonarr, Radarr, Lidarr and download clients on your home network.
+data:
+  # SQLite (cleanuparr.db, events.db, users.db with the account and the API key), cleanuparr.json and the logs.
+  - {path: /config, kind: config}
+# The household's media folder, where qBittorrent and SABnzbd download: the seeding, orphaned and unlinked
+# cleaners read and delete files at the paths those clients report, so it is mounted at the same place.
+shared:
+  media: /data
+env:
+  # The download clients and the arr apps write the media folder as root; Cleanuparr runs as the same user so it
+  # can delete what they wrote (entrypoint.sh runs it as root when both are 0, without changing owners).
+  PUID: '0'
+  PGID: '0'
+  TZ: Etc/UTC
+secrets:
+  admin_password: {length: 24}
+  # 32 bytes = 64 hex characters, the shape of Cleanuparr's own keys. install.yaml writes it into users.db
+  # (Cleanuparr has no setting or API to choose its key); the connected apps call Cleanuparr's API with it.
+  api_key: {kind: hex, length: 32}
+# Own login (single admin, made at install before the app's address exists). Its OIDC sign-in needs an https issuer
+# (OidcConfig.Validate) and makes any signed-in OIDC user the admin unless one subject is set, so no YouEye ID
+# for now. Leave "Disable auth for local addresses" off: behind YouEye every request comes from a private address.
+public_access: true
+credentials:
+  - {label: Admin Account, username: admin, password: admin_password}
+provides:
+  - {type: queue-cleaner, description: Cleans stalled and failed downloads, port: 11011, scope: service}
+# How connected apps read this app's API key (${peer.api_key} in their connect-cleanuparr.yaml).
+api_key: {secret: api_key}

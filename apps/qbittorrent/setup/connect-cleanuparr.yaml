@@ -1,0 +1,40 @@
+schema: youeye.setup.v1
+for: connect:cleanuparr
+# qBittorrent adds itself to Cleanuparr's download clients (target: peer = Cleanuparr; Cleanuparr calls qBittorrent back on this
+# connection's NIC). Cleanuparr first tests the client with these settings, so a broken wiring fails here instead of
+# saving a client that can't work. A client named qBittorrent is updated in place, keeping its id; otherwise one is created.
+# Both apps see the household's media folder at /data, so the paths qBittorrent reports are Cleanuparr's paths too and no
+# path mapping is set. qBittorrent's API key in YouEye is its admin password.
+steps:
+  # Our own API may still be starting right after install.
+  - wait: {http: '/', timeout: 180}
+  - http:
+      method: POST
+      path: /api/configuration/download_client/test
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {typeName: qBittorrent, host: '${self.url}', username: admin, password: '${self.api_key}'}
+  - http:
+      method: PUT
+      path: /api/configuration/download_client/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: qBittorrent, typeName: qBittorrent, host: '${self.url}', username: admin, password: '${self.api_key}', externalUrl: '${app.url}'}
+      for_each: {path: /api/configuration/download_client, items: clients, where: {name: qBittorrent}}
+      save: {client: id}
+  - http:
+      method: POST
+      path: /api/configuration/download_client
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: qBittorrent, typeName: qBittorrent, host: '${self.url}', username: admin, password: '${self.api_key}', externalUrl: '${app.url}'}
+      ok: [201]
+      if: {empty: '${vars.client}'}
+remove:
+  - http:
+      method: DELETE
+      path: /api/configuration/download_client/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      for_each: {path: /api/configuration/download_client, items: clients, where: {name: qBittorrent}}
+      allow_failure: true

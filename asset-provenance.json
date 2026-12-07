@@ -1458,6 +1458,27 @@
       "source": "https://raw.githubusercontent.com/Dictionarry-Hub/profilarr/v2.3.1/.github/assets/upgrades-dark.png",
       "evidence": "exact-source",
       "notes": "Profilarr's own README screenshot, copied byte for byte from the repo at tag v2.3.1: the Upgrades page (no titles or sources). Licence: AGPL-3.0 (LICENSE.upstream.txt). The README's hero picture was not used: it shows a commercial film and a release name."
+    },
+    {
+      "path": "apps/cleanuparr/icon.svg",
+      "sha256": "sha256:ea7584a23ed7702cb6d5a80edcc3c3861e5fea08c250eb4ee7735492db34b831",
+      "source": "https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/v2.11.3/Logo/logo.svg",
+      "evidence": "exact-source",
+      "notes": "Cleanuparr's logo, copied byte for byte from the repo at tag v2.11.3 (Logo/logo.svg, the project's logo folder). Licence: GPL-3.0 (LICENSE.upstream.txt); no separate trademark or branding policy in the repo."
+    },
+    {
+      "path": "apps/cleanuparr/screenshots/queue-cleaner.webp",
+      "sha256": "sha256:c769748f389c6f836d1b4bbaebfc93eea33cd6f0b7c753d7e487c09ed6432f2e",
+      "source": "https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/v2.11.3/docs/static/img/screenshots/settings_queue-cleaner.webp",
+      "evidence": "exact-source",
+      "notes": "Cleanuparr's own documentation screenshot, copied byte for byte from the repo at tag v2.11.3: the Queue Cleaner settings page. Licence: GPL-3.0 (LICENSE.upstream.txt). The docs' dashboard picture was not used: it shows a commercial release name."
+    },
+    {
+      "path": "apps/cleanuparr/screenshots/download-clients.webp",
+      "sha256": "sha256:2f5a9dd6fcb80795a94cb7a64ad30fb8b18cbb0892531582ce3b8946ab74b0b8",
+      "source": "https://raw.githubusercontent.com/Cleanuparr/Cleanuparr/v2.11.3/docs/static/img/screenshots/download_clients.webp",
+      "evidence": "exact-source",
+      "notes": "Cleanuparr's own documentation screenshot, copied byte for byte from the repo at tag v2.11.3: the Download Clients page (example clients, no titles or sources). Licence: GPL-3.0 (LICENSE.upstream.txt). The docs' dashboard picture was not used: it shows a commercial release name."
     }
   ]
 }

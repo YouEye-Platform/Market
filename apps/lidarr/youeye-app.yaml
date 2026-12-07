@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: lidarr
-version: 3.1.6.5079.3
+version: 3.1.6.5079.4
 name: Lidarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -24,11 +24,16 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
-    with it off unless the app needs the home network. Lidarr needs it, so a new install starts with it on and
-    can reach a download client or a media server such as Plex or Kodi on another device. Connections to other
-    YouEye apps work either way. Nothing changes for a Lidarr you already have: it keeps reaching your home
-    network until you turn the switch off in its settings. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
+    Lidarr can now be connected to Cleanuparr in YouEye: it adds itself to Cleanuparr's settings, so Cleanuparr
+    can clear stuck and failed music downloads out of its queue. Connect them on Lidarr's page; every cleaner in
+    Cleanuparr starts switched off. Same Lidarr 3.1.6.5079 (LinuxServer ls49).
+
+    From 3.1.6.5079.3: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network", and
+    new installs start with it off unless the app needs the home network. Lidarr needs it, so a new install starts
+    with it on and can reach a download client or a media server such as Plex or Kodi on another device.
+    Connections to other YouEye apps work either way. Nothing changes for a Lidarr you already have: it keeps
+    reaching your home network until you turn the switch off in its settings. Same Lidarr 3.1.6.5079 (LinuxServer
+    ls49).
   category: media
   tags: [media, music, pvr, automation, arr]
   icon: music
@@ -142,5 +147,10 @@ connects:
     description: Send music downloads to qBittorrent
     scope: service
     setup: setup/connect-qbittorrent.yaml
+  - app: cleanuparr
+    name: Cleanuparr
+    description: Let Cleanuparr clear stuck and failed music downloads
+    scope: service
+    setup: setup/connect-cleanuparr.yaml
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

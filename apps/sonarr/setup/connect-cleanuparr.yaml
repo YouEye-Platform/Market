@@ -1,0 +1,41 @@
+schema: youeye.setup.v1
+for: connect:cleanuparr
+# Sonarr adds itself to Cleanuparr's Sonarr instances (target: peer = Cleanuparr; Cleanuparr calls Sonarr back on this
+# connection's NIC). Cleanuparr first tests the link (it asks Sonarr's API with this key), so a broken wiring fails here
+# instead of saving an instance that can't work. An instance named Sonarr is updated in place, keeping its id (the
+# household's per-instance Seeker settings and strike history hang on it); otherwise one is created. `version` is the
+# value Cleanuparr's own settings page sends for Sonarr (frontend arr-app-meta.ts); the external URL is Sonarr's
+# address, for Cleanuparr's links. Every cleaner stays as the household set it (off on a new Cleanuparr).
+steps:
+  # Our own API may still be starting right after install.
+  - wait: {http: /ping, timeout: 180}
+  - http:
+      method: POST
+      path: /api/configuration/sonarr/instances/test
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {url: '${self.url}', apiKey: '${self.api_key}', version: 4}
+  - http:
+      method: PUT
+      path: /api/configuration/sonarr/instances/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: Sonarr, url: '${self.url}', externalUrl: '${app.url}', apiKey: '${self.api_key}', version: 4}
+      for_each: {path: /api/configuration/sonarr, items: instances, where: {name: Sonarr}}
+      save: {instance: id}
+  - http:
+      method: POST
+      path: /api/configuration/sonarr/instances
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: Sonarr, url: '${self.url}', externalUrl: '${app.url}', apiKey: '${self.api_key}', version: 4}
+      ok: [201]
+      if: {empty: '${vars.instance}'}
+remove:
+  - http:
+      method: DELETE
+      path: /api/configuration/sonarr/instances/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      for_each: {path: /api/configuration/sonarr, items: instances, where: {name: Sonarr}}
+      allow_failure: true

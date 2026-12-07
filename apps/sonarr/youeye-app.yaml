@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.4
+version: 4.0.20.3014.6.5
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -25,16 +25,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    Sonarr can now be connected to Jellyfin in YouEye: each episode it imports, upgrades, renames or deletes is
-    refreshed in Jellyfin straight away, so it shows there (and as available in Seerr) without waiting for
-    Jellyfin's next library scan. Connect them on Sonarr's page. Same Sonarr 4.0.20.
+    Sonarr can now be connected to Cleanuparr in YouEye: it adds itself to Cleanuparr's settings, so Cleanuparr
+    can clear stuck and failed TV downloads out of its queue. Connect them on Sonarr's page; every cleaner in
+    Cleanuparr starts switched off. Same Sonarr 4.0.20.3014 (LinuxServer ls6).
 
-    From 4.0.20.3014.6.3: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network",
-    and new installs start with it off unless the app needs the home network. Sonarr needs it, so a new install
-    starts with it on and can reach a download client or a media player such as Kodi or Plex on another device.
-    Connections to other YouEye apps work either way. Nothing changes for a Sonarr you already have: it keeps
-    reaching your home network until you turn the switch off in its settings. Same Sonarr 4.0.20.3014 (LinuxServer
-    ls6).
+    From 4.0.20.3014.6.4: Sonarr can now be connected to Jellyfin in YouEye: each episode it imports, upgrades,
+    renames or deletes is refreshed in Jellyfin straight away, so it shows there (and as available in Seerr)
+    without waiting for Jellyfin's next library scan. Connect them on Sonarr's page. Same Sonarr 4.0.20.
   category: media
   tags: [media, tv, pvr, automation, arr]
   icon: tv
@@ -152,5 +149,10 @@ connects:
     description: Show new TV files in Jellyfin as soon as they are imported
     scope: service
     setup: setup/connect-jellyfin.yaml
+  - app: cleanuparr
+    name: Cleanuparr
+    description: Let Cleanuparr clear stuck and failed TV downloads
+    scope: service
+    setup: setup/connect-cleanuparr.yaml
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

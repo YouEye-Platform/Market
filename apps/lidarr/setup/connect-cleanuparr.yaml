@@ -1,0 +1,41 @@
+schema: youeye.setup.v1
+for: connect:cleanuparr
+# Lidarr adds itself to Cleanuparr's Lidarr instances (target: peer = Cleanuparr; Cleanuparr calls Lidarr back on this
+# connection's NIC). Cleanuparr first tests the link (it asks Lidarr's API with this key), so a broken wiring fails here
+# instead of saving an instance that can't work. An instance named Lidarr is updated in place, keeping its id (the
+# household's per-instance Seeker settings and strike history hang on it); otherwise one is created. `version` is the
+# value Cleanuparr's own settings page sends for Lidarr (frontend arr-app-meta.ts); the external URL is Lidarr's
+# address, for Cleanuparr's links. Every cleaner stays as the household set it (off on a new Cleanuparr).
+steps:
+  # Our own API may still be starting right after install.
+  - wait: {http: /ping, timeout: 180}
+  - http:
+      method: POST
+      path: /api/configuration/lidarr/instances/test
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {url: '${self.url}', apiKey: '${self.api_key}', version: 3}
+  - http:
+      method: PUT
+      path: /api/configuration/lidarr/instances/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: Lidarr, url: '${self.url}', externalUrl: '${app.url}', apiKey: '${self.api_key}', version: 3}
+      for_each: {path: /api/configuration/lidarr, items: instances, where: {name: Lidarr}}
+      save: {instance: id}
+  - http:
+      method: POST
+      path: /api/configuration/lidarr/instances
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      body: {enabled: true, name: Lidarr, url: '${self.url}', externalUrl: '${app.url}', apiKey: '${self.api_key}', version: 3}
+      ok: [201]
+      if: {empty: '${vars.instance}'}
+remove:
+  - http:
+      method: DELETE
+      path: /api/configuration/lidarr/instances/${item.id}
+      target: peer
+      headers: {X-Api-Key: '${peer.api_key}'}
+      for_each: {path: /api/configuration/lidarr, items: instances, where: {name: Lidarr}}
+      allow_failure: true
