@@ -6,7 +6,11 @@
 schema: youeye.setup.v1
 for: install
 steps:
-  - sleep: 10
+  # Immich's first start on a small box: the health check's ping answers once the server listens, but its first
+  # requests that read the database can still take longer than one setup request may (30 s) while the server,
+  # its job workers and the machine learning start. /api/server/config reads the database (is there an admin
+  # yet?); wait until it answers, then make the admin.
+  - wait: {http: /api/server/config, timeout: 600}
   - http:
       method: POST
       path: /api/auth/admin-sign-up

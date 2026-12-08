@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.2.8
+version: 3.4.2.9
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,7 +14,14 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich's database moves from PostgreSQL 14, which no longer gets fixes, to PostgreSQL 18 (with VectorChord
+    Immich's database moves to VectorChord 1.5.0 (from 1.1.1), the extension behind smart search and face
+    recognition, still on PostgreSQL 18 with pgvector 0.8.7. The update copies the database into the new image and
+    checks every table; if anything goes wrong, Immich goes back to how it was before the update, with nothing lost.
+    It takes a few minutes, longer with a large library, and Immich is unavailable meanwhile. Your photos and videos
+    themselves are not touched. A first install on a box with little memory now waits for Immich to finish starting
+    before it creates the admin account, instead of failing.
+
+    From 3.4.2.8: Immich's database moves from PostgreSQL 14, which no longer gets fixes, to PostgreSQL 18 (with VectorChord
     1.1.1 and pgvector 0.8.7 for smart search and faces). The update copies the database to the new version and
     checks every table; if anything goes wrong, Immich goes back to how it was before the update, with nothing
     lost. It takes a few minutes once, longer with a large library, and Immich is unavailable meanwhile. Your
@@ -55,8 +62,9 @@ requires: {youeye: '>=0.6.22'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
 internet: true
-# PostgreSQL 14 → 18: the update dumps the database with the old engine, starts the new image on the emptied
-# volume and loads the dump (YouEye 0.6.22: database.engine_upgrade).
+# A new database image (PostgreSQL 14 → 18 in 3.4.2.8, VectorChord 1.1.1 → 1.5.0 in 3.4.2.9): the update dumps the
+# database with the old engine, starts the new image on the emptied volume and loads the dump (YouEye 0.6.22:
+# database.engine_upgrade).
 database: {sidecar: postgres, name: immich, user: immich, engine_upgrade: dump-restore}
 data:
   - /data
@@ -87,13 +95,15 @@ sso:
   role_claim: {claim: immich_role, admin_value: admin, default_value: user}
 sidecars:
   # Immich migrated its vector backend from pgvecto.rs to VectorChord (server v1.133+). This
-  # purpose-built image (PostgreSQL 18 since 3.4.2.8) bundles VectorChord and pgvector. On a fresh
+  # purpose-built image (PostgreSQL 18 since 3.4.2.8, VectorChord 1.5.0 since 3.4.2.9) bundles VectorChord and pgvector. On a fresh
   # install VectorChord is auto-selected, so DB_VECTOR_EXTENSION is intentionally unset.
   - name: postgres
-    # ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7, multi-arch index (linux/amd64, linux/arm64).
+    # ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7, multi-arch index (linux/amd64, linux/arm64).
+    # A new image of the same PostgreSQL major still moves by dump and restore (engine_upgrade): the update keeps the
+    # exact database image otherwise, and the restore creates the extensions at the new image's versions.
     # The tag can't go beside the digest in the image line: Incus pulls with skopeo, which refuses a reference
     # with both a tag and a digest.
-    image: ghcr.io/immich-app/postgres@sha256:4925961ecf803aac98291f48ce127bbfd9710fbaaedf8520be8edbc14cdefc1d
+    image: ghcr.io/immich-app/postgres@sha256:4df0a91b3f7a220f214434a9578ef69c8c9ebb7ec6f596400a6e93447d805b15
     data:
       - /var/lib/postgresql/data
     env:
