@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.0
+version: 2026.12.0.1
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
-requires: {youeye: ">=0.6.21"}
+# Other apps' pages in the sidebar (a link connection by type, setup/connect-page.yaml) need YouEye 0.6.24.
+requires: {youeye: ">=0.6.24"}
 listing:
   tagline: Run your smart home locally, with thousands of integrations
   description: Open-source home automation that puts local control and privacy first
@@ -37,20 +38,18 @@ listing:
     anyone on your network can reach the sign-in page; turn public access off to keep it to people with a
     YouEye account.
 
+    **Other apps in the sidebar.** Apps on your box that offer a page, Zigbee2MQTT first, appear in Home
+    Assistant's sidebar by themselves and open inside Home Assistant. YouEye adds each one when both apps are
+    installed and removes it with the app; whether only administrators see it is up to that app (Zigbee2MQTT:
+    administrators only). The owner can turn one off under the app's Connections in YouEye's Settings.
+
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Home Assistant 2026.12: the dialog for blinds, shades and garage doors is redesigned (drag the drawing to
-    move them), remotes and wall switches can trigger on double, triple and quadruple presses and on press and
-    hold (Zigbee first), the Energy dashboard counts home batteries in each direction, a new Storage page shows
-    which sensors fill the database, and a new camera player adds zoom and picture-in-picture. Home Assistant
-    Cloud is now called Home Assistant Link. The Crownstone and Fitbit integrations were removed (Fitbit's
-    replacement is Google Health); some integrations changed entity names or states, listed under
-    "Backward-incompatible changes" in Home Assistant's release notes. Z-Wave needs Z-Wave JS UI 11.26.2 or newer.
-    YouEye ID sign-in moves to hass-oidc-auth 1.4.0, which brings a security fix. The phone apps now sign in at
-    the address they show, with a confirmation step, and a browser sign-in goes straight into Home Assistant.
-    Your data and settings are kept; Home Assistant updates a few of its settings files by itself at the first
-    start.
+    Other apps on your box can now show their page in Home Assistant's sidebar. Zigbee2MQTT is the first: once
+    both are updated, administrators see a "Zigbee2MQTT" entry that opens its web interface inside Home
+    Assistant. YouEye adds such entries as dashboards by itself and removes them when the app goes; they follow
+    the box's address. Needs YouEye 0.6.24. Same Home Assistant 2026.12.0; your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -232,6 +231,83 @@ files:
       except Exception as e:
           say("skipped:", e)
       sys.exit(0)
+  - path: /youeye/page.py
+    template: |
+      # Written by YouEye on every install and update. Run by setup/connect-page.yaml: shows another app's page (an
+      # app that provides type: page) as a Webpage dashboard in the sidebar, or removes it again.
+      #   page.py set <access token> <refresh token> <app id> <title> <icon> <admins|everyone> <address>
+      #   page.py remove <access token> <refresh token> <app id>
+      # The dashboard's address is /youeye-<app id>: made once, and its title, icon, audience and page are set again
+      # at every run (a Webpage dashboard is a storage dashboard with the iframe strategy; frontend 20261125.4,
+      # strategies/iframe). Home Assistant changes dashboards only over its WebSocket API (lovelace/dashboards/*,
+      # lovelace/config/save; components/lovelace at 2026.12.0). The session the setup file signed in with is
+      # revoked at the end, whatever happened.
+      import asyncio, sys, urllib.parse, urllib.request
+      import aiohttp
+
+      BASE = "http://127.0.0.1:8123"
+
+      def say(*a):
+          print("youeye: page:", *a)
+
+      async def run(action, token, app, rest):
+          url_path = "youeye-" + app
+          async with aiohttp.ClientSession() as session:
+              async with session.ws_connect(BASE + "/api/websocket") as ws:
+                  await ws.receive_json()
+                  await ws.send_json({"type": "auth", "access_token": token})
+                  if (await ws.receive_json()).get("type") != "auth_ok":
+                      raise RuntimeError("Home Assistant refused the session")
+                  ids = iter(range(1, 1000))
+
+                  async def call(kind, **fields):
+                      n = next(ids)
+                      await ws.send_json({"id": n, "type": kind, **fields})
+                      while True:
+                          answer = await ws.receive_json()
+                          if answer.get("id") == n:
+                              break
+                      if not answer.get("success"):
+                          raise RuntimeError(kind + ": " + str(answer.get("error")))
+                      return answer.get("result")
+
+                  mine = [d for d in await call("lovelace/dashboards/list") if d.get("url_path") == url_path]
+                  if action == "remove":
+                      for d in mine:
+                          await call("lovelace/dashboards/delete", dashboard_id=d["id"])
+                      say(url_path, "removed" if mine else "was not there")
+                      return
+                  title, icon, audience, address = rest
+                  fields = {"title": title, "icon": icon, "require_admin": audience != "everyone", "show_in_sidebar": True}
+                  if mine:
+                      await call("lovelace/dashboards/update", dashboard_id=mine[0]["id"], **fields)
+                  else:
+                      await call("lovelace/dashboards/create", url_path=url_path, **fields)
+                  await call("lovelace/config/save", url_path=url_path, config={"strategy": {"type": "iframe", "url": address}})
+                  say(url_path, "updated" if mine else "added", "for", "everyone" if audience == "everyone" else "administrators")
+
+      def revoke(refresh):
+          try:
+              data = urllib.parse.urlencode({"token": refresh}).encode()
+              urllib.request.urlopen(urllib.request.Request(BASE + "/auth/revoke", data=data), timeout=10).read()
+          except Exception as e:
+              say("session not revoked:", type(e).__name__)
+
+      def main(argv):
+          if len(argv) < 4 or argv[0] not in ("set", "remove") or (argv[0] == "set" and len(argv) != 8):
+              say("usage: page.py set|remove <token> <refresh> <app id> [<title> <icon> <audience> <address>]")
+              return 2
+          action, token, refresh, app = argv[:4]
+          try:
+              asyncio.run(run(action, token, app, argv[4:]))
+              return 0
+          except Exception as e:
+              say("failed:", e)
+              return 1
+          finally:
+              revoke(refresh)
+
+      sys.exit(main(sys.argv[1:]))
   - path: /youeye/trusted-proxy.py
     template: |
       # Written by YouEye on every install and update. Before Home Assistant starts: trust the app network
@@ -297,3 +373,10 @@ connects:
     scope: service
     port: 1883
     setup: setup/connect-mosquitto.yaml
+  # Every installed app that provides a page (Zigbee2MQTT) gets a dashboard in the sidebar: a link, so no network
+  # path and no approval; made on its own when both apps are installed, removed with the provider.
+  - type: page
+    link: true
+    name: Pages in the sidebar
+    description: Apps with a page (Zigbee2MQTT) appear in Home Assistant's sidebar
+    setup: setup/connect-page.yaml

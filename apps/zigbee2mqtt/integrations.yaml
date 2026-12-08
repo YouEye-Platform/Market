@@ -17,7 +17,7 @@ uses:
     reason: no sign-in of its own; the frontend has only an optional shared token (frontend.auth_token)
 offers:
   - protocol: page
-    how: Its frontend as a Home Assistant sidebar panel
+    how: Its web interface as a page in Home Assistant's sidebar (administrators only)
   - name: openHAB
     how: openHAB uses its devices over MQTT
 notes: |

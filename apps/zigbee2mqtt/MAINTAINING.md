@@ -18,4 +18,5 @@
 ## Gotchas and past incidents
 - Zigbee2MQTT stops at start when it has no stick or no broker, and its web interface starts only after both, so the app would have no page; the start command keeps the onboarding page up instead.
 - The web interface has no accounts, so the app stays behind the YouEye gate.
+- Its page shows in Home Assistant's sidebar (`provides: type: page`, administrators only). It works because the frontend sends no `Content-Security-Policy` or `X-Frame-Options` (`lib/extension/frontend.ts`); re-check that on each update.
 - 2026-12-02: the update from 2.14.3 to 2.14.4 took 36 s with configuration and connection unchanged. Tested with a fake USB stick; real hardware was not verified.

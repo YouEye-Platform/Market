@@ -10,11 +10,9 @@ uses:
   - protocol: mqtt
     how: MQTT integration with discovery
   - app: zigbee2mqtt
-    how: Zigbee devices appear through MQTT discovery on the shared broker; its front end can be a sidebar panel (panel_iframe / Webpage dashboard)
+    how: Zigbee devices appear through MQTT discovery on the shared broker; its web interface is a sidebar page (a Webpage dashboard)
   - protocol: page
-    how: Webpage dashboards and sidebar panels show other apps' pages
-    decision: waiting
-    on: pages inside other apps
+    how: Webpage dashboards in the sidebar show other apps' pages (one per app that provides a page, made over the WebSocket API)
   - app: jellyfin
     how: Jellyfin integration (media player, media source)
   - app: sonarr

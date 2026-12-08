@@ -1,0 +1,48 @@
+# Home Assistant → another app's page (a link by type, for every installed app that provides type: page): a Webpage
+# dashboard in the sidebar at /youeye-<app id> with the page's title and icon, for administrators only unless the
+# page is for everyone (require_admin). It runs once per page app, again after an update of either app and with the
+# new address after the box's address changes; remove: deletes that app's dashboard when the app goes or the owner
+# turns the link off. Dashboards are made only over the WebSocket API, so /youeye/page.py (files:) does that part.
+# It signs in as the owner account the install made, through Home Assistant's own login flow (as
+# connect-mosquitto.yaml does); page.py revokes that session at the end. If the household changed that account's
+# password, the link fails (shown under the app's Connections) and the dashboard can be added by hand.
+schema: youeye.setup.v1
+for: connect-type:page
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - http:
+      method: POST
+      path: /auth/login_flow
+      body: {client_id: "${app.url}/", handler: [homeassistant, null], redirect_uri: "${app.url}/?auth_callback=1"}
+      save: {flow: flow_id}
+  - http:
+      method: POST
+      path: /auth/login_flow/${vars.flow}
+      body: {client_id: "${app.url}/", username: admin, password: "${secret.admin_password}"}
+      save: {code: result}
+  - http:
+      method: POST
+      path: /auth/token
+      form: {grant_type: authorization_code, code: "${vars.code}", client_id: "${app.url}/"}
+      save: {token: access_token, refresh: refresh_token}
+  - exec:
+      run: [python3, /youeye/page.py, set, "${vars.token}", "${vars.refresh}", "${peer.id}", "${peer.page.title}", "${peer.page.icon}", "${peer.page.audience}", "${peer.public_url}"]
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - http:
+      method: POST
+      path: /auth/login_flow
+      body: {client_id: "${app.url}/", handler: [homeassistant, null], redirect_uri: "${app.url}/?auth_callback=1"}
+      save: {flow: flow_id}
+  - http:
+      method: POST
+      path: /auth/login_flow/${vars.flow}
+      body: {client_id: "${app.url}/", username: admin, password: "${secret.admin_password}"}
+      save: {code: result}
+  - http:
+      method: POST
+      path: /auth/token
+      form: {grant_type: authorization_code, code: "${vars.code}", client_id: "${app.url}/"}
+      save: {token: access_token, refresh: refresh_token}
+  - exec:
+      run: [python3, /youeye/page.py, remove, "${vars.token}", "${vars.refresh}", "${peer.id}"]

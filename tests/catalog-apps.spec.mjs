@@ -80,7 +80,7 @@ const MANIFEST_VARIABLES = [
   /^input\.[a-z][a-z0-9_]{0,39}$/,
 ];
 const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
-const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key)$/, /^self\.(host|url|api_key)$/];
+const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key|name|public_url)$/, /^peer\.page\.(title|icon|audience)$/, /^self\.(host|url|api_key)$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 
@@ -120,6 +120,14 @@ test('every ${…} variable is in the registry and its feature is declared', () 
   assert.deepEqual(problems, [], problems.join('; '));
 });
 
+// A connect file's for: the connects entry that names it: connect-type:<type> for a type: entry (0.6.24), else
+// connect:<app>; a file no entry names is expected to be connect:<the name after connect->.
+function connectFor(text, name) {
+  const entry = block(text, 'connects').split(/^  - /m).find((part) => part.includes(`setup: setup/${name}`)) ?? '';
+  const type = entry.match(/^(?:\s*)type:\s*([a-z0-9-]+)/m)?.[1];
+  return type ? `connect-type:${type}` : `connect:${name.replace(/^connect-/, '').replace(/\.yaml$/, '')}`;
+}
+
 test('setup steps use relative paths and act only on the app\'s own containers', () => {
   const problems = [];
   for (const id of apps) {
@@ -129,7 +137,7 @@ test('setup steps use relative paths and act only on the app\'s own containers',
       const where = `${id}/setup/${name}`;
       const forValue = setup.match(/^for:\s*(\S+)/m)?.[1];
       const expected = name === 'sso.yaml' ? 'sso' : name === 'install.yaml' ? 'install' : name === 'url-change.yaml' ? 'url-change'
-        : name === 'gpu.yaml' ? 'gpu' : `connect:${name.replace(/^connect-/, '').replace(/\.yaml$/, '')}`;
+        : name === 'gpu.yaml' ? 'gpu' : connectFor(text, name);
       if (forValue !== expected) problems.push(`${where}: for is ${forValue}, expected ${expected}`);
       for (const [, path] of setup.matchAll(/^\s+path:\s*["']?(\S+?)["']?\s*$/gm)) {
         if (!path.startsWith('/')) problems.push(`${where}: path ${path} is not relative to the app`);
