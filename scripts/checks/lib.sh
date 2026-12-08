@@ -13,6 +13,32 @@ set -euo pipefail
 : "${APP_ID:?APP_ID}"
 box() { $BOX_SSH "$@"; }
 
+# pull <container> <path> <target> [-r]: the box command that copies a file or folder out of the app. A path on one of
+# the app's storage volumes is read from the volume itself, so the app may be stopped (a stopped container's volumes
+# aren't mounted and `incus file pull` finds nothing there); any other path from the container. A folder is copied
+# into <target>/<its name>.
+pull() {
+  local c=$1 path=${2%/} target=$3 r=${4:-} vol
+  vol=$(box "incus query /1.0/instances/$c" 2>/dev/null | python3 -I -c '
+import json, sys
+path, best, text = sys.argv[1], None, sys.stdin.read()
+for d in (json.loads(text)["expanded_devices"] if text.strip() else {}).values():
+    mount = d.get("path", "").rstrip("/")
+    if d.get("type") == "disk" and d.get("pool") and d.get("source") and (path == mount or path.startswith(mount + "/")) \
+            and (best is None or len(mount) > len(best[0])):
+        best = (mount, d["pool"], d["source"])
+if best:
+    print(best[1], best[2] + "/" + path[len(best[0]):].lstrip("/"))
+' "$path")
+  if [ -z "$vol" ]; then
+    echo "incus file pull $r $c$path $target"
+  elif [ "${vol: -1}" = / ]; then  # the volume's root: no name of its own inside the volume
+    echo "mkdir -p $target/$(basename "$path") && incus storage volume file pull $r $vol $target/$(basename "$path")/"
+  else
+    echo "incus storage volume file pull $r $vol $target"
+  fi
+}
+
 # pg_snapshot <database> [skipped tables…]: tables of the shared YouEye PostgreSQL (read-only transaction), each with
 # its row count and the md5 of its rows; skipped tables (sessions, logs, caches) print their count with "~ ".
 pg_snapshot() {
@@ -34,11 +60,11 @@ pg_snapshot() {
 }
 
 # sqlite_snapshot <container> <path in container> [skipped tables…]: the same for a SQLite file (with its -wal and
-# -shm), copied out to a temporary folder on the box and read there with python3.
+# -shm), copied out to a temporary folder on the box (running or stopped, see pull) and read there with python3.
 sqlite_snapshot() {
   local container=$1 path=$2; shift 2
   local tmp="/tmp/youeye-check-$APP_ID-$$"
-  box "rm -rf $tmp && mkdir -p $tmp && incus file pull $container$path $tmp/db && for s in -wal -shm; do incus file pull $container$path\$s $tmp/db\$s 2>/dev/null || true; done"
+  box "rm -rf $tmp && mkdir -p $tmp && $(pull "$container" "$path" $tmp/db) && { $(pull "$container" "$path-wal" $tmp/db-wal) 2>/dev/null; $(pull "$container" "$path-shm" $tmp/db-shm) 2>/dev/null; true; }"
   box "python3 -I - $tmp/db $*; rm -rf $tmp" <<'PY'
 import hashlib, sqlite3, sys
 db, skip = sys.argv[1], set(sys.argv[2:])
@@ -56,14 +82,14 @@ PY
 }
 
 # files_snapshot <container> <folder> [find arguments…]: sha256 (16 hex) and path of every file under the folder,
-# sorted, copied out to the box first (so the app may be stopped; meant for a test box's small seeded data); extra
+# sorted, copied out to the box first (running or stopped, see pull; meant for a test box's small seeded data); extra
 # arguments go to find (e.g. -not -path './cache/*').
 files_snapshot() {
   local container=$1 dir=$2; shift 2
   local tmp="/tmp/youeye-check-$APP_ID-$$-files"
   local extra="$*"
-  # A folder that can't be read (a wrong container or path, the app's volume not mounted) fails the snapshot, never
+  # A folder that can't be read (a wrong container or path) fails the snapshot, never
   # an empty reading: two empty readings would compare equal. An existing empty folder prints only its count.
-  box "rm -rf $tmp && mkdir -p $tmp && incus file pull -r -p $container$dir $tmp/ >/dev/null && cd $tmp/\$(basename $dir) && { find . -type f $extra | wc -l | sed 's/^/count /'; find . -type f $extra -exec sha256sum {} + | sort -k2 | cut -c1-16,65-; }; rc=\$?; rm -rf $tmp; exit \$rc" | sed "s#^#file $dir #" \
+  box "rm -rf $tmp && mkdir -p $tmp && $(pull "$container" "$dir" $tmp -r) >/dev/null && cd $tmp/\$(basename $dir) && { find . -type f $extra | wc -l | sed 's/^/count /'; find . -type f $extra -exec sha256sum {} + | sort -k2 | cut -c1-16,65-; }; rc=\$?; rm -rf $tmp; exit \$rc" | sed "s#^#file $dir #" \
     || { echo "files_snapshot: cannot read $container$dir" >&2; return 1; }
 }

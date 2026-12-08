@@ -47,7 +47,8 @@ Scripts for a claimed YouEye **test** box, run from a machine that reaches it ov
   Any other difference fails the update and sends it to a person.
 - Environment: `BOX_SSH` (the full command that reaches the box as root; default `ssh -o BatchMode=yes root@<ip>`),
   `APP_ID`, `BOX_DOMAIN`. The app's containers are `app-<id>` (one container) or `app-<id>-<name>`.
-- The app must be running for a snapshot: its data volumes are mounted only then.
+- A snapshot works with the app running or stopped: the helpers read a path on one of the app's storage volumes
+  from the volume itself (`incus storage volume file pull`), any other path from the container.
 - `scripts/checks/lib.sh` has the helpers: `pg_snapshot <database> [shown-only tables…]` (the shared PostgreSQL,
   read-only), `sqlite_snapshot <container> <file> [shown-only tables…]`, `files_snapshot <container> <folder>`.
 - `scripts/checks/run.sh <id> <box-ip> seed|snapshot|verify [out]` runs one, `run.sh <id> compare <before> <after>`
