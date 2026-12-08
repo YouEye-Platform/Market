@@ -1,0 +1,46 @@
+schema: youeye.setup.v1
+for: connect:qbittorrent
+# Adds qBittorrent as a download client in Prowlarr, for releases grabbed from Prowlarr's own search (Search, the
+# download button). Prowlarr 3.1.0.5799 (Download/Clients/QBittorrent): it signs in to the WebUI with the admin
+# account (qBittorrent's api_key is its admin password) and sends grabs to its default category "prowlarr", which
+# its test creates in qBittorrent when it is missing (QBittorrent.cs TestCategory -> AddLabel); qBittorrent saves
+# them under /data/torrents/prowlarr. Prowlarr tests the client before it saves it, so a wrong password or an
+# unreachable qBittorrent fails this setup run instead of saving a broken entry. Delete-then-create by name, so a
+# re-run leaves exactly one client.
+steps:
+  # Our own API may still be starting right after install.
+  - wait: {http: /ping, timeout: 300}
+  - http:
+      method: DELETE
+      path: /api/v1/downloadclient/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/downloadclient, where: {name: qBittorrent}}
+  - http:
+      method: POST
+      path: /api/v1/downloadclient
+      headers: {X-Api-Key: '${self.api_key}'}
+      body:
+        enable: true
+        protocol: torrent
+        priority: 1
+        name: qBittorrent
+        implementation: QBittorrent
+        configContract: QBittorrentSettings
+        categories: []
+        tags: []
+        fields:
+          - {name: host, value: '${peer.host}'}
+          - {name: port, value: 8080}
+          - {name: useSsl, value: false}
+          - {name: urlBase, value: ''}
+          - {name: username, value: admin}
+          - {name: password, value: '${peer.api_key}'}
+          - {name: category, value: prowlarr}
+remove:
+  # Runs on disconnect, and when qBittorrent is uninstalled (only Prowlarr must be up).
+  - http:
+      method: DELETE
+      path: /api/v1/downloadclient/${item.id}
+      headers: {X-Api-Key: '${self.api_key}'}
+      for_each: {path: /api/v1/downloadclient, where: {name: qBittorrent}}
+      allow_failure: true

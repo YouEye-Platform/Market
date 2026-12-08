@@ -13,7 +13,7 @@
 - The settings YouEye owns come from Prowlarr's environment overrides (`PROWLARR__AUTH__METHOD=Forms`, `__AUTH__APIKEY`, `__SERVER__...`), not a `config.xml` template (which reset the household's settings). Prowlarr turns Basic into Forms itself.
 - Prowlarr never seeds a user from `config.xml`, and an update cannot add a data path, so `command: [/init, /bin/bash, /config/youeye-start.sh]` keeps s6-overlay's `/init` as PID 1 (Incus runs only `/init`, `/sbin/init`, `/s6-init`, `/usr/bin/init` as PID 1; a script that does `exec /init` fails and the update rolls back) and runs the script as s6's CMD. It waits for `/ping`, makes `config.xml` say Forms, and once (marker `/config/.youeye-admin-ready`) PUTs `/api/v1/config/host/1` with admin and the key only if there is no user. It must never exit: it ends in `sleep`.
 - Recovery for the login: delete the marker and restart the app.
-- Connect files (Byparr as FlareSolverr proxy, Chaptarr) are in `setup/`; Sonarr, Radarr and Lidarr register themselves in Prowlarr.
+- Connect files (Byparr as FlareSolverr proxy, Chaptarr, and qBittorrent and SABnzbd as download clients for Prowlarr's own search, category `prowlarr`; the SABnzbd file creates that category in SABnzbd first) are in `setup/`; Sonarr, Radarr and Lidarr register themselves in Prowlarr.
 
 ## Gotchas and past incidents
 - 2026-11-24: base64 API keys with `+` read as a space in `?apikey=` and every call from Sonarr, Radarr and Lidarr got 401; new installs get a hex key, installed copies keep their key.
