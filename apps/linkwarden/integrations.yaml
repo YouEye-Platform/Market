@@ -18,6 +18,8 @@ uses:
     reason: no custom server address (API key and model only); the openai entry reaches the box's AI
   - protocol: smtp
     how: Email provider (NEXT_PUBLIC_EMAIL_PROVIDER, EMAIL_SERVER, EMAIL_FROM) for email verification, sign-in links and password reset
+    decision: declined
+    reason: mail serves only password accounts and paid-cloud invites; this Linkwarden signs in with YouEye ID only, and setting EMAIL_SERVER makes an email required on every account save
   - protocol: rss
     how: RSS subscriptions add new items to a collection (Settings → RSS Subscriptions)
   - app: wallabag

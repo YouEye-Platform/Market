@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pingvin-share
-version: 2.2.1
+version: 2.2.1.1
 name: Pingvin Share X
 listing:
   tagline: Secure, expiring file transfers from your own server
@@ -15,6 +15,11 @@ listing:
     upload link to can open it. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
+    Pingvin Share X now sends mail through your box's mail settings (Settings → Mail), when the box
+    has them: password reset, a new user's password mailed by the admin, and a reverse share's
+    notice. Mail to share recipients and download notices stay off until you turn them on in Pingvin, as upstream has
+    them. A box without mail settings changes nothing. No data change.
+
     Pingvin Share X 2.2.1 closes the bare /admin page to people who aren't admins (only the
     pages under it were closed before) and updates libraries with known security problems.
     No data change: shares, accounts and settings are kept.
@@ -55,6 +60,17 @@ data:
   - /opt/app/backend/data
   - /opt/app/frontend/public/img
   - {path: /opt/app/config, kind: config}
+# The box's mail: youeye-config.mjs writes it into config.yaml's smtp: section at every start (enabled only with a
+# host). Turns on Pingvin's mail features as upstream has them with mail: password reset, "create user" mailing a
+# password, a reverse share's optional notice. Mail to share recipients and download notices stay off (their own
+# settings, off upstream). TLS: implicit on port 465, else STARTTLS when offered; an empty user means no login.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
 env:
   CONFIG_FILE: /opt/app/config/config.yaml
   # Prisma resolves this path relative to backend/prisma/schema.prisma.
@@ -136,10 +152,20 @@ files:
           sql.close();
         }
       }
-      const parts = [read('youeye-base.yaml'), initUser ? read('youeye-init-user.yaml') : '', read('youeye-oidc.yaml')];
+      // The box's mail (the manifest's smtp: env, the names the Control Panel writes again when the owner changes it).
+      // Pingvin reads mail only from this file (smtp:, backend/src/email/email.service.ts); enabled only with a host,
+      // as upstream's config.example.yaml says. JSON strings are valid YAML double-quoted scalars, so a password with
+      // quotes or backslashes stays one value.
+      const env = process.env;
+      const q = (v) => JSON.stringify(String(v || ''));
+      const smtp = env.SMTP_HOST
+        ? 'smtp:\n  enabled: "true"\n  host: ' + q(env.SMTP_HOST) + '\n  port: ' + q(env.SMTP_PORT || '587') +
+          '\n  email: ' + q(env.SMTP_FROM) + '\n  username: ' + q(env.SMTP_USERNAME) + '\n  password: ' + q(env.SMTP_PASSWORD) + '\n'
+        : 'smtp:\n  enabled: "false"\n';
+      const parts = [read('youeye-base.yaml'), initUser ? read('youeye-init-user.yaml') : '', read('youeye-oidc.yaml'), smtp];
       const text = parts.filter(Boolean).map((p) => (p.endsWith('\n') ? p : p + '\n')).join('');
       fs.chmodSync(dir, 0o711);
       fs.writeFileSync(dir + '/config.yaml.new', text, { mode: 0o600 });
       fs.chownSync(dir + '/config.yaml.new', 100, 1000);
       fs.renameSync(dir + '/config.yaml.new', dir + '/config.yaml');
-      console.log('YouEye: config.yaml written (' + (initUser ? 'with' : 'without') + ' the initial admin, YouEye ID ' + (parts[2] ? 'on' : 'off') + ')');
+      console.log('YouEye: config.yaml written (' + (initUser ? 'with' : 'without') + ' the initial admin, YouEye ID ' + (parts[2] ? 'on' : 'off') + ', mail ' + (env.SMTP_HOST ? 'on' : 'off') + ')');

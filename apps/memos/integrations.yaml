@@ -23,6 +23,8 @@ uses:
     reason: Memos reaches Ollama through its OpenAI-compatible endpoint (/v1), which the openai entry covers
   - protocol: smtp
     how: Email notifications for comments, mentions and Space invitations (Settings → Notification)
+    decision: declined
+    reason: Memos keeps its email settings in its instance settings (database, Settings → System); no environment variable
   - protocol: s3
     how: S3-compatible attachment storage (Settings → Storage)
     decision: waiting

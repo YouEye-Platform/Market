@@ -15,8 +15,14 @@ uses:
     how: LDAP Authentication plugin
   - protocol: smtp
     how: Webhook plugin, SMTP destination
+    decision: declined
+    reason: Jellyfin sends no mail itself; only the Webhook plugin has an SMTP destination, set in the plugin's page
   - protocol: mqtt
     how: Webhook plugin, MQTT destination
+    decision: waiting
+    on: >-
+      connections for a running app whose image has no DHCP client (this image has none, so approving the connection
+      to Mosquitto fails while the app runs)
   - protocol: webhooks
     how: Webhook plugin, generic destinations on playback, new items and user events
   - protocol: notifications

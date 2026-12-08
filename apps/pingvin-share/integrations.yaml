@@ -28,6 +28,6 @@ offers:
     how: REST API under /api, used by its web page (session sign-in; Swagger only in development builds)
 notes: |
   While CONFIG_FILE is set, Pingvin takes every setting from its config file and refuses changes from the admin
-  page, so SMTP (like YouEye ID) has to be written into that file by YouEye, not set through environment variables.
+  page, so YouEye writes SMTP (like YouEye ID) into that file at every start, from the box's mail settings.
   Reverse shares let someone without an account upload to you through a link.
   An optional Redis cache (cache.redis-url) exists; the built-in cache is the default.

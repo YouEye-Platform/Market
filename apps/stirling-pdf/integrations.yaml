@@ -12,7 +12,7 @@ uses:
     decision: declined
     reason: the free tier allows only a few accounts and maps no admin role from the token, so Stirling keeps its own accounts
   - protocol: smtp
-    how: Mail settings (mail.*) for invites and share and signing e-mails
+    how: Mail settings (mail.*, MAIL_* env) for e-mailing a file, an admin's password reset, invites, and share and signing e-mails
   - protocol: openai
     decision: declined
     reason: AI runs in a separate AI engine under Stirling's proprietary user license, not in the image

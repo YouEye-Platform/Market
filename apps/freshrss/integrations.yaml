@@ -14,6 +14,8 @@ uses:
     how: OpenID Connect through mod_auth_openidc (Debian image)
   - protocol: smtp
     how: Mailer smtp in data/config.php, used for email address validation (the image can't send with PHP mail())
+    decision: declined
+    reason: mail settings live only in data/config.php, which FreshRSS writes itself (no environment variable; config.custom.php is read once at install)
   - protocol: rss
     how: Subscribes to RSS, Atom and JSON feeds, WebSub pushes, and HTML/XPath scraping
   - app: wallabag

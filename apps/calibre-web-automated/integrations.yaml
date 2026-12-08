@@ -11,6 +11,8 @@ uses:
     how: Generic OAuth / OpenID Connect provider (Admin → Edit Basic Configuration → Feature Configuration)
   - protocol: smtp
     how: SMTP mail server for Send to eReader (Admin → Edit E-mail Server Settings)
+    decision: declined
+    reason: Calibre-Web keeps its mail server in its database (Admin → Edit E-mail Server Settings, password encrypted); no environment variable
   - protocol: ldap
     how: LDAP login (Admin → Edit Basic Configuration → Feature Configuration)
   - name: Hardcover

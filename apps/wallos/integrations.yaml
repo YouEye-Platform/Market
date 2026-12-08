@@ -10,7 +10,7 @@ uses:
   - protocol: oidc
     how: OIDC/OAuth sign-in (admin page or OIDC_* environment variables)
   - protocol: smtp
-    how: SMTP settings on the admin page (verification and password-reset mail) and per-user email notifications
+    how: SMTP settings on the admin page or WALLOS_SMTP_* env (verification and password-reset mail); per-user email notifications have their own settings
   - protocol: notifications
     how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost and browser push (Settings → Notifications)
     decision: waiting
@@ -35,7 +35,10 @@ offers:
   - name: actual-wallos-import
     how: Community script that turns Wallos subscriptions into Actual Budget schedules
 notes: |
-  Wallos refuses webhook, ntfy, SMTP, OIDC and AI addresses on private networks unless their host is in the admin's
-  SSRF allowlist (Security settings, or SSRF_ALLOWLIST, which replaces the whole list). Wiring the box's mail or AI
-  needs that entry too, as YouEye ID's back channel does. SMTP and AI settings live only in the database (admin page,
-  and the AI provider per user), not in environment variables: wiring them means a setup step that writes them.
+  Wallos refuses webhook, ntfy, OIDC and AI addresses on private networks unless their host is in the admin's
+  SSRF allowlist (Security settings, or SSRF_ALLOWLIST, which replaces the whole list), as YouEye ID's back channel
+  shows. Its own SMTP check refuses only loopback and link-local hosts (validate_smtp_host), so a mail relay on the
+  household network works. The box's mail reaches it through WALLOS_SMTP_* (host, user, password, from; env wins and
+  shows read-only on the admin page; port and encryption stay Wallos' own, 587 and STARTTLS by default). Its
+  verification and reset mail jobs send only with a user and a password. The AI provider is set per user in the
+  database: wiring the box's AI means a setup step that writes it.

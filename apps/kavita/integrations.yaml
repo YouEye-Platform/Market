@@ -12,6 +12,8 @@ uses:
     how: OpenID Connect sign-in (Server Settings → Security; authority in appsettings.json)
   - protocol: smtp
     how: Email settings for Send to device, password resets and email changes (Server Settings → Email)
+    decision: declined
+    reason: Kavita keeps its SMTP settings in its database (Server Settings → Email); no environment variable
   - name: Kavita+ subscription
     decision: declined
     reason: a paid subscription (metadata, AniList and MyAnimeList scrobbling, recommendations)

@@ -23,6 +23,8 @@ uses:
     how: Metadata and discovery (TMDB, optionally TheTVDB for series)
   - protocol: smtp
     how: Email notification agent (Settings → Notifications → Email)
+    decision: declined
+    reason: Seerr keeps its email agent in settings.json, which it writes itself (Settings → Notifications → Email); no environment variable
   - protocol: notifications
     how: ntfy, Gotify, Pushover, Pushbullet, Telegram, Discord and Slack agents (Settings → Notifications)
     decision: waiting

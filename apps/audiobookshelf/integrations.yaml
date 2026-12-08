@@ -11,6 +11,8 @@ uses:
     how: OpenID Connect sign-in (Settings → Authentication), role from a claim
   - protocol: smtp
     how: Email settings for Send to e-reader (Settings → Email)
+    decision: declined
+    reason: Audiobookshelf keeps its email settings in its database (Settings → Email); no environment variable
   - protocol: notifications
     how: Notifications through an Apprise API server on new episodes, backups and failed feeds (Settings → Notifications)
     decision: waiting

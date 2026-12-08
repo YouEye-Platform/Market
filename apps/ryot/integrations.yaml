@@ -15,6 +15,8 @@ uses:
     how: OpenID Connect sign-in (SERVER_OIDC_* variables)
   - protocol: smtp
     how: Email notification platform (SERVER_SMTP_SERVER, SERVER_SMTP_USER, SERVER_SMTP_PASSWORD, SERVER_SMTP_MAILBOX)
+    decision: waiting
+    on: implicit TLS (port 465) in the box's mail settings
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Discord, Telegram, Pushover, Pushbullet and Pushsafer (Settings → Notifications)
     decision: waiting

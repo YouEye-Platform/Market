@@ -1,6 +1,6 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2026.12.6-8db8dcca1"
-checked: 2026-12-07
+checked: 2026-12-08
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
   - https://docs.searxng.org/admin/settings/settings_search.html
@@ -10,10 +10,22 @@ sources:
 uses:
   - app: forgejo
     how: Gitea engine searches repositories of a Gitea or Forgejo server (base_url)
+    decision: waiting
+    on: >-
+      a connection's setup running again after the consumer's update: the engine (base_url = the connection address)
+      can live only in settings.yml, a files: template every SearXNG update rewrites
   - app: prowlarr
     how: Torznab engine searches through Prowlarr's indexers (base_url, api_key)
+    decision: declined
+    reason: >-
+      SearXNG has no sign-in, so anyone who reaches it could search Prowlarr's indexers with Prowlarr's admin API key;
+      torrent indexers are the download apps' tools, not a household web search
   - app: wikiless
     how: Hostnames plugin rewrites Wikipedia result links to the Wikiless address (hostnames.replace)
+    decision: declined
+    reason: >-
+      the Hostnames plugin swaps only the host, so a de.wikipedia.org link would open in Wikiless's default language
+      (Wikiless takes it from ?lang= or a cookie), the wrong or a missing article for every other language
   - name: LibreTranslate
     how: LibreTranslate engine for translation answers
   - name: Tube Archivist

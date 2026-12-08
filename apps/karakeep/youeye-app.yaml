@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.36.0.1
+version: 0.36.0.2
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,7 +22,11 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
-    Karakeep 0.36.0 with its search engine Meilisearch updated from v1.59.0 to v1.60.0 (security fixes: API keys
+    Karakeep now sends mail with your YouEye's mail settings: password-reset mails and invitations reach people
+    once mail is set up in YouEye's settings. Nothing else changes, and nothing is sent until then. Same Karakeep
+    0.36.0.
+
+    From 0.36.0.1: Karakeep 0.36.0 with its search engine Meilisearch updated from v1.59.0 to v1.60.0 (security fixes: API keys
     no longer appear in its logs, and renaming an index checks permission on the new name; a typo-tolerance indexing
     fix). The search index is upgraded in place on the first start; your bookmarks, lists and settings don't change.
   category: productivity
@@ -77,6 +81,18 @@ sso:
     OAUTH_CLIENT_ID: ${sso.client_id}
     OAUTH_CLIENT_SECRET: ${sso.client_secret}
     OAUTH_PROVIDER_NAME: ${identity.name}
+# The box's mail (Karakeep reads only env; packages/shared/config.ts:223-228 at v0.36.0). SMTP_HOST turns mail on
+# (password reset, invitations; config.ts:409-418); without box mail it is unset and Karakeep sends nothing, as
+# before. Email verification stays off (EMAIL_VERIFICATION_REQUIRED, a separate flag). SMTP_SECURE (implicit TLS,
+# only "true"/"false") stays unset: nodemailer upgrades with STARTTLS when the server offers it. User and password
+# are used only when both are set (packages/trpc/email.ts:21-27), so a relay without a password works.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USER: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
 ai:
   env:
     OPENAI_BASE_URL: ${ai.openai_base_url}     # includes /v1, as the OpenAI SDK expects

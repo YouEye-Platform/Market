@@ -1,6 +1,7 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.5.0
+version: 3.5.0.1
+requires: { youeye: ">=0.6.21" }   # the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
   tagline: A private, self-hosted toolkit for everyday PDF work
@@ -16,6 +17,12 @@ listing:
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
+    Stirling PDF now uses your box's mail settings (Settings → Mail), when the box has them: it can
+    e-mail a PDF from its tools, and an admin can send a new password by mail when resetting a
+    user's. While the box has mail settings, they take the place of the Mail section of Stirling's
+    own settings. Invitations stay off, as upstream ships them. A box without mail settings changes
+    nothing. No data change.
+
     Stirling PDF 3.5.0 replaces LibreOffice and Calibre with Stirling's own office
     converter inside the app. Some old formats are gone: saving as Word 97-2003 (.doc),
     reading WordPerfect, Works, Lotus, AbiWord, Hangul and XPS files, and the PostScript
@@ -70,6 +77,22 @@ env:
   # 3.4+ has a first-run setup wizard. Not needed here: the admin from SECURITY_INITIALLOGIN_* is
   # created with its own password, and Stirling then marks setup done itself (InitialSecuritySetup
   # markProvisionedServerSetUp; settings.yml beats env, so SYSTEM_SETUPCOMPLETED would do nothing).
+# The box's mail. Stirling binds mail.* from env (Spring relaxed binding: MAIL_ENABLED, MAIL_HOST, …;
+# ApplicationProperties.Mail @v3.5.0), and env wins over settings.yml's mail section. A fixed MAIL_ENABLED would turn
+# mail on with no host on a box without mail (settings.yml's smtp.example.com), so the start sets MAIL_* only while
+# SMTP_HOST is set. The engine's own names, so a change of the box's mail applies after the Control Panel's restart.
+# SMTP_TLS is starttls|none at install and true|false after a mail change; either "on" value requires STARTTLS,
+# otherwise Stirling's default (STARTTLS when offered). The command replaces the image's
+# ENTRYPOINT ["tini","--","/scripts/init.sh"] (docker/embedded/Dockerfile), which keeps the env when it drops root.
+command: [/bin/sh, -c, "if [ -n \"$SMTP_HOST\" ]; then export MAIL_ENABLED=true MAIL_HOST=\"$SMTP_HOST\" MAIL_PORT=\"$SMTP_PORT\" MAIL_USERNAME=\"$SMTP_USERNAME\" MAIL_PASSWORD=\"$SMTP_PASSWORD\" MAIL_FROM=\"$SMTP_FROM\"; case \"$SMTP_TLS\" in true|starttls) export MAIL_STARTTLSREQUIRED=true;; esac; fi; unset SMTP_PASSWORD; exec tini -- /scripts/init.sh"]
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_TLS: ${smtp.security}
 secrets:
   admin_password: {length: 24}
 # Access: Stirling-PDF has its own sign-in, so it installs with public access: anyone on the household network

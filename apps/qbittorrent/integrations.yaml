@@ -11,6 +11,8 @@ uses:
     how: RSS reader and downloader rules that add torrents from feeds (RSS tab)
   - protocol: smtp
     how: Email notification upon download completion (Options → Downloads)
+    decision: declined
+    reason: qBittorrent keeps its mail settings only in its own qBittorrent.conf (Options → Downloads), no environment variable; the completion email is off upstream and needs a recipient only the household knows
   - protocol: notifications
     decision: declined
     reason: no push service target upstream; only the completion email or an external program run on completion

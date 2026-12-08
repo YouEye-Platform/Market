@@ -12,6 +12,8 @@ uses:
     how: OAuth sign-in with auto-register and a role claim (Administration → Settings → OAuth)
   - protocol: smtp
     how: Email notifications for new accounts and shared albums (Administration → Settings → Notification Settings)
+    decision: declined
+    reason: Immich keeps SMTP in its system config (database, Administration → Settings → Notification Settings); the only file route, IMMICH_CONFIG_FILE, replaces the whole config and locks the settings page
   - protocol: notifications
     decision: declined
     reason: Immich notifies only by email and in its own apps; no ntfy, Gotify or webhook target upstream

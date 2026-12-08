@@ -15,6 +15,8 @@ uses:
     how: AI chat assistant through an OpenAI-compatible API (LLM_BASE_URL, LLM_MODEL)
   - protocol: smtp
     how: Mail for password resets, registration and new-user notices (EMAIL_HOST, DEFAULT_FROM_EMAIL)
+    decision: declined
+    reason: with YouEye ID-only sign-in Gramps Web has no mail to send (password reset and sign-up need local sign-in, which is off; YouEye ID gives everyone a role, so no new-user notice)
   - protocol: s3
     how: Media files on S3 (MEDIA_BASE_DIR=s3://<bucket>)
     decision: waiting

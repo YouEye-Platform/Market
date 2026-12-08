@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: chaptarr
-version: 0.9.1000
+version: 0.9.1000.1
 name: Chaptarr
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -14,7 +14,8 @@ listing:
     its own folder and quality profile; MP3 audiobooks can be turned into one chaptered M4B.
 
     Your books go to the shared media folder: audiobooks to media/books/audiobooks and ebooks to
-    media/books/ebooks, where Audiobookshelf, Kavita or Jellyfin can read them.
+    media/books/ebooks, where Jellyfin and FileBrowser can read them. Audiobookshelf and Kavita in YouEye keep
+    their books in folders of their own, so they don't see Chaptarr's books yet.
 
     Connect Prowlarr, qBittorrent and SABnzbd to Chaptarr in YouEye, on each of their pages, and they are wired to
     it: Prowlarr sends it your indexers, the download clients add themselves. Chaptarr is beta software, built by a small team: upstream asks you to keep backups (YouEye's
@@ -26,7 +27,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    Chaptarr 0.9.1000 in the Market.
+    The description is corrected: Audiobookshelf and Kavita in YouEye keep their books in folders of their own, so
+    they don't see the books Chaptarr files into the shared media folder yet (Jellyfin and FileBrowser do). Same
+    Chaptarr 0.9.1000.
+
+    From 0.9.1000: Chaptarr 0.9.1000 in the Market.
   category: media
   tags: [media, books, audiobooks, ebooks, pvr, automation, arr]
   icon: book-open

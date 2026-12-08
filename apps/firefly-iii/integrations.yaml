@@ -11,6 +11,8 @@ sources:
 uses:
   - protocol: smtp
     how: MAIL_MAILER=smtp and MAIL_* variables (bill reminders, security and admin notices)
+    decision: waiting
+    on: a mail transport the box sets only when it has mail settings (Firefly sends only with a fixed MAIL_MAILER=smtp, which on a box without mail falls back to smtp.mailtrap.io and makes invitations fail with an error page)
   - protocol: notifications
     how: ntfy (own server), Pushover and Slack (Preferences → Notifications, Administration for the owner)
     decision: waiting

@@ -24,6 +24,8 @@ uses:
     how: Library refresh after an import (Settings → Connect)
   - protocol: smtp
     how: Email connection (Settings → Connect → Email), set through the API
+    decision: declined
+    reason: the Email connection lives only in Sonarr's database (Settings → Connect); no environment variable
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
     decision: waiting

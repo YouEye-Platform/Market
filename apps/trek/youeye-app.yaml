@@ -1,7 +1,9 @@
 schema: youeye.app.v1
 id: trek
-version: 5.2.2
+version: 5.2.2.1
 name: TREK
+# command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21.
+requires: {youeye: ">=0.6.21"}
 listing:
   tagline: Plan trips together, from the first idea to the packing list
   description: Travel planner for the household
@@ -25,7 +27,12 @@ listing:
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    TREK 5.2.2 closes three security gaps: a password reset link stops working once the account's email or password
+    TREK now sends mail with your YouEye's mail settings, once mail is set up in YouEye's settings: email becomes
+    one of TREK's notification channels (switch it on under Admin → Notifications), and admins get an email when a
+    new TREK version comes out (TREK's own default; turn it off there too). A mail server you set up in TREK yourself
+    keeps working as long as YouEye has no mail settings. Same TREK 5.2.2.
+
+    From 5.2.2: TREK 5.2.2 closes three security gaps: a password reset link stops working once the account's email or password
     changes, a member removed from a trip stops getting its live updates at once, and a phone app sign-in code can't
     be used after its browser session ended. Road lines show right away on a reopened trip, the trip PDF prints
     formatted notes, imported bookings marked confirmed stay confirmed, saved places show their notes, and the trip
@@ -55,6 +62,13 @@ port: 3000
 # 200 only after a database ping; migrations run before it.
 health: {path: /api/health/ready, timeout: 180}
 internet: true
+# The image's entrypoint (dumb-init -- /usr/local/bin/trek-entrypoint), run by a shell that maps the box's mail into
+# TREK's names first. TREK reads SMTP_HOST/PORT/USER/PASS/FROM, and each one set in the env wins over the same field
+# in Admin → Notifications (server/src/nest/common/app-settings.registry.ts, v5.2.2). The smtp: env below uses the
+# names the Control Panel writes again when the owner changes the box's mail (SMTP_USERNAME, SMTP_PASSWORD), so a
+# change reaches TREK at its restart. Without box mail SMTP_HOST is unset, and SMTP_PORT (always set, 587) is
+# dropped, so a mail server the household set up in TREK itself keeps its own port.
+command: [/bin/sh, -c, "if [ -z \"$SMTP_HOST\" ]; then unset SMTP_PORT; fi; if [ -n \"$SMTP_USERNAME\" ]; then export SMTP_USER=\"$SMTP_USERNAME\"; fi; if [ -n \"$SMTP_PASSWORD\" ]; then export SMTP_PASS=\"$SMTP_PASSWORD\"; fi; unset SMTP_USERNAME SMTP_PASSWORD; exec dumb-init -- /usr/local/bin/trek-entrypoint"]
 data:
   - /app/data
   - /app/uploads
@@ -77,6 +91,16 @@ secrets:
 # can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
 # LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
+# The box's mail. TREK sends with it once SMTP_HOST, SMTP_PORT and SMTP_FROM are set (mailer.service.ts:84-98;
+# TLS: implicit on port 465, else STARTTLS when offered; an empty user means no login). Email stays a channel the
+# admin switches on; the one mail TREK sends by itself is its new-version notice to admins (upstream default).
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
 credentials:
   - {label: Recovery admin (password sign-in is off; YouEye ID admins are TREK admins), username: _youeye@youeye.invalid, password: admin_password}
 # Admin: OIDC_ADMIN_CLAIM/VALUE promote and demote at every sign-in (server auth code, 5.1.4). TREK makes the first

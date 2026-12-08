@@ -32,6 +32,8 @@ uses:
     on: YouEye notifications
   - protocol: smtp
     how: An Apprise mailto URL with the SMTP server's address (Settings → Notifications)
+    decision: declined
+    reason: Bazarr mails only through Apprise URLs kept in its database (Settings → Notifications); no environment variable
   - protocol: webhooks
     how: External webhook called after a subtitle download (Settings → General, external webhook)
   - protocol: oidc

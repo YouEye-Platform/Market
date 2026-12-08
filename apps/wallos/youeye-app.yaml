@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 5.13.1
+version: 5.13.1.1
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -24,7 +24,12 @@ listing:
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
   release_notes: |
-    Wallos 5.13.1: security fixes. Changing or resetting a password now signs out your other sessions, a deleted
+    Wallos now sends its password-reset and verification mails with your YouEye's mail settings, once mail is set up
+    in YouEye's settings: the server, user, password and sender then show on Wallos's admin page as set by YouEye
+    (port and encryption stay Wallos's own, 587 and TLS unless you change them). A "Forgot password" link appears on
+    the login page then. Nothing changes until YouEye has mail settings. Same Wallos 5.13.1.
+
+    From 5.13.1: Wallos 5.13.1: security fixes. Changing or resetting a password now signs out your other sessions, a deleted
     account's sessions end and its id is never given to a new account, calendar subscriptions get their own
     read-only link instead of carrying your API key (links you already use keep working), and logo fetching,
     iCal export, subscription edits and names from YouEye ID are checked more strictly.
@@ -68,6 +73,17 @@ secrets:
 # exists (Wallos makes whoever registers first, user id 1, its only admin); registration then stays closed, as
 # upstream ships it.
 public_access: true
+# The box's mail, as Wallos's own env-owned instance settings (includes/instance_config.php:118-133, 5.13.1): a set
+# value wins and shows read-only on the admin page, an unset or empty one leaves the admin page's value (so a box
+# without mail changes nothing). Port and encryption are not mapped: they are always set (587, none) even on a box
+# without mail, and would lock those fields there; Wallos's defaults (587, tls = STARTTLS) match the box's mail.
+# The reset and verification jobs send only with a user and a password (cronjobs/sendresetpasswordemails.php:26).
+smtp:
+  env:
+    WALLOS_SMTP_HOST: ${smtp.host}
+    WALLOS_SMTP_USERNAME: ${smtp.user}
+    WALLOS_SMTP_PASSWORD: ${smtp.password}
+    WALLOS_SMTP_FROM: ${smtp.from}
 credentials:
   - {label: Wallos admin (the admin page; YouEye ID accounts are never Wallos admins), username: admin, password: admin_password}
 sso:

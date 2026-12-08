@@ -36,6 +36,8 @@ uses:
     how: Import lists of a user's or tag's top artists
   - protocol: smtp
     how: Email connection (Settings → Connect → Email), set through the API
+    decision: declined
+    reason: the Email connection lives only in Lidarr's database (Settings → Connect); no environment variable
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
     decision: waiting

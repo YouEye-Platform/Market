@@ -13,6 +13,8 @@ uses:
     on: a YouEye ID issuer the browser reaches over https (Grimmory's web app fetches the discovery document itself)
   - protocol: smtp
     how: Email providers for sending books to a Kindle or an address (Settings → Email)
+    decision: declined
+    reason: Grimmory keeps mail providers per user in its database (Settings → Email); no environment variable
   - name: Hardcover
     how: Reading progress sync and metadata (Hardcover API token)
   - name: Google Books

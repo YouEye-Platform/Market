@@ -54,7 +54,9 @@ uses:
     decision: waiting
     on: box storage over S3
   - protocol: smtp
-    how: SMTP notify integration (configured in YAML)
+    how: SMTP notify integration (Settings → Devices & services → SMTP, recipients as sub-entries)
+    decision: declined
+    reason: the SMTP integration is set up in Home Assistant's UI (a config entry with recipients); no environment variable, and YAML setup is only imported once and deprecated
   - protocol: notifications
     how: ntfy integration and notify services
     decision: waiting

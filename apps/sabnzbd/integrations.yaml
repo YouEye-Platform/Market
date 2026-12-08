@@ -10,6 +10,8 @@ uses:
     how: RSS feeds of Usenet indexers with filters (Config → RSS)
   - protocol: smtp
     how: Email notifications on job end, full disk and RSS downloads (Config → Notifications → Email)
+    decision: declined
+    reason: SABnzbd keeps its mail settings only in sabnzbd.ini (Config → Notifications → Email), no environment variable; email notifications are off upstream and need a recipient only the household knows
   - protocol: notifications
     how: Apprise URLs (ntfy, Gotify and many others), Pushover, Pushbullet and Prowl (Config → Notifications)
     decision: waiting

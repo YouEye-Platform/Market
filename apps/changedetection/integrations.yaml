@@ -15,10 +15,16 @@ uses:
     on: YouEye notifications
   - protocol: smtp
     how: Apprise mailto:// notification URL (Settings → Notifications)
+    decision: declined
+    reason: changedetection.io mails only through an Apprise URL in its own datastore (Settings → Notifications); no environment variable
   - protocol: webhooks
     how: Apprise json://, form:// and xml:// URLs post the change to any URL
   - protocol: mqtt
     how: Apprise mqtt:// URL publishes the change to a broker
+    decision: waiting
+    on: >-
+      connections for a running app whose image has no DHCP client (this image has none, so approving the connection
+      to Mosquitto fails while the app runs)
   - app: home-assistant
     how: Apprise hassio:// URL sends a persistent notification to Home Assistant
   - protocol: openai

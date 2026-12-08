@@ -20,7 +20,7 @@ uses:
   - protocol: oidc
     how: OIDC sign-in by discovery with PKCE (OIDC_* variables), admin by claim
   - protocol: smtp
-    how: Email channel (Admin → Notifications; SMTP_HOST, SMTP_PORT, SMTP_FROM variables)
+    how: Email channel (Admin → Notifications; SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM variables, each wins over its field)
   - protocol: notifications
     how: ntfy channel per user, admin ntfy alerts, Web Push (Admin → Notifications)
     decision: waiting

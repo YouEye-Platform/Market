@@ -19,6 +19,8 @@ uses:
     how: Syncs its indexers into Mylar (Settings → Apps)
   - protocol: smtp
     how: Email notification (Settings → Notifications → Email)
+    decision: declined
+    reason: the Email notification lives only in Prowlarr's database (Settings → Notifications); no environment variable
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Pushover and others (Settings → Notifications)
     decision: waiting

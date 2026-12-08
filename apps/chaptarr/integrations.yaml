@@ -15,8 +15,16 @@ uses:
     how: Usenet download client (Settings → Download Clients)
   - app: audiobookshelf
     how: AudioBookShelf connection scans the mapped library after an import (Settings → Connect)
+    decision: waiting
+    on: >-
+      an app update that can add the shared media folder: Audiobookshelf keeps books in its own volumes and can't see
+      media/books/audiobooks, and an update that adds a shared folder is refused (storage topology)
   - app: kavita
     how: Kavita connection scans the library after an import (Settings → Connect)
+    decision: waiting
+    on: >-
+      a shared folder for a sidecar, added by an update: Kavita runs in its sidecar, which can't mount the shared media
+      folder, so it can't see media/books/ebooks
   - app: cleanuparr
     how: Cleanuparr removes stalled and failed downloads from Chaptarr's queue (its Chaptarr instance type)
     decision: waiting
@@ -36,6 +44,8 @@ uses:
     how: OpenID Connect login (Settings → General → Security); allowed e-mails or domains, the issuer must be https
   - protocol: smtp
     how: Email connection (Settings → Connect → Email)
+    decision: declined
+    reason: the Email connection lives only in Chaptarr's database (Settings → Connect); no environment variable
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
     decision: waiting
