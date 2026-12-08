@@ -13,7 +13,8 @@
 ## Updating
 - Keep `ROMM_AUTH_SECRET_KEY` generated and set: without it everyone is signed out at every start.
 - Migrations run at start; health (`/api/heartbeat`) reads the database, so a 2xx means nginx, gunicorn and PostgreSQL are up.
-- Check the image's init system on every bump. 5.5.0 needs its s6-overlay as PID 1: `command: [/init]` with the entrypoint as `S6_STAGE2_HOOK`. It is ready on the test lane but held, because the engine refuses the update of installed copies (`dedicated-ownership-unproven`: `pg_trgm` in the database); the 5.4.1 `command:` below is correct only for 5.4.x.
+- Check the image's init system on every bump. Since 5.5.0 its s6-overlay must be PID 1: `command: [/init]` with the entrypoint as `S6_STAGE2_HOOK` (5.5.1 also makes `/run` world-writable so s6 boots without capabilities).
+- RomM's own migrations add `pg_trgm` to its database. Before YouEye 0.6.24 the engine refuses the update of an installed copy whose database holds an extension (`dedicated-ownership-unproven`), so 5.5.x says `requires: {youeye: ">=0.6.24"}`: older boxes list it as needing 0.6.24, keep 5.4.1 and are offered no update. Keep it on every later version: no older YouEye can update this database.
 
 ## Gotchas and past incidents
 - 2026-11-24: the image's entrypoint turns every `*_FILE` env into a value, so YouEye's `SSL_CERT_FILE` (the 220 KB trust bundle) became an environment value too long to exec and RomM never started. The `command:` runs the entrypoint under `env -u SSL_CERT_FILE`.

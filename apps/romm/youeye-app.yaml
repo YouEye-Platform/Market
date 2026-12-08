@@ -1,7 +1,8 @@
 schema: youeye.app.v1
 id: romm
-version: 5.4.1
+version: 5.5.1
 name: RomM
+requires: {youeye: ">=0.6.24"}
 listing:
   tagline: Scan, enrich, browse and play your ROM collection
   description: Self-hosted ROM manager and player for 400+ platforms
@@ -27,8 +28,15 @@ listing:
     page, and RomM's companion apps can connect. To keep it to people with a YouEye account instead, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
-    First release in the YouEye Market: RomM 5.4.1, with YouEye ID sign-in, admins from YouEye ID's admin group,
-    the box's PostgreSQL and keyless metadata (Hasheous, Libretro).
+    RomM 5.5.1 (5.5.0 with fixes: device-pairing approval, scan events only to users who can see the game).
+    Save sync now works in channels: each slot save moves into a channel named after its slot during
+    the update (saves, states and their files stay as they were), with snapshots, branches when two devices push,
+    and saves converted for more systems (DS, Game Boy Advance, Mega Drive, Master System, Game Gear). Arcade
+    games can get a platform per emulator family (mame, fbneo, ...), sorting ignores a leading "the", "a" or "an",
+    and the classic UI and console mode are gone. Security fixes: changing your own username, password or email
+    asks for the current password, and the Tinfoil feed and stats need a sign-in. The first start runs ten
+    database migrations; on a big library it takes a while, so let it finish. Needs YouEye 0.6.24, which
+    updates RomM's database in place with its search extension; boxes on an older YouEye keep 5.4.1 until then.
   category: media
   tags: [games, emulation, roms, retro]
   icon: gamepad-2
@@ -44,20 +52,22 @@ listing:
   source_code: https://github.com/rommapp/romm
   support: https://github.com/rommapp/romm/issues
   docs: https://docs.romm.app/latest/
-# 5.4.1, multi-arch index (linux/amd64, linux/arm64). One container: /init starts the internal Valkey (REDIS_HOST
-# unset), runs the alembic migrations, gunicorn, three RQ workers, the RQ cron and nginx on :8080; its trap stops
-# them in reverse order on SIGTERM (docker/init_scripts/init).
-image: docker.io/rommapp/romm@sha256:8677fb7b81b1d3db20b849e989a1dadc2a11159e51eb34a2acdcb01102274edf
+# 5.5.1, multi-arch index (linux/amd64, linux/arm64). One container under s6-overlay 3 (/init, new in 5.5.0):
+# oneshots romm-init, the internal Valkey (REDIS_HOST unset), the alembic migrations and startup.py, then gunicorn,
+# the RQ workers, the RQ cron and the watchers, and nginx on :8080 last; on SIGTERM s6 stops them in reverse order
+# (S6_SERVICES_GRACETIME 10 s; docker/s6-overlay/s6-rc.d).
+image: docker.io/rommapp/romm@sha256:9cf791699654b73f94de5bb4d2433561023f2038738e9b484fe531a54980264b
 port: 8080
-# Unauthenticated, reads the admin users from the database, so 2xx means nginx, gunicorn and PostgreSQL are up.
-# The first start runs ~146 alembic migrations.
+# Unauthenticated, reads the admin users from the database. nginx starts only after the migrations and gunicorn,
+# so 2xx means the whole chain is up. An update runs its migrations before this answers (5.5.0: 10 of them, the
+# save slots become save channels).
 health: {path: /api/heartbeat, timeout: 300}
-# The image's entrypoint and CMD, without SSL_CERT_FILE: docker-entrypoint.sh loads every *_FILE env as a Docker
-# secret file into the variable without the suffix, so YouEye's SSL_CERT_FILE (the 220 KB trust bundle, set for
-# sign-in apps) became an env value too long for exec ("Argument list too long") and RomM never started. RomM
-# reaches YouEye ID over plain HTTP on the app network; REQUESTS_CA_BUNDLE stays set. env execs, so the entrypoint
-# and then /init stay PID 1.
-command: [/usr/bin/env, -u, SSL_CERT_FILE, /docker-entrypoint.sh, /init]
+# s6-overlay must be PID 1 ("s6-overlay-suexec: fatal: can only run as pid 1"), and Incus makes the entrypoint PID 1
+# only when it is named /init, so the image's ENTRYPOINT (docker-entrypoint.sh, which execs its CMD /init) can't
+# wrap it. The entrypoint runs as the s6 stage-2 hook instead (env S6_STAGE2_HOOK below): it renders the nginx
+# templates and fixes nginx's resources link before any service starts; with no arguments its final exec "$@"
+# returns 0 (the image sets S6_BEHAVIOUR_IF_STAGE2_FAILS=2: a failing hook halts the container).
+command: [/init]
 # Metadata (Hasheous, Libretro thumbnails), UPC lookup, EmulatorJS cores.
 internet: true
 # The box's PostgreSQL, database and user "romm"; PostgreSQL is CI-tested upstream (pytest and migrations, PG 18).
@@ -70,6 +80,13 @@ data:
   # The internal Valkey's dump (sessions and task history live in Valkey).
   - /redis-data
 env:
+  # The image's entrypoint before the services start (see command:), with the container's env (s6 clears it for
+  # stage 2) but without SSL_CERT_FILE: docker-entrypoint.sh loads every *_FILE env as a Docker secret file into
+  # the variable without the suffix, so YouEye's SSL_CERT_FILE (the 220 KB trust bundle, set for sign-in apps)
+  # became an env value too long for exec ("Argument list too long"; 5.4.1 never started). s6 runs the hook
+  # without a shell (plain word splitting). The services keep SSL_CERT_FILE and REQUESTS_CA_BUNDLE; RomM reaches
+  # YouEye ID over plain HTTP on the app network.
+  S6_STAGE2_HOOK: /command/with-contenv /usr/bin/env -u SSL_CERT_FILE /docker-entrypoint.sh
   # Links in mails and notifications (utils/urls.py).
   ROMM_BASE_URL: ${app.url}
   # Without it /init generates a new one at every start and everyone is signed out.
