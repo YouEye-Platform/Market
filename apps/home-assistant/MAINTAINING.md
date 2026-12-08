@@ -7,7 +7,7 @@
 
 ## Data that matters
 - `/config`: `configuration.yaml`, `.storage/` (users, auth, config entries, areas, the HTTP settings), the recorder database and `custom_components/auth_oidc` once YouEye ID sign-in is on. `/youeye` (kind config) holds only the start scripts.
-- Checks: none beyond the generic checks. A snapshot could hash `.storage/` and read the recorder SQLite database.
+- Checks: `checks/snapshot.sh` reads `.storage` field by field (accounts and groups, integrations and the MQTT broker, areas, floors, devices, people, dashboards, the HTTP proxy trust), hashes the YAML files and shows the recorder's schema and row counts (entities and history grow: shown, not compared).
 
 ## Updating
 - Compare `.storage` (users, the MQTT entry, areas), automations and recorder history afterwards; note a recorder schema change in the release notes. `.storage/http` migrates itself at some releases (to 3.2 in 2026.12.0).
@@ -21,3 +21,4 @@
 - The Mosquitto connection fails unless the owner account's password is unchanged, and the broker can be unreachable for a few seconds after a connection is made or a restore: the wiring waits for its port first and fails visibly if the entry was not made (then add MQTT by hand). MQTT allows a single entry, so a re-run removes the old one.
 - No Bluetooth, Thread or Matter, no add-ons and no Supervisor. Discovery (mDNS, SSDP) needs the home network (`lan:`); a USB stick (`zigbee`, `serial`) is for ZHA.
 - The Home Assistant name and logo are a trademark of the Open Home Foundation.
+- 2026-12-09 (2026.12.1): upstream's docs renamed the Overview screenshot (`home-dashboard-overview.png` → `overview-dashboard.png`, home-assistant.io 2f1f39b) with a picture of the new dashboard; ours followed. On each update, check that the three provenance sources still exist on home-assistant.io's `current` branch and compare their sha256.

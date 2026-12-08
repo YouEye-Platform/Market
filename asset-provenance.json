@@ -1111,8 +1111,8 @@
     },
     {
       "path": "apps/home-assistant/screenshots/overview-dashboard.png",
-      "sha256": "sha256:944a8354706c12b8dd366a21b56267a550ca7262c34aec0786a2bec9718fe092",
-      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/605aea8f0a5911f3c50f69c55e6739b7bac1505b/source/images/dashboards/home-dashboard-overview.png",
+      "sha256": "sha256:2a6981a776c69c85cd11ba011b881cfcb1c8973db6766063528f39c9af8e4314",
+      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/2f1f39b93496dab36346b1a7045a60df69bcf3a3/source/images/dashboards/overview-dashboard.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/, CC BY-NC-SA 4.0). Demo home, no personal data."
     },

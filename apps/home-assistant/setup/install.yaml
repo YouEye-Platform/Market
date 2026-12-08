@@ -1,6 +1,6 @@
 # The owner account, before the app has a route: until a user exists, Home Assistant's onboarding takes
 # POST /api/onboarding/users from anyone and makes that account the owner (components/onboarding/views.py,
-# 2026.11.3; no auth). So the install makes it with a generated password (owner, 2026-11-24: the install creates
+# 2026.11.3; no auth). So the install makes it with a generated password (YouEye's rule: the install creates
 # the admin where the app would hand it to its first visitor). Every later onboarding step needs that account's
 # token, and a second POST answers 403. The owner signs in and finishes the rest (location, units, analytics).
 #

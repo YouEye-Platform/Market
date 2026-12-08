@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.0.1
+version: 2026.12.1
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -46,17 +46,17 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Other apps on your box can now show their page in Home Assistant's sidebar. Zigbee2MQTT is the first: once
-    both are updated, administrators see a "Zigbee2MQTT" entry that opens its web interface inside Home
-    Assistant. YouEye adds such entries as dashboards by itself and removes them when the app goes; they follow
-    the box's address. Needs YouEye 0.6.24. Same Home Assistant 2026.12.0; your data and settings are kept.
+    Home Assistant 2026.12.1, a bug-fix release: MQTT no longer loses all its subscriptions after a wildcard
+    unsubscribe race (it matters if you use Mosquitto or Zigbee2MQTT), restored template cover tilt options, and
+    fixes for Shelly, KNX, UniFi, Music Assistant, iCloud, Withings, IPP printers, Roborock and other integrations,
+    with a newer frontend. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
   icon_file: icon.svg
   screenshots:
     - path: screenshots/overview-dashboard.png
-      caption: "The Overview dashboard with rooms, lights, climate and media"
+      caption: "The Overview dashboard: areas by floor, favourites and summaries of lights, climate, security and energy"
     - path: screenshots/sections-dashboard.png
       caption: "A sections dashboard laid out by area"
   website: https://www.home-assistant.io
@@ -65,8 +65,8 @@ listing:
   source_code: https://github.com/home-assistant/core
   support: https://community.home-assistant.io
   docs: https://www.home-assistant.io/docs/
-# 2026.12.0, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
-image: ghcr.io/home-assistant/home-assistant@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6
+# 2026.12.1, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
+image: ghcr.io/home-assistant/home-assistant@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630
 port: 8123
 # /manifest.json answers 200 without a token at every stage; / redirects to onboarding until it is finished and
 # /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.12.0). First start ~1 min.
@@ -361,7 +361,7 @@ secrets:
 sso:
   callback: /auth/oidc/callback
 # Home Assistant has its own sign-in as well, so it installs with public access and may join the home
-# network (owner, 2026-11-24: YouEye lives on the LAN; apps behave like upstream). Its onboarding would make the
+# network (YouEye's rule: YouEye lives on the LAN; apps behave like upstream). Its onboarding would make the
 # first visitor the owner; setup/install.yaml creates the owner before the app has a route.
 public_access: true
 credentials:
