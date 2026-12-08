@@ -1,12 +1,12 @@
 # What upstream DocuSeal can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.4.1"
+upstream: "3.4.2"
 checked: 2026-12-07
 sources:
-  - https://github.com/docusealco/docuseal/blob/3.4.1/README.md
-  - https://github.com/docusealco/docuseal/blob/3.4.1/config/storage.yml
-  - https://github.com/docusealco/docuseal/blob/3.4.1/lib/webhook_urls.rb
-  - https://github.com/docusealco/docuseal/blob/3.4.1/app/controllers/mcp_controller.rb
-  - https://github.com/docusealco/docuseal/blob/3.4.1/app/controllers/embed_scripts_controller.rb
+  - https://github.com/docusealco/docuseal/blob/3.4.2/README.md
+  - https://github.com/docusealco/docuseal/blob/3.4.2/config/storage.yml
+  - https://github.com/docusealco/docuseal/blob/3.4.2/lib/webhook_urls.rb
+  - https://github.com/docusealco/docuseal/blob/3.4.2/app/controllers/mcp_controller.rb
+  - https://github.com/docusealco/docuseal/blob/3.4.2/app/controllers/embed_scripts_controller.rb
   - https://www.docuseal.com/docs
 uses:
   - protocol: smtp

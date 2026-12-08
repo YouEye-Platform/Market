@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/docusealco/docuseal; image: `docker.io/docuseal/docuseal` (built by upstream, multi-arch index)
-- Versions: semver tags (`3.4.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Versions: semver tags (`3.4.2`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
 - Release notes: https://github.com/docusealco/docuseal/releases
 
 ## Data that matters
@@ -19,3 +19,4 @@
 - 2026-11-30: the files sit in the volume root, which YouEye sets to `dir_mode`; DocuSeal drops to uid 2000 and must pass through `/data`, so `dir_mode: '0755'` and the `.rb` file mode 0644 are required. Run the runner from `/app`, because the migrations path is relative (elsewhere an empty database gets no tables).
 - SSO/SAML is a Pro feature: own accounts only, public access for the working local login. The admin e-mail `admin@home.arpa` is fixed (it passes DocuSeal's e-mail check).
 - 3.4.1's one migration is PostgreSQL-only and does nothing on SQLite.
+- 2026-12-08, 3.4.2: no migration and the same image config (command, workdir, port, Ruby); `SetupController`, the models and `db/` unchanged, so the admin script stays as it is. The update bot handed it on only because `dev` held an unpublished comment edit to this app (the bot publishes only when `dev`'s copy of the app equals `main`'s).
