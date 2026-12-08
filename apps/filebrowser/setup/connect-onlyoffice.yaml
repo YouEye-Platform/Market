@@ -1,0 +1,62 @@
+schema: youeye.setup.v1
+for: connect:onlyoffice
+# Every step runs in FileBrowser; nothing runs in the suite.
+#
+# Why an env file and not config.yaml: config.yaml is a files: template that every update rewrites, and setup files
+# never run at an update. FileBrowser expands $VAR in its config's string values from its environment (upstream
+# backend/pkg/settings/config_env.go, called at config.go:653, v2.0.2-stable) and reads the suite's secret from
+# FILEBROWSER_ONLYOFFICE_SECRET (config.go:801-805). So the template holds $YOUEYE_* placeholders (empty without a
+# connection: the same zero settings as today), and the manifest's command: exports this file before FileBrowser
+# starts. The file is not a template, so it lives through updates; only this file's remove: deletes it.
+#
+# Three network paths (all upstream v2.0.2-stable, backend/internal/web/onlyOffice.go):
+# - browser -> suite: integrations.office.url, the suite's public https address. FileBrowser adds its origin to its
+#   script-src CSP (static.go:60-90) and the frontend loads api.js from it. A connect file gets no public address of
+#   the peer before YouEye 0.6.24 (${peer.public_url}), so it is built from FileBrowser's own name, as Nextcloud's
+#   connect-onlyoffice.yaml does: https://onlyoffice.<box domain>, the suite's DEFAULT address.
+# - suite -> FileBrowser (document download and save callback): http.internalUrl, else http.externalUrl
+#   (onlyOfficeFileBrowserBaseURL, onlyOffice.go:321-346). externalUrl is the public name, which apps can't call
+#   (app egress ACL), so http.internalUrl = ${self.url}, FileBrowser's address on the connection NIC; the NIC's ACL
+#   lets the peer call the consumer back on it (docs/market.md, "Approval").
+# - FileBrowser -> suite (fetching the saved document named in the callback): the callback's URL must be on the host
+#   of integrations.office.url and is rewritten to integrations.office.internalUrl (resolveOnlyOfficeDownloadURL,
+#   onlyOffice.go:409-465) = ${peer.url}.
+# Idempotent: the file is replaced whole on every run.
+steps:
+  - wait: {http: /health, timeout: 180}
+  # The suite's first start regenerates fonts and takes minutes: wait for its health check over the connection
+  # (curl is in the image: _docker/Dockerfile, apk add curl).
+  - exec:
+      run: [sh, -c, 'for i in $(seq 120); do curl -fsS --max-time 5 "$1/healthcheck" 2>/dev/null | grep -q true && exit 0; sleep 5; done; echo "ONLYOFFICE Docs did not answer its health check" >&2; exit 1', sh, '${peer.url}']
+      timeout: 660
+  # Read by FileBrowser (uid 1000) through the command: launcher; 0600, its owner. Written whole, then renamed.
+  # Values: two http://10.x.x.x:port addresses, a DNS name and a hex secret, so single quotes are safe.
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          set -e
+          d=$(printf %s "$1" | cut -d. -f2-)
+          f=/home/filebrowser/config/onlyoffice.env
+          umask 077
+          printf "YOUEYE_FB_INTERNAL_URL='%s'\nYOUEYE_OFFICE_URL='%s'\nYOUEYE_OFFICE_INTERNAL_URL='%s'\nFILEBROWSER_ONLYOFFICE_SECRET='%s'\n" "$2" "https://onlyoffice.$d" "$3" "$4" > "$f.new"
+          chown 1000:1000 "$f.new"
+          mv -f "$f.new" "$f"
+        - sh
+        - '${app.fqdn}'
+        - '${self.url}'
+        - '${peer.url}'
+        - '${peer.api_key}'
+  # FileBrowser reads its config only at start.
+  - restart: main
+  - wait: {http: /health, timeout: 180}
+  # The settings took: the page's CSP (index handler, no sign-in needed; static.go:52) names the suite's origin.
+  - exec:
+      run: [sh, -c, 'd=$(printf %s "$1" | cut -d. -f2-); curl -fsS --max-time 10 -D - -o /dev/null http://127.0.0.1:8080/ | grep -i "^content-security-policy:" | grep -qF "https://onlyoffice.$d" || { echo "FileBrowser did not load the ONLYOFFICE settings" >&2; exit 1; }', sh, '${app.fqdn}']
+# Local steps only, so they also run while the suite is being removed. Documents stay plain files in FileBrowser.
+remove:
+  - exec:
+      run: [rm, -f, /home/filebrowser/config/onlyoffice.env, /home/filebrowser/config/onlyoffice.env.new]
+  # Without a restart FileBrowser keeps the suite in memory and keeps offering its editor.
+  - restart: main

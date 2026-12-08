@@ -12,6 +12,7 @@
 ## Updating
 - `config.yaml` is written again on every update from the manifest; FileBrowser never writes it itself. Compare the config keys with upstream's docs on a bump.
 - Health answers 200 only after the database, admin and sources are set up. The admin password is set again from the env at every start.
+- The ONLYOFFICE connection (`setup/connect-onlyoffice.yaml`) writes `/home/filebrowser/config/onlyoffice.env` (0600, uid 1000: `YOUEYE_FB_INTERNAL_URL`, `YOUEYE_OFFICE_URL`, `YOUEYE_OFFICE_INTERNAL_URL`, `FILEBROWSER_ONLYOFFICE_SECRET`), which `command:` loads before it execs `/home/filebrowser/filebrowser`; `config.yaml` names them as `$VAR` (FileBrowser's own env expansion; unset = empty = no editor). If upstream changes the binary's path, the `integrations.office` keys, `http.internalUrl` or `FILEBROWSER_ONLYOFFICE_SECRET`, fix the command, the template and the connect file. The suite's browser address is built as `https://onlyoffice.<domain>` from FileBrowser's own name (0.6.24's `${peer.public_url}` can replace it).
 - The server must start with OIDC configured and reachable, or it refuses to start; sign-in is always on (no `setup/sso.yaml`).
 
 ## Gotchas and past incidents
