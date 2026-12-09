@@ -23,3 +23,4 @@
 - 2026-11-23: a multi-line entrypoint failed with `/bin/sh: 0: -c requires an argument`.
 - Recovery: `/login?direct=1` and `occ user:resetpassword admin`. With one provider and `allow_multiple_user_backends=0`, `/login` goes straight to YouEye ID.
 - The `circles` app calls its own public address, which is behind the gate; `circles.force_nc_base` points it at `http://localhost`.
+- 2026-12-09: Valkey 9.2.1 → 9.2.2 as 35.0.3.10 (a security patch of the same line). Valkey has no `data:` volume here (cache and file locks only), so a Valkey patch converts nothing.
