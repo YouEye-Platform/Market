@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.103.0
+version: 3.103.0.1
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,6 +22,9 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    Ghostfolio 3.103.0.1: its cache, Valkey, moves from 9.2.1 to 9.2.2, a security and bug-fix release of the
+    same line. Your portfolios and settings are not changed.
+
     Ghostfolio 3.103.0: the fee ratio check in X-ray shows its percentages the right way round, watchlist items
     get their market history from before your first activity, the benchmark details show an empty and an error
     state, and the French translation is better. The update adds one empty column to the database for the
@@ -96,8 +99,8 @@ sidecars:
   # Sidecars start in this order and each must be healthy before the next: Valkey before Ghostfolio, which
   # needs it for its own health check.
   - name: valkey
-    # 9.2.1-alpine, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/ppc64le)
-    image: docker.io/valkey/valkey@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
+    # 9.2.2-alpine, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     port: 6379
     data:
       - {path: /data, kind: cache}

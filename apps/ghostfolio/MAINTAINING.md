@@ -18,3 +18,4 @@
 - Ghostfolio has no OIDC-only switch: `IS_USER_SIGNUP_ENABLED` also gates YouEye ID account creation, so it stays on and the Caddy front closes the password-less sign-up routes.
 - The first user created is ADMIN; there is no claim mapping. More admins: `UPDATE "User" SET role='ADMIN' WHERE id='<uuid>'` in the app's database.
 - `ENABLE_FEATURE_AUTH_TOKEN: 'false'` only hides the token sign-in button; that is why the front blocks the API route.
+- 2026-12-10 (3.103.0.1): Valkey 9.2.1 → 9.2.2 (security patch of the same line). Helper-only updates add a fourth part to the version; the next Ghostfolio release goes back to its own tag.
