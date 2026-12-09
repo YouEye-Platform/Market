@@ -1,6 +1,9 @@
 schema: youeye.app.v1
 id: your-spotify
-version: 1.20.1-fork.9
+# The fork's tag, with one more part for a rebuild of the same tag (a helper image update): 1.20.1-fork.9.1.
+# compareVersions reads 1.20.1-fork.9.1 by its numbers (1.20.1.9.1), so a later 1.20.1-fork.N is older than it:
+# while the fork stays on 1.20.1, write its next tag 1.20.1-fork.N.0 (1.20.2-fork.1 and later need nothing).
+version: 1.20.1-fork.9.1
 name: Your Spotify
 # inputs: (the Spotify app's client ID and secret) is new in YouEye 0.6.21 (app-format/since.ts).
 requires: { youeye: ">=0.6.21" }
@@ -36,8 +39,8 @@ listing:
     access off in the install dialog or later in the app's access settings. It talks to Spotify and to
     MusicBrainz (for genres); nothing else leaves the box.
   release_notes: |
-    Your Spotify 1.20.1-fork.9, new in the YouEye Market: the maintained fork, with your Spotify app's
-    client ID and secret typed at install.
+    Your Spotify 1.20.1-fork.9.1: its database, MongoDB, moves to 8.3.18, a patch release of the same
+    line with bug and security fixes. Your listening history stays as it is: nothing converts.
   category: media
   tags: [music, spotify, statistics, listening-history, scrobbling]
   icon: music
@@ -93,9 +96,9 @@ inputs:
     required: true
 sidecars:
   - name: mongo
-    # MongoDB 8.3.17 (upstream's compose: mongo:8), multi-arch index (linux/amd64, linux/arm64). Needs a CPU with
+    # MongoDB 8.3.18 (upstream's compose: mongo:8), multi-arch index (linux/amd64, linux/arm64). Needs a CPU with
     # AVX (x86-64) or ARMv8.2-A. Its name makes it the database: started first, stopped last.
-    image: docker.io/library/mongo@sha256:a387ca714af4a646dc05ae2006998315875726f93be45fe83be5f7076b636afa
+    image: docker.io/library/mongo@sha256:19ff07e5287e53fda5f44b72880109fda006d97f3120f512b10af9ccbf6c2b77
     port: 27017
     data:
       - /data/db
