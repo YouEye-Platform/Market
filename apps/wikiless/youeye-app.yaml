@@ -1,6 +1,7 @@
 schema: youeye.app.v1
 id: wikiless
-version: 2026.12.8
+# Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
+version: 2026.12.8.1
 name: Wikiless
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
@@ -12,10 +13,10 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
-    A new build of Wikiless (2026-12-08, commit 8a6ca60) with a newer
-    version of the library it reads Wikipedia pages with (node-html-parser
-    9.0.10). Same look, features and settings. Nothing to do on your side;
-    no stored data changes.
+    Wikiless 2026.12.8.1: its page cache, Valkey, moves to 8.1.13, a patch
+    release of the same line with security and bug fixes. Wikiless itself
+    stays the 2026-12-08 build. Same look, features and settings. Nothing to
+    do on your side; no stored data changes.
   category: search
   tags: [wikipedia, privacy, wiki, knowledge, no-javascript]
   icon: book-open
@@ -50,7 +51,7 @@ env:
   NONSSL_PORT: '8080'
 sidecars:
   - name: redis
-    # 8.1.12, multi-arch index
-    image: docker.io/valkey/valkey@sha256:5032c4dd7abe08d6fd9382054608183e2bf1f7e3895ef619b8784698454325f7
+    # 8.1.13, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
     data:
       - {path: /data, kind: cache}

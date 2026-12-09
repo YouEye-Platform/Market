@@ -15,6 +15,7 @@
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-09: Valkey 8.1.12 → 8.1.13 as 2026.12.8.1 (a helper image update adds a part to upstream's build date; the next upstream build is newer either way). Valkey's `/data` is `kind: cache`, so a Valkey patch converts nothing.
 - 2026-12-09: a dependency bump upstream (node-html-parser 9.0.10, commit 8a6ca60), same image config: shipped as 2026.12.8.
 - 2026-12-06: an image rebuild on Node.js 26.14.0 with no app change shipped as a new date version.
 - 2026-11-29: the design changed upstream (light and dark by browser setting); the screenshots are our own captures of it, so recapture them after a visible redesign.
