@@ -19,3 +19,4 @@
 - Always: while Gramps Web has no users, anyone can create the first owner. `setup/install.yaml` adds a disabled placeholder user `_youeye` (role -1, random password) before the app has a route to close that window.
 - 2026-11-18: the Celery worker and Valkey were added (imports, exports, reports and reindexing need them); the manifest needs YouEye 0.6.9, and copies installed before had to be removed and reinstalled.
 - The OIDC sign-in has a rate limit (`GRAMPSWEB_RATELIMIT_STORAGE_URI` points at Valkey).
+- 2026-12-09: Valkey 8.1.12 → 8.1.13 as 26.11.3.1 (a helper image update adds a part to upstream's version; the next upstream release, e.g. 26.12.0, is newer either way). Valkey has no `data:` volume here (queue and rate-limit counters only), so a Valkey patch converts nothing.
