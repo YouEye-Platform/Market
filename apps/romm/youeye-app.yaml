@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: romm
-version: 5.5.1
+version: 5.5.2
 name: RomM
 requires: {youeye: ">=0.6.24"}
 listing:
@@ -16,7 +16,7 @@ listing:
     them in its own library on your YouEye. Only use files you have the right to use.
 
     Metadata comes from Hasheous (matches games by file hash) and Libretro thumbnails (cover art), which need no
-    keys. Providers that need personal API keys (IGDB, ScreenScraper, MobyGames, SteamGridDB, RetroAchievements)
+    keys. Providers that need personal API keys (IGDB, ScreenScraper, MobyGames, SteamGridDB, RetroAchievements, Steam)
     are set by environment only, which YouEye can't fill in yet.
 
     Sign-in: people sign in with YouEye ID ("Login with YouEye ID"); their RomM account is created at the first
@@ -28,15 +28,19 @@ listing:
     page, and RomM's companion apps can connect. To keep it to people with a YouEye account instead, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
-    RomM 5.5.1 (5.5.0 with fixes: device-pairing approval, scan events only to users who can see the game).
-    Save sync now works in channels: each slot save moves into a channel named after its slot during
-    the update (saves, states and their files stay as they were), with snapshots, branches when two devices push,
-    and saves converted for more systems (DS, Game Boy Advance, Mega Drive, Master System, Game Gear). Arcade
-    games can get a platform per emulator family (mame, fbneo, ...), sorting ignores a leading "the", "a" or "an",
-    and the classic UI and console mode are gone. Security fixes: changing your own username, password or email
-    asks for the current password, and the Tinfoil feed and stats need a sign-in. The first start runs ten
-    database migrations; on a big library it takes a while, so let it finish. Needs YouEye 0.6.24, which
-    updates RomM's database in place with its search extension; boxes on an older YouEye keep 5.4.1 until then.
+    RomM 5.5.2, a patch release: a game with no player count from its metadata provider now shows none instead of
+    "1" (the update recomputes that column once; nothing else in your library changes), a folder game's quick
+    refresh uses far less memory, firmware of a bound platform is read from its folder again, missing provider ids
+    show in the metadata view, and Steam games can fetch achievements (needs a Steam Web API key, set by
+    environment only).
+    From 5.4.1 (boxes that reach YouEye 0.6.24 now): save sync works in channels: each slot save moves into a
+    channel named after its slot during the update (saves, states and their files stay as they were), with
+    snapshots, branches when two devices push, and saves converted for more systems. Arcade games can get a
+    platform per emulator family, sorting ignores a leading "the", "a" or "an", and the classic UI and console
+    mode are gone. Security fixes: changing your own username, password or email asks for the current password,
+    and the Tinfoil feed and stats need a sign-in. The first start runs about ten database migrations; on a big
+    library it takes a while, so let it finish. Needs YouEye 0.6.24, which updates RomM's database in place with
+    its search extension; boxes on an older YouEye keep 5.4.1 until then.
   category: media
   tags: [games, emulation, roms, retro]
   icon: gamepad-2
@@ -52,11 +56,11 @@ listing:
   source_code: https://github.com/rommapp/romm
   support: https://github.com/rommapp/romm/issues
   docs: https://docs.romm.app/latest/
-# 5.5.1, multi-arch index (linux/amd64, linux/arm64). One container under s6-overlay 3 (/init, new in 5.5.0):
+# 5.5.2, multi-arch index (linux/amd64, linux/arm64). One container under s6-overlay 3 (/init, new in 5.5.0):
 # oneshots romm-init, the internal Valkey (REDIS_HOST unset), the alembic migrations and startup.py, then gunicorn,
 # the RQ workers, the RQ cron and the watchers, and nginx on :8080 last; on SIGTERM s6 stops them in reverse order
 # (S6_SERVICES_GRACETIME 10 s; docker/s6-overlay/s6-rc.d).
-image: docker.io/rommapp/romm@sha256:9cf791699654b73f94de5bb4d2433561023f2038738e9b484fe531a54980264b
+image: docker.io/rommapp/romm@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076
 port: 8080
 # Unauthenticated, reads the admin users from the database. nginx starts only after the migrations and gunicorn,
 # so 2xx means the whole chain is up. An update runs its migrations before this answers (5.5.0: 10 of them, the
@@ -102,13 +106,13 @@ env:
   DB_PASSWD: ${database.password}
   # Keyless metadata, as upstream's reference compose (docs: "The Quick Starter").
   HASHEOUS_API_ENABLED: 'true'
-  # Password login, kiosk mode (off), UPC lookup and the rest stay at RomM's defaults (owner rule 2026-11-24).
+  # Password login, kiosk mode (off), UPC lookup and the rest stay at RomM's defaults.
 secrets:
   auth_secret: {kind: hex, length: 32}
   admin_password: {length: 24}
 # Access: RomM has its own sign-in (YouEye ID and local accounts; the install creates the admin, so there is no
 # first-visitor window), so it installs with public access: anyone on the household network (LAN/VPN) can reach it
-# (owner rule 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
+# (YouEye's rule, "YouEye lives on the LAN; apps behave like upstream").
 public_access: true
 credentials:
   - {label: Admin Account (recovery; sign in with YouEye ID normally), username: _youeye_admin, password: admin_password}

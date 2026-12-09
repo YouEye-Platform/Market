@@ -28,6 +28,8 @@ uses:
     how: Achievements per user (API key)
   - name: SteamGridDB
     how: Cover art (API key)
+  - name: Steam
+    how: Achievements per game from the Steam Web API (STEAM_API_KEY, since 5.5.2)
 offers:
   - protocol: api
     how: REST API with client API tokens (pairing codes for devices)
