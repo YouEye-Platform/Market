@@ -37,7 +37,7 @@ listing:
   icon: film
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/wiki-importing-existing.png
+    - path: screenshots/radarr-library-import.png
       caption: "Importing an existing movie library"
     - path: screenshots/radarr-movies.png
       caption: "Movie library with an open movie (Big Buck Bunny)"

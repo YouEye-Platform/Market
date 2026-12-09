@@ -6,4 +6,4 @@ icon.svg is Radarr's own logo, copied unmodified from
 https://raw.githubusercontent.com/Radarr/Radarr/v7.0.3.10918/Logo/Radarr.svg
 (GPL-3.0, like the rest of the repository; 2026-11-24).
 
-Both screenshots are historical Radarr 6.3.0.10514 UI captures, not current-candidate evidence. Modified 2026-10-23 with opaque artwork/backdrop/synopsis redaction. Remaining Radarr UI attributed to Team Radarr under GPL-3.0. No public-domain assertion about third-party movie artwork or synopsis. Current runtime evidence retained separately. Hashes recorded in asset-provenance.json.
+Screenshots (2026-12-09): radarr-library-import.png is the curator's own capture of Radarr 7.0.3.10918 with Blender Studio open movies (CC BY) only; radarr-movies.png is an earlier capture with Big Buck Bunny. Radarr UI attributed to Team Radarr under GPL-3.0; posters and synopses are TheMovieDB's records of those open movies. Sources and hashes are in asset-provenance.json.

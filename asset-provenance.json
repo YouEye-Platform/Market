@@ -53,11 +53,11 @@
       "notes": "Exact bytes matched (homarr-labs/dashboard-icons); collection licence and underlying brand rights still require review."
     },
     {
-      "path": "apps/bazarr/screenshots/bazarr-screenshot.png",
-      "sha256": "sha256:9728e35b240a65d28d09bde0e155f049f4aaeef910badc28b83599a1d9eb9fec",
-      "source": "https://raw.githubusercontent.com/morpheus65535/bazarr/v1.6.2/screenshot/bazarr-screenshot.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/morpheus65535/bazarr/blob/v1.6.2/README.md. Licence: GPL-3.0 (morpheus65535/bazarr). Only screenshot in the repo at tag; age of the image unknown. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/bazarr/screenshots/bazarr-series.png",
+      "sha256": "sha256:953d3beb3b0ad9d3192eee0b4f8174e159b882e7482303f85844fdcfe11c3757",
+      "source": "https://github.com/morpheus65535/bazarr",
+      "evidence": "local-capture",
+      "notes": "The series page of Pioneer One: six episodes, English subtitles present for two and missing for four. Own capture instead of upstream's README picture, which showed a commercial series. Bazarr 1.6.2, connected to scratch Sonarr and Radarr. Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (morpheus65535/bazarr)."
     },
     {
       "path": "apps/bazarr/screenshots/languages-profiles.png",
@@ -242,18 +242,18 @@
       "notes": "Jellyfin's logo, byte-identical (sha256 checked 2026-11-24) to branding/SVG/icon-transparent.svg in Jellyfin's official design repo jellyfin/jellyfin-ux at commit 69a2b7b. Licence: CC BY-SA 4.0 (stated in the file), attribution \"Jellyfin contributors\"; see ASSET-NOTICES.md. Was recorded as project-reference with the source unresolved."
     },
     {
-      "path": "apps/jellyfin/screenshots/modern-ui-home.png",
-      "sha256": "sha256:9356130b61db6c228f24d35c1302059e6b175587a312004a2ef7f86ce67eff31",
-      "source": "https://jellyfin.org/assets/images/modern-ui-84f59788e646314ddda43d79c11c4b31.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://jellyfin.org/posts/jellyfin-release-12.0. Licence: GPL-2.0 (jellyfin/jellyfin); jellyfin.org site content. Official 12.0 release announcement image; we ship 12.4 (same major UI). Repo at tag v12.4 has no screenshots; homepage still shows 10.8 images (skipped). May show commercial film artwork. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/jellyfin/screenshots/jellyfin-home.png",
+      "sha256": "sha256:8dd4e577934eb52f842d3bf833294a8728c03a4850a7fb991860f04785c7417b",
+      "source": "https://github.com/jellyfin/jellyfin",
+      "evidence": "local-capture",
+      "notes": "Home: Movies and Shows libraries, Continue Watching (Sintel, Tears of Steel) and Next Up (Pioneer One). Own capture instead of the 12.0 announcement picture, whose demo library includes films of uncertain public-domain status and star-named posters. Jellyfin 12.4.0, a throwaway local user (the UI driven with its access token). Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI GPL-2.0 (Jellyfin contributors)."
     },
     {
-      "path": "apps/jellyfin/screenshots/modern-ui-movies.png",
-      "sha256": "sha256:df4f3daa5f9688ed2d95610058a98a9467f9c464c3dfa82e16f785f075a282c3",
-      "source": "https://jellyfin.org/assets/images/modern-ui-movies-3528289880a5ec93a41d57cd310f1bf6.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://jellyfin.org/posts/jellyfin-release-12.0. Licence: GPL-2.0 (jellyfin/jellyfin); jellyfin.org site content. Official 12.0 release announcement image; we ship 12.4. May show commercial film posters. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/jellyfin/screenshots/jellyfin-movies.png",
+      "sha256": "sha256:4eb76512b4e1df9ddab831f4e9bf6e96ba59e277cc917fc240783fa08cebd8b5",
+      "source": "https://github.com/jellyfin/jellyfin",
+      "evidence": "local-capture",
+      "notes": "The Movies library: seven Blender open movies with their posters. Own capture instead of the 12.0 announcement picture, whose demo library includes films of uncertain public-domain status and star-named posters. Jellyfin 12.4.0, a throwaway local user (the UI driven with its access token). Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI GPL-2.0 (Jellyfin contributors)."
     },
     {
       "path": "apps/jellyseerr/icon.svg",
@@ -263,11 +263,11 @@
       "notes": "Seerr's logo (the orb), copied byte for byte from the repo at tag v3.5.2 (public/os_icon.svg). Licence: MIT repository; no trademark or branding file. Replaces a PNG raster of the same design whose origin was unresolved (2026-11-24)."
     },
     {
-      "path": "apps/jellyseerr/screenshots/seerr-preview.jpg",
-      "sha256": "sha256:63622574230a5b0461dd57e23ffada3ca3a2c663981c90bc8081cfeaa54fde57",
-      "source": "https://raw.githubusercontent.com/seerr-team/seerr/v3.5.2/public/preview.jpg",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/seerr-team/seerr/blob/v3.5.2/README.md. Licence: MIT (seerr-team/seerr). README image at tag. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/jellyseerr/screenshots/seerr-requests.png",
+      "sha256": "sha256:acc77275840f6cade6e6bbcd6d508c838de7b8905db83fb3908af17446a9d8a6",
+      "source": "https://github.com/seerr-team/seerr",
+      "evidence": "local-capture",
+      "notes": "Requests (all): five Blender open movies requested by the administrator, four sent to Radarr and one available in Jellyfin. Own capture instead of upstream's README picture, whose Discover page shows commercial titles (Discover always shows trending films, so it is not captured). Seerr 3.5.2, with scratch Jellyfin, Radarr and Sonarr; the UI driven with Seerr's API key. Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI MIT (seerr-team/seerr)."
     },
     {
       "path": "apps/jellyseerr/screenshots/settings-metadata-providers.png",
@@ -543,11 +543,11 @@
       "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
     },
     {
-      "path": "apps/radarr/screenshots/wiki-importing-existing.png",
-      "sha256": "sha256:02c7c7c5c1064a88fbaca9ebceed72dd593d7c0b474501687ebca1272ebf7095",
-      "source": "https://wiki.servarr.com/assets/radarr/Radarr-importing-existing.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://wiki.servarr.com/radarr/quick-start-guide. Licence: Servarr wiki content. Official wiki image, not version-pinned; age unknown. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/radarr/screenshots/radarr-library-import.png",
+      "sha256": "sha256:cbdfed7997143e9a4a70e5e768e4994438aa4f72fd5dce86358ec2d1765b056b",
+      "source": "https://github.com/Radarr/Radarr",
+      "evidence": "local-capture",
+      "notes": "Movies, Library Import: seven Blender open movies found in an existing folder, matched and ready to import. Own capture instead of the wiki picture, which showed commercial films (the Market's media apps show free content only). Radarr 7.0.3.10918. Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (Radarr contributors)."
     },
     {
       "path": "apps/razzia/icon.svg",
@@ -600,10 +600,10 @@
     },
     {
       "path": "apps/sonarr/screenshots/sonarr-add-series.png",
-      "sha256": "sha256:4914edd102a396ccb4406bec2ff7885cb513654f5db05a66de128b126cf25c0a",
-      "source": "https://github.com/YouEye-Platform/Market",
+      "sha256": "sha256:ced1c8a1dc58b590c6f174258f430e59f20354268b5161e7d23b1ec3f0f9ce6d",
+      "source": "https://github.com/Sonarr/Sonarr",
       "evidence": "local-capture",
-      "notes": "Captured on a YouEye test box with demo content only, admin view, because upstream publishes no usable image of this view."
+      "notes": "Series, Add New: the add dialog for Pioneer One (root folder, monitoring, quality profile, series type). Replaces an earlier capture whose search box showed Sonarr's commercial placeholder example. Sonarr 4.0.20.3014. Captured 2026-12-09 at 1440x900 on the curator's test box, in scratch containers from the pinned images (deleted afterwards), with sign-in off or an API key for the capture. Free content only: Blender Studio open movies (CC BY) and the series Pioneer One (CC BY-NC-SA), as tiny placeholder video files; posters and metadata from TheMovieDB/TheTVDB. No indexer, tracker or download source. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (Sonarr contributors)."
     },
     {
       "path": "apps/sonarr/screenshots/sonarr-download-clients.png",

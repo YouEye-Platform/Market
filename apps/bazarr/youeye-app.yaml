@@ -30,7 +30,7 @@ listing:
   icon: captions
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/bazarr-screenshot.png
+    - path: screenshots/bazarr-series.png
       caption: "Series view with missing and downloaded subtitles per episode"
     - path: screenshots/languages-profiles.png
       caption: "Settings: a language profile"

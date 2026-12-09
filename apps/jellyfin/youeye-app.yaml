@@ -49,9 +49,9 @@ listing:
   icon: film
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/modern-ui-home.png
+    - path: screenshots/jellyfin-home.png
       caption: "Home screen with libraries and continue watching"
-    - path: screenshots/modern-ui-movies.png
+    - path: screenshots/jellyfin-movies.png
       caption: "Movie library"
   website: https://jellyfin.org
   developer: Jellyfin Project

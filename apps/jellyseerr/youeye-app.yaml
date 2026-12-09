@@ -49,8 +49,8 @@ listing:
   icon: popcorn
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/seerr-preview.jpg
-      caption: "Discover page with recently added, requests and trending titles"
+    - path: screenshots/seerr-requests.png
+      caption: "Requests and their status: sent to Radarr, or already available in Jellyfin"
     - path: screenshots/settings-metadata-providers.png
       caption: "Settings: metadata providers (admin)"
   website: https://seerr.dev
