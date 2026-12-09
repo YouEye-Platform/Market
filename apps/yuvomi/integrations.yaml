@@ -1,0 +1,65 @@
+# What upstream Yuvomi can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.99.0"
+checked: 2026-12-10
+sources:
+  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/README.md
+  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/.env.example
+  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/docs/notification-webhooks.md
+  - https://github.com/ulsklyc/yuvomi/tree/v2.99.0/server/auth
+  - https://github.com/ulsklyc/yuvomi/tree/v2.99.0/server/mcp
+  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/server/services/email.js
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in by discovery with PKCE (OIDC_* variables); new accounts are members, no role claim
+  - protocol: smtp
+    how: Password reset, invitations, the email notification channel and mailing a shopping list (EMAIL_SMTP_* variables, each locks its field in Settings → Household → Email)
+  - protocol: notifications
+    how: Household notification channels ntfy and Gotify, besides Web Push to the installed app (Settings)
+    decision: waiting
+    on: YouEye notifications
+  - protocol: webhooks
+    how: Generic webhook channel with a bearer token and a payload template (Settings)
+  - protocol: caldav
+    how: CalDAV calendar accounts, two-way (Settings → Sync)
+  - protocol: carddav
+    how: CardDAV contact accounts (Settings → Sync)
+  - protocol: ical
+    how: Calendar subscriptions to ICS feeds; waste-collection dates from ICS sources
+  - protocol: webdav
+    how: Document storage on WebDAV and a copy of each backup on WebDAV (DOCUMENT_STORAGE_WEBDAV_*, WEBDAV_BACKUP_*)
+  - app: paperless-ngx
+    how: Documents from Paperless-ngx with an API token (Settings → Documents)
+  - app: immich
+    how: Immich album as the wall-mode screensaver (IMMICH_URL, IMMICH_API_KEY, IMMICH_SCREENSAVER_ALBUM_ID)
+  - app: home-assistant
+    how: Sign in with Home Assistant accounts instead of OpenID Connect
+    decision: declined
+    reason: YouEye ID is the box's sign-in for Yuvomi; Yuvomi takes one sign-in provider at a time
+  - app: mealie
+    how: Read-only mirror of Mealie recipes (Settings → Meals)
+  - app: nextcloud
+    how: CalDAV and CardDAV accounts, and WebDAV document storage, against Nextcloud
+  - app: radicale
+    how: CalDAV and CardDAV accounts against Radicale
+  - name: Papra
+    how: Documents from Papra with an API token (Settings → Documents)
+  - name: Tandoor Recipes
+    how: Read-only mirror of Tandoor recipes (Settings → Meals)
+  - name: Google Calendar
+    how: Two-way calendar sync (GOOGLE_* variables, an OAuth client of your own)
+  - name: Microsoft Outlook
+    how: Calendar sync through Microsoft Graph (MS_* variables, an app registration of your own)
+offers:
+  - protocol: api
+    how: REST API with API tokens an admin creates (Settings → API tokens), as Bearer or X-API-Key
+  - protocol: mcp
+    how: MCP server at /mcp with the same API tokens
+  - protocol: ical
+    how: Tokenized ICS feeds of the calendar for other calendar apps (/feed/…)
+notes: |
+  Calendar feeds, notification channels, recipe providers, waste sources and WebDAV storage refuse private
+  addresses unless the matching *_ALLOW_PRIVATE_NETWORK variable is true (all false upstream); Paperless-ngx and
+  Papra are allowed on private addresses by default (DMS_ALLOW_PRIVATE_NETWORK). Wiring another Market app at the
+  box's address therefore needs that variable for everything except the document servers. Weather comes from
+  Open-Meteo (or OpenWeatherMap with a key), holidays from openholidaysapi.org, currency rates from fixer.io.
+  Yuvomi has no AI provider and no MQTT.

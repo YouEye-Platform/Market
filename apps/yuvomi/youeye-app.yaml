@@ -1,0 +1,118 @@
+schema: youeye.app.v1
+id: yuvomi
+version: 2.99.0
+name: Yuvomi
+# lan_access (0.6.22).
+requires: {youeye: ">=0.6.22"}
+listing:
+  # Tagline and the first paragraph are upstream's README copy (v2.99.0).
+  tagline: The self-hosted family planner. One home instead of many subscriptions.
+  description: Tasks, calendar, budget, meals, health and more for a family, a couple or just you, on a server you own.
+  long_description: |
+    Yuvomi puts a household's planning in one app instead of a dozen: tasks (Kanban, deadlines, repeats, several
+    assignees), a family calendar with sync and subscriptions, meals and recipes with a weekly planner, a shared
+    shopping list sorted by aisle, the pantry, a budget with accounts, savings goals and shared costs, documents,
+    contacts, birthdays, health, housekeeping, rewards for chores and a wall mode for a tablet in the kitchen. The
+    modules work together: the week's meal plan becomes a shopping list, a ticked-off chore pays out points, a filed
+    receipt hangs on the booking. It is a web app you can install on phones and tablets (PWA), in 27 languages.
+
+    Sign-in: sign in with YouEye ID, or with a Yuvomi account and password. Everyone who signs in with YouEye ID gets
+    a member account. The admin is the account shown under Credentials: sign in with it first, then link your own
+    YouEye ID to it under Settings → Account → Single sign-on ("Link SSO account"), so your YouEye ID sign-in opens
+    the admin account. Admins make others admins under Settings → Family ("System admin") and set what each family
+    role may see. People without a YouEye account get an invitation or an account from an admin.
+
+    Yuvomi keeps a daily backup of its database (7 days) inside the app, besides YouEye's own backups. Calendar sync
+    (Google, Outlook, CalDAV), Paperless-ngx, Immich, Home Assistant, weather and notifications (ntfy, Gotify,
+    webhooks, email) are opt-in in its settings.
+
+    Yuvomi has its own sign-in, so it installs with public access: anyone on your network can reach it, and the
+    app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
+    turn public access off in the install dialog or later in the app's access settings.
+  release_notes: |
+    Yuvomi 2.99.0, new in the YouEye Market.
+  category: productivity
+  tags: [family, planner, calendar, tasks, budget, meals, shopping]
+  icon: house-heart
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/dashboard-light-web.webp, caption: "The overview: today's events, tasks and shopping for the whole family, with birthdays and rewards"}
+    - {path: screenshots/calendar-light-web.webp, caption: "The family calendar, month view"}
+    - {path: screenshots/meals-light-web.webp, caption: "The week's meal plan in the kitchen module"}
+  website: https://yuvomi.cloud
+  developer: ulsklyc and Yuvomi contributors
+  license: MIT
+  source_code: https://github.com/ulsklyc/yuvomi
+  support: https://github.com/ulsklyc/yuvomi/issues
+  docs: https://github.com/ulsklyc/yuvomi/tree/main/docs
+# 2.99.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
+image: ghcr.io/ulsklyc/yuvomi@sha256:8201cd7eb819739ce878af2f427d9c6a9b1938cac3bb0bd788566bed02138dc8
+port: 3000
+# /readyz answers 200 only once the database is open, migrated and /data writable (503 with a reason otherwise); the
+# server listens only after the migrations ran. /health would answer the SPA's HTML to a browser Accept header.
+health: {path: /readyz, timeout: 300}
+# GitHub version check, calendar sync, weather, holidays, push notifications, Gravatar (all upstream defaults or
+# opt-in in the app).
+internet: true
+# Upstream reaches calendar (CalDAV/CardDAV) and document servers (Paperless-ngx, Papra: private addresses allowed
+# by default, DMS_ALLOW_PRIVATE_NETWORK) and Home Assistant on the household network once someone adds them.
+lan_access:
+  reason: Reaches calendar, document and Home Assistant servers you add from your home network.
+# The entrypoint (root) chowns /data, /backups, /app/modules and /documents to node (uid 1000) at every start, then
+# execs node through setpriv; node stops on SIGTERM (closes the server and the database, 8 s budget).
+data:
+  # yuvomi.db (SQLCipher) with its wal/shm, and .secrets/{SESSION_SECRET,DB_ENCRYPTION_KEY}, which the app generates
+  # beside the database on its first start. Uploaded documents, images and sessions are in the database.
+  - /data
+  # The app's own scheduled backups (BACKUP_*: daily 02:00 in TZ, keep 7, encrypted with the database key).
+  - /backups
+  # Local document storage (DOCUMENT_STORAGE_LOCAL_*), off as upstream ships it; an update can't add a volume.
+  - /documents
+  # Third-party modules dropped in by an admin (installing them from the web is off, upstream default).
+  - {path: /app/modules, kind: config}
+# The box's mail, mapped to Yuvomi's EMAIL_* names only while the box has mail: each EMAIL_* variable locks its field
+# in Settings → Household → Email (services/email.js UI_LOCKING_ENV_KEYS), and ${smtp.port} is 587 on a box without
+# mail. SMTP_TLS (true|false, written by the CP when the owner changes mail) or the install's ${smtp.security}
+# (starttls|none) picks STARTTLS or none; port 465 is implicit TLS ("ssl"). Then the image's entrypoint and CMD.
+command: [/bin/sh, -c, "if [ -n \"$SMTP_HOST\" ]; then export EMAIL_SMTP_HOST=\"$SMTP_HOST\" EMAIL_SMTP_PORT=\"$SMTP_PORT\" EMAIL_FROM_ADDRESS=\"$SMTP_FROM\"; if [ -n \"$SMTP_USERNAME\" ]; then export EMAIL_SMTP_USER=\"$SMTP_USERNAME\" EMAIL_SMTP_PASS=\"$SMTP_PASSWORD\"; fi; case \"$SMTP_PORT:$SMTP_TLS\" in 465:*) export EMAIL_SMTP_SECURE=ssl;; *:false|*:none) export EMAIL_SMTP_SECURE=none;; *) export EMAIL_SMTP_SECURE=starttls;; esac; fi; unset SMTP_PASSWORD; exec /entrypoint.sh node server/index.js"]
+env:
+  NODE_ENV: production
+  TZ: ${platform.timezone}           # backup schedule and the household's default time zone
+  BASE_URL: ${app.url}               # links in mails (password reset, invitations), passkeys, push
+  SESSION_SECURE: 'true'             # secure cookies and HSTS behind Caddy's HTTPS
+  TRUST_PROXY: '1'                   # upstream default: one hop, Caddy on the app network
+  # The MCP server calls the app's own API; through the public address it would leave the app network.
+  MCP_INTERNAL_BASE_URL: http://127.0.0.1:3000
+secrets:
+  admin_password: {length: 24}
+# Access: Yuvomi has its own sign-in (YouEye ID, passwords with 2FA and passkeys, API tokens), so it installs with
+# public access: anyone on the household network (LAN/VPN) can reach it, protected by the app (YouEye's rule,
+# "YouEye lives on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to
+# the app. Yuvomi has no open sign-up; its one first-visitor door (/setup makes the first account admin) is closed
+# by setup/install.yaml before the route exists.
+public_access: true
+credentials:
+  - {label: Admin Account, username: admin, password: admin_password}
+sso:
+  callback: /api/v1/auth/oidc/callback
+  env:
+    # openid-client 6.8.8 refuses http (no allowInsecureRequests in Yuvomi), so the app-network discovery can't be
+    # used: this is YouEye ID's public per-app discovery document (HTTPS, public endpoints; the box CA is trusted
+    # through NODE_EXTRA_CA_CERTS). A URL containing /.well-known/ is fetched as is and skips openid-client's
+    # issuer comparison (performDiscovery), so the http issuer that YouEye ID names in the document and in its
+    # tokens is what ID tokens are checked against.
+    OIDC_ISSUER: ${identity.external_url}/application/o/${sso.slug}/.well-known/openid-configuration
+    OIDC_CLIENT_ID: ${sso.client_id}
+    OIDC_CLIENT_SECRET: ${sso.client_secret}
+    OIDC_REDIRECT_URI: ${sso.callback_url}
+    # Admins: Yuvomi reads no groups or role claim; every new YouEye ID account is a member (oidc-accounts.ts). A
+    # verified email links YouEye ID to an existing admin or SSO-only account; the setup admin has no email, so the
+    # owner links it in Settings → Account ("Link SSO account"). Password sign-in stays (upstream default).
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_TLS: ${smtp.security}

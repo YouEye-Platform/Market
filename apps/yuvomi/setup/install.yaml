@@ -1,0 +1,15 @@
+# The admin account, before the app has a route: while Yuvomi has no user, POST /api/v1/auth/setup creates an admin
+# for any visitor (server/auth/routes/login.ts; no session, no CSRF), and its web app sends the first visitor to
+# /setup. Once any user exists the route answers 404, and YouEye ID sign-in can't create the first account
+# (setup_required). The household's time zone starts as the box's.
+schema: youeye.setup.v1
+for: install
+steps:
+  - http:
+      method: POST
+      path: /api/v1/auth/setup
+      body:
+        username: admin
+        display_name: Admin
+        password: ${secret.admin_password}
+        timezone: ${platform.timezone}

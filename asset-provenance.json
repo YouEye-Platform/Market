@@ -1542,6 +1542,34 @@
       "source": "https://github.com/Viren070/AIOStreams",
       "evidence": "local-capture",
       "notes": "The configure page's Miscellaneous, Background: pre-caching the next episode and its selector examples. Own capture because upstream's pictures name paid services. Captured 2026-12-09 at 1440x900 on a YouEye test box from the pinned image, signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
+    },
+    {
+      "path": "apps/yuvomi/icon.svg",
+      "sha256": "sha256:67cc4c15ffc959241a3fe8f96dc4d0cfd10323bb266534b71ebf0cf74a1f9bbf",
+      "source": "https://raw.githubusercontent.com/ulsklyc/yuvomi/v2.99.0/icon.svg",
+      "evidence": "exact-source",
+      "notes": "Yuvomi's own logo (purple rounded square with three overlapping circles), copied byte for byte from the repo at tag v2.99.0 (icon.svg; the same design as docs/logo.svg, the README logo, with an English comment). Licence: MIT (LICENSE, (c) 2026 ulsklyc); no separate trademark or branding policy in the repository. Used unmodified to identify the application, no endorsement claimed."
+    },
+    {
+      "path": "apps/yuvomi/screenshots/dashboard-light-web.webp",
+      "sha256": "sha256:0db3e81ed9487778cf82cfa53e4e86e8a72e537877d79bfd022fcee7362d4bf2",
+      "source": "https://raw.githubusercontent.com/ulsklyc/yuvomi/v2.99.0/docs/screenshots/dashboard-light-web.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official repository at tag v2.99.0 (the README's first picture, light web variant). Licence: MIT (LICENSE, (c) 2026 ulsklyc); no separate trademark or branding policy in the repository. Shows the overview (Today at a glance, Family, Birthdays, Rewards) for the demo family Johnson. Reviewed visually 2026-12-10 (YouEye Market curator): demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/yuvomi/screenshots/calendar-light-web.webp",
+      "sha256": "sha256:1b9160acb623436d6d6c1191d43b356275fd18f52f52f4f8e02db01ccdf1a1a2",
+      "source": "https://raw.githubusercontent.com/ulsklyc/yuvomi/v2.99.0/docs/screenshots/calendar-light-web.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official repository at tag v2.99.0 (docs/screenshots, light web variant). Licence: MIT (LICENSE, (c) 2026 ulsklyc); no separate trademark or branding policy in the repository. Shows the calendar's month view (October 2026) with the demo family's events. Reviewed visually 2026-12-10 (YouEye Market curator): demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/yuvomi/screenshots/meals-light-web.webp",
+      "sha256": "sha256:3d733f65ae33cbd226f7b7834400a32c9c4438947264aac27dbde86dd5d716d2",
+      "source": "https://raw.githubusercontent.com/ulsklyc/yuvomi/v2.99.0/docs/screenshots/meals-light-web.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official repository at tag v2.99.0 (docs/screenshots, light web variant). Licence: MIT (LICENSE, (c) 2026 ulsklyc); no separate trademark or branding policy in the repository. Shows the kitchen module's weekly meal plan. Reviewed visually 2026-12-10 (YouEye Market curator): demo content only, no passwords, tokens, private addresses or personal data."
     }
   ]
 }
