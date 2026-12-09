@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: search
-version: 0.6.5
+version: 0.7.0
 requires: {youeye: '>=0.6.23'}
 name: Search
 listing:
@@ -18,9 +18,9 @@ listing:
 source:
   node: '24'
   package:
-    url: https://github.com/YouEye-Platform/Search/releases/download/v0.6.5/standalone.tar
-    sha256: 9e4c920b4b1dbe41bd7bf2293adc9494fe76166fdada941c0f2adbfe2c9ac143
-    size: 388065280
+    url: https://github.com/YouEye-Platform/Search/releases/download/v0.7.0/standalone.tar
+    sha256: 2846516904b87176107999b77147d0f1d78ab3d0b1c4eefaddc966e0d831710e
+    size: 281774080
 port: 3000
 health: /api/health
 env:

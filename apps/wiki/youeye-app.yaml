@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wiki
-version: 0.6.5
+version: 0.7.0
 requires: {youeye: '>=0.6.23'}
 name: Wiki
 listing:
@@ -17,9 +17,9 @@ listing:
 source:
   node: '24'
   package:
-    url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.6.5/standalone.tar
-    sha256: 4c7a5474ddb83e39eacc911a4706a6ff084ac15b60931be6f4b2a89c3aba0482
-    size: 199536640
+    url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.7.0/standalone.tar
+    sha256: 276f8888229f626f1bd7f6ee736b1ba400dd8c1bcae7e0504d5a18e856cb550d
+    size: 175226880
 port: 3000
 health: /api/health
 env:
