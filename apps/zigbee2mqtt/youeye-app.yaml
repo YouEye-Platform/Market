@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: zigbee2mqtt
-version: 2.14.4.2
+version: 2.14.4.3
 name: Zigbee2MQTT
 # usb: (the Zigbee stick) needs YouEye 0.6.21.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
@@ -16,13 +16,20 @@ listing:
 
     **What you need.** A Zigbee stick (Sonoff ZBDongle-P or -E, Home Assistant SkyConnect/ZBT, ConBee, SLZB and
     others; pick it under "Zigbee stick" in the app's settings) and the Mosquitto app, connected to
-    Zigbee2MQTT: YouEye then gives Zigbee2MQTT the broker's address and account. The "Smart home" bundle
-    installs Home Assistant, Zigbee2MQTT and Mosquitto together and connects them.
+    Zigbee2MQTT: YouEye then gives Zigbee2MQTT the broker's address and account. Connect Mosquitto first:
+    Zigbee2MQTT doesn't start without a broker. The "Smart home" bundle installs Home Assistant, Zigbee2MQTT and
+    Mosquitto together and connects them.
 
-    **First start.** Zigbee2MQTT opens with its setup page. Choose your stick's adapter type (zstack, ember,
-    deconz, …); the serial port is `/dev/ttyZigbee` and the MQTT settings come from the connection. To show the
-    devices in Home Assistant, turn on "Home Assistant integration" there or later in the settings. Until the
-    stick is plugged in, Zigbee2MQTT shows the setup page again.
+    **First start.** With the stick plugged in and Mosquitto connected, Zigbee2MQTT sets itself up: YouEye reads
+    the stick's type (Sonoff ZBDongle-E and -P, the Sonoff MG21/MG24 and CC2674P10 dongles, Home Assistant
+    SkyConnect and Connect ZBT-1/ZBT-2, ConBee II and III, SLZB-06/07, CC2531, ZiGate and others), and Zigbee2MQTT
+    starts a new Zigbee network with its own new network key, with "Home Assistant integration" on, and opens its
+    normal interface. For a stick YouEye doesn't recognise, or when that first start finds no working radio,
+    Zigbee2MQTT shows its setup page instead: choose the stick's adapter type (zstack, ember, deconz, …) there;
+    the serial port is `/dev/ttyZigbee` and the MQTT settings come from the connection. A Zigbee2MQTT that already
+    has a network, or whose adapter was already chosen, is never changed. Until the stick is plugged in,
+    Zigbee2MQTT shows the setup page again. Use a stick that doesn't already run another Zigbee network: a new
+    network key resets the stick's old network.
 
     **In Home Assistant.** With Home Assistant on the same box, its sidebar shows a "Zigbee2MQTT" entry for
     administrators that opens this web interface inside Home Assistant (YouEye sets it up and removes it again
@@ -30,10 +37,12 @@ listing:
 
     Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
   release_notes: |
-    Zigbee2MQTT now appears in Home Assistant's sidebar. With Home Assistant installed on the same box, an
-    administrator sees a "Zigbee2MQTT" entry there that opens this app's web interface inside Home Assistant,
-    signed in with YouEye ID as usual. Regular users don't see it, because pairing or removing devices can break
-    the Zigbee network. Needs YouEye 0.6.24. Same Zigbee2MQTT 2.14.4; your devices and settings stay as they are.
+    Zigbee2MQTT now sets itself up. With the stick plugged in and Mosquitto connected, YouEye reads the stick's
+    type (Sonoff, Home Assistant SkyConnect and Connect ZBT, ConBee, SLZB, CC2531, ZiGate and others) and
+    Zigbee2MQTT starts with that adapter, a new Zigbee network and Home Assistant integration on, without its
+    setup page. An install still waiting on its setup page finishes the same way after this update. For a stick
+    YouEye doesn't recognise, the setup page works as before. A Zigbee2MQTT with a network or with its adapter
+    chosen keeps its configuration exactly as it is. Same Zigbee2MQTT 2.14.4.
   category: home
   tags: [zigbee, mqtt, smart-home, iot]
   icon: radio
@@ -42,7 +51,7 @@ listing:
     - path: screenshots/devices.png
       caption: "The web interface: the list of paired devices"
     - path: screenshots/onboarding.png
-      caption: "The setup page on first start: adapter, serial port and MQTT"
+      caption: "The setup page, for a stick YouEye doesn't recognise: adapter, serial port and MQTT"
   website: https://www.zigbee2mqtt.io
   developer: Koen Kanters and the Zigbee2MQTT contributors
   license: GPL-3.0
@@ -101,11 +110,140 @@ connects:
     port: 1883
     setup: setup/connect-mosquitto.yaml
 # Zigbee2MQTT stops at start when it has no stick or no broker, and its web interface starts only after both
-# (controller.ts), so the app would have no page at all. This start command:
-# - reads the broker settings the Mosquitto connection wrote (setup/connect-mosquitto.yaml);
-# - gives Zigbee2MQTT the stick's port when the stick is there;
-# - when the configuration names the stick but it is not plugged in, opens the onboarding page instead
-#   (Z2M_ONBOARD_FORCE_RUN), which answers / until the household submits it with the stick back.
-# A configuration with a network coordinator (tcp://) is left alone. Incus runs command: under its own init
-# (PID 1), which passes SIGTERM on; exec makes node its child (Zigbee2MQTT stops cleanly on SIGTERM).
-command: [/bin/sh, -c, "cd /app; if [ -f /app/data/youeye-mqtt.env ]; then . /app/data/youeye-mqtt.env; fi; if [ -e /dev/ttyZigbee ]; then export ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyZigbee; elif grep -qs /dev/ttyZigbee /app/data/configuration.yaml; then export Z2M_ONBOARD_FORCE_RUN=1; fi; exec node index.js"]
+# (controller.ts), so the app would have no page at all. The start script (files:, below) reads the Mosquitto
+# connection's settings, gives Zigbee2MQTT the stick's port, keeps the setup page up while the configured stick is
+# unplugged, and sets Zigbee2MQTT up from the stick's USB ids once, without the setup page (the script's comments
+# say when). Incus runs command: under its own init (PID 1), which passes SIGTERM on; the script ends with exec, so
+# node takes its place (Zigbee2MQTT stops cleanly on SIGTERM). Only on the automatic start the script waits for node
+# (passing SIGTERM on), so that a start without a working radio falls back to the setup page in the same start: an
+# update's health check and the Mosquitto connection's wait see a page instead of a stopped container.
+command: [/bin/sh, /app/data/youeye-start.sh]
+# Rewritten by every update; Zigbee2MQTT never edits it. No dollar-brace in it: files: templates substitute every one.
+files:
+  - path: /app/data/youeye-start.sh
+    mode: '0700'
+    template: |
+      #!/bin/sh
+      # YouEye start script for Zigbee2MQTT. command: runs it at every start; it ends by exec-ing Zigbee2MQTT
+      # (node index.js), so node takes its place and stops cleanly on SIGTERM (on the automatic start it waits for node
+      # instead and passes SIGTERM on).
+      # - Reads the broker settings the Mosquitto connection wrote (setup/connect-mosquitto.yaml).
+      # - Gives Zigbee2MQTT the stick's port when the stick is there; when the configuration names the stick but it is
+      #   unplugged, opens the setup page instead (Z2M_ONBOARD_FORCE_RUN), which answers until the stick is back.
+      # - Sets itself up once, without the setup page: while no Zigbee network was ever formed here (no database.db, no
+      #   coordinator_backup.json), the configuration names no adapter and is new or still waits on its setup page, the
+      #   broker is connected and the stick's type is certain, it starts Zigbee2MQTT with that adapter (and the serial
+      #   options the adapter needs), Home Assistant discovery on, and no setup page; Zigbee2MQTT writes all of that into
+      #   configuration.yaml. If Zigbee2MQTT fails before it forms a network (no radio answers, a wrong adapter), the same
+      #   start opens the setup page with those values filled in, for the household to correct; so does the next start if
+      #   the app was stopped during the automatic one (the youeye-autosetup marker is still there).
+      # A configuration that names an adapter, or a formed network, is never changed here.
+      # Test mode: sh youeye-start.sh dry-run <sysfs> <stick> <data> prints what it would export instead of starting.
+      SYS=/sys
+      STICK=/dev/ttyZigbee
+      D=/app/data
+      DRY=
+      if [ "$1" = dry-run ]; then DRY=1; SYS=$2; STICK=$3; D=$4; fi
+      C=$D/configuration.yaml
+      M=$D/youeye-autosetup
+
+      # The USB device directory (idVendor, idProduct, manufacturer, product) behind a character device node:
+      # its major:minor, then /sys/dev/char/<major>:<minor>, then up the device tree.
+      usb_dir() {
+        mm=$(stat -L -c '%t %T' "$1" 2>/dev/null) || return 1
+        set -- $mm
+        p=$(readlink -f "$SYS/dev/char/$((0x$1)):$((0x$2))") || return 1
+        while [ -n "$p" ] && [ "$p" != / ] && [ "$p" != "$SYS" ]; do
+          if [ -f "$p/idVendor" ] && [ -f "$p/idProduct" ]; then echo "$p"; return 0; fi
+          p=$(dirname "$p")
+        done
+        return 1
+      }
+
+      # Prints "<adapter> <rtscts> <baudrate>" ("-" for an option the adapter doesn't need) when the stick's type is
+      # certain, nothing otherwise. The rules follow zigbee-herdsman's own USB fingerprints (adapter/adapterDiscovery.ts),
+      # matched on the USB strings instead of the /dev/serial/by-id name the container doesn't have. Ids shared by many
+      # devices (10c4:ea60, 0403:6015, 303a:4001) count only with a product string that names the stick.
+      detect() {
+        u=$(usb_dir "$1") || return 0
+        id=$(cat "$u/idVendor"):$(cat "$u/idProduct")
+        s=$(cat "$u/manufacturer" "$u/product" 2>/dev/null | tr '\n' ' ' | tr 'A-Z' 'a-z')
+        a=; r=-; b=-
+        case "$id" in
+          1cf1:0030) a=deconz ;;
+          0451:16a8|0451:16c8) a=zstack ;;
+          1a86:55d4)
+            case "$s" in *slzb*|*zigstar*|*tubeszb*|*cc26*|*cc13*) ;; *) a=ember ;; esac ;;
+          0403:6015)
+            case "$s" in *conbee*) a=deconz ;; *electrolama*|*zzh*) a=zstack ;; *zigate*) a=zigate ;; esac ;;
+          067b:2303)
+            case "$s" in *zigate*) a=zigate ;; esac ;;
+          2fe3:0100)
+            case "$s" in *zephyr*zigbee*ncp*) a=zboss ;; esac ;;
+          303a:4001|303a:831a)
+            case "$s" in *nabu*casa*zbt-2*) a=ember; r=true; b=460800 ;; *sonoff*cc2674p10*) a=zstack ;; esac ;;
+          10c4:ea60)
+            case "$s" in
+              *nabu*casa*skyconnect*|*nabu*casa*zbt-1*) a=ember; r=true ;;
+              *zigate*) a=zigate ;;
+              *slzb-06p7*|*slzb-06p10*|*slzb-07p7*) a=zstack ;;
+              *slzb-06m*) a=ember ;;
+              *slzb-07*) a=ember; r=true ;;
+              *slae.sh*cc2652rb*) a=zstack ;;
+              *sonoff*cc2674p10*) a=zstack ;;
+              *sonoff*mg24*|*sonoff*mg21*|*sonoff*max*|*sonoff*plus*v2*) a=ember ;;
+              *sonoff*plus*) a=zstack ;;
+            esac ;;
+        esac
+        if [ -n "$a" ]; then echo "$a $r $b"; fi
+      }
+
+      cd /app 2>/dev/null
+      if [ -f "$D/youeye-mqtt.env" ]; then . "$D/youeye-mqtt.env"; fi
+      if [ -e "$STICK" ]; then
+        export ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyZigbee
+        if [ -s "$D/database.db" ] || [ -e "$D/coordinator_backup.json" ]; then
+          rm -f "$M"
+        elif [ -e "$M" ]; then
+          rm -f "$M"
+          export Z2M_ONBOARD_FORCE_RUN=1
+          echo "YouEye: the automatic setup formed no Zigbee network; opening the setup page to check the adapter"
+        elif [ -n "$ZIGBEE2MQTT_CONFIG_MQTT_SERVER" ] && { [ ! -e "$C" ] || { grep -qx 'onboarding: true' "$C" && ! grep -qE '^[[:space:]]+adapter:' "$C"; }; }; then
+          set -- $(detect "$STICK")
+          if [ -n "$1" ]; then
+            export ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER=$1
+            if [ "$2" != - ]; then export ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS=$2; fi
+            if [ "$3" != - ]; then export ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE=$3; fi
+            export ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED=true
+            if ! grep -qs 'network_key:' "$C"; then
+              export ZIGBEE2MQTT_CONFIG_ADVANCED_NETWORK_KEY=GENERATE
+              export ZIGBEE2MQTT_CONFIG_ADVANCED_PAN_ID=GENERATE
+              export ZIGBEE2MQTT_CONFIG_ADVANCED_EXT_PAN_ID=GENERATE
+            fi
+            export Z2M_ONBOARD_NO_SERVER=1
+            if [ -z "$DRY" ]; then : > "$M"; fi
+            AUTO=1
+            echo "YouEye: setting up Zigbee2MQTT for the stick (adapter $1), without the setup page"
+          fi
+        fi
+      elif grep -qs /dev/ttyZigbee "$C"; then
+        export Z2M_ONBOARD_FORCE_RUN=1
+      fi
+      if [ -n "$DRY" ]; then env | grep -E '^(ZIGBEE2MQTT_CONFIG_|Z2M_)' | grep -v MQTT_PASSWORD | sort; exit 0; fi
+      if [ -n "$AUTO" ]; then
+        # The automatic start: when it fails before a network exists (no radio answers, a wrong adapter), open the setup
+        # page in this same start, with the values it wrote filled in, instead of leaving the app stopped until a restart.
+        pid=
+        trap 'if [ -n "$pid" ]; then kill -TERM $pid 2>/dev/null; wait $pid; fi; exit 143' TERM INT
+        node index.js & pid=$!
+        wait $pid; rc=$?
+        trap - TERM INT
+        if [ "$rc" -eq 0 ] || [ -s "$D/database.db" ] || [ -e "$D/coordinator_backup.json" ]; then rm -f "$M"; exit "$rc"; fi
+        rm -f "$M"
+        unset ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE \
+          ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED ZIGBEE2MQTT_CONFIG_ADVANCED_NETWORK_KEY ZIGBEE2MQTT_CONFIG_ADVANCED_PAN_ID \
+          ZIGBEE2MQTT_CONFIG_ADVANCED_EXT_PAN_ID Z2M_ONBOARD_NO_SERVER
+        export Z2M_ONBOARD_FORCE_RUN=1
+        echo "YouEye: the automatic setup formed no Zigbee network; opening the setup page to check the adapter"
+      fi
+      exec node index.js
