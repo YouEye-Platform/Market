@@ -19,3 +19,4 @@
 - From 3.5.0 with `PAPERLESS_URL` set, Django accepts only localhost and the URL's host, and the control panel's health probe (by container IP) got 400. `PAPERLESS_ALLOWED_HOSTS: '*'` fixes it; Caddy routes only the app's own host.
 - YouEye ID callback uses the provider id `authentik` (`/accounts/oidc/authentik/login/callback/`); the provider name in the JSON env is fixed text on purpose, since a box's display name could break the JSON.
 - Everyone with `admin` in the groups claim is made superuser and staff at every sign-in; others join `youeye-users`.
+- 2026-12-09: Valkey 9.2.1 → 9.2.2 as 3.5.1.2 (a security patch of the same line). Valkey keeps the task queue on its `data:` volume (`/data`); a patch of the same line reads it as before.
