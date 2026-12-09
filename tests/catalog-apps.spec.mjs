@@ -186,7 +186,7 @@ test('Open WebUI auto-activates OIDC users as standard users and delegates model
   assert.match(ai, /OPENAI_API_BASE_URL: \$\{ai\.openai_base_url\}/);
   assert.match(ai, /OPENAI_API_KEY: \$\{ai\.api_key\}/);
   assert.match(ai, /DEFAULT_MODELS: \$\{ai\.default_model\}/);
-  assert.match(ai, /TASK_MODEL_EXTERNAL: \$\{ai\.utility_model\}/);
+  assert.match(ai, /SYSTEM_MODEL_EXTERNAL: \$\{ai\.utility_model\}/);
 });
 
 test('install setup files write only inside the app\'s own data, never in a shared folder', () => {

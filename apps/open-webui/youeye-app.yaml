@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: open-webui
-version: 0.13.5
+version: 0.14.0
 name: Open WebUI
 listing:
   tagline: Chat with the model group selected in YouEye AI Settings
@@ -16,13 +16,16 @@ listing:
     phone too. To keep it to people with a YouEye account instead, turn public access off in the install dialog
     or later in the app's access settings.
   release_notes: |
-    Open WebUI 0.13.5 adds folder workspaces, project instructions (AGENTS.md) and note tags, and
-    makes sending a message in a long chat much faster. Terminal connections are now called Machines.
+    Open WebUI 0.14.0 adds teams for sharing folders, models and knowledge bases, scheduled
+    automations with Python actions, calendar subscriptions, programmatic tool calling, a sandbox
+    for workspace tools and per-task system models, and makes signed-in requests and tool loading faster.
 
-    Database migration: on its first start the new version converts every chat's history to a new
-    storage format (each message stored separately). YouEye keeps a checkpoint of the app's data
-    during the update and restores it if the new version doesn't start, so nothing needs to be done
-    by hand; the first start may take a little longer on a box with many chats.
+    Database migration: on its first start the new version changes its database: settings are
+    stored one per row, and existing automations move to the new format. YouEye keeps a checkpoint of
+    the app's data during the update and restores it if the new version doesn't start, so nothing
+    needs to be done by hand. Workspace tools and functions written by hand must use "async def"
+    (Open WebUI converts most older ones itself), the Her theme is gone (it switches to System), and
+    webhook event names changed (existing subscriptions carry over).
   category: ai
   tags: [ai, chat, openai-compatible, models]
   icon: message-circle
@@ -30,18 +33,18 @@ listing:
   screenshots:
     - path: screenshots/chat-workspace.png
       caption: "Chats, notes and channels beside a generated page in a preview tab"
-    - path: screenshots/admin-general-settings.png
-      caption: "Admin panel: general settings"
+    - path: screenshots/admin-features.png
+      caption: "Settings: the features an admin turns on for everyone"
   website: https://openwebui.com
   developer: Open WebUI Inc. and contributors
-  # The selected v0.13.5 release uses the Open WebUI License, including branding conditions (LICENSE.upstream.txt).
-  # https://github.com/open-webui/open-webui/blob/v0.13.5/LICENSE
+  # The selected v0.14.0 release uses the Open WebUI License, including branding conditions (LICENSE.upstream.txt).
+  # https://github.com/open-webui/open-webui/blob/v0.14.0/LICENSE
   license: Open WebUI License
   source_code: https://github.com/open-webui/open-webui
   support: https://github.com/open-webui/open-webui/discussions
   docs: https://docs.openwebui.com
-# v0.13.5, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/open-webui/open-webui@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+# v0.14.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/open-webui/open-webui@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10
 port: 8080
 health: {path: /health, timeout: 300}
 internet: true
@@ -66,7 +69,7 @@ secrets:
   webui_secret_key: {kind: key, length: 64}
   admin_password: {length: 24}
 # Access: Open WebUI has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -95,4 +98,5 @@ ai:
     OPENAI_API_BASE_URL: ${ai.openai_base_url}
     OPENAI_API_KEY: ${ai.api_key}
     DEFAULT_MODELS: ${ai.default_model}
-    TASK_MODEL_EXTERNAL: ${ai.utility_model}
+    # The system model (chat titles, tags, follow-ups); called TASK_MODEL_EXTERNAL before 0.14.0, which still reads it.
+    SYSTEM_MODEL_EXTERNAL: ${ai.utility_model}

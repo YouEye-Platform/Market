@@ -1,11 +1,11 @@
 # What upstream Open WebUI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.13.5"
-checked: 2026-12-07
+upstream: "0.14.0"
+checked: 2026-12-09
 sources:
-  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/config.py
-  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/main.py
-  - https://github.com/open-webui/open-webui/blob/v0.13.5/backend/open_webui/utils/webhook.py
-  - https://github.com/open-webui/open-webui/tree/v0.13.5/backend/open_webui/retrieval/web
+  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/config.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/main.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/utils/webhook.py
+  - https://github.com/open-webui/open-webui/tree/v0.14.0/backend/open_webui/retrieval/web
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
 uses:
   - protocol: oidc

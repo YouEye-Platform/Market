@@ -431,11 +431,11 @@
       "notes": "Open WebUI's logo (the OI mark), copied unmodified from the repo at tag v0.13.4 (static/static/favicon.svg; a 500x500 PNG wrapped in an SVG). Licence: Open WebUI License (LICENSE.upstream.txt); clause 4 and static/static/BRANDING.md forbid altering or replacing Open WebUI branding, so the file is used as is. Replaces a generic chat-bubble placeholder of unresolved origin (2026-11-24)."
     },
     {
-      "path": "apps/open-webui/screenshots/admin-general-settings.png",
-      "sha256": "sha256:0a02e0e7a02931f893e26f89951a282f0c629937c4ef2ddd2bac5e6f6c905c01",
-      "source": "https://raw.githubusercontent.com/open-webui/docs/3072f18c3dce6b0078f8edd2447367263560f0f7/static/images/admin/admin-general.png",
+      "path": "apps/open-webui/screenshots/admin-features.png",
+      "sha256": "sha256:39707d56307a9250f46c7048febdfba03ec6635a462ab521ee5fc66e73f63032",
+      "source": "https://raw.githubusercontent.com/open-webui/docs/fd8ddad1b3145cdcaa12b1a305854ac137b1b6a1/static/images/admin/admin-general.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/open-webui/docs/tree/3072f18c3dce6b0078f8edd2447367263560f0f7/static/images/admin. Licence: Open WebUI docs repo (open-webui/docs); app under Open WebUI License. Official docs repo pinned to commit 3072f18 (2026-11-16, matches the v0.13.x era); not tied to the app tag. Caption from file name. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the official docs repo open-webui/docs at commit fd8ddad (2026-12-02, \"Docs-wide accuracy and style pass\"; static/images/admin/admin-general.png). Shows the 0.14 settings layout: the Features page with the Personal, Data, System, AI and Capabilities sections (Sub-agents, Integrations). Licence: Open WebUI docs repo; app under Open WebUI License. Replaces admin-general-settings.png (docs commit 3072f18, the 0.13 admin panel). Viewed 2026-12-09."
     },
     {
       "path": "apps/open-webui/screenshots/chat-workspace.png",
