@@ -1,0 +1,22 @@
+# What upstream Stremio can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.3.18"
+checked: 2026-12-09
+sources:
+  - https://github.com/tsaridas/stremio-docker/blob/v1.3.18/README.md
+  - https://github.com/Stremio/stremio-web/tree/v6.2.0
+  - https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: the streaming server has no login and Stremio's TV and phone apps can't sign in to YouEye ID; open on the household network by the owner's exception
+  - name: DLNA and Chromecast casting
+    how: Casting to DLNA and Chromecast devices found on the LAN
+    decision: declined
+    reason: discovery needs the household's LAN, which an app network doesn't reach (CASTING_DISABLED)
+  - name: Stremio account
+    how: Optional sign-in to Stremio's own cloud library and add-on sync inside the player
+offers:
+  - protocol: api
+    how: Stremio streaming server API (/settings, /stats.json, /hlsv2, torrent streams) that Stremio apps on TVs, phones and computers use as their streaming server
+notes: |
+  Stremio's apps for TVs, phones and computers use the box as their streaming server (Settings, Streaming).

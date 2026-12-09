@@ -1500,6 +1500,27 @@
       "source": "https://github.com/Chaptarr/chaptarr",
       "evidence": "local-capture",
       "notes": "Settings, Media Management: the Audiobooks and Ebooks root folders. Own capture because the Chaptarr repository at the tag has no screenshots. Captured 2026-12-07 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards), in a scratch Chaptarr 0.9.1000 container from the pinned image. Demo library: five public-domain authors (Jane Austen, Lewis Carroll, Charles Dickens, Arthur Conan Doyle, Mark Twain) added unmonitored from Chaptarr's metadata server, and one imported Project Gutenberg EPUB (#1342, Pride and Prejudice). UI GPL-3.0 (Chaptarr contributors). No passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/stremio/icon.svg",
+      "sha256": "sha256:bd188c0b24ced13bbb41385afb946ff92de6256f14d8218d417a1959e845156c",
+      "source": "https://raw.githubusercontent.com/Stremio/stremio-shell/7d3edcea39eb5eadb403d6ad8d2aae1a99d02f31/images/stremio.svg",
+      "evidence": "exact-source",
+      "notes": "Stremio's logo (the purple-to-blue diamond with a play symbol), copied byte for byte from Stremio's desktop shell repository at commit 7d3edcea (images/stremio.svg; the same file as flatpak/assets/com.stremio.Stremio.svg). The web player has the same logo only as PNG. Licence: GPL-3.0 (the repository's LICENSE.md); Stremio's name and logo belong to Smart Code: used unmodified, only to name the app."
+    },
+    {
+      "path": "apps/stremio/screenshots/player.png",
+      "sha256": "sha256:abbfc2b1ad5d78e8be827ee309b8516fc99aee5b1403ed148c01582d5493a3cf",
+      "source": "https://github.com/Stremio/stremio-web",
+      "evidence": "local-capture",
+      "notes": "Stremio's web player playing Big Buck Bunny (Blender Foundation, CC BY 3.0) through the box's streaming server. Own capture because upstream's pictures show commercial films. Captured 2026-12-09 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) from the pinned image. UI GPL-2.0 (Smart Code). No passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/stremio/screenshots/subtitles.png",
+      "sha256": "sha256:a9e0502b79ad676101a168c6e5bc25c63ce936d7a6fe64d517a9fc77b943be5b",
+      "source": "https://github.com/Stremio/stremio-web",
+      "evidence": "local-capture",
+      "notes": "Settings, Player: the subtitle options with the web player's own preview picture from Big Buck Bunny (Blender Foundation, CC BY 3.0). Own capture because upstream's pictures show commercial films. Captured 2026-12-09 at 1440x900 on a YouEye test box from the pinned image, signed out (Guest). UI GPL-2.0 (Smart Code). No passwords, tokens, private addresses or personal data."
     }
   ]
 }

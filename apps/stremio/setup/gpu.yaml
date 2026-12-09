@@ -1,0 +1,25 @@
+schema: youeye.setup.v1
+for: gpu
+# Hardware transcoding follows the GPU YouEye gives Stremio (${gpu.vendor}: intel, amd or none). The server transcodes
+# with a profile only when transcodeHardwareAccel is on and transcodeProfile names one; upstream leaves the profile
+# empty until someone picks it in the player (Settings, Streaming). With a GPU: the server's own profiler test-encodes
+# on the render node first (it answers 500 "No viable hardware acceleration profiles detected" when VA-API doesn't
+# work, which fails this file and leaves the setting as it was), then VA-API on /dev/dri/renderD128 is chosen for both
+# vendors (the qsv profile needs the i915 kernel driver). Without one: back to the processor. POST /settings merges
+# the keys it is given into server-settings.json; the server reads them for each transcode, so no restart.
+steps:
+  - wait: {http: /heartbeat, timeout: 180}
+  - http:
+      method: GET
+      path: /hwaccel-profiler
+      if: {not_equals: ['${gpu.vendor}', none]}
+  - http:
+      method: POST
+      path: /settings
+      body: {transcodeHardwareAccel: true, transcodeProfile: vaapi-renderD128}
+      if: {not_equals: ['${gpu.vendor}', none]}
+  - http:
+      method: POST
+      path: /settings
+      body: {transcodeHardwareAccel: false, transcodeProfile: null}
+      if: {equals: ['${gpu.vendor}', none]}

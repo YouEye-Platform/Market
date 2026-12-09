@@ -1,0 +1,81 @@
+schema: youeye.app.v1
+id: stremio
+version: 1.3.18
+name: Stremio
+# listing.how_to_connect needs YouEye 0.6.21; gpu: needs 0.6.22.
+requires: {youeye: ">=0.6.22"}
+listing:
+  tagline: Your own Stremio streaming server and web player
+  description: Stremio's streaming server and web player on your box, for the TV, phone and desktop apps too
+  long_description: |
+    Stremio is a media center: you add add-ons for the catalogs and streams you want, and it plays them. This app
+    runs Stremio's streaming server and its web player on your box. The server fetches, caches and, when a device
+    can't play a format, converts what you watch, so phones and TVs don't have to.
+
+    Open it to watch in the browser. To use it from the Stremio apps for TVs, phones and computers, set the box as
+    their streaming server: in the app's Settings, Streaming, set the streaming server URL to this app's address
+    (https://stremio. followed by your box's address). A Stremio account is optional: it signs you in to Stremio's
+    own cloud library inside the player and doesn't protect the server.
+
+    Stremio's streaming server has no login and TV apps can't sign in to YouEye, so this app is open to every device
+    on your home network (an exception the owner of YouEye chose for Stremio). Anyone who can reach your box can use
+    its streaming server and web player. The player starts with Stremio's own default add-ons; YouEye adds none.
+    AIOStreams, also in the Market, can combine your add-ons into one.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    Stremio in the Market: the web player 6.2.0 and streaming server 4.20.16, in the stremio-docker image 1.3.18.
+  how_to_connect: >
+    In a Stremio app on your TV, phone or computer, open Settings, then Streaming, and set the streaming server URL
+    to this app's address: https://stremio. followed by your box's address, with a slash at the end. The device must
+    be on your home network (or your VPN). The web player on the box uses its own server already.
+  category: media
+  tags: [media, streaming, video, player, stremio]
+  icon: play-circle
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/player.png
+      caption: "The web player streaming Big Buck Bunny through your box's streaming server"
+    - path: screenshots/subtitles.png
+      caption: "Settings: the player's subtitle options, with a preview"
+  website: https://www.stremio.com
+  developer: Smart Code (Stremio); container image by Andreas Tsaridas
+  license: GPL-2.0-only
+  source_code: https://github.com/tsaridas/stremio-docker
+  support: https://github.com/tsaridas/stremio-docker/issues
+  docs: https://github.com/tsaridas/stremio-docker#readme
+# v1.3.18, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, ppc64le). A community image (MIT): Stremio publishes
+# only its streaming server as an image (docker.io/stremio/server), and its web player only as source and a zip, so
+# this image, which builds the official web player (Stremio/stremio-web v6.2.0) and runs the official server
+# (4.20.16) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
+image: docker.io/tsaridas/stremio-docker@sha256:719622eea74438a852f776ab2bce7261963d51edb3bc64e059e371cc39c601bb
+# The image's own start script (nginx on 8080 in front of the server on 11470), with two things first:
+# - /run/nginx for nginx's pid file (Incus mounts an empty /run);
+# - the torrent cache (up to 2 GB by default, set in the player) on the container's own disk instead of the data
+#   volume, so backups don't carry it: /root/.stremio-server/stremio-cache is a link to /var/cache/stremio. An
+#   update starts with an empty cache.
+command: [/bin/sh, -c, "mkdir -p /run/nginx /var/cache/stremio /root/.stremio-server && { [ -e /root/.stremio-server/stremio-cache ] || ln -s /var/cache/stremio /root/.stremio-server/stremio-cache; } && cd /srv/stremio-server && exec ./stremio-web-service-run.sh"]
+port: 8080
+# nginx passes /heartbeat to the server: 200 only while both run (502 while the server is down). /stats.json would
+# get the web player's page, 200 even with the server dead.
+health: {path: /heartbeat, timeout: 180}
+# Add-ons, Stremio's account API, the torrents and streams people play.
+internet: true
+# The box's GPU for transcoding (VA-API on the render node the server expects, /dev/dri/renderD128; Intel and AMD
+# drivers are in the amd64 image). setup/gpu.yaml turns the server's hardware transcoding on with it.
+gpu: {use: [video]}
+data:
+  # server-settings.json (cache size, transcoding, network settings); the cache is linked out (command: above).
+  - {path: /root/.stremio-server, kind: config}
+env:
+  # Plain HTTP on 8080 behind YouEye's HTTPS: no IPADDRESS, DOMAIN, CERT_FILE, USERNAME or PASSWORD (those switch on
+  # the image's own certificates or a basic-auth login).
+  NO_CORS: '1'
+  # The web player uses the address it is opened at (https://stremio.<box>/) as its streaming server.
+  AUTO_SERVER_URL: '1'
+  # Casting looks for devices on the LAN (DLNA/Chromecast discovery), which an app network can't reach.
+  CASTING_DISABLED: '1'
+# Access: an exception to YouEye's sign-in rule, on the owner's word (decisions rule 3, 2026-12-09: "Yes, open it").
+# Stremio's streaming server has no login and Stremio's TV and phone apps can't sign in to YouEye ID, so the app is
+# open to the household network (LAN/VPN): a TV points at https://stremio.<box>/.
+public_access: true
