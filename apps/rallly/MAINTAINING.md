@@ -19,3 +19,4 @@
 - Garage (upstream's own bundled store) cannot run: its image has no shell, which every YouEye container needs. That is why the store is rclone.
 - A box that had an earlier build of the app without the `s3` sidecar cannot update to it (a new container): reinstall; this only concerned test boxes.
 - `SUPPORT_EMAIL` is required and must be an email; `command:` swaps in the box's mail sender when there is one. SMTP was not tested on a test box.
+- 2026-12-10 (4.17.2.1): rclone 1.76.0 → 1.76.1 (security and bug-fix patch; serve s3 fixes a copy from an empty bucket reading the serve root, and multipart InvalidPart). Image config unchanged. Helper-only updates add a fourth part to the version; the next Rallly release goes back to its own tag.

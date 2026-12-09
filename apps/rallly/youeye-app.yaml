@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: rallly
-version: 4.17.2
+version: 4.17.2.1
 name: Rallly
 listing:
   tagline: Schedule group meetings, without the back-and-forth
@@ -28,6 +28,9 @@ listing:
     Mail: Rallly sends sign-in codes, notifications and invitations with your box's mail settings. Without mail,
     sign in with YouEye ID; guests can still vote.
   release_notes: |
+    Rallly 4.17.2.1: its upload store, rclone, moves from 1.76.0 to 1.76.1, a security and bug-fix release of the
+    same line. Your polls, votes and uploaded pictures are not changed.
+
     First Market release of Rallly 4.17.2.
   category: productivity
   tags: [scheduling, polls, meetings, calendar]
@@ -107,8 +110,8 @@ smtp:
     YOUEYE_SMTP_FROM: ${smtp.from}
 sidecars:
   - name: s3
-    # rclone 1.76.0, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, 386); Alpine with busybox
-    image: docker.io/rclone/rclone@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+    # rclone 1.76.1, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, 386); Alpine with busybox
+    image: docker.io/rclone/rclone@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
     port: 9000
     health: /                     # 403 AccessDenied to an unsigned request: the server is up
     # A bucket is a directory under /data; objects are plain files (their Content-Type comes from the file
