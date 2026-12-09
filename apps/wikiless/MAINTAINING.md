@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/tiekoetter/Wikiless; image: `ghcr.io/tiekoetter/wikiless` (built by upstream, linux/amd64 only), with a Valkey sidecar (`docker.io/valkey/valkey`)
-- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.5`), and the manifest comment names the upstream commit (`sha-317fd6c`). The tracked image is `:latest`: a new digest is a new build.
+- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.8`), and the manifest comment names the upstream commit (`sha-8a6ca60`). The tracked image is `:latest`: a new digest is a new build.
 - Release notes: none; read the commit log at https://github.com/tiekoetter/Wikiless/commits
 
 ## Data that matters
@@ -15,5 +15,6 @@
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-09: a dependency bump upstream (node-html-parser 9.0.10, commit 8a6ca60), same image config: shipped as 2026.12.8.
 - 2026-12-06: an image rebuild on Node.js 26.14.0 with no app change shipped as a new date version.
 - 2026-11-29: the design changed upstream (light and dark by browser setting); the screenshots are our own captures of it, so recapture them after a visible redesign.
