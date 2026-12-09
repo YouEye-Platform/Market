@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/immich-app/immich; images: `ghcr.io/immich-app/immich-server`, `immich-machine-learning` (OpenVINO build for Intel GPUs), `ghcr.io/immich-app/postgres` (PostgreSQL with VectorChord and pgvector) and `docker.io/valkey/valkey`, all built by upstream
-- Versions: semver (`3.4.2`); ours is the upstream version plus `.N` for a YouEye rebuild of the same one. The next version must be above 3.4.2.9.
+- Versions: semver (`3.4.2`); ours is the upstream version plus `.N` for a YouEye rebuild of the same one. The next version must be above 3.4.2.10.
 - Release notes: https://github.com/immich-app/immich/releases
 - What upstream offers and what is wired: `integrations.yaml`
 
@@ -23,3 +23,4 @@
 - 2026-11-20: 3.1.0 to 3.4.1 (88 to 104 migrations) and a forced rollback were tested to update in place on a YouEye 0.6.14 test box.
 - 2026-12-03/04: PostgreSQL 14 to 18 and Valkey 9.2.1 tested with data on test boxes (85 tables and embeddings equal); the GPU came with 3.4.2.7 and without a GPU the machine learning stayed on the CPU image.
 - 2026-12-08: 3.4.2.9 moved the database image to VectorChord 1.5.0 by dump and restore (same PostgreSQL 18). Tested with 306 photos (faces, people, smart search, OCR): a forced failure after the move rolled back to 1.1.1 with every hash equal, the real update kept every row and embedding, and the smart-search order did not change. A first install on a 3 GB box with no images cached took about 14 min (mostly image pulls) and nearly ran out of memory during Immich's first start (map data import, machine learning); `setup/install.yaml` waits on `/api/server/config` before the admin sign-up because each setup request has 30 s and the format has no retry.
+- 2026-12-09: Valkey 9.2.1 → 9.2.2 as 3.4.2.10 (a security patch of the same line). Valkey has no `data:` volume here (job queue only), so a Valkey patch converts nothing; the update is checked with `checks/snapshot.sh` before and after.
