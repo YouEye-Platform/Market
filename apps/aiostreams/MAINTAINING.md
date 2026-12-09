@@ -1,0 +1,21 @@
+# Maintaining AIOStreams (`aiostreams`)
+
+## Upstream
+- Project: https://github.com/Viren070/AIOStreams; image: `ghcr.io/viren070/aiostreams` (built by upstream). Tags `vX.Y.Z` (also `vX.Y` and `latest`); `nightly` builds are not releases.
+- Versions: upstream's `X.Y.Z`, plus `.N` for a YouEye rebuild of the same one.
+- Release notes: https://github.com/Viren070/AIOStreams/releases
+
+## Data that matters
+- `/app/data`: `db.sqlite` (saved setups, encrypted with `SECRET_KEY`; the dashboard's runtime settings; local request analytics) and `cache/` (title datasets rebuilt at every start, caches up to about 1.5 GB).
+- `SECRET_KEY` (`secret_key`, 64 hex characters) encrypts every saved setup and the `<encrypted>` part of every install URL: it must never change, or every household's Stremio add-on breaks.
+- Checks: none beyond the generic checks.
+
+## Updating
+- Migrations run at start, before the app listens; going back to an older version is refused, so an update is one way (the engine's snapshot covers a rollback).
+- Runtime settings live in the database and are edited in the dashboard; an environment variable locks its field. We set only `BASE_URL`, `SECRET_KEY`, `DATABASE_URI`, the logins and the YouEye ID settings. Never set an add-on preset, a built-in add-on, service credentials or a TMDB key (no source shipped or suggested, catalog README rule 10).
+- `AIOSTREAMS_AUTH_REQUIRED` is fixed at `true` from the first version: flipping it later makes every install URL saved under the other value answer "Invalid addon password" until each setup is saved again.
+- The configure page lists upstream's catalogue of public add-ons and built-in scrapers for the household to pick from; that is the app's own feature (as Prowlarr's indexer list) and stays. Screenshots never show the add-on or service pages or the formatter preview (it names real sources).
+- YouEye ID: openid-client 6, `AIOSTREAMS_OIDC_ALLOW_INSECURE_REQUESTS=true` for the http issuer on the app network; groups claim `groups` (YouEye ID's default). No accounts are made in AIOStreams.
+
+## Gotchas and past incidents
+- 2026-12-09: first version (2.38.1), SQLite.

@@ -1,0 +1,91 @@
+schema: youeye.app.v1
+id: aiostreams
+version: 2.38.1
+name: AIOStreams
+listing:
+  tagline: All your Stremio add-ons in one
+  description: Combines your Stremio add-ons into one, with one set of filters and sorting
+  long_description: |
+    AIOStreams is a Stremio add-on that gathers the results of your other add-ons and services into one list, with
+    one set of filters, sorting and formatting, so every device shows the same streams in the same order. You
+    choose what it uses: it starts with nothing.
+
+    It pairs with Stremio, also in the Market. Open AIOStreams, set it up on its configure page and save the setup
+    with a password of your own (keep it: AIOStreams can't recover it). Then install it in Stremio with the install
+    link it shows, or paste its manifest URL into Stremio's add-on search; Stremio's apps on your TV and phone use
+    it through the box's Stremio server.
+
+    Sign in with your YouEye account to open the configure page; YouEye admins also get AIOStreams' admin
+    dashboard. The admin login under Credentials works too. A saved setup is protected by its own password. The
+    app is open to every device on your home network, because Stremio's apps fetch the add-on without a YouEye
+    sign-in.
+
+    Use it only for content you have the right to download.
+  release_notes: |
+    AIOStreams 2.38.1 in the Market.
+  category: media
+  tags: [media, streaming, stremio, addon]
+  icon: layers
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/filters.png
+      caption: "The configure page: filters for the streams your add-ons find, here the preferred resolutions"
+    - path: screenshots/miscellaneous.png
+      caption: "The configure page: background options such as pre-caching the next episode"
+  website: https://github.com/Viren070/AIOStreams
+  developer: Viren070
+  license: AGPL-3.0-only
+  source_code: https://github.com/Viren070/AIOStreams
+  support: https://github.com/Viren070/AIOStreams/issues
+  docs: https://docs.aiostreams.viren070.me
+# v2.38.1 (2026-11-14), multi-arch index (linux/amd64, linux/arm64). The author's own image (official). Distroless
+# Node 24, node is PID 1 and stops on SIGTERM in well under a second.
+image: ghcr.io/viren070/aiostreams@sha256:1b90bc2fda70f365dff2ce98fc311a24708cca9841efe09aefe309cd4da1fb2c
+port: 3000
+# Checks the database and answers only once the app has loaded (it rebuilds its title datasets at every start,
+# about 30 s).
+health: {path: /api/v1/health, timeout: 300}
+# Add-ons and services the household picks; title datasets at start.
+internet: true
+data:
+  # The SQLite database (saved setups, the dashboard's settings), its datasets and caches. SQLite, upstream's default:
+  # one volume holds everything, and the datasets it rebuilds at every start would otherwise be rewritten into the
+  # box's shared PostgreSQL each time.
+  - /app/data
+env:
+  BASE_URL: ${app.url}
+  # Encrypts every saved setup and the install URLs made from them, and signs the login cookies: it must never
+  # change, so it is generated once (a secret is kept across updates and reinstalls).
+  SECRET_KEY: ${secret.secret_key}
+  DATABASE_URI: sqlite:///app/data/db.sqlite
+  # The admin login (the dashboard; and the configure page when YouEye ID sign-in is off).
+  AIOSTREAMS_AUTH: admin:${secret.admin_password}
+  # The configure page needs a login, so nobody on the network can make setups on the household's instance. Fixed
+  # from the first install: turning it on later would break every install URL saved without it.
+  AIOSTREAMS_AUTH_REQUIRED: 'true'
+secrets:
+  # 32 random bytes as hex = the 64 hex characters SECRET_KEY must be.
+  secret_key: {kind: hex, length: 32}
+  # base64url: no , or : to break the user:password list.
+  admin_password: {length: 24}
+credentials:
+  - {label: Admin, username: admin, password: admin_password}
+# YouEye ID for the dashboard and the configure page (not for Stremio's add-on URLs, which carry their own
+# encrypted setup). openid-client 6 needs ALLOW_INSECURE_REQUESTS for YouEye ID's http issuer on the app network
+# (as Immich 3). AIOStreams makes no accounts: the YouEye ID group admin gets AIOStreams' admin, everyone else whom
+# YouEye ID lets in may create and edit setups (createConfig). The admin login stays available beside it.
+sso:
+  callback: /api/v1/auth/oidc/callback
+  env:
+    AIOSTREAMS_OIDC_ENABLED: 'true'
+    AIOSTREAMS_OIDC_ISSUER: ${sso.issuer}
+    AIOSTREAMS_OIDC_CLIENT_ID: ${sso.client_id}
+    AIOSTREAMS_OIDC_CLIENT_SECRET: ${sso.client_secret}
+    AIOSTREAMS_OIDC_ALLOW_INSECURE_REQUESTS: 'true'
+    AIOSTREAMS_OIDC_GROUP_PERMISSIONS: ${sso.admin_group}=admin
+    AIOSTREAMS_OIDC_DEFAULT_PERMISSIONS: createConfig
+    AIOSTREAMS_OIDC_BUTTON_LABEL: Sign in with ${identity.name}
+# Access: Stremio's apps fetch a saved setup's manifest and streams over HTTPS without a YouEye session, so the app
+# installs with public access (anyone on the household network); AIOStreams protects its configure page and
+# dashboard itself (logins above) and each saved setup with its own password.
+public_access: true

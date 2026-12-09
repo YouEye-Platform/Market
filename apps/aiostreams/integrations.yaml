@@ -1,0 +1,27 @@
+# What upstream AIOStreams can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.38.1"
+checked: 2026-12-09
+sources:
+  - https://github.com/Viren070/AIOStreams/blob/v2.38.1/.env.sample
+  - https://github.com/Viren070/AIOStreams/tree/v2.38.1/packages/core/src/config/schema
+  - https://github.com/Viren070/AIOStreams/blob/v2.38.1/packages/docs/content/docs/guides/sso.mdx
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in for the dashboard and the configure page, permissions from the groups claim
+  - name: Stremio add-ons
+    how: Other Stremio add-ons the household adds by URL, whose results it combines
+  - name: Debrid and usenet services
+    how: The household's own accounts with download services, entered in a saved setup
+  - name: TMDB, TVDB and Trakt
+    how: Title metadata and lists with the household's own API keys
+  - protocol: s3
+    decision: declined
+    reason: no S3 storage upstream
+offers:
+  - protocol: api
+    how: Stremio add-on protocol (manifest.json, streams, catalogs, subtitles) for Stremio and compatible clients
+  - name: Jellyfin-compatible server
+    how: Each saved setup served as a Jellyfin-style server at /jellyfin for the AIOStreams apps
+notes: |
+  Stremio uses AIOStreams as an add-on: the household installs a saved setup's link in a Stremio player that streams
+  through the box's Stremio server. Add-ons live in each player or Stremio account, so there is no connection to wire.

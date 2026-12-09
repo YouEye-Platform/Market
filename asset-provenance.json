@@ -1521,6 +1521,27 @@
       "source": "https://github.com/Stremio/stremio-web",
       "evidence": "local-capture",
       "notes": "Settings, Player: the subtitle options with the web player's own preview picture from Big Buck Bunny (Blender Foundation, CC BY 3.0). Own capture because upstream's pictures show commercial films. Captured 2026-12-09 at 1440x900 on a YouEye test box from the pinned image, signed out (Guest). UI GPL-2.0 (Smart Code). No passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/aiostreams/icon.svg",
+      "sha256": "sha256:cc3b71cd86d245d17e47c9c81df0b1ca81d690e30c70caaf1821914c0f13bc13",
+      "source": "https://raw.githubusercontent.com/Viren070/AIOStreams/v2.38.1/branding/SVG/Logo%20Black%20(No%20BG).svg",
+      "evidence": "exact-source",
+      "notes": "AIOStreams' logo (a slanted bar and a dot), copied byte for byte from the repository at tag v2.38.1 (branding/SVG/Logo Black (No BG).svg, the project's own branding folder). Licence: AGPL-3.0-only (LICENSE.upstream.txt); no separate trademark or branding policy in the repository."
+    },
+    {
+      "path": "apps/aiostreams/screenshots/filters.png",
+      "sha256": "sha256:57ab5d430b6319ab43160b1b8da0fdebedbf882c747fb6434546275bbd13e797",
+      "source": "https://github.com/Viren070/AIOStreams",
+      "evidence": "local-capture",
+      "notes": "The configure page's Filters, Resolution: preferred resolutions and their order. Own capture because upstream's pictures name paid services. Captured 2026-12-09 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) from the pinned image, signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
+    },
+    {
+      "path": "apps/aiostreams/screenshots/miscellaneous.png",
+      "sha256": "sha256:194172ea8c6ccfd3f4a2907418d27ea0791021f71888320602e6ee8ce105b279",
+      "source": "https://github.com/Viren070/AIOStreams",
+      "evidence": "local-capture",
+      "notes": "The configure page's Miscellaneous, Background: pre-caching the next episode and its selector examples. Own capture because upstream's pictures name paid services. Captured 2026-12-09 at 1440x900 on a YouEye test box from the pinned image, signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
     }
   ]
 }
