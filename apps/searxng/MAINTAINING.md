@@ -18,3 +18,4 @@
 ## Gotchas and past incidents
 - 2026-11-27: there is no contact URL by default, so Wikipedia, Wikidata and OpenStreetMap switch themselves off at start (their setup wants a contact) until the box owner enters one in the install dialog. Never ship the project's address or fill it from the owner's account.
 - Always: the environment beats `settings.yml` for `SEARXNG_CONTACT_URL`, the secret and the Valkey address.
+- 2026-12-09: Valkey 8.1.12 → 8.1.13 as 2026.12.6.1 (a helper image update adds a part to upstream's build date; the next upstream build, e.g. 2026.12.10, is newer either way). Valkey has no `data:` volume here (caches and rate state only), so a Valkey patch converts nothing.

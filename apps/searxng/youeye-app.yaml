@@ -1,6 +1,7 @@
 schema: youeye.app.v1
 id: searxng
-version: 2026.12.6
+# Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
+version: 2026.12.6.1
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -10,9 +11,8 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    This SearXNG build (2026-12-06) sends the language you search in the way a real browser does, so
-    DuckDuckGo stops answering with a CAPTCHA instead of results. It also refreshes its built-in data
-    (currencies, bangs, map labels, Wikidata units). Your settings and your data stay as they are.
+    SearXNG 2026.12.6.1: its cache, Valkey, moves to 8.1.13, a patch release of the same line with security and
+    bug fixes. Your settings stay as they are: nothing converts.
     Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
@@ -94,7 +94,7 @@ files:
           simple_style: dark
 sidecars:
   - name: redis
-    # 8.1.12, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
-    image: docker.io/valkey/valkey@sha256:5032c4dd7abe08d6fd9382054608183e2bf1f7e3895ef619b8784698454325f7
+    # 8.1.13, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
 provides:
   - {type: search-engine, description: Privacy-respecting metasearch engine, port: 8080, scope: service}
