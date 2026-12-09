@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: wikiless
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.8.1
+version: 2026.12.9
 name: Wikiless
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
@@ -13,10 +13,10 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
-    Wikiless 2026.12.8.1: its page cache, Valkey, moves to 8.1.13, a patch
-    release of the same line with security and bug fixes. Wikiless itself
-    stays the 2026-12-08 build. Same look, features and settings. Nothing to
-    do on your side; no stored data changes.
+    Wikiless 2026.12.9: upstream's 2026-12-09 build, which updates its HTML
+    parser (node-html-parser 9.0.12, a patch release). Same look, features
+    and settings. Nothing to do on your side; no stored data changes, and
+    the page cache, Valkey, stays 8.1.13.
   category: search
   tags: [wikipedia, privacy, wiki, knowledge, no-javascript]
   icon: book-open
@@ -34,9 +34,9 @@ listing:
   source_code: https://github.com/tiekoetter/Wikiless
   support: https://github.com/tiekoetter/Wikiless/issues
   docs: https://github.com/tiekoetter/Wikiless#readme
-# sha-8a6ca60 (upstream commit 8a6ca60, built 2026-12-08 on node 26.14.0-trixie-slim; Wikiless has no releases, so the version is the build date).
+# sha-abfae65 (upstream commit abfae65, built 2026-12-09 on node 26.14.0-trixie-slim; Wikiless has no releases, so the version is the build date).
 # Index digest of :latest; upstream publishes linux/amd64 only (plus an attestation manifest).
-image: ghcr.io/tiekoetter/wikiless@sha256:e13a8231e097e5973d6fb83ba201c3c53c3247f4ca89dae600538cebc7ae8e71
+image: ghcr.io/tiekoetter/wikiless@sha256:c3866f45929864f56f5a7a919b7ac2c1ce07135c9ec3f966648015acf3498a0a
 port: 8080
 health: /health
 internet: true
