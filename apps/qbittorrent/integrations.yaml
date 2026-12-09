@@ -1,6 +1,6 @@
 # What upstream qBittorrent can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "5.3.1"
-checked: 2026-12-07
+checked: 2026-12-09
 sources:
   - https://github.com/qbittorrent/qBittorrent/blob/release-5.3.1/Changelog
   - https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-5.0%29

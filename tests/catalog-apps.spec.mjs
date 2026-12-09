@@ -212,7 +212,7 @@ test('the media apps share one media folder and connect to the downloader with i
   for (const id of ['qbittorrent', 'sonarr', 'radarr', 'jellyfin']) assert.match(block(manifest(id), 'shared'), /^  media: \/data$/m, id);
   const qbittorrent = manifest('qbittorrent');
   for (const folder of ['/data/torrents/incomplete', '/data/media/tv', '/data/media/movies']) {
-    assert.ok(block(qbittorrent, 'files').includes(`Path("${folder}")`), `qBittorrent's per-start script makes ${folder}`);
+    assert.match(block(qbittorrent, 'files'), new RegExp(`mkdir -p [^\\n]*${folder}([ )]|$)`, 'm'), `qBittorrent's per-start script makes ${folder}`);
   }
   for (const { text } of setupFiles('qbittorrent')) {
     assert.doesNotMatch(text, /AuthSubnetWhitelist|LocalHostAuth=false/, 'no subnet bypasses the WebUI password');

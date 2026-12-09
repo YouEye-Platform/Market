@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: qbittorrent
-version: 5.3.1.490.3
+version: 5.3.1.1001
 name: qBittorrent
 listing:
   tagline: A fast, lightweight BitTorrent client
@@ -24,6 +24,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    qBittorrent now runs the image the qBittorrent team itself publishes (qbittorrentofficial/qbittorrent-nox)
+    instead of linuxserver.io's build. Same qBittorrent 5.3.1. Your torrents, categories, RSS feeds and settings
+    are carried over into the new image's folders on the first start (the old files stay where they were), the
+    WebUI password and the connections to Sonarr, Radarr, Lidarr, Prowlarr, Cleanuparr and Chaptarr are unchanged,
+    and downloads still go to the shared media folder.
+
+    From 5.3.1.490.3:
     qBittorrent can now be connected to Chaptarr, a new book manager in the Market: it adds itself to Chaptarr as
     its torrent client, with a category for audiobooks and one for ebooks. Connect them on qBittorrent's page. Same
     qBittorrent 5.3.1.
@@ -50,12 +57,17 @@ listing:
   source_code: https://github.com/qbittorrent/qBittorrent
   support: https://github.com/qbittorrent/qBittorrent/wiki
   docs: https://github.com/qbittorrent/qBittorrent/wiki
-# 5.3.1_v2.1.3-ls490, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/linuxserver/qbittorrent@sha256:1fa2f9692501f27ce51c4fffd771d63ec38f1163cb648941c324344b7c5a3915
+# 5.3.1-1, multi-arch index (linux/386, amd64, arm/v6, arm/v7, arm64, riscv64), built by the qBittorrent team
+# (github.com/qbittorrent/docker-qbittorrent-nox). Its ENTRYPOINT is /sbin/tini -g -- /entrypoint.sh, which sets the
+# PUID/PGID user, chowns /config and runs qbittorrent-nox --profile=/config through doas (doas clears the environment:
+# only the QBT_* variables reach qBittorrent, as command-line options).
+image: docker.io/qbittorrentofficial/qbittorrent-nox@sha256:e1f616788e97894585e831da5a104aa09c6d91526fd00d5d931fff047dc3d8bf
+# YouEye's start script (files: below) writes the configuration, then execs the image's own ENTRYPOINT.
+command: [/bin/sh, /custom-cont-init.d/10-youeye-webui-credential]
 port: 8080
 health: /
-# Incoming peer connections. Not flexible: qBittorrent announces its own listening port (Connection\PortRangeMin and
-# TORRENTING_PORT below) to trackers and peers, so the box's port must be the same number. An update doesn't open
+# Incoming peer connections. Not flexible: qBittorrent announces its own listening port ([BitTorrent]
+# Session\Port, set from QBT_TORRENTING_PORT below) to trackers and peers, so the box's port must be the same number. An update doesn't open
 # it on an installed copy (the owner opens it in the app's Ports settings).
 ports:
   - name: peers
@@ -67,17 +79,25 @@ ports:
 # ports: needs YouEye 0.6.21.
 requires: {youeye: '>=0.6.21'}
 internet: true
+# /custom-cont-init.d was linuxserver.io's per-start folder; it stays declared (an update keeps the data paths) and
+# holds YouEye's start script.
 data:
   - {path: /config, kind: config}
   - {path: /custom-cont-init.d, kind: config}
 shared:
   media: /data
 env:
+  # Root inside the container, as before: the shared media folder and the existing /config are owned by root, and
+  # the other media apps write the same folder as root.
   PUID: '0'
   PGID: '0'
+  UMASK: '022'
   TZ: Etc/UTC
-  WEBUI_PORT: '8080'
-  TORRENTING_PORT: '6881'
+  # All three must be set: the entrypoint passes an empty one as an empty argument, which qBittorrent reads as a
+  # torrent to add. The ports are written into the configuration at every start.
+  QBT_LEGAL_NOTICE: confirm
+  QBT_WEBUI_PORT: '8080'
+  QBT_TORRENTING_PORT: '6881'
   YOUEYE_QBITTORRENT_PASSWORD: ${secret.admin_password}
   YOUEYE_QBITTORRENT_URL: ${app.url}
 secrets:
@@ -90,108 +110,130 @@ public_access: true
 credentials:
   - {label: WebUI Administrator, username: admin, password: admin_password}
 files:
+  # The same path and mode as linuxserver.io's per-start hook, so the update replaces that file. The script copies the
+  # linuxserver.io layout (/config/qBittorrent/*) once into the official one (config/ and data/ under it), writes the
+  # whole configuration with the password hash on a first start (no temporary password is ever active), and at every
+  # start keeps [WebUI] ServerDomains current and puts the hash back only when it is missing. It fails before
+  # qBittorrent starts if anything is wrong. No dollar-brace in it: files: templates substitute every one.
   - path: /custom-cont-init.d/10-youeye-webui-credential
     mode: '0700'
     template: |
-      #!/usr/bin/with-contenv bash
-      set -euo pipefail
+      #!/bin/sh
+      # YouEye start script for qBittorrent (official image qbittorrentofficial/qbittorrent-nox).
+      # command: [/bin/sh, <this file>] runs it at every start; it ends by exec-ing the image's own ENTRYPOINT
+      # (/sbin/tini -g -- /entrypoint.sh), which drops to PUID/PGID with doas and execs qbittorrent-nox.
+      set -eu
+      base=/config/qBittorrent
+      conf="$base/config/qBittorrent.conf"
+      (umask 077; mkdir -p "$base/config" "$base/data")
 
-      python3 - <<'PY'
-      import base64
-      import hashlib
-      import os
-      from pathlib import Path
-      import re
-      import secrets
+      # Once: carry the state of the linuxserver image (config and data both in /config/qBittorrent) into the official
+      # layout (/config/qBittorrent/config and /config/qBittorrent/data). Copies, so the old files stay for a rollback.
+      if [ ! -e "$conf" ] && [ -f "$base/qBittorrent.conf" ]; then
+        for f in categories.json watched_folders.json qBittorrent-data.conf; do
+          if [ -f "$base/$f" ]; then cp -p "$base/$f" "$base/config/"; fi
+        done
+        if [ -d "$base/rss" ]; then
+          mkdir -p "$base/config/rss" "$base/data/rss"
+          for f in "$base"/rss/*; do
+            if [ -f "$f" ]; then cp -p "$f" "$base/config/rss/"; fi
+          done
+          if [ -d "$base/rss/articles" ]; then cp -a "$base/rss/articles" "$base/data/rss/"; fi
+        fi
+        for d in BT_backup nova3 GeoDB; do
+          if [ -d "$base/$d" ]; then cp -a "$base/$d" "$base/data/"; fi
+        done
+        if [ -f "$base/torrents.db" ]; then cp -p "$base/torrents.db" "$base/data/"; fi
+        cp -p "$base/qBittorrent.conf" "$conf.tmp" && mv "$conf.tmp" "$conf"
+      fi
+
+      (umask 077; python3 -I - "$conf") <<'PY'
+      import base64, hashlib, os, re, secrets, sys
       from urllib.parse import urlparse
 
-      config_dir = Path("/config/qBittorrent")
-      config_path = config_dir / "qBittorrent.conf"
-      marker_path = config_dir / ".youeye-credential-ready"
+      path = sys.argv[1]
       password = os.environ["YOUEYE_QBITTORRENT_PASSWORD"]
       hostname = urlparse(os.environ["YOUEYE_QBITTORRENT_URL"]).hostname
-
       if len(password) < 6:
-          raise RuntimeError("generated qBittorrent password is too short")
+          sys.exit("youeye: generated qBittorrent password is too short")
       if not hostname:
-          raise RuntimeError("qBittorrent public hostname is unavailable")
+          sys.exit("youeye: qBittorrent hostname is unavailable")
 
-      if not marker_path.exists():
+      def password_hash():
           salt = secrets.token_bytes(16)
           key = hashlib.pbkdf2_hmac("sha512", password.encode(), salt, 100000, 64)
-          encoded = f"{base64.b64encode(salt).decode()}:{base64.b64encode(key).decode()}"
-          lines = [
-              "[AutoRun]",
-              "enabled=false",
-              "program=",
+          return '"@ByteArray(%s:%s)"' % (base64.b64encode(salt).decode(), base64.b64encode(key).decode())
+
+      if not os.path.exists(path):
+          # First start: the whole configuration, in qBittorrent 5's own keys. MigrationVersion as the image's
+          # entrypoint writes it, so no old-key migration runs over these.
+          text = "\n".join([
+              "[BitTorrent]",
+              "Session\\DefaultSavePath=/data/torrents/",
+              "Session\\Port=6881",
+              "Session\\QueueingSystemEnabled=false",
+              "Session\\TempPath=/data/torrents/incomplete/",
+              "Session\\TempPathEnabled=true",
               "",
               "[LegalNotice]",
               "Accepted=true",
               "",
-              "[Preferences]",
-              r"Connection\UPnP=false",
-              r"Connection\PortRangeMin=6881",
-              r"Downloads\SavePath=/data/torrents/",
-              r"Downloads\TempPath=/data/torrents/incomplete/",
-              r"Downloads\TempPathEnabled=true",
-              r"Session\DefaultSavePath=/data/torrents/",
-              r"Session\TempPath=/data/torrents/incomplete/",
-              r"Session\TempPathEnabled=true",
-              r"WebUI\Address=*",
-              r"WebUI\LocalHostAuth=true",
-              f'WebUI\\Password_PBKDF2="@ByteArray({encoded})"',
-              r"WebUI\Port=8080",
-              f"WebUI\\ServerDomains={hostname}",
-              r"WebUI\Username=admin",
+              "[Meta]",
+              "MigrationVersion=9999",
               "",
-          ]
-          config_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-          temporary = config_path.with_suffix(".tmp")
-          temporary.write_text("\n".join(lines))
-          temporary.chmod(0o600)
-          temporary.replace(config_path)
-          marker_path.write_text("ready\n")
-          marker_path.chmod(0o600)
+              "[Network]",
+              "PortForwardingEnabled=false",
+              "",
+              "[WebUI]",
+              "Address=*",
+              "LocalHostAuth=true",
+              "Password_PBKDF2=" + password_hash(),
+              "Port=8080",
+              "ServerDomains=" + hostname,
+              "Username=admin",
+              "",
+          ])
+      else:
+          text = open(path, encoding="utf-8").read()
 
-      # On every start: the WebUI answers only for its current address (host header check), and the
-      # address in YOUEYE_QBITTORRENT_URL changes when the box's address does.
-      # qBittorrent 5 moves the WebUI settings from [Preferences] (WebUI\ServerDomains=) into its own [WebUI]
-      # section (ServerDomains=) on first start, and reads only that one; both forms are kept current.
-      text = config_path.read_text()
-      lines = text.split("\n")
-      section, webui_at, prefs_at, webui_set, prefs_set = None, None, None, False, False
-      for index, entry in enumerate(lines):
-          if re.match(r"^\[.*\]$", entry):
-              section = entry
-              webui_at = index if entry == "[WebUI]" else webui_at
-              prefs_at = index if entry == "[Preferences]" else prefs_at
-          elif section == "[WebUI]" and entry.startswith("ServerDomains="):
-              lines[index], webui_set = f"ServerDomains={hostname}", True
-          elif section == "[Preferences]" and entry.startswith("WebUI\\ServerDomains="):
-              lines[index], prefs_set = f"WebUI\\ServerDomains={hostname}", True
-      if webui_at is not None:
-          if not webui_set:
-              lines.insert(webui_at + 1, f"ServerDomains={hostname}")
-      elif not prefs_set:
-          if prefs_at is not None:
-              lines.insert(prefs_at + 1, f"WebUI\\ServerDomains={hostname}")
+      def set_key(text, section, key, value, only_if_missing=False):
+          lines = text.split("\n")
+          current, start, found = None, None, None
+          for i, line in enumerate(lines):
+              if re.match(r"^\[.*\]\s*$", line):
+                  current = line.strip()
+                  if current == section:
+                      start = i
+              elif current == section and line.split("=", 1)[0].strip() == key:
+                  found = i
+          if found is not None:
+              if only_if_missing and lines[found].split("=", 1)[1].strip() not in ("", '""'):
+                  return text
+              lines[found] = key + "=" + value
+          elif start is not None:
+              lines.insert(start + 1, key + "=" + value)
           else:
-              lines += ["", "[Preferences]", f"WebUI\\ServerDomains={hostname}"]
-      updated = "\n".join(lines)
-      if updated != text:
-          temporary = config_path.with_suffix(".tmp")
-          temporary.write_text(updated)
-          temporary.chmod(0o600)
-          temporary.replace(config_path)
+              if lines and lines[-1] != "":
+                  lines.append("")
+              lines += [section, key + "=" + value, ""]
+          return "\n".join(lines)
 
-      for path in (
-          Path("/data/torrents"),
-          Path("/data/torrents/incomplete"),
-          Path("/data/media/tv"),
-          Path("/data/media/movies"),
-      ):
-          path.mkdir(mode=0o775, parents=True, exist_ok=True)
+      # Every start: the WebUI answers only for its current address (host header check), and that changes with the
+      # box's address. A configuration without a password hash would get a temporary one: put ours back.
+      text = set_key(text, "[WebUI]", "ServerDomains", hostname)
+      text = set_key(text, "[WebUI]", "Password_PBKDF2", password_hash(), only_if_missing=True)
+
+      old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+      if text != old:
+          with open(path + ".tmp", "w", encoding="utf-8") as f:
+              f.write(text)
+          os.chmod(path + ".tmp", 0o600)
+          os.replace(path + ".tmp", path)
       PY
+
+      (umask 002; mkdir -p /data/torrents/incomplete /data/media/tv /data/media/movies)
+      unset YOUEYE_QBITTORRENT_PASSWORD YOUEYE_QBITTORRENT_URL
+      exec /sbin/tini -g -- /entrypoint.sh "$@"
 provides:
   - {type: download-client, description: BitTorrent download client (qBittorrent), port: 8080, scope: service}
 connects:
