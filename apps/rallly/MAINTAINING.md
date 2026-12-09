@@ -20,3 +20,4 @@
 - A box that had an earlier build of the app without the `s3` sidecar cannot update to it (a new container): reinstall; this only concerned test boxes.
 - `SUPPORT_EMAIL` is required and must be an email; `command:` swaps in the box's mail sender when there is one. SMTP was not tested on a test box.
 - 2026-12-10 (4.17.2.1): rclone 1.76.0 → 1.76.1 (security and bug-fix patch; serve s3 fixes a copy from an empty bucket reading the serve root, and multipart InvalidPart). Image config unchanged. Helper-only updates add a fourth part to the version; the next Rallly release goes back to its own tag.
+- 2026-12-10 (4.17.2.1): `requires: {youeye: ">=0.6.24"}` added under the same version: the database holds citext and pgcrypto, and an engine before 0.6.24 refuses the update of an app whose database holds extensions; a 0.6.23 box now lists the update as needing 0.6.24. Drop it once no box runs below 0.6.24.

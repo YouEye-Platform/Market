@@ -2,6 +2,7 @@ schema: youeye.app.v1
 id: rallly
 version: 4.17.2.1
 name: Rallly
+requires: {youeye: ">=0.6.24"}      # its database holds extensions (citext, pgcrypto): older engines refuse its update
 listing:
   tagline: Schedule group meetings, without the back-and-forth
   description: Doodle-style scheduling polls to find the best time to meet
