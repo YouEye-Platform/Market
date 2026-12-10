@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/liketrek/TREK; image: `docker.io/mauriceboe/trek` (built by upstream, multi-arch index)
-- Versions: semver (5.2.2); ours is the upstream version, plus `.N` for a YouEye rebuild
+- Versions: semver (5.3.0); ours is the upstream version, plus `.N` for a YouEye rebuild
 - Release notes: https://github.com/liketrek/TREK/releases
 
 ## Data that matters
@@ -12,12 +12,14 @@
 
 ## Updating
 - Migrations run before the health check passes (`/api/health/ready` pings the database). Compare trips, places and uploads afterwards.
-- Admin comes from the YouEye ID `admin` group: `OIDC_ADMIN_CLAIM` promotes and demotes at every sign-in (server auth code, checked at 5.1.4). Re-check on an update that the claim handling is unchanged.
-- `OIDC_ONLY` is on; the recovery admin `_youeye@youeye.invalid` is made by `setup/install.yaml` (install only). Recovery: `node server/reset-admin.js` as user `node` in the container.
+- Admin comes from the YouEye ID `admin` group: `OIDC_ADMIN_CLAIM` promotes and demotes at every sign-in (server auth code, checked at 5.3.0, oidc.service.ts). Re-check on an update that the claim handling is unchanged.
+- `OIDC_ONLY` is on; the recovery admin `_youeye@youeye.invalid` is made by `setup/install.yaml` (install only) with upstream's `server/reset-admin.js` (username `admin` on installs from 5.3.0, `_youeye` on older ones). Recovery: the same script as user `node` in the container (`RESET_ADMIN_EMAIL`, `RESET_ADMIN_PASSWORD`).
+- On every update, check `registerUser` and `reset-admin.js` upstream: a change there can break a fresh install while updates pass (an update never runs `install.yaml`).
 
 ## Gotchas and past incidents
-- TREK makes the first account on a fresh instance admin, and under `OIDC_ONLY` the register route stays open until one exists, so the install creates the recovery admin before the route exists.
+- TREK makes the first account on a fresh instance admin (the first YouEye ID sign-in too), so the install creates the recovery admin before the route exists.
 - TREK refuses a non-https `OIDC_ISSUER` in production: the issuer is the public per-app URL, and discovery goes to the internal `OIDC_DISCOVERY_URL`.
 - With password sign-in off the sign-in suite may never see a "Sign in with" button (the app goes straight to YouEye ID); the suite's click is optional.
 - Plugins are third-party code from a GitHub registry: `TREK_PLUGINS_ENABLED` is `false`. Place lookups go through liketrek.com (disclosed); `TREK_PLACES_CONTRIBUTE` is `off`.
 - The recovery password secret must satisfy TREK's password policy (upper, lower, digit, special): a base64 value of 47 bytes ends in `=`.
+- 2026-12-11, 5.3.0: `auth.service.ts` `registerUser` refuses even the first password registration under `OIDC_ONLY` (`canUseClosedRegistration` needs `password_login`), so the old `POST /api/auth/register` install step would fail every fresh install. The update bot can't see it (it tests updates); `install.yaml` now runs `reset-admin.js` through `setpriv … env … node`.

@@ -1,15 +1,12 @@
-# TREK makes the first account admin, and under OIDC_ONLY the register route stays open until one exists. Before the
-# app has a route, create a recovery admin. `_youeye` can't collide with a YouEye username (they start with a letter).
-# Recovery if needed: `node server/reset-admin.js` as user node in the container.
+# TREK makes the first account on a fresh instance admin, whatever its claims. Before the app has a route, create a
+# recovery admin so that no first visitor gets it. From 5.3.0 OIDC_ONLY refuses even the first password
+# registration (auth.service.ts registerUser), so this uses upstream's own recovery script, server/reset-admin.js:
+# it inserts an admin (username admin, or admin1… when taken) with the given email and password into the SQLite
+# database, as user node like the server. It prints the password only when it generated one (not here). Run again it
+# resets the same account to the same password. Recovery later: the same command.
 schema: youeye.setup.v1
 for: install
 steps:
   - wait: {http: /api/health/ready, timeout: 180}
-  - http:
-      method: POST
-      path: /api/auth/register
-      body:
-        username: _youeye
-        email: _youeye@youeye.invalid
-        password: ${secret.admin_password}
-      ok: [200, 201]
+  - exec:
+      run: [setpriv, --reuid=node, --regid=node, --init-groups, --, env, RESET_ADMIN_EMAIL=_youeye@youeye.invalid, "RESET_ADMIN_PASSWORD=${secret.admin_password}", node, /app/server/reset-admin.js]
