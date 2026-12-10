@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: siyuan
-version: 3.8.12
+version: 3.9.0
 name: SiYuan
 listing:
   # Tagline and the first sentence of the description are upstream's README copy (v3.8.12).
@@ -28,7 +28,15 @@ listing:
     page, and only people with the code get in. To keep it to people with a YouEye account as well, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
-    SiYuan 3.8.12, the current stable release.
+    SiYuan 3.9.0, with fixes for three high-severity security advisories. Flashcards are rebuilt: one block can
+    give several cards (grouped cloze, forward and reverse), cards get tags, colour flags and suspension, a card in
+    several decks shares one review schedule, and review statistics show what is coming up. Encrypted notebooks
+    (opt-in, with a master password in Settings - Authentication), changes from the previous version in document
+    history, and Zig highlighting in code blocks.
+
+    The update converts your flashcards to the new format the first time SiYuan starts, keeping each card's review
+    progress and history; the old flashcard files are left as they were. If you sync flashcards with SiYuan on
+    other devices, update those to 3.9.0 too before you review there.
   category: productivity
   tags: [notes, knowledge-base, markdown, wiki, outliner, database]
   icon: notebook-pen
@@ -44,10 +52,10 @@ listing:
   source_code: https://github.com/siyuan-note/siyuan
   support: https://github.com/siyuan-note/siyuan/issues
   docs: https://siyuan-en.b3log.org/
-# 3.8.12, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8)
-image: docker.io/b3log/siyuan@sha256:3e1b65ce633e437fed4ed440367d0dc316039b02d4554a47bdda16790b6a973d
+# 3.9.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8)
+image: docker.io/b3log/siyuan@sha256:2fec11cb76d476a25cec446e5267e0bb39de5fef43a87c893d35ed5fa8ab0589
 port: 6806
-# Unauthenticated, 200 {"code":0,"data":"3.8.12"} once the kernel's listener is up (kernel/apicontract
+# Unauthenticated, 200 {"code":0,"data":"3.9.0"} once the kernel's listener is up (kernel/apicontract
 # contracts.go: PublicAccess). Every other API route needs a session (model/session.go CheckAuth).
 health: /api/system/version
 # Version check, announcements, the community marketplace, AI providers, optional cloud sync.
@@ -70,7 +78,7 @@ secrets:
 credentials:
   - {label: SiYuan access code (the sign-in page's code field; no user name), username: not needed, password: access_code}
 # Access: SiYuan has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# can reach it, protected by the app (YouEye's rule, "YouEye lives on the
 # LAN; apps behave like upstream").
 public_access: true
 # No YouEye ID sign-in yet. SiYuan's OIDC (SIYUAN_OIDC_*, free) needs an https issuer (model/oidc.go:

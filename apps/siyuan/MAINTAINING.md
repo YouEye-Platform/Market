@@ -19,3 +19,4 @@
 - Right after the first boot the API can answer `indexUnavailable` for a few seconds; scripts retry.
 - Health is `/api/system/version` (no auth); browsers are redirected to `/check-auth`.
 - The paid cloud sync is disclosed in the listing.
+- 2026-12-10, 3.9.0: flashcards move to a new store at every kernel start until done (`data/storage/riff/v2/` event journal plus `temp/flashcards.db`; the legacy `riff/*.deck|*.cards` stay untouched, and from then on only v2 is read). Check `/api/flashcard/getMigrationStatus` (`state` Active) and compare cards by block id (card ids change). `/api/riff/*` still answers (a v2 adapter). conf.json goes to confVersion 8. New optional env `SIYUAN_TRUSTED_PROXY_IPS` (not needed: we read no client IPs).
