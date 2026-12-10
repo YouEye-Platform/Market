@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 5.13.1.1
+version: 6.0.1
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -24,17 +24,15 @@ listing:
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
   release_notes: |
-    Wallos now sends its password-reset and verification mails with your YouEye's mail settings, once mail is set up
-    in YouEye's settings: the server, user, password and sender then show on Wallos's admin page as set by YouEye
-    (port and encryption stay Wallos's own, 587 and TLS unless you change them). A "Forgot password" link appears on
-    the login page then. Nothing changes until YouEye has mail settings. Same Wallos 5.13.1.
-
-    From 5.13.1: Wallos 5.13.1: security fixes. Changing or resetting a password now signs out your other sessions, a deleted
-    account's sessions end and its id is never given to a new account, calendar subscriptions get their own
-    read-only link instead of carrying your API key (links you already use keep working), and logo fetching,
-    iCal export, subscription edits and names from YouEye ID are checked more strictly.
-    The update converts the database once at start: the accounts table is rebuilt with the same accounts and ids,
-    and gains a column for the calendar link. Everyone signs in again once after the update. Your data stays.
+    Wallos 6.0.1. New on the profile page: export your data to a file and import it again (an import replaces what
+    your account has, after a warning). The API grows to cover nearly everything the web pages do, and the Wallos
+    mobile app can sign in through the browser, YouEye ID included. Fixes: month-end subscriptions keep their billing
+    day through short months, billing progress and "paid" follow calendar periods, picking a category drops
+    "No category", changing the main currency updates the exchange rates, and scheduled jobs (reminders, the weekly
+    cost record) no longer run twice.
+    The update converts the database once at start: subscriptions gain the billing day they renew on, a table for
+    mobile-app sign-in codes is added, "No category" is removed from subscriptions that have another category, and
+    the weekly cost history keeps one record per day (the doubled jobs had written two). Your data stays.
   category: productivity
   tags: [finance, subscriptions, budget, bills, reminders]
   icon: wallet
@@ -49,8 +47,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 5.13.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:250a81b57e51c85c76c5763e262183c953226a8404752e8a469e373659fed58e
+# 6.0.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:af83c14e0c39f7c71b7ebdb409d387d817f901a1de76f69bc9df59aefe611f56
 port: 80
 # Static 200 from nginx + php-fpm (upstream's own HEALTHCHECK). /login.php would touch the database but fetches the
 # OIDC discovery document on every load; setup/install.yaml waits on /registration.php, which needs the database.
