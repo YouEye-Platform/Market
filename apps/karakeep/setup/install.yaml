@@ -1,5 +1,5 @@
 # Before the route exists: Karakeep makes its FIRST account admin (auth.ts isFirstUser), and sign-up is open (upstream
-# default), so the install makes that account itself with a generated password (owner, 2026-11-24). better-auth
+# default), so the install makes that account itself with a generated password. better-auth
 # checks the origin against the request's host: send the app's public host and origin.
 schema: youeye.setup.v1
 for: install
