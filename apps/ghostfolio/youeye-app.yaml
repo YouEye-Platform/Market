@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.103.0.1
+version: 3.104.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,6 +22,11 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    Ghostfolio 3.104.0: sign-in with YouEye ID is hardened (the sign-in is tied to the browser that started it,
+    and the address after sign-in no longer carries your access token), the benchmark details show the minimum
+    and maximum price, importing asset profiles checks and allocates their holdings correctly, and the Korean
+    translation is better. Nothing in the database changes; your portfolios and settings are kept.
+
     Ghostfolio 3.103.0.1: its cache, Valkey, moves from 9.2.1 to 9.2.2, a security and bug-fix release of the
     same line. Your portfolios and settings are not changed.
 
@@ -51,7 +56,7 @@ listing:
 # The main container is a small Caddy front for the Ghostfolio sidecar. Ghostfolio has no OIDC-only switch: its
 # sign-up setting (IS_USER_SIGNUP_ENABLED) also gates YouEye ID's account creation, so it must stay on, and with it
 # anyone admitted could create a password-less "security token" account by POST /api/v1/user (user.controller.ts,
-# 3.103.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
+# 3.104.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
 # only way in.
 # 2.11.9, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x, windows/amd64)
 image: docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
@@ -105,8 +110,8 @@ sidecars:
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.103.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:1c4609aa9f44d8fc7f0b41d5a7ecc462c257edc96c711e39060c60dc9ff16d89
+    # 3.104.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:07aeaa7845344c18bc322ea97c3a98875e81f58e096a4300373100eda33a3eaf
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:
@@ -115,6 +120,9 @@ sidecars:
       REDIS_PORT: '6379'
       ACCESS_TOKEN_SALT: ${secret.access_token_salt}
       JWT_SECRET_KEY: ${secret.jwt_secret}
+      # The OIDC callback is ${ROOT_URL}/api/auth/oidc/callback. From 3.104.0 the sign-in must start on that host
+      # name: a state cookie (path /api) ties it to the browser, and the code from the callback is exchanged by
+      # POST /api/v1/auth/oauth/exchange-code, which the front must let through.
       ROOT_URL: ${app.url}
       ENABLE_FEATURE_AUTH_TOKEN: 'false'
       ENABLE_FEATURE_AUTH_OIDC: 'true'

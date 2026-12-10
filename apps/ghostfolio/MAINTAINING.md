@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/ghostfolio/ghostfolio; image: `docker.io/ghostfolio/ghostfolio` (built by upstream) as the sidecar `ghostfolio`; the main container is a Caddy front (`docker.io/library/caddy`), plus a `valkey` sidecar (`docker.io/valkey/valkey`)
-- Versions: semver (3.103.0), releases are frequent; ours is the upstream version, plus `.N` for a YouEye rebuild of the same one (3.100.0.1)
+- Versions: semver (3.104.0), releases are frequent; ours is the upstream version, plus `.N` for a YouEye rebuild of the same one (3.100.0.1)
 - Release notes: https://github.com/ghostfolio/ghostfolio/releases
 
 ## Data that matters
@@ -19,3 +19,4 @@
 - The first user created is ADMIN; there is no claim mapping. More admins: `UPDATE "User" SET role='ADMIN' WHERE id='<uuid>'` in the app's database.
 - `ENABLE_FEATURE_AUTH_TOKEN: 'false'` only hides the token sign-in button; that is why the front blocks the API route.
 - 2026-12-10 (3.103.0.1): Valkey 9.2.1 → 9.2.2 (security patch of the same line). Helper-only updates add a fourth part to the version; the next Ghostfolio release goes back to its own tag.
+- 2026-12-10 (3.104.0): OIDC sign-in now ties its state to a cookie (`oauth_state`, path `/api`, `secure` when ROOT_URL is https) and redirects to `/en/auth#code=…`, which the client exchanges at `POST /api/v1/auth/oauth/exchange-code`. A sign-in started on another host name than ROOT_URL's fails with 403. The new MCP OAuth routes (`/api/v1/oauth/authorize/preview|consent`) need a signed-in user, so they create no accounts. No Prisma migration.
