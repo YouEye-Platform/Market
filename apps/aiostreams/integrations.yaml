@@ -1,10 +1,12 @@
 # What upstream AIOStreams can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.38.1"
-checked: 2026-12-09
+upstream: "2.39.0"
+checked: 2026-12-11
 sources:
-  - https://github.com/Viren070/AIOStreams/blob/v2.38.1/.env.sample
-  - https://github.com/Viren070/AIOStreams/tree/v2.38.1/packages/core/src/config/schema
-  - https://github.com/Viren070/AIOStreams/blob/v2.38.1/packages/docs/content/docs/guides/sso.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.0/.env.sample
+  - https://github.com/Viren070/AIOStreams/tree/v2.39.0/packages/core/src/config/schema
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.0/packages/docs/content/docs/guides/sso.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.0/packages/docs/content/docs/guides/qbittorrent.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.0/packages/docs/content/docs/guides/sonarr-radarr.mdx
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in for the dashboard and the configure page, permissions from the groups claim
@@ -14,12 +16,18 @@ uses:
     how: The household's own accounts with download services, entered in a saved setup
   - name: TMDB, TVDB and Trakt
     how: Title metadata and lists with the household's own API keys
+  - app: qbittorrent
+    how: The qBittorrent service (2.39.0) plays a torrent through the household's qBittorrent, reading the file as it downloads
+    decision: waiting
+    on: a downloads folder of another app mounted read-only into AIOStreams (the service needs qBittorrent's download folder on its own disk)
   - protocol: s3
     decision: declined
     reason: no S3 storage upstream
 offers:
   - protocol: api
     how: Stremio add-on protocol (manifest.json, streams, catalogs, subtitles) for Stremio and compatible clients
+  - name: SABnzbd- and qBittorrent-compatible download client
+    how: Sonarr and Radarr can add it as a download client that streams instead of downloading; the arr imports symlinks from a shared mount
   - name: Jellyfin-compatible server
     how: Each saved setup served as a Jellyfin-style server at /jellyfin for the AIOStreams apps
 notes: |

@@ -1531,17 +1531,17 @@
     },
     {
       "path": "apps/aiostreams/screenshots/filters.png",
-      "sha256": "sha256:57ab5d430b6319ab43160b1b8da0fdebedbf882c747fb6434546275bbd13e797",
+      "sha256": "sha256:a2d4090ef5b1dd54c61b619a062f1a27e5c23b8e987bbeb5770a41e72f1ec256",
       "source": "https://github.com/Viren070/AIOStreams",
       "evidence": "local-capture",
-      "notes": "The configure page's Filters, Resolution: preferred resolutions and their order. Own capture because upstream's pictures name paid services. Captured 2026-12-09 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) from the pinned image, signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
+      "notes": "The configure page's Filters, Resolution: preferred resolutions and their order. Own capture because upstream's pictures name paid services. Captured 2026-12-11 at 1440x900 on a YouEye test box from the pinned image (2.39.0), signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
     },
     {
-      "path": "apps/aiostreams/screenshots/miscellaneous.png",
-      "sha256": "sha256:194172ea8c6ccfd3f4a2907418d27ea0791021f71888320602e6ee8ce105b279",
+      "path": "apps/aiostreams/screenshots/preloading.png",
+      "sha256": "sha256:ea034d81f020919eb9cf583347a3aa0356b76574984e5505eab8d7848e56ec9b",
       "source": "https://github.com/Viren070/AIOStreams",
       "evidence": "local-capture",
-      "notes": "The configure page's Miscellaneous, Background: pre-caching the next episode and its selector examples. Own capture because upstream's pictures name paid services. Captured 2026-12-09 at 1440x900 on a YouEye test box from the pinned image, signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
+      "notes": "The configure page's Playback, Preloading: pre-caching the next episode and its selector examples. Own capture because upstream's pictures name paid services. Captured 2026-12-11 at 1440x900 on a YouEye test box from the pinned image (2.39.0), signed in with a test account through YouEye ID, no add-ons or services set. UI AGPL-3.0-only (Viren070 and contributors). No passwords, tokens, private addresses, sources or personal data."
     },
     {
       "path": "apps/yuvomi/icon.svg",

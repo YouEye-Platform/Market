@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: aiostreams
-version: 2.38.1
+version: 2.39.0
 name: AIOStreams
 listing:
   tagline: All your Stremio add-ons in one
@@ -22,7 +22,12 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    AIOStreams 2.38.1 in the Market.
+    AIOStreams 2.39.0: a regrouped configure page (the classic layout is gone) with a search button on phones, an
+    engine dashboard, settings that apply to every profile, protected library entries, an M3U add-on, a qBittorrent
+    service that plays torrents through your own qBittorrent, and a long list of fixes. Your saved setups, install
+    links and settings stay as they are; at its first start the update adds the new library tables to its database.
+    Formatters and templates that people shared on this box's own community page are removed by the update:
+    sharing now goes through upstream's community site, which the configure page browses.
   category: media
   tags: [media, streaming, stremio, addon]
   icon: layers
@@ -30,17 +35,17 @@ listing:
   screenshots:
     - path: screenshots/filters.png
       caption: "The configure page: filters for the streams your add-ons find, here the preferred resolutions"
-    - path: screenshots/miscellaneous.png
-      caption: "The configure page: background options such as pre-caching the next episode"
+    - path: screenshots/preloading.png
+      caption: "The configure page: playback options such as pre-caching the next episode"
   website: https://github.com/Viren070/AIOStreams
   developer: Viren070
   license: AGPL-3.0-only
   source_code: https://github.com/Viren070/AIOStreams
   support: https://github.com/Viren070/AIOStreams/issues
   docs: https://docs.aiostreams.viren070.me
-# v2.38.1 (2026-11-14), multi-arch index (linux/amd64, linux/arm64). The author's own image (official). Distroless
+# v2.39.0 (2026-12-09), multi-arch index (linux/amd64, linux/arm64). The author's own image (official). Distroless
 # Node 24, node is PID 1 and stops on SIGTERM in well under a second.
-image: ghcr.io/viren070/aiostreams@sha256:1b90bc2fda70f365dff2ce98fc311a24708cca9841efe09aefe309cd4da1fb2c
+image: ghcr.io/viren070/aiostreams@sha256:2fe5173129c489f665079d823e7cd3d765ace4c8048187d341bce0bbce8c3ce6
 port: 3000
 # Checks the database and answers only once the app has loaded (it rebuilds its title datasets at every start,
 # about 30 s).
