@@ -24,3 +24,4 @@
 - Recovery: `/login?direct=1` and `occ user:resetpassword admin`. With one provider and `allow_multiple_user_backends=0`, `/login` goes straight to YouEye ID.
 - The `circles` app calls its own public address, which is behind the gate; `circles.force_nc_base` points it at `http://localhost`.
 - 2026-12-09: Valkey 9.2.1 → 9.2.2 as 35.0.3.10 (a security patch of the same line). Valkey has no `data:` volume here (cache and file locks only), so a Valkey patch converts nothing.
+- 2026-12-12: 35.0.4 (a patch of the same major; repair steps only at start). The update bot handed it over because `dev`'s copy differed from `main`'s by two comment lines; shipping it brought `main`'s `apps/nextcloud` to `dev`'s, so the bot can take the next one. The versioned tag's index (`35.0.4-apache`) can lack an arch the moving `35-apache` gained in a later rebuild (riscv64): pin the versioned tag.
