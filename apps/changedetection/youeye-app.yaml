@@ -29,17 +29,16 @@ listing:
     page. You can change or remove the password in changedetection.io's Settings, as upstream allows; the
     password under Credentials then no longer applies.
   release_notes: |
-    changedetection.io 0.71.2: security fixes and a fresher watch list. Pages on your own
-    network stay blocked even when a site's address or a notification redirect points there
-    later; a proxy added in Settings may not be at a private address; page titles, AI summaries
-    and the price tooltip are shown as text, never as markup; a watch's favicon can't run
-    script; a watch's sign-in headers are not sent on to another site after a redirect; after a
-    few wrong passwords the login waits 10 seconds. Notifications to servers on your home network
-    (ntfy, Gotify, mail, Home Assistant) keep working as before. ftp:// addresses are no longer
-    allowed by default. New: a Status column in the watch list, pinning watches to the top, a "None"
-    group filter, right-to-left languages with Arabic, better price parsing for dotted and
-    Indian number formats, and RSS items titled with the watch's label. Your watches, history,
-    settings and password are kept.
+    changedetection.io 0.71.3: security fixes. Other websites can no longer read the app's pages
+    (the settings page holds the API key) through your browser; only the API and the RSS feeds
+    answer them. A watch's history and saved files stay inside its own folder even when a restored
+    backup holds a strange processor name or history line. A link can no longer switch a watch's
+    type and delete its history. The "URL is invalid" message and RSS item texts are shown as text,
+    never as markup. Assistant (MCP) tools no longer show a watch's browser steps and recorded login
+    without the browser permission. Settings now warns by name about a proxy or browser at a
+    private address that checks refuse. The JSON library is now upstream's maintained fork. Fixes:
+    a plugin watch's edit page and the width of the Browser Steps and Visual Selector tabs. Your
+    watches, history, settings and password are kept; nothing on disk converts.
   category: utilities
   tags: [monitoring, website, alerts, price-tracking]
   icon: eye
@@ -55,7 +54,7 @@ listing:
   source_code: https://github.com/dgtlmoon/changedetection.io
   support: https://github.com/dgtlmoon/changedetection.io/issues
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
-# 0.71.2, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
+# 0.71.3, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
 image: ghcr.io/dgtlmoon/changedetection.io@sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480
 port: 5000
