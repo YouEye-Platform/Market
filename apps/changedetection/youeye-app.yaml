@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.2
+version: 0.71.3
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer.
 requires: { youeye: ">=0.6.20" }
@@ -57,7 +57,7 @@ listing:
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
 # 0.71.2, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
-image: ghcr.io/dgtlmoon/changedetection.io@sha256:23357234e071a2a436d5e52d2b38687d29bedb724cc2376e36ab3777e524db67
+image: ghcr.io/dgtlmoon/changedetection.io@sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480
 port: 5000
 # No readiness route upstream; / is the watch list (200 without a password, 302 to its login with one; both answer
 # without a sign-in, so the check works whether or not the household keeps the password).
