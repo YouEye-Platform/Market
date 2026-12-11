@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.1
+version: 0.71.2
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer.
 requires: { youeye: ">=0.6.20" }
@@ -29,15 +29,17 @@ listing:
     page. You can change or remove the password in changedetection.io's Settings, as upstream allows; the
     password under Credentials then no longer applies.
   release_notes: |
-    changedetection.io 0.71.1: ten security fixes, notifications that are queued and retried,
-    and groups that can set the fetch method, proxy, recheck time and their own notification.
-    Everyone is signed out once by the update: sign in again with your password (logins are now
-    tied to the current password, and changing it signs out every other browser). Failed
-    notifications are retried and then kept under Settings > Notifications, with a failed count
-    in the menu; the old notification debug log is replaced by that page. Error alerts (a filter
-    not found) now also go to a watch's group notifications, or to one place you choose in
-    "Where to send errors?". The update records each existing group's notification setting so
-    your groups go on notifying exactly as before. Your watches, history and settings are kept.
+    changedetection.io 0.71.2: security fixes and a fresher watch list. Pages on your own
+    network stay blocked even when a site's address or a notification redirect points there
+    later; a proxy added in Settings may not be at a private address; page titles, AI summaries
+    and the price tooltip are shown as text, never as markup; a watch's favicon can't run
+    script; a watch's sign-in headers are not sent on to another site after a redirect; after a
+    few wrong passwords the login waits 10 seconds. Notifications to servers on your home network
+    (ntfy, Gotify, mail, Home Assistant) keep working as before. ftp:// addresses are no longer
+    allowed by default. New: a Status column in the watch list, pinning watches to the top, a "None"
+    group filter, right-to-left languages with Arabic, better price parsing for dotted and
+    Indian number formats, and RSS items titled with the watch's label. Your watches, history,
+    settings and password are kept.
   category: utilities
   tags: [monitoring, website, alerts, price-tracking]
   icon: eye
@@ -53,9 +55,9 @@ listing:
   source_code: https://github.com/dgtlmoon/changedetection.io
   support: https://github.com/dgtlmoon/changedetection.io/issues
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
-# 0.71.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
+# 0.71.2, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
-image: ghcr.io/dgtlmoon/changedetection.io@sha256:abac7e59b7dd891e25b4f9aba264335fc382c4bfd0fea57c33b0aca336784351
+image: ghcr.io/dgtlmoon/changedetection.io@sha256:23357234e071a2a436d5e52d2b38687d29bedb724cc2376e36ab3777e524db67
 port: 5000
 # No readiness route upstream; / is the watch list (200 without a password, 302 to its login with one; both answer
 # without a sign-in, so the check works whether or not the household keeps the password).
@@ -72,6 +74,13 @@ env:
   # upstream ships it (it logs a warning once): only Caddy reaches the app, on the app's own network.
   USE_X_SETTINGS: '1'
   TZ: ${platform.timezone}
+  # From 0.71.2 upstream refuses connections to private addresses at connect time, for notifications too
+  # (restricted_address_guard.py, notification/handler.py notification_private_destinations_allowed). On YouEye the
+  # household's notification servers (ntfy, Gotify, mail, Home Assistant, Mosquitto, other YouEye apps behind the
+  # box's LAN address) are all private addresses, and households can't set this themselves, so it keeps what 0.71.1
+  # did: notifications may go to them. It is upstream's own notifications-only switch (docker-compose.yml): watches,
+  # proxies and browsers added in Settings stay refused at private addresses, as upstream ships it.
+  ALLOW_NOTIFICATION_DESTINATION_IANA_PRIVATE: 'true'
   # The version check (and its anonymous count) stays at upstream's default; the listing says so.
   # The generated password, read once by youeye-start.sh (below), which removes it from the environment before it
   # starts changedetection.io, so the app's process never holds it in plain text.
@@ -80,7 +89,7 @@ secrets:
   # Added by 0.70.4.1; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
 # Access: changedetection.io has its own login (one password, no user name), so it uses it and is public on the
-# household network (owner rule 2026-11-24, "YouEye ID is convenience, not a gate"). The API
+# household network (YouEye's rule, "YouEye ID is convenience, not a gate"). The API
 # (/api/v1, its own api_access_token, on by default) and RSS (rss_access_token) keep their own tokens.
 public_access: true
 credentials:

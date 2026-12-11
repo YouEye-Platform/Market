@@ -853,16 +853,16 @@
     {
       "path": "apps/changedetection/screenshots/watch-list.png",
       "sha256": "sha256:7a7b137b7a54edc1603f4a209eb4e66ab550b0c728409c7b59880f483db70820",
-      "source": "https://raw.githubusercontent.com/dgtlmoon/changedetection.io/0.71.1/docs/screenshot.png",
+      "source": "https://raw.githubusercontent.com/dgtlmoon/changedetection.io/0.71.2/docs/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the changedetection.io repository at tag 0.71.1 (docs/screenshot.png, the README's main picture; the UI of v0.60.10, the current design). Licence: Apache-2.0 (the UI; the small CD IO wordmark in the corner is upstream's brand asset, shown as the app shows it). Reviewed visually 2026-11-24 (YouEye Market curator): three demo watches of public pages (a ministry press page, a shop product, a property search) with a price chart and AI summaries; no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from the changedetection.io repository at tag 0.71.2 (docs/screenshot.png, the README's main picture; the UI of v0.60.10, the current design). Licence: Apache-2.0 (the UI; the small CD IO wordmark in the corner is upstream's brand asset, shown as the app shows it). Reviewed visually 2026-11-24 (YouEye Market curator): three demo watches of public pages (a ministry press page, a shop product, a property search) with a price chart and AI summaries; no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/changedetection/screenshots/conditions.png",
       "sha256": "sha256:820f19de6d9045cbea64781bc2fb3ce247145cd21a63d56382134a6d829202f5",
-      "source": "https://raw.githubusercontent.com/dgtlmoon/changedetection.io/0.71.1/docs/web-page-change-conditions.png",
+      "source": "https://raw.githubusercontent.com/dgtlmoon/changedetection.io/0.71.2/docs/web-page-change-conditions.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the changedetection.io repository at tag 0.71.1 (docs/web-page-change-conditions.png, used in the README's Conditions section). Licence: Apache-2.0. Reviewed visually 2026-11-24 (YouEye Market curator): the Conditions tab of a watch with two numeric rules; no passwords, tokens or private addresses."
+      "notes": "Copied byte for byte from the changedetection.io repository at tag 0.71.2 (docs/web-page-change-conditions.png, used in the README's Conditions section). Licence: Apache-2.0. Reviewed visually 2026-11-24 (YouEye Market curator): the Conditions tab of a watch with two numeric rules; no passwords, tokens or private addresses."
     },
     {
       "path": "apps/kiwix/icon.svg",
