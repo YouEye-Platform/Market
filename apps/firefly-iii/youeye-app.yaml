@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.15
+version: 6.7.16
 name: Firefly III
 # ${app.network_cidr} (TRUSTED_PROXIES) needs YouEye 0.6.15.
 requires: { youeye: ">=0.6.15" }
@@ -28,10 +28,13 @@ listing:
     bank needs the separate Firefly III Data Importer and a bank-data service of your choice (GoCardless, SimpleFIN,
     Salt Edge); neither is part of this app. Firefly III doesn't send email in YouEye (messages go to its log).
   release_notes: |
-    Firefly III 6.7.15. Fixes: asset accounts can be sorted by hand again, the category page is no longer blank,
-    the experimental In+Out view no longer shows twelve decimal places, and webhooks fire again after an import
-    batch. Notification settings move to their own page under Preferences, with a button to send a test
-    notification. No database migration: your accounts, transactions and attachments stay as they are.
+    Firefly III 6.7.16, a security release: two-factor sign-in is now always asked for, sessions end when the
+    password changes and no longer race, and preferences that only the app may set can no longer be set by
+    changing letter case. Also: expense and revenue accounts can be marked as a payment processor, the left-to-spend
+    figure is right for yearly budgets, and the default financial report has all its cells again. No database
+    migration: your accounts, transactions and attachments stay as they are. Known upstream issue in this version:
+    new accounts can't be made (an invite or registration answers "Registration is currently not available");
+    upstream has fixed it for the next version, and existing accounts are not affected.
   category: productivity
   tags: [finance, budget, money, accounting]
   icon: wallet
@@ -45,8 +48,8 @@ listing:
   source_code: https://github.com/firefly-iii/firefly-iii
   support: https://github.com/firefly-iii/firefly-iii/discussions
   docs: https://docs.firefly-iii.org
-# version-6.7.15, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
-image: docker.io/fireflyiii/core@sha256:f394519b738e72e55ad4f99916f30d04c2668709501a7f4267b50288ffe8db37
+# version-6.7.16, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
+image: docker.io/fireflyiii/core@sha256:f74358bb18f664fd6ad78bb6c3e4d5e3ae8be0787a0d45611fd7e443d5bc5386
 port: 8080
 # OK 200 only when Firefly's database answers (HealthcheckController: User::count()); no login involved.
 health: {path: /health, timeout: 300}
@@ -83,13 +86,13 @@ env:
   DB_USERNAME: ${database.user}
   DB_PASSWORD: ${database.password}
   # Firefly's own accounts (the upstream default guard "web"). Firefly III has no OIDC, and its header guard
-  # (remote_user_guard) would trust a login header; owner 2026-11-24 ("YouEye ID is convenience,
+  # (remote_user_guard) would trust a login header; YouEye's rule ("YouEye ID is convenience,
   # not a gate"): an app with its own login uses it, public.
   AUTHENTICATION_GUARD: web
 secrets:
   app_key: {length: 32}
   admin_password: {length: 24}
-# Access: Firefly III has its own sign-in, so it installs with public access (owner rules 2026-11-24, "YouEye lives on
+# Access: Firefly III has its own sign-in, so it installs with public access (YouEye's rule, "YouEye lives on
 # the LAN; apps behave like upstream" and "YouEye ID is convenience, not a gate"); the phone apps and API clients
 # need it. Firefly opens /register to the first visitor while it has no users and makes that user the owner
 # (HandlesNewUserRegistration); setup/install.yaml creates the owner before the route exists. Registration then
