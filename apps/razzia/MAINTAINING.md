@@ -17,3 +17,4 @@
 ## Gotchas and past incidents
 - 2026-11-13: Incus mounts an empty tmpfs on `/run`, so the image's `/run/nginx` is gone and nginx cannot write its pid file (the health check times out). The `command:` recreates it.
 - 2026-11-25: 4.1.1 moved the runtime image from Alpine to Wolfi (the nginx pid moved to `/run/nginx/nginx.pid`); the s6 layout and the data volume carried over, updated in place on a test box.
+- 2026-12-12: 4.1.2 (security rebuild: Wolfi packages, Node 26.15.0, engine.io/ws, Hono 5) kept the s6 layout and `/app/config`; the update bot refused it only because `dev` held a comment-only change to the manifest that `main` lacked.
