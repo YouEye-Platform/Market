@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.0.1
+version: 6.1.0
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -24,15 +24,14 @@ listing:
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
   release_notes: |
-    Wallos 6.0.1. New on the profile page: export your data to a file and import it again (an import replaces what
-    your account has, after a warning). The API grows to cover nearly everything the web pages do, and the Wallos
-    mobile app can sign in through the browser, YouEye ID included. Fixes: month-end subscriptions keep their billing
-    day through short months, billing progress and "paid" follow calendar periods, picking a category drops
-    "No category", changing the main currency updates the exchange rates, and scheduled jobs (reminders, the weekly
-    cost record) no longer run twice.
-    The update converts the database once at start: subscriptions gain the billing day they renew on, a table for
-    mobile-app sign-in codes is added, "No category" is removed from subscriptions that have another category, and
-    the weekly cost history keeps one record per day (the doubled jobs had written two). Your data stays.
+    Wallos 6.1.0. New accounts start with logo backgrounds removed and a logo version for each theme. Fixes: a
+    payment-method icon that can't be saved is reported instead of leaving a missing picture, and when Wallos is set
+    to use an outbound proxy, every request goes through it (notifications, AI, sign-in), not only exchange rates and
+    logos. 6.1.0 changes nothing in your data. Since 6.0: export and import of your data on the profile page, a fuller
+    API, and sign-in from the Wallos mobile app through the browser. Coming from Wallos 5, the update converts the
+    database once at start: subscriptions gain the billing day they renew on, a table for mobile-app sign-in codes is
+    added, "No category" is removed from subscriptions that have another category, and the weekly cost history keeps
+    one record per day (the doubled jobs had written two). Your data stays.
   category: productivity
   tags: [finance, subscriptions, budget, bills, reminders]
   icon: wallet
@@ -47,8 +46,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 6.0.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:af83c14e0c39f7c71b7ebdb409d387d817f901a1de76f69bc9df59aefe611f56
+# 6.1.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:f8094cd32183a16d0578e1312bc7af3226e47f253430bf048ce4d43976389617
 port: 80
 # Static 200 from nginx + php-fpm (upstream's own HEALTHCHECK). /login.php would touch the database but fetches the
 # OIDC discovery document on every load; setup/install.yaml waits on /registration.php, which needs the database.
@@ -66,7 +65,7 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Wallos has its own sign-in (YouEye ID, its own passwords, TOTP), so it installs with public access: anyone
-# on the household network (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24,
+# on the household network (LAN/VPN) can reach it, protected by the app (YouEye's rule,
 # "YouEye lives on the LAN; apps behave like upstream"). setup/install.yaml registers the admin before the route
 # exists (Wallos makes whoever registers first, user id 1, its only admin); registration then stays closed, as
 # upstream ships it.
