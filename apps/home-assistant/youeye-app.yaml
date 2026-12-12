@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.1
+version: 2026.12.2
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -46,10 +46,11 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Home Assistant 2026.12.1, a bug-fix release: MQTT no longer loses all its subscriptions after a wildcard
-    unsubscribe race (it matters if you use Mosquitto or Zigbee2MQTT), restored template cover tilt options, and
-    fixes for Shelly, KNX, UniFi, Music Assistant, iCloud, Withings, IPP printers, Roborock and other integrations,
-    with a newer frontend. Your data and settings are kept.
+    Home Assistant 2026.12.2, a bug-fix release: MQTT device discovery no longer skips parts of a device after a
+    queued update and keeps a device while it has disabled entities (it matters if you use Mosquitto or
+    Zigbee2MQTT), ESPHome voice assistants no longer stay silent at volume zero, and fixes for Google Assistant,
+    MELCloud Home, laundrify, Minut Point, Airzone, HP printers, Alexa devices, ASUS routers and other
+    integrations. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -57,16 +58,16 @@ listing:
   screenshots:
     - path: screenshots/overview-dashboard.png
       caption: "The Overview dashboard: areas by floor, favourites and summaries of lights, climate, security and energy"
-    - path: screenshots/sections-dashboard.png
-      caption: "A sections dashboard laid out by area"
+    - path: screenshots/sections-dashboard-by-area.png
+      caption: "A dashboard laid out by area, with the sidebar"
   website: https://www.home-assistant.io
   developer: Open Home Foundation and the Home Assistant contributors
   license: Apache-2.0
   source_code: https://github.com/home-assistant/core
   support: https://community.home-assistant.io
   docs: https://www.home-assistant.io/docs/
-# 2026.12.1, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
-image: ghcr.io/home-assistant/home-assistant@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630
+# 2026.12.2, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
+image: ghcr.io/home-assistant/home-assistant@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
 port: 8123
 # /manifest.json answers 200 without a token at every stage; / redirects to onboarding until it is finished and
 # /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.12.0). First start ~1 min.

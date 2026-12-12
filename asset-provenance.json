@@ -1117,11 +1117,11 @@
       "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/, CC BY-NC-SA 4.0). Demo home, no personal data."
     },
     {
-      "path": "apps/home-assistant/screenshots/sections-dashboard.png",
-      "sha256": "sha256:b3dc02561f0bcc54c0fea10332f89b3e1428d9b22152140368dc5bd99b7f24fb",
-      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/605aea8f0a5911f3c50f69c55e6739b7bac1505b/source/images/dashboards/sections_view.png",
+      "path": "apps/home-assistant/screenshots/sections-dashboard-by-area.png",
+      "sha256": "sha256:9b3c7d9edf5ac62afa5184b10b859e9548f1e0000f7e16881ff99cd383e2254e",
+      "source": "https://raw.githubusercontent.com/home-assistant/home-assistant.io/e289262f74c8f3fa55de7c42e6fcc5bb0e3fc8e1/source/images/dashboards/interface-parts.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/, CC BY-NC-SA 4.0). Demo home, no personal data."
+      "notes": "Copied byte for byte from the home-assistant.io documentation (source/images/dashboards/interface-parts.png, the Dashboards page, CC BY-NC-SA 4.0); replaces sections_view.png, which upstream removed on 2026-12-09. Demo home, no personal data."
     },
     {
       "path": "apps/zigbee2mqtt/icon.svg",
