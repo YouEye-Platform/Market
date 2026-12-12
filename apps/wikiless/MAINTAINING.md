@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/tiekoetter/Wikiless; image: `ghcr.io/tiekoetter/wikiless` (built by upstream, linux/amd64 only), with a Valkey sidecar (`docker.io/valkey/valkey`)
-- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.10`), and the manifest comment names the upstream commit (`sha-169523f`). The tracked image is `:latest`: a new digest is a new build.
+- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.12`), and the manifest comment names the upstream commit (`sha-01fbad4`). The tracked image is `:latest`: a new digest is a new build.
 - Release notes: none; read the commit log at https://github.com/tiekoetter/Wikiless/commits
 
 ## Data that matters
@@ -15,6 +15,7 @@
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-12: dependency bumps upstream (node-html-parser 9.0.18, css-select 5.2.2, css-what 6.2.2; commits 49267c7 and 01fbad4, the second by its npm audit workflow), same image config: shipped as 2026.12.12. Upstream's `.github/npm-audit-report.md` still lists three moderate css-what advisories (fixed only in css-what 8.1.0, which node-html-parser 9 doesn't take); Wikiless runs only its own selectors on Wikipedia's HTML. Read that file at each update.
 - 2026-12-11: a dependency bump upstream (node-html-parser 9.0.14, commit 169523f; cross-spawn is dev-only), same image config: shipped as 2026.12.10.
 - 2026-12-10: a dependency bump upstream (node-html-parser 9.0.12, commit abfae65), same image config: shipped as 2026.12.9.
 - 2026-12-09: Valkey 8.1.12 → 8.1.13 as 2026.12.8.1 (a helper image update adds a part to upstream's build date; the next upstream build is newer either way). Valkey's `/data` is `kind: cache`, so a Valkey patch converts nothing.
