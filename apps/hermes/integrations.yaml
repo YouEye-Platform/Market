@@ -1,6 +1,6 @@
 # What upstream Hermes Agent can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.23.6"
-checked: 2026-12-07
+upstream: "1.0.2"
+checked: 2026-12-12
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
@@ -8,8 +8,8 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-vault
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ntfy
-  - https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/reference/environment-variables.md
-  - https://github.com/NousResearch/hermes-agent/blob/v0.23.6/plugin-catalog/homeassistant.yaml
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.2/apps/docs/content/en/reference/environment-variables.md
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.2/plugin-catalog/homeassistant.yaml
   - https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant
 uses:
   - protocol: openai
@@ -45,7 +45,7 @@ uses:
   - protocol: oidc
     how: Dashboard sign-in with the self-hosted OIDC provider (HERMES_DASHBOARD_OIDC_ISSUER)
     decision: waiting
-    on: YouEye ID with an https issuer (Hermes takes only a public PKCE client and an https issuer)
+    on: YouEye ID with an https issuer (Hermes takes only an https issuer, http only on localhost)
   - name: Telegram
     how: Telegram messaging platform
   - name: Matrix

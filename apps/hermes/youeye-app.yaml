@@ -1,11 +1,11 @@
 schema: youeye.app.v1
 id: hermes
-version: 0.23.6
+version: 1.0.2
 name: Hermes Agent
 # default_access (and the home-network switch it relies on: no lan_access, so it starts off) are 0.6.22.
 requires: {youeye: ">=0.6.22"}
 # An agent that acts for one person: one memory and one set of tools for everyone who signs in, so a new install
-# is "Only me" unless the installer chooses everyone (owner, 2026-12-02).
+# is "Only me" unless the installer chooses everyone.
 default_access: owner
 listing:
   tagline: An AI agent that runs commands and browses the web for you
@@ -38,24 +38,28 @@ listing:
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    Hermes Agent 0.23.6, the current stable release.
+    Hermes Agent 1.0.2, the first stable 1.0 line: a redesigned workspace, MCP servers you can switch on and off,
+    six messaging platforms moved to plugins (moved over for you) and many fixes. At its first start the update
+    converts Hermes's settings file (config version 57: subagents no longer have a fixed step limit unless you set
+    one) and its session database (schema 35, data only: continued subagent sessions keep their parent); your
+    sessions, memories, skills, tokens and files stay. There is no way back to 0.23 other than a backup.
   category: ai
   tags: [ai, agent, assistant, automation, chat]
   icon: bot
   icon_file: icon.svg
   screenshots:
     - path: screenshots/workspace.png
-      caption: "The Hermes workspace: sessions from the browser, scheduled jobs and messaging apps"
-    - path: screenshots/profile-menu.png
-      caption: "A profile's menu: its personality (SOUL.md), export and a remote host"
+      caption: "The Hermes workspace: chats, group chats and your agent, in the browser"
+    - path: screenshots/routines.png
+      caption: "Routines: jobs Hermes runs on a schedule, with their run history"
   website: https://hermes-agent.nousresearch.com
   developer: Nous Research and contributors
   license: MIT
   source_code: https://github.com/NousResearch/hermes-agent
   support: https://github.com/NousResearch/hermes-agent/issues
   docs: https://hermes-agent.nousresearch.com/docs/
-# v0.23.6 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+# v1.0.2 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/nousresearch/hermes-agent@sha256:08cb9e4a747055943ab6e7d9c3940c1a622cd032e7bf2f0c63cf9afcb080158a
 # s6-overlay must be PID 1 (Incus makes an entrypoint PID 1 only when it is /init), and the image's CMD is empty
 # (main-wrapper.sh with no arguments starts the interactive CLI). This is what the image's entrypoint-dispatch.sh
 # runs for `gateway run`: one gateway process serves the Webapp, messaging, cron and the API server, and s6
@@ -86,15 +90,16 @@ env:
   YOUEYE_PROXY_NETWORK: ${app.network_cidr}
   # s6-overlay runs the hook early in stage 2 of every start, before the image's own cont-init (stage2-hook.sh)
   # and the gateway; without a shell, so it names one script. s6-overlay 3 has cleared the environment by then
-  # (the image doesn't set S6_KEEP_ENV), so with-contenv gives the script the container's env back.
-  S6_STAGE2_HOOK: /command/with-contenv sh /youeye/start.sh
+  # (the image doesn't set S6_KEEP_ENV), so with-contenv gives the script the container's env back. The shell is
+  # named by its full path: the hook runs as root and must not find a program in a folder Hermes can write to.
+  S6_STAGE2_HOOK: /command/with-contenv /bin/sh /youeye/start.sh
 secrets:
   admin_password: {length: 24}
   session_secret: {kind: key, length: 64}
 # Access: Hermes has its own sign-in (a generated password), so it installs with public access: anyone on the
-# household network (LAN/VPN) reaches its sign-in page (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
-# LAN; apps behave like upstream"). YouEye ID is impossible at 0.23.6: Hermes's own OIDC provider takes only a
-# public PKCE client and an https issuer (plugins/dashboard_auth/self_hosted), and YouEye ID's issuer is http.
+# household network (LAN/VPN) reaches its sign-in page (YouEye's rule, "YouEye lives on the
+# LAN; apps behave like upstream"). YouEye ID is impossible at 1.0.2: Hermes's own OIDC provider takes only an https
+# issuer (or http on localhost; plugins/dashboard_auth/self_hosted), and YouEye ID's issuer is http.
 public_access: true
 credentials:
   - {label: Hermes sign-in, username: admin, password: admin_password}
@@ -113,6 +118,8 @@ files:
       # from the container's env at every start, so a new address, network or AI setting arrives with the
       # restart YouEye does then. Everything else (models, tools, messaging) stays the owner's, in Hermes.
       umask 022
+      # Only system folders: this runs as root, before Hermes starts.
+      PATH=/usr/sbin:/usr/bin:/sbin:/bin
       mkdir -p /etc/hermes
       f=/etc/hermes/config.yaml.youeye
       {

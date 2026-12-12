@@ -1413,23 +1413,23 @@
     {
       "path": "apps/hermes/icon.svg",
       "sha256": "sha256:6c4968c1a46f104559684826ed8061fad6052711ff0af9c6b36a6ce674536684",
-      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v0.23.6/assets/icon-master.svg",
+      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.2/assets/icon-master.svg",
       "evidence": "exact-source",
-      "notes": "Hermes Agent's own app icon (the winged caduceus mark on a white rounded square), copied byte for byte from the repo at tag v0.23.6 (assets/icon-master.svg, also website/static/img/favicon.svg). MIT repository (Nous Research); no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-02 (YouEye Market curator)."
+      "notes": "Hermes Agent's own app icon (the winged caduceus mark on a white rounded square), copied byte for byte from the repo at tag v1.0.2 (assets/icon-master.svg; unchanged since v0.23.6). MIT repository (Nous Research); no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-12 (YouEye Market curator)."
     },
     {
       "path": "apps/hermes/screenshots/workspace.png",
-      "sha256": "sha256:f650bb6681b71ee72234857d88f26efb361c5a6fcae00baf2ed5bb1eb1a35a60",
-      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v0.23.6/apps/desktop/pr-assets/session-source-folders.png",
+      "sha256": "sha256:d4c2efccb791b32d5a1570aed39c69766b2e3b8bae564b00e3562899f5a5b5c0",
+      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.2/apps/desktop/docs/images/redesign-conversation.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v0.23.6 (apps/desktop/pr-assets/session-source-folders.png): the Hermes Desktop workspace, the same interface the gateway serves in a browser as the Webapp, with sessions grouped by source (cron, Telegram, Discord, Webui) and the prompt. MIT. Reviewed visually 2026-12-02 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the repo at tag v1.0.2 (apps/desktop/docs/images/redesign-conversation.png): the redesigned Hermes workspace of 1.0 (the default layout in Hermes Desktop and in the Webapp the gateway serves), with the navigation rail, pinned chats, group chats, the agents on this device and a conversation. MIT. Reviewed visually 2026-12-12 (YouEye Market curator): made-up chats, no passwords, tokens, private addresses or personal data."
     },
     {
-      "path": "apps/hermes/screenshots/profile-menu.png",
-      "sha256": "sha256:cd384f5ca506eac6c149760e713760319219eb0ebb3594cbe7fa4d6067f4533c",
-      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v0.23.6/apps/desktop/pr-assets/profile-launch-menu.png",
+      "path": "apps/hermes/screenshots/routines.png",
+      "sha256": "sha256:fe945bde9af01f65e8c1a4d821cc9c7c5dc9a04b2a25ff9f846bf5eab4a2d10b",
+      "source": "https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.2/apps/desktop/docs/images/redesign-routines.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v0.23.6 (apps/desktop/pr-assets/profile-launch-menu.png): a profile's menu in the Hermes Desktop/Webapp interface (open in a new window, set as default, colour, rename, edit SOUL.md, export, connect to a remote host, delete). MIT. Reviewed visually 2026-12-02 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the repo at tag v1.0.2 (apps/desktop/docs/images/redesign-routines.png): Routines (scheduled jobs) in the redesigned 1.0 workspace, with a routine's instruction, schedule and run history. MIT. Reviewed visually 2026-12-12 (YouEye Market curator): made-up routines, no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/byparr/icon.svg",
