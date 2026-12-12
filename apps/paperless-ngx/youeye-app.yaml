@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.5.1.2
+version: 3.6.0
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -14,9 +14,14 @@ listing:
     reach it, and Paperless phone apps (with an API token) and share links work. To keep it to people with a
     YouEye account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Paperless-ngx 3.5.1.2: its task queue, Valkey, moves from 9.2.1 to 9.2.2, a patch release of the same line
-    with security and bug fixes. Valkey reads its saved queue as before; documents, tags, settings and sign-in
-    don't change. No database migration. Same Paperless-ngx 3.5.1.
+    Paperless-ngx 3.6.0: OCR templates (zones of a page to read for a kind of document), in-app release notes
+    ("What's new"), a Croatian translation, an easier way to keep tags private, and many fixes: mail rules make one
+    processed-mail record per mail, uploads stream to disk instead of memory, a reused file name in the consume
+    folder is handled, and cache entries in the task queue are signed so nothing planted there is ever unpickled.
+
+    The update adds the OCR template tables to the database and, at first start, rebuilds the search index for the
+    new search engine version (the first start takes longer on a large archive; search is complete once it ends).
+    Documents, tags, correspondents, saved views, settings and sign-in don't change.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -35,8 +40,8 @@ listing:
   source_code: https://github.com/paperless-ngx/paperless-ngx
   support: https://github.com/paperless-ngx/paperless-ngx/discussions
   docs: https://docs.paperless-ngx.com
-# 3.5.1, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/paperless-ngx/paperless-ngx@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
+# 3.6.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/paperless-ngx/paperless-ngx@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0
 port: 8000
 health: {path: /, timeout: 180}
 internet: true
@@ -73,7 +78,7 @@ env:
 secrets:
   secret_key: {kind: key, length: 50}
 # Access: Paperless-ngx has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
