@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/grimmory-tools/grimmory; image: `ghcr.io/grimmory-tools/grimmory` (built by upstream; the same index is on Docker Hub as `grimmory/grimmory`)
-- Versions: semver tags (`v3.5.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Versions: semver tags (`v3.6.0`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
 - Release notes: https://github.com/grimmory-tools/grimmory/releases
 
 ## Data that matters
@@ -19,3 +19,4 @@
 - 2026-12-01: while no user exists the web app sends every visitor to `/setup`, which makes that visitor the administrator. `setup/install.yaml` creates `admin` with the generated password first (a 403 there means someone already made a user and fails the install).
 - YouEye ID sign-in is not possible yet: the web app fetches the issuer's discovery document from the browser and the backend requires the token's `iss` to equal it, which YouEye ID's issuer does not allow. Re-check on each update whether upstream or the platform changed this; the app-format notes in the manifest comments say what a setup file would write.
 - Header sign-in (`REMOTE_AUTH_*`) stays off. OPDS, Kobo and KOReader use their own credentials, so public access matters.
+- 2026-12-13 (3.6.0): the update bot handed the update over only because dev held a comment-only commit main lacked; both lanes now carry the same `apps/grimmory`. 3.6.0 adds Flyway V149 (drops the Kobo/KOReader two-way sync switches) and V150 (Douban columns), and a start-up migration that stores refresh tokens by their JWT ID (sessions survive). The screenshots and logo come from grimmory-docs and the repo's `assets/logo.svg`: both changed for 3.6.0, so check them on every minor release.
