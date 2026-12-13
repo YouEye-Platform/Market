@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: notes
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Notes
 listing:
   description: Create, organize, and share notes with Markdown support. Full-text search, folders, pinning, and public sharing.
@@ -13,12 +13,12 @@ listing:
   tags: [notes, markdown, productivity, native]
   icon: sticky-note
   website: https://github.com/YouEye-Platform/Notes
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Notes/releases/download/v0.7.0/standalone.tar
-    sha256: f7e58a6645689b7ceafd4907844e7c2b521805442ae5f1b06aa967d5f5ba182d
-    size: 175708160
+platform: native
+image: ghcr.io/youeye-platform/notes@sha256:e30420f19e6ad918a6d4c03dd539608b97e74522c7bed9b6e910cd1901fd4e0a
+image_file:
+  url: https://github.com/YouEye-Platform/Notes/releases/download/v0.8.0/image.tar
+  sha256: ba6ccbed01d40d3ad4e0d760da09faa0935ff6f24a1aae979cc5eef388b0e8b9
+  size: 212633600
 port: 3000
 health: /api/health
 database:

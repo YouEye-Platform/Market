@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: translate
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Translate
 listing:
   description: Translation with saved translations and language preferences. Powered by MyMemory.
@@ -13,12 +13,12 @@ listing:
   tags: [translation, language, productivity, native]
   icon: languages
   website: https://github.com/YouEye-Platform/Translate
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Translate/releases/download/v0.7.0/standalone.tar
-    sha256: be98a9613ff0aa33fa9ef4e942e326757531947fee089f8e6ae6b862216435b4
-    size: 175779840
+platform: native
+image: ghcr.io/youeye-platform/translate@sha256:7bc7709aa098b2fadb1d4fdbd60df50bbb7dfb00416ef2fc18ceefb277e96235
+image_file:
+  url: https://github.com/YouEye-Platform/Translate/releases/download/v0.8.0/image.tar
+  sha256: 85c5fa689b12d845a0367f366df4a2a40b5ccc42f357e576a37d7c73f79a8c19
+  size: 212684800
 port: 3000
 health: /api/health
 database:

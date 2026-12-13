@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: cinema
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Cinema
 listing:
   description: Discover movies and TV shows powered by TMDB. Track what you've watched, build watchlists, and write reviews.
@@ -12,12 +12,12 @@ listing:
   tags: [movies, tv, watchlist, tmdb, native]
   icon: film
   website: https://github.com/YouEye-Platform/Cinema
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Cinema/releases/download/v0.7.0/standalone.tar
-    sha256: b5516682244ef04c7af118474e3918a5e366f7822197519b564785cf963476f0
-    size: 176445440
+platform: native
+image: ghcr.io/youeye-platform/cinema@sha256:1726bbf724cbe68690da9b4a6477d7a97dafd339293b4aba3f4bad6ecd182a22
+image_file:
+  url: https://github.com/YouEye-Platform/Cinema/releases/download/v0.8.0/image.tar
+  sha256: 95e76bc2b3d45f105e905ad00a5161aa797eff8e74c8a6bb4e1fff0381221e02
+  size: 213360640
 port: 3000
 health: /api/health
 database:

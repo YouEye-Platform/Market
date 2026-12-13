@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: weather
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Weather
 listing:
   description: Weather forecasts, current conditions, and hourly data for your saved locations. Powered by Open-Meteo.
@@ -13,12 +13,12 @@ listing:
   tags: [weather, forecast, native, utilities]
   icon: cloud-sun
   website: https://github.com/YouEye-Platform/Weather
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Weather/releases/download/v0.7.0/standalone.tar
-    sha256: 523e676d04d2a3dc98e5d03d53c07b523c576cadcea024d54f07d813f71321af
-    size: 175616000
+platform: native
+image: ghcr.io/youeye-platform/weather@sha256:dcbec03c39d0d25866d94f7e6b5adcf75904d29744b37310f35510aebbfa8ee3
+image_file:
+  url: https://github.com/YouEye-Platform/Weather/releases/download/v0.8.0/image.tar
+  sha256: 8158e7f75207f6c03ed4052f51a2e84a5dcd2335848ef2f1b5de0904861260d8
+  size: 212520960
 port: 3000
 health: /api/health
 database:

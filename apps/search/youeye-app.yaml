@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: search
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Search
 listing:
   description: Privacy-respecting web search. Results are fetched through your connected search backend — no tracking, no
@@ -15,12 +15,12 @@ listing:
   tags: [search, privacy, searxng, native]
   icon: search
   website: https://github.com/YouEye-Platform/Search
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Search/releases/download/v0.7.0/standalone.tar
-    sha256: 2846516904b87176107999b77147d0f1d78ab3d0b1c4eefaddc966e0d831710e
-    size: 281774080
+platform: native
+image: ghcr.io/youeye-platform/search@sha256:c48142ae762213a8406b6fbc233d74565140e08e51fb3872076ecd77eb1cc4a7
+image_file:
+  url: https://github.com/YouEye-Platform/Search/releases/download/v0.8.0/image.tar
+  sha256: 6f638859235bb5d9d6d26f8a1ca7ed175f0f2b27ca5cdb88e87c5a00e0035237
+  size: 318955520
 port: 3000
 health: /api/health
 env:

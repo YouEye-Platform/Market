@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: wiki
-version: 0.7.0
-requires: {youeye: '>=0.6.23'}
+version: 0.8.0
+requires: {youeye: '>=0.8.0'}
 name: Wiki
 listing:
   description: Privacy-friendly Wikipedia reader. Browse articles, search, and discover featured content — all proxied through
@@ -14,12 +14,12 @@ listing:
   tags: [wikipedia, privacy, reading, native]
   icon: book-open
   website: https://github.com/YouEye-Platform/Wiki
-source:
-  node: '24'
-  package:
-    url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.7.0/standalone.tar
-    sha256: 276f8888229f626f1bd7f6ee736b1ba400dd8c1bcae7e0504d5a18e856cb550d
-    size: 175226880
+platform: native
+image: ghcr.io/youeye-platform/wiki@sha256:dcb6982b7d14689cdd703375adc0380b8bb83534f587b67b57f9cfde509ce453
+image_file:
+  url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.8.0/image.tar
+  sha256: 3d89be7d06a6d92983b4a7e889b885e7bbd4f124fb0552b4bcae9f479b61eac9
+  size: 212152320
 port: 3000
 health: /api/health
 env:
