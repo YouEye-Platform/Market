@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: mealie
-version: 3.32.0
+version: 3.33.0
 name: Mealie
 listing:
   tagline: Recipes, meal plans, and shopping lists in one place
@@ -16,12 +16,13 @@ listing:
     it to people with a YouEye account instead, turn public access off in the install dialog or later in the
     app's access settings.
   release_notes: |
-    Mealie 3.32.0 redesigns the recipe filters on the home page (more filters and an advanced
-    filter builder; the Favorites page becomes a favorites filter, old links still work), imports
-    recipes with AI from PDF, Word and other documents, lets you paste an image onto a recipe,
-    keeps the order of meal plan entries and remembers the sidebar. The update adds two columns
-    to Mealie's database and numbers your existing meal plan entries in their current order;
-    your recipes, plans and lists stay as they are. Sign-in with YouEye ID is unchanged.
+    Mealie 3.33.0 is a security update: it replaces the JSON library orjson, which has published
+    critical vulnerabilities, with a patched fork, and updates several other libraries with security
+    fixes. It also uses the foods you have on hand in the Recipe Finder when you pick no food or tool,
+    lets you edit or clear a recipe's last made date, adds slice, stalk, sheet and drop to the units Mealie
+    can seed, and fixes the iCal feed, merged shopping list units and the order of tied rows. There
+    is no database change: your recipes, plans and lists stay as they are. Sign-in with YouEye ID is
+    unchanged.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -40,8 +41,8 @@ listing:
   source_code: https://github.com/mealie-recipes/mealie
   support: https://github.com/mealie-recipes/mealie/discussions
   docs: https://mealie.io/documentation/getting-started/introduction/
-# v3.32.0, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/mealie-recipes/mealie@sha256:fcf6e2da559d9cc5f8409218c735a5d95d41ba3dfb1796013807acea8258a112
+# v3.33.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/mealie-recipes/mealie@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
 port: 9000
 health: /api/app/about
 internet: true
@@ -60,7 +61,7 @@ secrets:
   # Unused since 3.31.0 (was DEFAULT_PASSWORD, which Mealie ignores); kept so installed apps keep their secret set.
   admin_password: {length: 24}
 # Access: Mealie has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# can reach it, protected by the app (YouEye's rule, "YouEye lives on the
 # LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 files:
