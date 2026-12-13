@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: audiobookshelf
-version: 2.38.0
+version: 2.39.0
 name: Audiobookshelf
 listing:
   tagline: Your audiobooks and podcasts, on your server
@@ -16,11 +16,12 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
-    Audiobookshelf 2.38.0 is a security and fix release: listeners only see the books, sessions,
-    progress, collections and feeds they have access to, uploads need a sign-in, and podcast
-    descriptions are cleaned. Library scans no longer crash on duplicate authors or series or
-    on emoji in series names. Removing a book from a collection now needs the "update"
-    permission instead of "delete".
+    Audiobookshelf 2.39.0 is a security and fix release: listeners can no longer sync another
+    person's playback session or open series in libraries they have no access to, collections
+    and series only show books the listener can see, and playlists only take items from their
+    own library. Failed sign-ins share one server-wide limit. Uploads can add files to an
+    existing book folder and replace a file only when asked. Several server crashes are fixed
+    (quick match, adding a book to a collection twice, shares, cover search). No data changes.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -39,8 +40,8 @@ listing:
   source_code: https://github.com/advplyr/audiobookshelf
   support: https://github.com/advplyr/audiobookshelf/issues
   docs: https://www.audiobookshelf.org/docs/
-# 2.38.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/advplyr/audiobookshelf@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3
+# 2.39.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/advplyr/audiobookshelf@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed
 port: 80
 health: /healthcheck
 internet: true
@@ -52,7 +53,7 @@ data:
 secrets:
   admin_password: {length: 24}
 # Access: Audiobookshelf has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
