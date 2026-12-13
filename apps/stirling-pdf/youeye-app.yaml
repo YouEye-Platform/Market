@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.5.0.1
+version: 3.6.0
 requires: { youeye: ">=0.6.21" }   # the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
@@ -17,17 +17,16 @@ listing:
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
-    Stirling PDF now uses your box's mail settings (Settings → Mail), when the box has them: it can
-    e-mail a PDF from its tools, and an admin can send a new password by mail when resetting a
-    user's. While the box has mail settings, they take the place of the Mail section of Stirling's
-    own settings. Invitations stay off, as upstream ships them. A box without mail settings changes
-    nothing. No data change.
+    Stirling PDF 3.6.0 adds a PDF accessibility tool that checks and fixes PDFs for screen readers,
+    redesigns certificate signing (automatic placement, a visible stamp, your organisation's logo),
+    the viewer, the text editor and Automate, and adds Auto Redact presets, Bates numbering and
+    pasting an image from the clipboard. PDF/A moved from Convert to its own "Prepare for Archive"
+    tool, and PDF to Excel and CSV go through Office Convert. Signing with a certificate alias that
+    doesn't exist now fails instead of using the first key. The image is about a third smaller: the
+    old LibreOffice and Calibre converters, unused since 3.5.0, are gone. No data change; accounts
+    and settings stay as they are.
 
-    Stirling PDF 3.5.0 replaces LibreOffice and Calibre with Stirling's own office
-    converter inside the app. Some old formats are gone: saving as Word 97-2003 (.doc),
-    reading WordPerfect, Works, Lotus, AbiWord, Hangul and XPS files, and the PostScript
-    conversions. Fonts for the text editor can be added to the custom files folder.
-    Accounts stay Stirling's own.
+    Since 3.5.0.1 Stirling PDF uses your box's mail settings (Settings → Mail) when the box has them.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -46,8 +45,8 @@ listing:
   source_code: https://github.com/Stirling-Tools/Stirling-PDF
   support: https://github.com/Stirling-Tools/Stirling-PDF/issues
   docs: https://docs.stirlingpdf.com/
-# 3.5.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/stirlingtools/stirling-pdf@sha256:f5a38801f2dd551c26d0089ee3ea48d86a565e3adb414cb31e974bc9562cb48a
+# 3.6.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/stirlingtools/stirling-pdf@sha256:e24e3c603598dd45ca54a50d6e82a8cafb211e7bd3bc1e4530e404d4d8f8d6b1
 port: 8080
 health: /api/v1/info/status
 internet: true
@@ -57,8 +56,8 @@ data:
   - /customFiles
   - /pipeline
 # Stirling-PDF only has user accounts when security/login is enabled. OIDC is free since 3.0, but the free tier
-# allows 5 accounts and maps no admin role from the token (UserLicenseSettingsService, 3.3.0). Decided by the owner
-# (rule of 2026-11-24 "YouEye ID is convenience, not a gate", applied 2026-11-26): Stirling-PDF keeps its own
+# allows 5 accounts and maps no admin role from the token (UserLicenseSettingsService, 3.3.0). So, as
+# YouEye's rule "YouEye ID is convenience, not a gate" says, Stirling-PDF keeps its own
 # accounts, with public access, and no YouEye ID sign-in. The generated bootstrap administrator creates the
 # household's users in Stirling-PDF's Admin Settings.
 env:
@@ -78,7 +77,7 @@ env:
   # created with its own password, and Stirling then marks setup done itself (InitialSecuritySetup
   # markProvisionedServerSetUp; settings.yml beats env, so SYSTEM_SETUPCOMPLETED would do nothing).
 # The box's mail. Stirling binds mail.* from env (Spring relaxed binding: MAIL_ENABLED, MAIL_HOST, …;
-# ApplicationProperties.Mail @v3.5.0), and env wins over settings.yml's mail section. A fixed MAIL_ENABLED would turn
+# ApplicationProperties.Mail, unchanged in v3.6.0), and env wins over settings.yml's mail section. A fixed MAIL_ENABLED would turn
 # mail on with no host on a box without mail (settings.yml's smtp.example.com), so the start sets MAIL_* only while
 # SMTP_HOST is set. The engine's own names, so a change of the box's mail applies after the Control Panel's restart.
 # SMTP_TLS is starttls|none at install and true|false after a mail change; either "on" value requires STARTTLS,
@@ -96,7 +95,7 @@ smtp:
 secrets:
   admin_password: {length: 24}
 # Access: Stirling-PDF has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
