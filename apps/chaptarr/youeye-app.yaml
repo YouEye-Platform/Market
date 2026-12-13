@@ -1,9 +1,11 @@
 schema: youeye.app.v1
 id: chaptarr
-version: 0.9.1000.1
+version: 0.9.1000.3
 name: Chaptarr
-# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; the Cleanuparr connection needs 0.6.24
+# (the Control Panel brings a connection's network card up in an image without a DHCP client by a restart);
+# gate_bypass: and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
+requires: {youeye: ">=0.9.0"}
 listing:
   tagline: Your audiobooks and ebooks, organised
   description: Book collection manager for audiobooks and ebooks, for Usenet and BitTorrent
@@ -21,12 +23,27 @@ listing:
     it: Prowlarr sends it your indexers, the download clients add themselves. Chaptarr is beta software, built by a small team: upstream asks you to keep backups (YouEye's
     backups cover it). Its book metadata comes from Chaptarr's own server and from Goodreads and Audible.
 
-    Chaptarr signs you in with its own login: user admin, with the password shown under Credentials on the app's
-    page. It installs open to everyone on your home network, who see its login page. Change the password in
-    Chaptarr's settings (General, Security) if you like; YouEye keeps your change.
+    Chaptarr signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you install it, so
+    Chaptarr opens without a second login for the people you let in (only you at first; everyone you add gets full
+    admin rights in Chaptarr). Phone apps, Prowlarr and download clients on other devices, and calendars still reach
+    its API and calendar feed with Chaptarr's API key (Settings, General). Turn the switch off, when you install it
+    or later in the app's Access settings, to use Chaptarr's own login instead: user admin, with the password shown
+    under Credentials on the app's page.
 
     Use it only for content you have the right to download.
   release_notes: |
+    Chaptarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
+    there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was ever
+    chosen, only you can open it until you add others (everyone you add gets full admin rights in Chaptarr). Phone
+    apps, Prowlarr and download clients on other devices, and calendars keep working with Chaptarr's API key on its
+    API and calendar feed. To keep Chaptarr's own login instead, turn "Sign in with YouEye" off in the app's Access
+    settings: the admin account and its password are kept. Same Chaptarr 0.9.1000. Needs YouEye 0.9.0.
+
+    From 0.9.1000.2: Chaptarr can now be connected to Cleanuparr: it adds itself to Cleanuparr's settings, so Cleanuparr can clear
+    stalled and failed book downloads out of Chaptarr's queue. Connect them on Chaptarr's page; Chaptarr restarts
+    once to finish the connection, and every cleaner in Cleanuparr stays as you set it. Same Chaptarr 0.9.1000.
+
+    From 0.9.1000.1:
     The description is corrected: Audiobookshelf and Kavita in YouEye keep their books in folders of their own, so
     they don't see the books Chaptarr files into the shared media folder yet (Jellyfin and FileBrowser do). Same
     Chaptarr 0.9.1000.
@@ -73,10 +90,27 @@ env:
 secrets:
   api_key: {kind: key}
   admin_password: {length: 24}
-# Own login (Forms; the admin is made at install, before the address exists). Its OIDC needs an https issuer.
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, start.sh sets AuthenticationMethod
+# External (no login, as in Sonarr) and only the gate_bypass paths below pass without a YouEye session. Switched off,
+# Chaptarr has its own login (Forms; the admin is made at install, before the address exists) and is public on the
+# household network; public_access and credentials apply only then. Its OIDC needs an https issuer.
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# Chaptarr is built on Readarr: its API answers under /api and under the Readarr-compatible prefixes it serves for
+# its audiobook and ebook libraries (what Prowlarr and the download clients call). Every one of them takes the key
+# (X-Api-Key, ?apikey= or a Bearer token) through the API authentication policy, whatever the login method and from
+# local addresses too (AuthenticationRequired stays Enabled; DisabledForLocalAddresses changes only the UI's policy).
+# The calendar feed (/feed/v1/calendar) checks the key the same way. /initialize.json (the UI's key) stays gated.
+gate_bypass:
+  - paths: [/api/*, /audiobook/api/*, /ebook/api/*, /readarr/hc/audiobook/api/*, /readarr/hc/ebook/api/*,
+      /readarr/gr/audiobook/api/*, /readarr/gr/ebook/api/*]
+    methods: [GET, POST, PUT, DELETE]
+    why: Prowlarr, download clients and phone apps use Chaptarr's API with its API key.
+  - paths: [/feed/v1/*]
+    methods: [GET]
+    why: Calendars read the book release feed with Chaptarr's API key.
 command: [/bin/bash, /config/youeye/start.sh]
 files:
   # Runs at every start, then hands over to the image's own entrypoint and command (CMD in Dockerfile.build). The
@@ -84,7 +118,10 @@ files:
   # config.xml starts with the Forms login: Chaptarr then never sees a switch from "no login" (which would make a
   # new API key or pin the env key with a lasting warning, ConfigFileProvider.SaveConfigDictionary), and nobody can
   # take the first-run screen before install.yaml makes the admin. The household's later changes to config.xml
-  # (another login method, OIDC) are kept: the file is written only when it doesn't exist.
+  # (another login method, OIDC) are kept: the file is written only when it doesn't exist. Then, at every start, the
+  # switch: on, AuthenticationMethod External and AuthenticationRequired Enabled; off, the household's method is kept
+  # when it is a login (Forms, Basic, Oidc, Plex), else Forms, and AuthenticationRequired stays Enabled unless the
+  # household chose DisabledForLocalAddresses.
   - path: /config/youeye/start.sh
     mode: '0700'
     template: |
@@ -94,12 +131,44 @@ files:
       if [ ! -s /config/config.xml ]; then
         printf '<Config>\n  <AuthenticationMethod>Forms</AuthenticationMethod>\n  <AuthenticationRequired>Enabled</AuthenticationRequired>\n</Config>\n' > /config/config.xml
       fi
+      f=/config/config.xml
+      YE_SIGN_IN='${access.youeye_sign_in}' awk '
+      function tag(line) { if (match(line, /<[A-Za-z]+/)) return substr(line, RSTART + 1, RLENGTH - 1); return "" }
+      function val(line,  s) { s = line; sub(/^[^>]*>/, "", s); sub(/<.*$/, "", s); return s }
+      function put(n, v) { print "  <" n ">" v "</" n ">" }
+      BEGIN { on = ENVIRON["YE_SIGN_IN"] == "true" }
+      /<\/Config>/ {
+        if (!("AuthenticationMethod" in seen)) put("AuthenticationMethod", on ? "External" : "Forms")
+        if (!("AuthenticationRequired" in seen)) put("AuthenticationRequired", "Enabled")
+        print; next
+      }
+      { t = tag($0) }
+      t == "AuthenticationMethod" {
+        seen[t] = 1; v = val($0); l = tolower(v)
+        if (on) { put(t, "External"); next }
+        put(t, (l == "forms" || l == "basic" || l == "oidc" || l == "plex") ? v : "Forms"); next
+      }
+      t == "AuthenticationRequired" {
+        seen[t] = 1; v = val($0); l = tolower(v)
+        if (on) { put(t, "Enabled"); next }
+        put(t, (l == "enabled" || l == "disabledforlocaladdresses") ? v : "Enabled"); next
+      }
+      { print }
+      ' "$f" > "$f.youeye"
+      grep -q '</Config>' "$f.youeye"
+      cat "$f.youeye" > "$f"
+      rm -f "$f.youeye"
       exec /entrypoint.sh dotnet /app/Chaptarr.dll -nobrowser -data=/config
 provides:
   - {type: pvr, description: Book PVR (Chaptarr), port: 8789, scope: service}
-# No connects of its own: the image has no DHCP client (no udhcpc, dhclient or ip), so the Control Panel can't bring
-# up a connection's network card while Chaptarr runs. Prowlarr, qBittorrent and SABnzbd connect to it instead (the
-# provider takes a new connection without a restart). Cleanuparr's image has none either, so the two can't be
-# connected yet.
+# Prowlarr, qBittorrent and SABnzbd connect to Chaptarr (the provider takes a new connection without a restart).
+# Chaptarr itself connects to Cleanuparr: its image has no DHCP client (no udhcpc, dhclient or ip), so from YouEye
+# 0.6.24 the Control Panel restarts it once to bring the connection's network card up.
+connects:
+  - app: cleanuparr
+    name: Cleanuparr
+    description: Let Cleanuparr clear stalled and failed book downloads
+    scope: service
+    setup: setup/connect-cleanuparr.yaml
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

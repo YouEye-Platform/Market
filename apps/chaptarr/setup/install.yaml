@@ -1,7 +1,8 @@
 schema: youeye.setup.v1
 for: install
 # Runs once, before the app's address exists. start.sh wrote a config.xml with the Forms login, so nobody can take
-# Chaptarr's first-run screen; this file makes its one account and the two library folders.
+# Chaptarr's first-run screen; this file makes its one account and the two library folders, then restarts the app
+# (below).
 steps:
   - wait: {http: /ping, timeout: 300}
   # The admin: Chaptarr keeps its one user with the host settings (HostConfigController: username, password and
@@ -65,3 +66,9 @@ steps:
         defaultTags: []
         isCalibreLibrary: false
       ok: [201]
+  # Chaptarr makes the account only under a login method (Config/HostConfigController.cs SaveHostConfig upserts the
+  # user for Forms, Basic, Plex and Oidc), and its API refuses a switch to External, so the account is made under
+  # Forms above. The restart lets start.sh apply "Sign in with YouEye" (External when it is on) before anyone opens
+  # the app; with the switch off it changes nothing.
+  - restart: main
+  - wait: {http: /ping, timeout: 300}

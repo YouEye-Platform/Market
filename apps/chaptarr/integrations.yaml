@@ -27,8 +27,6 @@ uses:
       folder, so it can't see media/books/ebooks
   - app: cleanuparr
     how: Cleanuparr removes stalled and failed downloads from Chaptarr's queue (its Chaptarr instance type)
-    decision: waiting
-    on: a network client in the Chaptarr or Cleanuparr image, so a connection's network card can come up
   - app: byparr
     decision: declined
     reason: Chaptarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it

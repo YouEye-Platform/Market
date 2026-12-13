@@ -16,5 +16,6 @@
 - The admin is made at install by `setup/install.yaml` (PUT of the host settings, admin password generated); OIDC needs an https issuer, so no YouEye ID sign-in.
 
 ## Gotchas and past incidents
-- 2026-12-07: the image has no DHCP client (no `udhcpc`, `dhclient` or `ip`), so it cannot bring up a connection's network card: it has no `connects:` of its own. Prowlarr, qBittorrent and SABnzbd connect to it; Cleanuparr cannot yet (its image has none either). Re-check each image on a bump.
+- 2026-12-07: the image has no DHCP client (no `udhcpc`, `dhclient` or `ip`), so it cannot bring up a connection's network card: it had no `connects:` of its own. Prowlarr, qBittorrent and SABnzbd connect to it. Re-check each image on a bump.
+- 2026-12-09 (0.9.1000.2): Chaptarr connects to Cleanuparr (`requires >=0.6.24`: the Control Panel restarts a consumer without a DHCP client once to bring the card up). Cleanuparr's instance type is `chaptarr`, version `0.9` (frontend `arr-app-meta.ts`).
 - 2026-12-07: importing a Project Gutenberg EPUB was checked on a test box.
