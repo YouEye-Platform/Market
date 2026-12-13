@@ -1,11 +1,12 @@
 schema: youeye.app.v1
 id: bazarr
-version: 1.6.2.373.2
+version: 1.6.2.373.3
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
-# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
+# ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
+requires: {youeye: ">=0.9.0"}
 listing:
   tagline: Subtitles for your movies and series, found automatically
   description: Subtitle manager for Sonarr and Radarr
@@ -16,11 +17,21 @@ listing:
 
     Connect it to Sonarr and Radarr from their connection cards. A fresh Bazarr downloads nothing until you pick
     your languages and at least one subtitle provider in its settings (many providers need a free account of
-    their own). Bazarr signs you in with its own login: user admin, with the password shown under Credentials on
-    the app's page. It installs open to everyone on your home network, who see its login page. Change the
-    password in Bazarr's settings (Security) if you like; YouEye keeps your change.
+    their own). Bazarr signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you
+    install it, so Bazarr opens without a second login for the people you let in (only you at first; everyone
+    you add gets full admin rights in Bazarr). Phone apps, dashboards and Sonarr, Radarr or Plex on other
+    devices still reach its API with Bazarr's API key (Settings, General). Turn the switch off, when you install
+    it or later in the app's Access settings, to use Bazarr's own login instead: user admin, with the password
+    shown under Credentials on the app's page.
   release_notes: |
-    From YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
+    Bazarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
+    there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was
+    ever chosen, only you can open it until you add others (everyone you add gets full admin rights in Bazarr).
+    Phone apps, dashboards and webhooks keep working with Bazarr's API key on its API (/api). To keep Bazarr's
+    own login instead, turn "Sign in with YouEye" off in the app's Access settings: the admin account and its
+    password are kept. Same Bazarr 1.6.2 (LinuxServer ls373). Needs YouEye 0.9.0.
+
+    From 1.6.2.373.2: from YouEye 0.6.22 each app has a switch, "Can reach devices on your home network", and new installs start
     with it off unless the app needs the home network. Bazarr needs it, so a new install starts with it on and
     can reach a Sonarr or Radarr on another device. Connections to other YouEye apps work either way. Nothing
     changes for a Bazarr you already have: it keeps reaching your home network until you turn the switch off in
@@ -62,17 +73,30 @@ env:
 secrets:
   # Bazarr's own key format (32 hex characters); hex keeps it URL-safe.
   api_key: {kind: hex, length: 16}
-# Access: Bazarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, Bazarr's auth.type is null (no login)
+# and only the gate_bypass path below passes without a YouEye session. Switched off, Bazarr has its own login and is
+# public on the household network (YouEye's rule, "YouEye ID is convenience, not a gate"); public_access and
+# credentials apply only then. Its account is user admin with the generated api_key
 # as password (no update can add a secret on boxes before 0.6.20, and the key is already generated on every box).
 # Bazarr's API always accepts the API key whatever auth.type is (bazarr/api/utils.py authenticate), so the connect
 # files keep working, and /api/system/ping (the health route) needs no sign-in.
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: api_key}
+# Every route under /api checks the key (apikey query or form field, or X-API-KEY) whatever auth.type is and wherever
+# the request comes from (bazarr/api/utils.py authenticate, v1.6.2); Bazarr has no local-address or trusted-proxy
+# login bypass. Anonymous there: /api/system/ping (OK), the Swagger page /api/ and its static files (the schema, no
+# secrets), and an unknown /api/... path gets the UI shell without the key (app/ui.py injects it only outside /api).
+# The key is never empty (the start script writes it), so ?apikey= with nothing never matches.
+gate_bypass:
+  - paths: [/api/*]
+    methods: [GET, POST, PATCH, DELETE]
+    why: Phone apps, dashboards and Sonarr, Radarr or Plex webhooks use Bazarr's API with its API key.
 # Bazarr keeps every setting in /config/config/config.yaml and rewrites it on each save, so a files: template for it
 # would wipe the user's settings on every update. Instead this per-start script edits only the keys YouEye owns:
-# the API key, the bind address, a login (auth.type form unless the household picked form or basic), and once (the
+# the API key, the bind address, a login (auth.type null while it signs in with YouEye only, else form unless the
+# household picked form or basic), and once (the
 # marker file) the account admin with the password stored as upstream stores it: unsalted MD5 hex
 # (bazarr/app/config.py settings-auth-password, utilities/helper.py check_credentials). A password or user the
 # household changes later in Bazarr's settings is kept.
@@ -85,7 +109,7 @@ files:
       install -d -m 0775 /data/media/tv /data/media/movies
       install -d /config/config
       # PyYAML is vendored in Bazarr's libs folder, not installed in the image's Python (live test, 1.6.2).
-      YOUEYE_API_KEY='${secret.api_key}' PYTHONPATH=/app/bazarr/bin/libs python3 - <<'PY'
+      YOUEYE_API_KEY='${secret.api_key}' YOUEYE_SIGN_IN='${access.youeye_sign_in}' PYTHONPATH=/app/bazarr/bin/libs python3 - <<'PY'
       import hashlib, os, yaml
       p = '/config/config/config.yaml'
       marker = '/config/.youeye-admin-ready'
@@ -93,7 +117,9 @@ files:
       c = (yaml.safe_load(open(p)) if os.path.exists(p) else None) or {}
       auth = c.setdefault('auth', {})
       auth['apikey'] = key
-      if auth.get('type') not in ('form', 'basic'):
+      if os.environ['YOUEYE_SIGN_IN'] == 'true':
+          auth['type'] = None
+      elif auth.get('type') not in ('form', 'basic'):
           auth['type'] = 'form'
       first = not os.path.exists(marker)
       if first:
