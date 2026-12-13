@@ -37,6 +37,8 @@ uses:
     reason: the Gemini connection has a fixed Google address; the own-server (OpenAI-compatible) connection is the way to the box's AI
   - protocol: ollama
     how: AI parsing with Local (Ollama) reads booking files through Ollama's own API
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: s3
     how: S3-compatible storage backends and mirror targets per content category (Admin → Storage)
     decision: waiting

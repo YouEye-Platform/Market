@@ -15,6 +15,8 @@ uses:
     how: AI tagging, summaries and embeddings (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL)
   - protocol: ollama
     how: Local inference (OLLAMA_BASE_URL)
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: smtp
     how: SMTP_HOST, SMTP_FROM and the rest, for email verification and password reset
   - protocol: rss

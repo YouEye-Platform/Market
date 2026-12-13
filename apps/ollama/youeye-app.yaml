@@ -1,0 +1,129 @@
+schema: youeye.app.v1
+id: ollama
+version: 0.40.22
+name: Ollama
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
+requires: {youeye: ">=0.10.0"}
+listing:
+  web_page: false
+  tagline: Runs AI models on your box for YouEye AI
+  description: Runs open AI models such as Qwen, Gemma and Llama on your box and serves them to YouEye AI
+  long_description: |
+    Ollama downloads open AI models and runs them on your box, on its processor or its GPU. Once it is installed,
+    its models show up in YouEye AI for everyone the app is open to, so chats and the apps that use YouEye AI can
+    use them without a paid service, and nothing you ask leaves the box.
+
+    You choose the models in Settings, Apps, Ollama, Keys and values: names from ollama.com/library, separated by
+    spaces. Ollama downloads each one when it starts and deletes a model you take off the list. It starts with
+    qwen3:4b, a 2.5 GB download that needs about 4 GB of free memory: give it a box with 8 GB or more. Smaller
+    models such as qwen3:1.7b or gemma3:1b run on less; larger ones answer better but need more memory and a GPU
+    to be quick.
+
+    The models are kept with the app's data, so they survive updates and are in its backups (several GB each).
+    Ollama has no page and no sign-in of its own: it stays behind your YouEye sign-in, and only YouEye AI uses it.
+  how_to_connect: >
+    Ollama has no page of its own. Choose its models in Settings, Apps, Ollama, Keys and values (names from
+    ollama.com/library, separated by spaces); once they are downloaded they show up in YouEye AI for everyone the
+    app is open to.
+  release_notes: |
+    Ollama 0.40.22 in the Market.
+  category: ai
+  tags: [ai, llm, models, local-ai, gpu]
+  icon: bot
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/models.png, caption: "Choosing Ollama's models in Settings, Apps, Ollama: names from its library, separated by spaces"}
+    - {path: screenshots/youeye-ai.png, caption: "An Ollama model answering in YouEye AI, on the box's processor"}
+  website: https://ollama.com
+  developer: Ollama
+  license: MIT
+  source_code: https://github.com/ollama/ollama
+  support: https://github.com/ollama/ollama/issues
+  docs: https://docs.ollama.com
+# 0.40.22, OCI index (linux/amd64, linux/arm64). The amd64 image carries the processor, Vulkan and CUDA runners.
+image: docker.io/ollama/ollama@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+# The API (and its OpenAI-compatible /v1) on 11434. Ollama has no login and no key of its own (OLLAMA_API_KEY is only
+# for ollama.com), so it stays behind the YouEye gate: no public_access, no lan_access, no ports.
+port: 11434
+# /api/version answers once the server is up (the model downloads run after it, in the start script).
+health: {path: /api/version, timeout: 120}
+# Models come from ollama.com (registry.ollama.ai) and its storage.
+internet: true
+# The start script: serves, then brings the installed models in line with the Models input (see files: below).
+command: [/bin/sh, /root/.ollama/youeye/start.sh]
+# Vulkan on an AMD or Intel GPU (enabled by default in this release); integrated GPUs stay on the processor as
+# upstream does (OLLAMA_IGPU_ENABLE unset: upstream reports wrong output on Intel iGPUs). Ollama looks for GPUs when
+# its server starts, so setup/gpu.yaml restarts it after a switch change.
+gpu: {use: [compute]}
+data:
+  # models/ (blobs and manifests) and the server's own key pair (id_ed25519, used only to sign requests to
+  # ollama.com). Kept across updates and in the app's backups.
+  - {path: /root/.ollama, kind: data}
+inputs:
+  models:
+    label: Models
+    help: >-
+      Names from ollama.com/library separated by spaces, such as qwen3:4b gemma3:1b (a name without a tag means
+      :latest). Ollama downloads each one at its next start and deletes a model you take off the list. A 4B model
+      needs about 4 GB of free memory.
+    link: https://ollama.com/library
+    default: qwen3:4b
+env:
+  # Read by the start script; the input's default when the owner leaves it empty.
+  YOUEYE_MODELS: ${input.models}
+provides:
+  # An OpenAI-compatible API at http://ollama:11434/v1 for YouEye AI, without a key.
+  - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 11434, scope: service}
+files:
+  # Written at every install, update and change of the Models input. The server runs as a child of this shell, which
+  # forwards TERM and INT to it and exits when it does, so an update stops the app in seconds. Model downloads run in
+  # the background after the server answers: a failed one is logged and the next is tried. (No ${…} shell syntax in a
+  # template: the manifest would read it as a variable.)
+  - path: /root/.ollama/youeye/start.sh
+    mode: '0755'
+    template: |
+      #!/bin/sh
+      # Ollama on YouEye: the server, then the models of the Models input (YOUEYE_MODELS).
+      set -f
+      /bin/ollama serve &
+      server=$!
+      sync_pid=
+      stop() {
+        [ -n "$sync_pid" ] && kill "$sync_pid" 2>/dev/null
+        kill -TERM "$server" 2>/dev/null
+      }
+      trap stop TERM INT
+      sync_models() {
+        i=0
+        until /bin/ollama list >/dev/null 2>&1; do
+          i=$((i + 1))
+          if [ "$i" -ge 300 ]; then echo "youeye: the server did not answer; models not synced"; return; fi
+          sleep 1
+        done
+        wanted=" "
+        for name in $YOUEYE_MODELS; do
+          case "$name" in
+            *[!A-Za-z0-9._:/-]*) echo "youeye: skipping $name: not a model name"; continue ;;
+          esac
+          name=$(printf '%s' "$name" | tr 'A-Z' 'a-z')
+          printf '%s' "$name" | grep -q ':[^/]*$' || name="$name:latest"
+          wanted="$wanted$name "
+          echo "youeye: pulling $name"
+          /bin/ollama pull "$name" >/dev/null 2>&1 || echo "youeye: pulling $name failed; trying again at the next start"
+        done
+        /bin/ollama list 2>/dev/null | awk 'NR > 1 { print $1 }' | while read -r have; do
+          lower=$(printf '%s' "$have" | tr 'A-Z' 'a-z')
+          case "$wanted" in
+            *" $lower "*) ;;
+            *) echo "youeye: removing $have: not in the Models list"; /bin/ollama rm "$have" >/dev/null 2>&1 || echo "youeye: removing $have failed" ;;
+          esac
+        done
+        echo "youeye: models in line with the Models list"
+      }
+      sync_models &
+      sync_pid=$!
+      wait "$server"
+      status=$?
+      if kill -0 "$server" 2>/dev/null; then wait "$server"; status=$?; fi
+      [ -n "$sync_pid" ] && kill "$sync_pid" 2>/dev/null
+      exit "$status"

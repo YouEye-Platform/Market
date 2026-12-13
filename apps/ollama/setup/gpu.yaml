@@ -1,0 +1,9 @@
+schema: youeye.setup.v1
+for: gpu
+# Ollama looks for GPUs when its server starts (Vulkan for AMD and Intel in this image), so a GPU it is given while it
+# runs (the switch turned on, another GPU) is used only after a restart. The file also runs after the install and
+# every update, where the restart costs a few seconds: a model download it interrupts carries on from where it was
+# at the next start (Ollama keeps partial downloads). Turning the switch off runs this file before the device is taken
+# away, so Ollama runs on the processor from its next start on (Settings, Apps, Ollama, Restart).
+steps:
+  - restart: main

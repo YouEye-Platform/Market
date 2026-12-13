@@ -1,0 +1,21 @@
+# What upstream Ollama can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.40.22"
+checked: 2026-12-13
+sources:
+  - https://github.com/ollama/ollama/blob/v0.40.22/docs/api.md
+  - https://github.com/ollama/ollama/blob/v0.40.22/docs/openai.mdx
+  - https://github.com/ollama/ollama/blob/v0.40.22/envconfig/config.go
+offers:
+  - protocol: openai
+    how: OpenAI-compatible API at /v1 (chat completions, completions, embeddings, models, responses); YouEye AI uses it
+  - protocol: ollama
+    how: Ollama's own API at /api (generate, chat, embed, pull, list)
+  - protocol: api
+    how: The same API for any program; no key of its own (OLLAMA_API_KEY is only for ollama.com)
+uses:
+  - name: ollama.com
+    how: Model downloads (ollama pull) and Ollama's cloud models and web search, signed in with ollama signin
+notes: |
+  Other Market apps reach Ollama's models through YouEye AI, which lists every model of an installed Ollama for the
+  people the app is open to, so no app is wired to Ollama directly. Ollama stays behind the YouEye gate: its API has
+  no login, so a direct connection would give any app that holds it every model and the pull and delete calls.

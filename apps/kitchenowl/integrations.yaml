@@ -18,6 +18,8 @@ uses:
     how: LLM_MODEL openai/<model> with LLM_API_URL (LiteLLM) for ingredient parsing and the AI recipe generator
   - protocol: ollama
     how: LLM_MODEL ollama/<model> with LLM_API_URL (LiteLLM)
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
 offers:
   - protocol: api
     how: REST API with long-lived tokens (Profile, Sessions)

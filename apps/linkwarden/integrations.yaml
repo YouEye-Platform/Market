@@ -13,6 +13,8 @@ uses:
     how: AI tagging with OPENAI_API_KEY, OPENAI_MODEL and CUSTOM_OPENAI_BASE_URL (any OpenAI-compatible server)
   - protocol: ollama
     how: AI tagging with NEXT_PUBLIC_OLLAMA_ENDPOINT_URL and OLLAMA_MODEL
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: anthropic
     decision: declined
     reason: no custom server address (API key and model only); the openai entry reaches the box's AI

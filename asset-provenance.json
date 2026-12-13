@@ -1570,6 +1570,27 @@
       "source": "https://raw.githubusercontent.com/ulsklyc/yuvomi/v2.99.0/docs/screenshots/meals-light-web.webp",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the official repository at tag v2.99.0 (docs/screenshots, light web variant). Licence: MIT (LICENSE, (c) 2026 ulsklyc); no separate trademark or branding policy in the repository. Shows the kitchen module's weekly meal plan. Reviewed visually 2026-12-10 (YouEye Market curator): demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/ollama/icon.svg",
+      "sha256": "sha256:397a6ee071cce1496edd8a86dd1c91ce005712ec161690e411b3dc7f151181f5",
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.40.22/docs/ollama-logo.svg",
+      "evidence": "exact-source",
+      "notes": "Ollama's logo, copied byte for byte from the repo at tag v0.40.22 (docs/ollama-logo.svg). Licence: MIT (LICENSE.upstream.txt); no separate trademark or branding policy in the repository."
+    },
+    {
+      "path": "apps/ollama/screenshots/models.png",
+      "sha256": "sha256:c5ff643fc9b83ad0f397f860279508a1cbe3a6d0303139df6b496d6e246d3843",
+      "source": "https://github.com/ollama/ollama",
+      "evidence": "local-capture",
+      "notes": "Settings, Apps, Ollama, the Keys and values section: the Models input with its help text (default qwen3:4b). Element shot of that section. Captured 2026-12-14 at 1440 px wide on the lived-in YouEye test box (YouEye 0.10.0-alpha.1, Ollama 0.40.22 from the test market) with the test account tester. YouEye's own interface around Ollama, which has no page of its own; no passwords, keys, private addresses or personal data. Ollama is MIT (ollama/ollama); not made or endorsed by the project."
+    },
+    {
+      "path": "apps/ollama/screenshots/youeye-ai.png",
+      "sha256": "sha256:88cea3889c9bfe3e92a6013a0b0a12a1a39972d33d5c500297b6cb980146369f",
+      "source": "https://github.com/ollama/ollama",
+      "evidence": "local-capture",
+      "notes": "YouEye AI's Test model page answered by app-ollama/qwen3:4b on the box's processor (prompt: what a small home server can do for a family). Crop of the page's main column. Captured 2026-12-14 at 1440 px wide on the lived-in YouEye test box (YouEye 0.10.0-alpha.1, Ollama 0.40.22 from the test market) with the test account tester. YouEye's own interface around Ollama, which has no page of its own; no passwords, keys, private addresses or personal data. Ollama is MIT (ollama/ollama); not made or endorsed by the project."
     }
   ]
 }

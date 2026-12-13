@@ -31,6 +31,8 @@ uses:
     how: AI change summaries and alert rules through litellm (LLM_MODEL, LLM_API_BASE, LLM_API_KEY, or Settings → AI)
   - protocol: ollama
     how: Ollama as the AI provider (Settings → AI)
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: rss
     how: Watches RSS and Atom feeds, shown as readable text
   - name: sockpuppetbrowser

@@ -14,6 +14,8 @@ uses:
     how: OpenAI-compatible connections with a custom base URL (chat, task model, embeddings, speech and images have their own base URLs)
   - protocol: ollama
     how: Ollama connections (OLLAMA_BASE_URL)
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: mcp
     how: MCP tool servers over Streamable HTTP (Settings → External Tools)
   - protocol: ldap
