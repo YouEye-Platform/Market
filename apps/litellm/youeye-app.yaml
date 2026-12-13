@@ -1,0 +1,145 @@
+schema: youeye.app.v1
+id: litellm
+version: 1.113.4
+name: LiteLLM
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
+requires: {youeye: ">=0.10.0"}
+listing:
+  tagline: One key for every AI model service, shared through YouEye AI
+  description: An AI gateway that puts paid model services and AI servers on your network behind one OpenAI-style API for YouEye AI
+  long_description: |
+    LiteLLM is a gateway in front of AI model services: OpenAI, Anthropic, Google, Mistral, OpenRouter and more
+    than a hundred others, and model servers on your network such as Ollama or LM Studio on a computer. You add a
+    service's key and its models once, on LiteLLM's page (Models, Add Model), and every model you add shows up in
+    YouEye AI for everyone the app is open to. LiteLLM keeps the keys encrypted, counts what each model costs and
+    can set budgets and limits.
+
+    Who gets the models follows the app's access in Settings, Apps, LiteLLM: choose "Only me" to keep paid keys to
+    yourself, or a group of people. Household members use the models in YouEye AI; they don't need LiteLLM's page.
+
+    Sign in with your YouEye account; YouEye administrators are LiteLLM admins. LiteLLM's free edition lets at
+    most 5 people sign in to its page with single sign-on (upstream's terms), which is plenty when only the people
+    who manage the models open it. A recovery admin ("admin", its password in the app's credentials) signs in with
+    the password form.
+
+    LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
+    do that is your own choice: it may be against those services' terms and can get the account suspended.
+  release_notes: |
+    LiteLLM 1.113.4 in the Market.
+  category: ai
+  tags: [ai, llm, gateway, openai, api-keys]
+  icon: network
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/add-model.png, caption: "Adding a model service on LiteLLM's page"}
+    - {path: screenshots/create-key.png, caption: "A key of its own for a person or a program, limited to some models"}
+  website: https://www.litellm.ai
+  developer: BerriAI
+  license: MIT
+  source_code: https://github.com/BerriAI/litellm
+  support: https://github.com/BerriAI/litellm/issues
+  docs: https://docs.litellm.ai/docs/proxy/quick_start
+# v1.113.4, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
+# new digest with cosign before pinning it (MAINTAINING.md); never the latest, main-* or *-database tags.
+image: ghcr.io/berriai/litellm@sha256:81d3e9bd0f7f2009b8da0fcf2c047f8b83b1dabbd040e62db613cb43ea597bed
+port: 4000
+# The port opens only after the database migrations (prisma migrate deploy) at start; readiness answers 200 with
+# db: connected, and 503 while the database doesn't answer.
+health: {path: /health/readiness, timeout: 600}
+# Model services on the internet, and its model price list from GitHub at start (the bundled copy if that fails).
+internet: true
+lan_access:
+  reason: Reaches AI model servers on your home network, such as Ollama or LM Studio on a computer.
+# The database holds everything: models, encrypted provider keys, virtual keys, users, teams and spend. The image's
+# writable folders (/app/.cache, /var/lib/litellm, /var/run/litellm) are scratch space it fills at every start.
+database: postgres
+# The image's entrypoint, run by the start script below (files:).
+command: [/bin/sh, /youeye/start.sh]
+data:
+  # Only the start script (files: must live on a declared volume).
+  - {path: /youeye, kind: config}
+public_access: true
+secrets:
+  # The admin key and the key YouEye AI uses (api_key below). LiteLLM doesn't require upstream's "sk-" prefix.
+  master_key: {kind: key, length: 48}
+  # Encrypts the provider keys stored in the database. Never change it: stored keys would become unreadable.
+  salt_key: {kind: key, length: 48}
+  ui_password: {kind: password}
+api_key: {secret: master_key}
+credentials:
+  - {label: Recovery admin, username: admin, password: ui_password}
+env:
+  DATABASE_URL: ${database.url}
+  # As upstream's docker-compose: models are added on its page and kept in the database.
+  STORE_MODEL_IN_DB: 'True'
+  LITELLM_MASTER_KEY: ${secret.master_key}
+  LITELLM_SALT_KEY: ${secret.salt_key}
+  # The password form's account, a recovery admin next to YouEye ID (UI_PASSWORD would otherwise be the master key).
+  UI_USERNAME: admin
+  UI_PASSWORD: ${secret.ui_password}
+  PROXY_BASE_URL: ${app.url}
+sso:
+  callback: /sso/callback
+  env:
+    # Generic OAuth2/OIDC without discovery: the browser gets the authorize URL (public HTTPS); token and userinfo are
+    # server-side over YouEye ID's doorway on the app network. Claims come from userinfo. Free up to 5 people who
+    # sign in with SSO (litellm/repositories/user_repository.py).
+    GENERIC_CLIENT_ID: ${sso.client_id}
+    GENERIC_CLIENT_SECRET: ${sso.client_secret}
+    GENERIC_AUTHORIZATION_ENDPOINT: ${identity.external_url}/application/o/authorize/
+    GENERIC_TOKEN_ENDPOINT: ${identity.internal_url}/application/o/token/
+    GENERIC_USERINFO_ENDPOINT: ${identity.internal_url}/application/o/userinfo/
+    GENERIC_SCOPE: openid email profile
+    GENERIC_USER_DISPLAY_NAME_ATTRIBUTE: name
+    # YouEye admins (the groups claim) are proxy_admin, set again at every sign-in; everyone else gets upstream's
+    # default role for a new SSO user (internal_user_viewer). The value is a Python dict literal (ui_sso.py).
+    GENERIC_ROLE_MAPPINGS_GROUP_CLAIM: groups
+    GENERIC_ROLE_MAPPINGS_ROLES: "{'proxy_admin': ['${sso.admin_group}']}"
+provides:
+  # An OpenAI-compatible API at http://litellm:4000/v1 for YouEye AI, with the master key.
+  - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 4000, scope: service}
+files:
+  # Written at every install and update. The server runs as a child of this shell, which forwards TERM and INT to it
+  # and exits when it does. Once LiteLLM answers (its migrations have run), the script takes back what PUBLIC was
+  # granted on the app's tables and sequences: a migration of 2026-10 (add_environment_variables_revision_trigger)
+  # grants USAGE on a sequence to PUBLIC, so every other database role on the box could use it, and YouEye refuses to
+  # update an app whose database another role can write. LiteLLM itself uses only its own role, which owns them all.
+  # (No ${…} shell syntax in a template: the manifest would read it as a variable.) LiteLLM runs as uid 65532, so the
+  # folder must be 0755: with the default 0700, which YouEye re-applies after every start, every later start (an
+  # update, its rollback, a restart) fails with "can't open /youeye/start.sh: Permission denied".
+  - path: /youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      # LiteLLM on YouEye: the image's entrypoint, then PUBLIC's grants taken back once it answers.
+      /app/docker-entrypoint.sh &
+      server=$!
+      fix_pid=
+      stop() {
+        [ -n "$fix_pid" ] && kill "$fix_pid" 2>/dev/null
+        kill -TERM "$server" 2>/dev/null
+      }
+      trap stop TERM INT
+      take_back() {
+        i=0
+        until /app/.venv/bin/python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:4000/health/readiness", timeout=5)' >/dev/null 2>&1; do
+          i=$((i + 1))
+          if [ "$i" -ge 300 ]; then echo "youeye: LiteLLM did not answer; grants not checked"; return; fi
+          sleep 2
+        done
+        /app/.venv/bin/python - <<'PY' || echo "youeye: taking back PUBLIC's grants failed; the next start tries again"
+      import os, psycopg
+      with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as c:
+          c.execute("REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC")
+          c.execute("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC")
+      print("youeye: no grants to PUBLIC on LiteLLM's tables and sequences")
+      PY
+      }
+      take_back &
+      fix_pid=$!
+      wait "$server"
+      status=$?
+      if kill -0 "$server" 2>/dev/null; then wait "$server"; status=$?; fi
+      [ -n "$fix_pid" ] && kill "$fix_pid" 2>/dev/null
+      exit "$status"

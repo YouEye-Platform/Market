@@ -1,0 +1,64 @@
+# Maintaining LiteLLM (`litellm`)
+
+## Upstream
+- Project: https://github.com/BerriAI/litellm (the proxy); image: `ghcr.io/berriai/litellm` (one image since v1.111,
+  uid 65532). Pin only a stable release tag `vX.Y.Z`; never `latest`, `main-*`, `*-nightly`, `-rc`/`-dev` or the old
+  `*-database` tags.
+- Versions: `X.Y.Z` (ours drops the `v`), plus `.N` for a YouEye rebuild. Releases are frequent; upstream has had many
+  security advisories in 2026, so always take the newest stable.
+- Release notes: https://github.com/BerriAI/litellm/releases and https://docs.litellm.ai/release_notes
+
+## Check the signature before every pin
+LiteLLM's releases were hijacked twice in 2026 (March: PyPI; 2026-10-21: PyPI and the Docker tags on GHCR and Docker
+Hub). Since then upstream signs each image keylessly from its release workflow. Verify the index digest before you pin it:
+
+```sh
+d=$(skopeo inspect --raw docker://ghcr.io/berriai/litellm:vX.Y.Z | sha256sum | cut -d' ' -f1)
+cosign verify "ghcr.io/berriai/litellm@sha256:$d" \
+  --certificate-identity https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:81d3e9bd…` verified (cosign 3.1.6).
+
+## Data that matters
+- Everything is in its database `litellm` on the box's PostgreSQL (models with `STORE_MODEL_IN_DB=True`, provider keys
+  encrypted with `LITELLM_SALT_KEY`, virtual keys hashed, users, teams, budgets, spend). No `data:` volume: the image's
+  writable folders are scratch.
+- `salt_key` must never change: the stored provider keys would become unreadable. `master_key` is YouEye AI's key
+  (`api_key: {secret: master_key}`); changing it only means YouEye AI gets the new one.
+- Checks: `checks/snapshot.sh` (tables counted and hashed; spend, logs and health tables shown, not compared).
+
+## How it is set up
+- Migrations run at every start (`prisma migrate deploy`) before the port opens, so health is `/health/readiness`
+  with a long timeout.
+- Sign-in: YouEye ID through the generic SSO (`GENERIC_*`, no discovery; userinfo claims). YouEye admins are
+  `proxy_admin` through `GENERIC_ROLE_MAPPINGS_ROLES` on the `groups` claim, set at every sign-in; others get
+  upstream's `internal_user_viewer`. The free edition refuses SSO sign-ins once 5 users exist
+  (`litellm/repositories/user_repository.py`). The password form stays as the recovery admin (`UI_USERNAME=admin`,
+  `UI_PASSWORD` from `ui_password`).
+- `lan_access` so model servers on the home network (Ollama or LM Studio on a computer) can be added.
+
+## Updating
+- Pin and verify as above, bump `version:`, read the release notes for env renames (`GENERIC_*`, `UI_*`, the role
+  mapping), the user limit and migrations that drop data.
+- Test as an update with a model and a virtual key: `checks/snapshot.sh` before and after, the key still answers
+  `/v1/chat/completions`, `/health/readiness` shows `db: connected`.
+
+## Gotchas and past incidents
+- 2026-12-13: first release. Upstream's docs screenshots moved to the `litellm-docs` repository; the old
+  `admin_ui_*.png` there show the 2024 UI, so the listing uses a 2026-12 blog post's images.
+- 2026-12-13, before the first release: the first update test was refused ("App PostgreSQL checkpoint: foreign-writer"
+  in the Control Panel log) and rolled back. Upstream's migration `20261015120000_add_environment_variables_revision_trigger`
+  runs `GRANT USAGE ON SEQUENCE "litellm_environment_variables_revision_seq" TO PUBLIC`, and every login role on the
+  box may connect to the database (PostgreSQL's default), so YouEye counts them all as writers. The start script
+  (`files:` → `/youeye/start.sh`) runs the image's entrypoint and, once `/health/readiness` answers, revokes PUBLIC's
+  privileges on all tables and sequences of `public` (LiteLLM's own role owns them). It logs
+  `youeye: no grants to PUBLIC …`. When an update is refused with `foreign-writer`, look for a new grant
+  (`select relname from pg_class where relnamespace = 'public'::regnamespace and exists (select 1 from
+  aclexplode(relacl) a where a.grantee = 0)`), and check the script
+  still runs (the entrypoint path, `/app/.venv/bin/python` with `psycopg`).
+- The keys table changes with every request (spend, last use): the snapshot compares its other columns.
+- 2026-12-14: needs YouEye 0.10.0 (`provides: ai-models`). Checked on 0.10.0-alpha.1: provider `app-litellm` with its
+  key in YouEye AI for everyone its access admits; a model added on its page (`/model/new`) is listed there and YouEye
+  AI's Test model answers through it; an update (test version) kept the data and the provider. Its performance-alert
+  scheduler row (`LiteLLM_PerformanceAlertState`) changes while it runs: shown, not compared.
