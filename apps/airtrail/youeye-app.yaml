@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: airtrail
-version: 3.14.0
+version: 3.15.0
 name: AirTrail
 listing:
   tagline: Your flights on a world map, with statistics
@@ -12,8 +12,9 @@ listing:
     fields), or import your history from myFlightradar24, App in the Air, Flighty, TripIt, OpenFlights, JetLog,
     byAir, JetLovers, LogMyTrip and Miles & More. A statistics page counts flights, distance, time in the air, airports, routes, countries, airlines and
     aircraft types, per year, month and weekday; a visited-countries map colours the countries you have been to.
-    Several people can share a flight as passengers, and each person can publish a read-only share link of their
-    own flights or export them. AirTrail also has an API with personal API keys and a calendar feed.
+    Tabs switch the list, the statistics and the map between all, upcoming and past flights, and filters narrow them
+    by country, route, airline, seat, reason and your own fields. Several people can share a flight as passengers,
+    and each person can publish a read-only share link of their own flights (all, past or upcoming) or export them. AirTrail also has an API with personal API keys and a calendar feed.
 
     The map uses OpenFreeMap's free tiles and needs no key. Flight lookup by flight number (AeroDataBox) and
     aircraft photos (Planespotters.net) are optional and can be turned on by an administrator in AirTrail's
@@ -31,7 +32,20 @@ listing:
     to people with a YouEye account, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
-    AirTrail 3.14.0, new in the YouEye Market.
+    AirTrail 3.15.0. Security: an account allowed to manage airlines could upload an SVG airline icon with a script
+    that ran when someone opened the icon's address directly (GHSA-x3jj-qfj3-6rv8); uploads are now served so that
+    scripts can't run. Also hardened: the SQL console against links from other sites, linking an SSO account (only
+    from Settings), the page data of public shares, and changing a password now signs out your other sessions.
+    New: tabs for all, upcoming and past flights on the list, the statistics and the map; a list that scrolls as one
+    with a year rail; many more filters (country, continent, route, flight number, seat, duration, reason, custom
+    fields) combined with All or Any; distances measured along a flight's track or entered by hand; takeoff and
+    landing times from a saved track; profile pictures; custom flight reasons; records, rankings, punctuality and a
+    seat map on the statistics page; shares limited to past or upcoming flights. Fixed: imports over 5 MB, pre-v3
+    AirTrail exports and the current byAir format.
+    The update keeps your flights and settings. At first start it adds the new columns and a table for profile
+    pictures, turns existing date-limited shares into custom shares with the same dates, and then measures the
+    distance of flights that have a track in the background. In shares, Show Flight Times now needs Show Flight
+    Dates.
   category: home
   tags: [travel, flights, map, statistics, log]
   icon: plane
@@ -65,8 +79,13 @@ listing:
 #   "admin" -> Administrator, at every OAuth login.
 # - Outbound: OpenFreeMap tiles are loaded by the browser; the server fetches airport/aircraft/airline data
 #   (GitHub), AeroDataBox, Planespotters and OpenAIP only when used.
-# v3.14.0, multi-arch OCI index (linux/amd64, linux/arm64)
-image: docker.io/johly/airtrail@sha256:69ef0a421d6a5f99c06d04ea6b66445a5d1261dd533d6efe3bd8bc3e2dfd018f
+# v3.15.0 (2026-12-13): same entrypoint and data paths; five additive SQL migrations (share flight_selection, custom
+#   flight reasons, flight/track distance, sort key, user_avatar table: pictures live in the database, not in
+#   /app/uploads); /api/users/setup still a superforms form (now refused once any user exists); the role-mapping
+#   tables are unchanged, and the new optional OAUTH_ROLE_* env stays unset so the install's database rule and an
+#   administrator's own rules in Settings keep working. OAuth cookies get the __Host- prefix over https.
+# v3.15.0, multi-arch OCI index (linux/amd64, linux/arm64)
+image: docker.io/johly/airtrail@sha256:1642c69f4966ec08e5231be92919ae8407c91f7dee389da71b5e9b461943fac7
 port: 3000
 health: {path: /api/ping, timeout: 300}
 internet: true                    # airport, aircraft and airline data sync; optional flight lookup and photos
@@ -82,7 +101,7 @@ env:
 secrets:
   owner_password: {length: 24}
 # Access: AirTrail has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the LAN;
+# can reach it, protected by the app (YouEye's rule, "YouEye lives on the LAN;
 # apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 credentials:
