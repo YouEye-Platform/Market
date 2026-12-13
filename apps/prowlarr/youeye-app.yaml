@@ -1,11 +1,12 @@
 schema: youeye.app.v1
 id: prowlarr
-version: 3.1.0.5799.5
+version: 3.1.0.5799.6
 name: Prowlarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
-# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
+# ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
+requires: {youeye: ">=0.9.0"}
 listing:
   tagline: One place to manage every indexer
   description: Indexer manager and proxy for the *arr media stack
@@ -20,10 +21,14 @@ listing:
     Indexer), and they then reach every connected app by themselves. Connect qBittorrent or SABnzbd too, and a
     release you grab from Prowlarr's own search is sent to that download client.
 
-    Prowlarr signs you in with its own login: user admin, with the password shown under
-    Credentials on the app's page. It installs open to everyone on your home network, who see
-    its login page. Change the password in Prowlarr's settings (General, Security) if you like;
-    YouEye keeps your change.
+    Prowlarr signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you
+    install it, so Prowlarr opens without a second login for the people you let in (only you at
+    first; everyone you add gets full admin rights in Prowlarr). Phone apps such as LunaSea and
+    nzb360 and other servers still reach its API with Prowlarr's API key (Settings, General); apps
+    connected in YouEye reach it directly. A Sonarr, Radarr or Lidarr on another device that uses
+    Prowlarr's indexer feeds needs Prowlarr's own login: turn the switch off, when you install it or
+    later in the app's Access settings, and sign in with user admin and the password shown under
+    Credentials on the app's page.
 
     Some indexer sites put a Cloudflare check in front of their pages. Install Byparr and connect Prowlarr to it:
     Prowlarr then gets an indexer proxy with the tag "flaresolverr". Add that tag to each indexer that fails with a
@@ -31,7 +36,16 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    Prowlarr can now be connected to qBittorrent and SABnzbd: each becomes a download client in Prowlarr, so a
+    Prowlarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its
+    place, so there is one login instead of two. The people already chosen in its Access settings keep
+    it; if nobody was ever chosen, only you can open it until you add others (everyone you add gets full
+    admin rights in Prowlarr). Phone apps and other servers keep working with Prowlarr's API key on its
+    API (/api/v1), and apps connected in YouEye are not affected. A Sonarr, Radarr or Lidarr on another
+    device that searches through Prowlarr's indexer feeds can't reach them any more: for that, turn "Sign
+    in with YouEye" off in Prowlarr's Access settings (the admin account and its password are kept).
+    Same Prowlarr 3.1.0.5799 (LinuxServer ls170). Needs YouEye 0.9.0.
+
+    From 3.1.0.5799.5: Prowlarr can now be connected to qBittorrent and SABnzbd: each becomes a download client in Prowlarr, so a
     release you grab from Prowlarr's own search goes straight to it (category "prowlarr"). Connect them on Prowlarr's
     page. Same Prowlarr 3.1.0.5799 (LinuxServer ls170).
 
@@ -79,9 +93,8 @@ env:
   # The settings YouEye owns, as Prowlarr's own environment overrides (PROWLARR__<SECTION>__<KEY>, read before
   # config.xml: Bootstrap.cs AddEnvironmentVariables, ConfigFileProvider.cs, v3.1.0.5799). config.xml is no longer a
   # files: template, which reset the household's settings (theme, log level, instance name ...) on every update.
-  # Forms login whatever config.xml says (an installed copy still has External there); Prowlarr itself turns Basic
-  # into Forms, so Forms is the only login it offers. AuthenticationRequired stays the household's choice.
-  PROWLARR__AUTH__METHOD: Forms
+  # The login method is not set here: it follows the switch "Sign in with YouEye" (youeye-start.sh below), and an env
+  # value would override config.xml.
   PROWLARR__AUTH__APIKEY: ${secret.api_key}
   PROWLARR__SERVER__BINDADDRESS: '*'
   PROWLARR__SERVER__PORT: '9696'
@@ -92,20 +105,33 @@ secrets:
   # reads as a space and every call gets 401 (about half of base64 keys; 2026-11-24). Only new installs get a
   # hex key; an installed copy keeps the key it was given (an update never regenerates a secret).
   api_key: {kind: hex, length: 32}
-# Access: Prowlarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
-# as password (the key exists on every box; hex on new installs, base64 on older copies, both fine
-# as a password). The API keeps taking the X-Api-Key header whatever the login method is, so indexer feeds
-# (/{id}/api?apikey=) and the app sync to Sonarr, Radarr and Lidarr keep working, and /ping (health) is anonymous.
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, Prowlarr's login is External and only
+# the gate_bypass path below passes without a YouEye session. Switched off, Prowlarr has its own login and is public on
+# the household network (YouEye's rule, "YouEye ID is convenience, not a gate"); public_access and credentials apply
+# only then. Its account is user admin with the generated api_key as password (the key exists on every box; hex on new
+# installs, base64 on older copies, both fine as a password). The API keeps taking the X-Api-Key header whatever the
+# login method is, so indexer feeds (/{id}/api?apikey=) and the app sync to Sonarr, Radarr and Lidarr keep working on
+# the app network, and /ping (health) is anonymous.
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: api_key}
+# Every controller under /api/v1 runs under the API fallback policy (Startup.cs, v3.1.0.5799: ?apikey=, X-Api-Key or
+# Bearer, from local addresses too; DisabledForLocalAddresses is only in the UI policy). Not /api/*: Prowlarr has no
+# route at a bare /api, so the UI catch-all (StaticResourceController, ^(?!api/)) serves the page shell there. Not the
+# per-indexer feeds /{id}/api and /{id}/download (they check the key too, but a path pattern can't name a numeric
+# segment): an *arr app on another device that uses them needs the switch off. Apps connected in YouEye call
+# Prowlarr on the app network, not through the gate. Methods: the API has no PATCH.
+gate_bypass:
+  - paths: [/api/v1/*]
+    methods: [GET, POST, PUT, DELETE]
+    why: Phone apps and other servers use Prowlarr's API with its API key.
 # The admin account. Unlike Sonarr, Prowlarr 3.1.0.5799 never seeds a user from config.xml (its UserService has no
 # start hook), and an update can't add a /custom-cont-init.d data path. So the container starts as
 # /init /bin/bash /config/youeye-start.sh: the image's own s6-overlay /init stays PID 1 (Incus runs only an entrypoint
 # named /init, /sbin/init, /s6-init or /usr/bin/init as PID 1; driver_lxc.go) and runs the script as its CMD once
-# Prowlarr's services are up. On every start it waits for /ping and makes config.xml say Forms (External/None or no
-# entry; the env already enforces it). Once, until /config/.youeye-admin-ready exists, it reads the
+# Prowlarr's services are up. On every start it waits for /ping and, when config.xml's login is not the one the
+# switch asks for, stops Prowlarr, writes it and starts it again. Once, until /config/.youeye-admin-ready exists, it reads the
 # host settings through the API and, only if Prowlarr has no user yet, PUTs them back with username admin and the
 # api_key as password (HostConfigController.SaveHostConfig -> UserService.Upsert). It never replaces a user, so a
 # password the household changes later is kept. Recovery: delete the marker and restart the app. The script never
@@ -119,13 +145,28 @@ files:
       # Runs as s6-overlay's CMD (after Prowlarr's own services started); it must never exit, or the container stops.
       m=/config/.youeye-admin-ready
       f=/config/config.xml
-      until curl -fsS -o /dev/null http://127.0.0.1:9696/ping 2>/dev/null; do sleep 2; done
-      # config.xml says the login the env enforces (Forms instead of the old External, or no entry on a new install),
-      # so the file never opens the app should the env go away. Once Prowlarr is up, so it isn't writing the file.
-      if grep -q '<AuthenticationMethod>' "$f"; then
-        sed -i -E 's#<AuthenticationMethod>(External|None)</AuthenticationMethod>#<AuthenticationMethod>Forms</AuthenticationMethod>#' "$f"
-      else
-        sed -i 's#</Config>#  <AuthenticationMethod>Forms</AuthenticationMethod>\n</Config>#' "$f"
+      up() { until curl -fsS -o /dev/null http://127.0.0.1:9696/ping 2>/dev/null; do sleep 2; done; }
+      up
+      # The login method follows the switch "Sign in with YouEye (the app's own login off)": External while it is on,
+      # with the API key required for local addresses too (requests come from YouEye's proxy on the app's network);
+      # Forms while it is off. Written with Prowlarr stopped (it keeps config.xml in memory), then started again.
+      # Meanwhile YouEye's gate is closed: an update or the switch closes it before the app restarts.
+      if [ '${access.youeye_sign_in}' = true ]; then method=External; else method=Forms; fi
+      has() { grep -q "<$1>$2</$1>" "$f"; }
+      set_tag() {
+        if grep -q "<$1>" "$f"; then
+          sed -i -E "s#<$1>[^<]*</$1>#<$1>$2</$1>#" "$f"
+        else
+          sed -i "s#</Config>#  <$1>$2</$1>\n</Config>#" "$f"
+        fi
+      }
+      if ! has AuthenticationMethod "$method" || { [ "$method" = External ] && ! has AuthenticationRequired Enabled; }; then
+        /command/s6-svc -wD -d /run/service/svc-prowlarr
+        set_tag AuthenticationMethod "$method"
+        if [ "$method" = External ]; then set_tag AuthenticationRequired Enabled; fi
+        /command/s6-svc -u /run/service/svc-prowlarr
+        echo "youeye: Prowlarr's login is now $method"
+        up
       fi
       if [ ! -e "$m" ]; then
         k='${secret.api_key}'
