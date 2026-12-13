@@ -1,7 +1,9 @@
 schema: youeye.app.v1
 id: sabnzbd
-version: 5.1.3.3
+version: 5.1.3.4
 name: SABnzbd
+# gate_bypass: and ${access.youeye_sign_in} (sign in with YouEye only) need YouEye 0.9.0.
+requires: {youeye: ">=0.9.0"}
 listing:
   tagline: Usenet downloads, fully automated
   description: Binary newsreader that downloads, verifies, repairs and unpacks NZB downloads
@@ -17,14 +19,23 @@ listing:
     (usenet/complete), where Sonarr, Radarr, Lidarr and Chaptarr import them. Connect it to them from SABnzbd's
     Connections: it adds itself as a download client in each.
 
-    SABnzbd has its own sign-in (user admin and the password YouEye generates, shown under Credentials), so it
-    installs with public access: anyone on your network can reach the sign-in page, and phone apps for SABnzbd work
-    with its API key. To keep it to people with a YouEye account instead, turn public access off in the install
-    dialog or later in the app's access settings.
+    SABnzbd signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you install it, so
+    SABnzbd opens without a second login for the people you let in (only you at first; everyone you add can change
+    all of its settings). Phone apps, browser extensions and Sonarr or Radarr on other devices still reach its API
+    (/api) with SABnzbd's API key or NZB key (Config, General). Turn the switch off, when you install it or later in
+    the app's Access settings, to use SABnzbd's own login instead: user admin, with the password shown under
+    Credentials on the app's page.
 
     Use it only for content you have the right to download.
   release_notes: |
-    SABnzbd can now be connected to Lidarr in YouEye: it makes a music category and adds itself to Lidarr as its
+    SABnzbd now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
+    there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was ever
+    chosen, only you can open it until you add others. Phone apps, browser extensions and Sonarr or Radarr on other
+    devices keep working with SABnzbd's API key or NZB key on its API (/api). To keep SABnzbd's own login instead,
+    turn "Sign in with YouEye" off in the app's Access settings: the login you had comes back. Same SABnzbd 5.1.3
+    (LinuxServer ls282). Needs YouEye 0.9.0.
+
+    From 5.1.3.3: SABnzbd can now be connected to Lidarr in YouEye: it makes a music category and adds itself to Lidarr as its
     usenet client. Connect them on SABnzbd's page. Same SABnzbd 5.1.3.
 
     From 5.1.3.2: SABnzbd can now be connected to Chaptarr in YouEye: it makes an audiobooks and an ebooks category and adds
@@ -73,18 +84,30 @@ env:
   YOUEYE_SABNZBD_API_KEY: ${secret.api_key}
   YOUEYE_SABNZBD_PASSWORD: ${secret.admin_password}
   YOUEYE_SABNZBD_URL: ${app.url}
+  YOUEYE_SIGN_IN: ${access.youeye_sign_in}
 secrets:
   # 32 hex characters, the shape SABnzbd generates itself; hex so a peer that passes it on never meets '+' or '/'.
   api_key: {kind: hex, length: 16}
   admin_password: {length: 24}
-# Access: SABnzbd has its own sign-in (the generated WebUI password), so it installs with public access: anyone on
-# the household network (LAN/VPN) can reach its sign-in page (owner rules 2026-11-13 and 2026-11-24,
-# "YouEye lives on the LAN; apps behave like upstream"). Upstream's login has no bypass for local addresses unless
-# inet_exposure is 5 ("webui with login for external", sabnzbd/interface.py check_login): the script below turns
-# 5 into 4 on every start (same external access, login kept). Pin >= 5.1.3 (the 2026 auth-bypass fixes, README.mkd).
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, the script below empties SABnzbd's
+# username and password (no login: sabnzbd/interface.py check_login) and only the gate_bypass path below passes
+# without a YouEye session. Switched off, SABnzbd has its own sign-in (the generated WebUI password, or the login the
+# household had) and is public on the household network (YouEye's rule, "YouEye lives on the LAN; apps behave like
+# upstream"); public_access and credentials apply only then. Upstream's login has no bypass for local addresses
+# unless inet_exposure is 5 ("webui with login for external", check_login): the script turns 5 into 4 on every start
+# (same external access, login kept). Pin >= 5.1.3 (the 2026 auth-bypass fixes, README.mkd).
 public_access: true
 credentials:
   - {label: WebUI Administrator, username: admin, password: admin_password}
+# /api is SABnzbd's only API route (url_base is empty unless the household sets one). Whatever the login, every call
+# there checks the API key, or the NZB key for adding NZBs; only mode=version and mode=auth answer without one
+# (sabnzbd/interface.py check_apikey, v5.1.3). With no login the host check (check_hostname) applies to every request:
+# the app's address is on host_whitelist (script below), and IP addresses always pass.
+gate_bypass:
+  - paths: [/api]
+    methods: [GET, POST]
+    why: Phone apps, browser extensions and indexers use SABnzbd's API with its API key or NZB key.
 files:
   - path: /custom-cont-init.d/10-youeye-sabnzbd
     mode: '0700'
@@ -95,8 +118,11 @@ files:
       # SABnzbd rewrites sabnzbd.ini itself (first start, conversions, every setting saved in the UI), so YouEye
       # never templates it: this script runs before the service on every start and edits only YouEye's keys, with
       # SABnzbd's own configobj (/lsiopy). Recovery for a lost password: delete /config/.youeye-credential-ready and
-      # restart the app (the generated one is written again).
+      # restart the app (the generated one is written again). While SABnzbd signs in with YouEye only
+      # (YOUEYE_SIGN_IN true) its username and password are empty, and the pair it had waits in
+      # /config/.youeye-login (0600) until the switch goes off again.
       /lsiopy/bin/python3 - <<'PY'
+      import json
       import os
       from pathlib import Path
       from urllib.parse import urlparse
@@ -138,11 +164,34 @@ files:
           misc["download_dir"] = "/data/usenet/incomplete"
           misc["complete_dir"] = "/data/usenet/complete"
 
+      # The switch, acted on only when it changes, so a login the household sets or clears with the switch off is kept.
+      # On: the login is emptied and the pair it had is kept aside. Off again: that pair comes back (or admin with the
+      # generated password when none was kept).
+      sign_in = os.environ["YOUEYE_SIGN_IN"] == "true"
+      state_path = Path("/config/.youeye-sign-in")
+      saved_path = Path("/config/.youeye-login")
+      was_on = state_path.exists() and state_path.read_text().strip() == "true"
+      if sign_in:
+          if misc.get("username") or misc.get("password"):
+              fd = os.open(str(saved_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+              with os.fdopen(fd, "w") as saved:
+                  json.dump({"username": misc.get("username", ""), "password": misc.get("password", "")}, saved)
+          misc["username"] = ""
+          misc["password"] = ""
+      elif was_on:
+          kept = json.loads(saved_path.read_text()) if saved_path.exists() else {}
+          if kept.get("username") and kept.get("password"):
+              misc["username"], misc["password"] = kept["username"], kept["password"]
+          else:
+              misc["username"], misc["password"] = "admin", password
+          saved_path.unlink(missing_ok=True)
+
       config.write()
       ini_path.chmod(0o600)
       if first:
           marker_path.write_text("ready\n")
           marker_path.chmod(0o600)
+      state_path.write_text("true\n" if sign_in else "false\n")
 
       for path in ("/data/usenet/incomplete", "/data/usenet/complete", "/data/media/tv", "/data/media/movies"):
           Path(path).mkdir(mode=0o775, parents=True, exist_ok=True)
