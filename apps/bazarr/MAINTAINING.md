@@ -2,13 +2,13 @@
 
 ## Upstream
 - Project: https://github.com/morpheus65535/bazarr; image: `docker.io/linuxserver/bazarr` (built by linuxserver.io)
-- Versions: upstream `1.6.2`; linuxserver.io adds its build number (`ls373`); ours is `1.6.2.373`, plus `.N` for a YouEye rebuild of the same one
+- Versions: upstream `1.6.3`; linuxserver.io adds its build number (`lsN`); ours is `1.6.3.N`, plus `.N` for a YouEye rebuild of the same one
 - Release notes: https://github.com/morpheus65535/bazarr/releases
 
 ## Data that matters
 - `/config`: `config/config.yaml` (every setting, rewritten by Bazarr on each save), the SQLite database, logs; `/custom-cont-init.d` holds YouEye's start script
 - Shared media folder at `/data`: Bazarr writes `.srt` files next to the videos Sonarr and Radarr manage
-- Checks: none beyond the generic checks (a snapshot would read the SQLite database under `/config/db`)
+- Checks: none beyond the generic checks (a snapshot would read the SQLite database under `/config/db`: row counts, `alembic_version`, the missing-subtitle lists)
 
 ## Updating
 - Keep `config.yaml` as it is: it is never a `files:` template. The per-start script (`10-youeye-bazarr`) edits only the API key, bind address and login, and creates the `admin` account once (marker `/config/.youeye-admin-ready`); the household's later changes to the user or password stay.
@@ -19,3 +19,6 @@
 ## Gotchas and past incidents
 - 2026-11-26: the per-start script needs PyYAML, which is vendored in `/app/bazarr/bin/libs`, not in the image's Python: run it with `PYTHONPATH=/app/bazarr/bin/libs` (`No module named 'yaml'` otherwise).
 - 2026-11-26: on test boxes running 0.6.20-alpha.3, an updated, connected app's default route could end on a connection network card (no internet) until the engine fix; if an update test shows it, suspect the box's version first.
+- 2026-12-13: linuxserver.io builds a stable tag (`v1.6.3-lsN`) only when its external trigger runs, which can be many hours after upstream's release; the `development-*` tags are their beta branch (`package_info` Branch=development), not a stable build. A stable upstream release can be the same commit as the last beta (1.6.3 = 1.6.3-beta.54).
+- 2026-12-13 (1.6.3): six Alembic migrations at first start; the missing-subtitle lists move from `table_episodes`/`table_movies.missing_subtitles` to a new `table_missing_subtitles`. New `general.allowed_hosts` (Host allowlist, off while empty and `ip` is `*`) and `general.trusted_proxy` (empty still takes X-Forwarded-Proto from any peer): leave both empty, or Sonarr/Radarr and the box's address can be refused. Passwords move from unsalted MD5 to pbkdf2 at the next sign-in; the MD5 the start script writes is still accepted.
+- 2026-12-13: Bazarr skips video files under 20 KB (`MINIMUM_VIDEO_SIZE`); test placeholders must be bigger (`truncate -s 30M` keeps them sparse). It sends Sonarr's and Radarr's key unencoded in `?apikey=`, so a YouEye base64 key with `+` gets 401 from Sonarr and nothing syncs (open item); on a test box, seed through the URL-encoded key, then run `youeye app connect bazarr sonarr` again to put the real one back.

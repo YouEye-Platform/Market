@@ -1,11 +1,11 @@
 # What upstream Bazarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.6.2"
-checked: 2026-12-07
+upstream: "1.6.3"
+checked: 2026-12-13
 sources:
   - https://wiki.bazarr.media/
-  - https://github.com/morpheus65535/bazarr/blob/v1.6.2/bazarr/app/config.py
-  - https://github.com/morpheus65535/bazarr/tree/v1.6.2/bazarr/jellyfin
-  - https://github.com/morpheus65535/bazarr/tree/v1.6.2/bazarr/subtitles/tools/translate/services
+  - https://github.com/morpheus65535/bazarr/blob/v1.6.3/bazarr/app/config.py
+  - https://github.com/morpheus65535/bazarr/tree/v1.6.3/bazarr/jellyfin
+  - https://github.com/morpheus65535/bazarr/tree/v1.6.3/bazarr/subtitles/tools/translate/services
   - https://github.com/morpheus65535/bazarr/blob/v1.6.2/bazarr/app/notifier.py
 uses:
   - app: sonarr
@@ -22,6 +22,8 @@ uses:
     how: Lingarr translator for subtitle translation (Settings → Subtitles → Translating)
   - name: OpenSubtitles.com
     how: One of many subtitle providers (Settings → Providers)
+  - protocol: openai
+    how: OpenAI-compatible translator from 1.6.3 (Settings → Subtitles → Translating; base URL, model and API key)
   - protocol: google-ai
     how: Gemini translator for subtitle translation
     decision: declined
@@ -37,8 +39,7 @@ uses:
   - protocol: webhooks
     how: External webhook called after a subtitle download (Settings → General, external webhook)
   - protocol: oidc
-    decision: declined
-    reason: Bazarr has no OpenID Connect sign-in (form or basic authentication only)
+    how: OpenID Connect sign-in from 1.6.3 (auth.type oidc; issuer, client id, a client secret file and the allowed subjects in config.yaml)
 offers:
   - protocol: api
     how: REST API with an API key (/api, Swagger UI at /api/swaggerui)

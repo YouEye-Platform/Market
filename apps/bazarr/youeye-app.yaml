@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: bazarr
-version: 1.6.2.373.3
+version: 1.6.3.377
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
@@ -24,9 +24,21 @@ listing:
     it or later in the app's Access settings, to use Bazarr's own login instead: user admin, with the password
     shown under Credentials on the app's page.
   release_notes: |
-    Bazarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
-    there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was
-    ever chosen, only you can open it until you add others (everyone you add gets full admin rights in Bazarr).
+    Security fix: Bazarr 1.6.3 closes a critical hole (CVE-2026-130156) through which anyone holding Bazarr's API
+    key, or anyone who can open Bazarr while its own login is off, could read and overwrite files outside the media
+    library. Also new: an OpenAI-compatible subtitle translator, LAPSE as a second subtitle sync engine, the
+    AltyaziDB provider, Korean subtitle encodings, fixes for many providers (SubSource, SubDL, Assrt, Zimuku, YIFY,
+    Titrari, Subsynchro, Whisper) and for forced and hearing-impaired subtitles, and Jellyfin refreshes only the
+    episode instead of the whole library. The update converts Bazarr's database to the new version's layout
+    (six upgrade steps at its first start) and keeps your series, movies, history and settings; a stored password
+    moves to a stronger hash the next time someone signs in with it. Bazarr's System page now warns that host
+    name checking is off: leave "Allowed hosts" empty, because YouEye also reaches Bazarr by its internal address
+    and a list without it makes Bazarr refuse those checks. Bazarr 1.6.3 (LinuxServer ls377).
+
+    From 1.6.2.373.3: Bazarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in
+    takes its place, so there is one login instead of two. The people already chosen in its Access settings keep
+    it; if nobody was ever chosen, only you can open it until you add others (everyone you add gets full admin
+    rights in Bazarr).
     Phone apps, dashboards and webhooks keep working with Bazarr's API key on its API (/api). To keep Bazarr's
     own login instead, turn "Sign in with YouEye" off in the app's Access settings: the admin account and its
     password are kept. Same Bazarr 1.6.2 (LinuxServer ls373). Needs YouEye 0.9.0.
@@ -51,8 +63,8 @@ listing:
   source_code: https://github.com/morpheus65535/bazarr
   support: https://github.com/morpheus65535/bazarr/issues
   docs: https://wiki.bazarr.media
-# v1.6.2-ls373, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/linuxserver/bazarr@sha256:e0c5d45965242830c5eeddaafe9ae2b5e8ca3f6c01ecda9ee9364f550921dc50
+# v1.6.3-ls377, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/linuxserver/bazarr@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
 port: 6767
 # Unauthenticated (bazarr/api/system/ping.py); answers once config and database are loaded.
 health: /api/system/ping
@@ -85,9 +97,10 @@ public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: api_key}
 # Every route under /api checks the key (apikey query or form field, or X-API-KEY) whatever auth.type is and wherever
-# the request comes from (bazarr/api/utils.py authenticate, v1.6.2); Bazarr has no local-address or trusted-proxy
-# login bypass. Anonymous there: /api/system/ping (OK), the Swagger page /api/ and its static files (the schema, no
-# secrets), and an unknown /api/... path gets the UI shell without the key (app/ui.py injects it only outside /api).
+# the request comes from (bazarr/api/utils.py authenticate, utilities/helper.py is_valid_apikey, v1.6.3); Bazarr
+# has no local-address or trusted-proxy login bypass. Anonymous there: /api/system/ping (OK), the Swagger page /api/
+# and its static files (the schema, no secrets), and an unknown /api/... path gets the UI shell without the key
+# (app/ui.py injects it only outside /api).
 # The key is never empty (the start script writes it), so ?apikey= with nothing never matches.
 gate_bypass:
   - paths: [/api/*]
@@ -98,8 +111,11 @@ gate_bypass:
 # the API key, the bind address, a login (auth.type null while it signs in with YouEye only, else form unless the
 # household picked form or basic), and once (the
 # marker file) the account admin with the password stored as upstream stores it: unsalted MD5 hex
-# (bazarr/app/config.py settings-auth-password, utilities/helper.py check_credentials). A password or user the
-# household changes later in Bazarr's settings is kept.
+# (bazarr/app/config.py settings-auth-password, utilities/helper.py check_credentials). From 1.6.3 Bazarr still
+# accepts that legacy hash and rehashes it with pbkdf2 at the next sign-in (app/config.py verify_password). A
+# password or user the household changes later in Bazarr's settings is kept. general.allowed_hosts (1.6.3's Host
+# check) and general.trusted_proxy stay upstream's empty defaults: the check is off with ip '*', and an empty
+# trusted_proxy still takes X-Forwarded-Proto from Caddy.
 files:
   - path: /custom-cont-init.d/10-youeye-bazarr
     mode: '0700'
