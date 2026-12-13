@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: gramps-web
 # Upstream's version, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 26.11.3.1
+version: 26.12.0
 name: Gramps Web
 # The worker mounts main's volumes (from: main), which YouEye reads from 0.6.9.
 requires: { youeye: ">=0.6.9" }
@@ -21,11 +21,15 @@ listing:
     reach it, and anniversary calendar subscriptions work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Gramps Web 26.11.3.1: its cache, Valkey, moves to 8.1.13, a patch release of the same line with
-    security and bug fixes. Your tree, media and users stay as they are: nothing converts.
+    Gramps Web 26.12.0: tree owners can link accounts to people in the tree (the account button shows their picture, and the
+    AI assistant knows who is asking), browse and filter the change history by date and by person, readable changes
+    in revisions, much faster relationship calculation (up to 99 generations), relationships through marriage on a
+    person's page, ancestor filtering on the map, nested lists in notes, a frontend plugin system, right-to-left
+    pages for Hebrew and Arabic, and the new Gramps Web logo. The assistant can now also read the Gramps Web
+    documentation online.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    At its first start the update adds one empty column to the user database (the person an account is linked to).
+    Your tree, media and users stay as they are.
   category: home
   tags: [genealogy, family, history, family-tree]
   icon: git-fork
@@ -41,8 +45,8 @@ listing:
   source_code: https://github.com/gramps-project/gramps-web
   support: https://gramps.discourse.group
   docs: https://www.grampsweb.org
-# 26.11.3, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/gramps-project/grampsweb@sha256:bf672745c0428ec37f398f51a89e07a0dabe4f2abc1038fd0952e358ae0228a3
+# 26.12.0 (Gramps Web API 3.27.0), multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/gramps-project/grampsweb@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
 port: 5000
 # Unauthenticated JSON, answered once the API is up.
 health: {path: /api/oidc/config/, timeout: 180}
@@ -69,7 +73,7 @@ env:
   GRAMPSWEB_CELERY_CONFIG__result_backend: redis://${sidecar.valkey.host}:6379/0
   GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://${sidecar.valkey.host}:6379/1
 # Access: Gramps Web has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -81,7 +85,7 @@ sidecars:
     image: docker.io/valkey/valkey@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
   - name: worker
     # The same image as main (keep the digests equal), running upstream's worker command.
-    image: ghcr.io/gramps-project/grampsweb@sha256:bf672745c0428ec37f398f51a89e07a0dabe4f2abc1038fd0952e358ae0228a3
+    image: ghcr.io/gramps-project/grampsweb@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
     command: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=2]
     data:
       - {path: /root/.gramps, from: main}
