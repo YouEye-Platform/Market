@@ -1,11 +1,12 @@
 schema: youeye.app.v1
 id: radarr
-version: 7.0.3.10918.5
+version: 7.0.3.10918.6
 name: Radarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
-# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
+# ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
+requires: {youeye: ">=0.9.0"}
 listing:
   tagline: Your movie library, automated
   description: Smart PVR for your movie collection
@@ -15,17 +16,28 @@ listing:
     download client, then renames and organises them into your library — automatically.
     Quality profiles, custom formats, and release-upgrade handling are all built in.
 
-    Radarr signs you in with its own login: user admin, with the password shown under Credentials
-    on the app's page. It installs open to everyone on your home network, who see its login page.
-    Change the password in Radarr's settings (General, Security) if you like; YouEye keeps your
-    change.
+    Radarr signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you
+    install it, so Radarr opens without a second login for the people you let in (only you at
+    first; everyone you add gets full admin rights in Radarr). Phone apps such as LunaSea and nzb360,
+    calendars and other servers still reach its API and calendar feed with Radarr's API key
+    (Settings, General). Turn the switch off, when you install it or later in the app's Access
+    settings, to use Radarr's own login instead: user admin, with the password shown under
+    Credentials on the app's page.
 
     Connect Radarr to Prowlarr (indexers), to qBittorrent or SABnzbd (downloads) and to Jellyfin (new movie
     files show up there at once) when YouEye suggests it.
 
     Use it only for content you have the right to download.
   release_notes: |
-    Radarr can now be connected to Cleanuparr in YouEye: it adds itself to Cleanuparr's settings, so Cleanuparr
+    Radarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its
+    place, so there is one login instead of two. The people already chosen in its Access settings
+    keep it; if nobody was ever chosen, only you can open it until you add others (everyone you
+    add gets full admin rights in Radarr). Phone apps, calendars and other servers keep working
+    with Radarr's API key on its API (/api) and calendar feed (/feed/v3). To keep Radarr's own login
+    instead, turn "Sign in with YouEye" off in the app's Access settings: the admin account and
+    its password are kept. Same Radarr 7.0.3.10918 (LinuxServer ls328). Needs YouEye 0.9.0.
+
+    From 7.0.3.10918.5: Radarr can now be connected to Cleanuparr in YouEye: it adds itself to Cleanuparr's settings, so Cleanuparr
     can clear stuck and failed movie downloads out of its queue. Connect them on Radarr's page; every cleaner in
     Cleanuparr starts switched off. Same Radarr 7.0.3 (LinuxServer ls328).
 
@@ -65,14 +77,29 @@ env:
   TZ: Etc/UTC
 secrets:
   api_key: {kind: key}
-# Access: Radarr has its own login, so it uses it and is public on the household network (owner rule 2026-11-24,
-# "YouEye ID is convenience, not a gate"). Its account is user admin with the generated api_key
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, Radarr's login is External and only
+# the gate_bypass paths below pass without a YouEye session. Switched off, Radarr has its own login and is public on
+# the household network (YouEye's rule, "YouEye ID is convenience, not a gate"); public_access and credentials apply
+# only then. Its account is user admin with the generated api_key
 # as password (an update can't add a secret, and the key exists on every box).
 # The API keeps taking the X-Api-Key header whatever the login method is (Startup.cs fallback policy, API scheme), so
 # the connect files and Prowlarr/Bazarr keep working, and /ping (the health route) is [AllowAnonymous].
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: api_key}
+# Sign in with YouEye (the app's own login off): the API and the calendar feed check Radarr's own key, so the gate
+# lets them through; everything else needs a YouEye sign-in. Every controller under /api and /feed/v3 runs under the
+# API fallback policy (Startup.cs: ?apikey=, X-Api-Key or Bearer, from local addresses too; the
+# DisabledForLocalAddresses bypass is only in the UI policy). Not /feed/*: the UI catch-all
+# (StaticResourceController, ^(?!(api|feed)/)) serves the page shell at a bare /feed. Methods: the API has no PATCH.
+gate_bypass:
+  - paths: [/api/*]
+    methods: [GET, POST, PUT, DELETE]
+    why: Other apps and phone apps use Radarr's API with its API key.
+  - paths: [/feed/v3/*]
+    methods: [GET]
+    why: Calendars read the feed with Radarr's API key.
 files:
   - path: /custom-cont-init.d/10-youeye-media-paths
     mode: '0700'
@@ -83,7 +110,8 @@ files:
   # Radarr keeps its host settings in /config/config.xml and rewrites it itself (Settings, General: theme, log level,
   # instance name, login method, trusted networks), so a files: template would reset them on every update. This
   # per-start script edits only the keys YouEye owns: bind address, port, no TLS, no URL base, the API key, and a
-  # login (Forms unless the household picked Forms/Basic/OIDC; Enabled unless it picked DisabledForLocalAddresses).
+  # login (Forms unless the household picked Forms/Basic/OIDC; Enabled unless it picked DisabledForLocalAddresses;
+  # External and Enabled while it signs in with YouEye only, so the API paths YouEye lets through still need the key).
   # It also writes <Username>admin</Username> and <Password>, which Radarr reads only while its Users table is empty
   # (UserService.cs Handle(ApplicationStartedEvent), v7.0.3.10918) and then deletes from config.xml
   # (ConfigFileProvider.cs DeleteOldValues). So the account is created once, and a password or user the household
@@ -97,7 +125,7 @@ files:
       if [ ! -s "$f" ]; then
         printf '<Config>\n  <LaunchBrowser>False</LaunchBrowser>\n  <Branch>master</Branch>\n  <LogLevel>info</LogLevel>\n  <InstanceName>Radarr</InstanceName>\n</Config>\n' > "$f"
       fi
-      YE_KEY='${secret.api_key}' YE_PORT=7878 awk '
+      YE_KEY='${secret.api_key}' YE_SIGN_IN='${access.youeye_sign_in}' YE_PORT=7878 awk '
       function tag(line) { if (match(line, /<[A-Za-z]+/)) return substr(line, RSTART + 1, RLENGTH - 1); return "" }
       function val(line,  s) { s = line; sub(/^[^>]*>/, "", s); sub(/<.*$/, "", s); return s }
       function put(n, v) { print "  <" n ">" v "</" n ">" }
@@ -108,7 +136,7 @@ files:
       }
       /<\/Config>/ {
         for (n in force) if (!(n in seen)) put(n, force[n])
-        if (!("AuthenticationMethod" in seen)) put("AuthenticationMethod", "Forms")
+        if (!("AuthenticationMethod" in seen)) put("AuthenticationMethod", ENVIRON["YE_SIGN_IN"] == "true" ? "External" : "Forms")
         if (!("AuthenticationRequired" in seen)) put("AuthenticationRequired", "Enabled")
         put("Username", "admin"); put("Password", k)
         print; next
@@ -118,10 +146,12 @@ files:
       t in force { seen[t] = 1; put(t, force[t]); next }
       t == "AuthenticationMethod" {
         seen[t] = 1; v = val($0); l = tolower(v)
+        if (ENVIRON["YE_SIGN_IN"] == "true") { put(t, "External"); next }
         put(t, (l == "forms" || l == "basic" || l == "oidc") ? v : "Forms"); next
       }
       t == "AuthenticationRequired" {
         seen[t] = 1; v = val($0); l = tolower(v)
+        if (ENVIRON["YE_SIGN_IN"] == "true") { put(t, "Enabled"); next }
         put(t, (l == "enabled" || l == "disabledforlocaladdresses") ? v : "Enabled"); next
       }
       { print }
