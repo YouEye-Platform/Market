@@ -81,6 +81,8 @@ const MANIFEST_VARIABLES = [
 ];
 const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
 const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key|name|public_url)$/, /^peer\.page\.(title|icon|audience)$/, /^self\.(host|url|api_key)$/];
+// Only in youeye-app.yaml (env, command, files), of an app that declares gate_bypass: (0.9.0); never in setup files.
+const ACCESS_VARIABLES = [/^access\.youeye_sign_in$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 
@@ -93,6 +95,7 @@ function variableProblems(where, text, allowed, declared) {
     if (sidecar && !declared.sidecars.includes(sidecar)) problems.push(`${where}: \${${name}} names no declared sidecar`);
     const input = name.match(/^input\.(.+)$/)?.[1];
     if (input && !declared.inputs.includes(input)) problems.push(`${where}: \${${name}} names no declared input`);
+    if (name.startsWith('access.') && !declared.gate_bypass) problems.push(`${where}: \${${name}} without gate_bypass:`);
     for (const feature of ['sso', 'smtp', 'ai', 'database', 'gpu']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
     }
@@ -108,9 +111,9 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       sidecars: [...block(text, 'sidecars').matchAll(/^  - name:\s*([a-z0-9-]+)/gm)].map(match => match[1]),
       inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
       sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
-      gpu: /^\s*gpu:/m.test(text),
+      gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text),
     };
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, MANIFEST_VARIABLES, declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES], declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
         ...(name === 'gpu.yaml' ? GPU_VARIABLES : [])];
