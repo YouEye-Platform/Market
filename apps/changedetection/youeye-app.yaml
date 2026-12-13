@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.3
+version: 0.71.3.1
 name: changedetection.io
-# Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer.
-requires: { youeye: ">=0.6.20" }
+# Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
+# and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
+requires: { youeye: ">=0.9.0" }
 listing:
   tagline: Website change detection, monitoring and notifications
   description: Get alerts when web pages, prices or stock change
@@ -24,12 +25,22 @@ listing:
     watches. Updates themselves come through YouEye. The AI summaries need your own key for an AI service
     (Settings → AI / LLM / MCP).
 
-    changedetection.io protects itself with its own password: the password is shown under Credentials on the
-    app's page (there is no user name). It installs open to everyone on your home network, who see its login
-    page. You can change or remove the password in changedetection.io's Settings, as upstream allows; the
-    password under Credentials then no longer applies.
+    changedetection.io signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you install
+    it, so it opens without its password for the people you let in (only you at first). The browser extension,
+    scripts and feed readers still reach its API (/api/v1, with the API key from Settings → API) and its RSS feeds
+    (/rss, with their token). Turn the switch off, when you install it or later in the app's Access settings, to use
+    changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
+    name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
-    changedetection.io 0.71.3: security fixes. Other websites can no longer read the app's pages
+    changedetection.io now signs in with YouEye only: its own password is turned off and YouEye's sign-in takes its
+    place, so there is one login instead of two. The people already chosen in its Access settings keep it; if
+    nobody was ever chosen, only you can open it until you add others. The browser extension, scripts and feed
+    readers keep working with the API key on its API (/api/v1) and the token on its RSS feeds (/rss). Shared diff
+    links now open only for people you let in. To keep changedetection.io's own password instead, turn "Sign in
+    with YouEye" off in the app's Access settings: the password you had comes back. Same changedetection.io 0.71.3.
+    Needs YouEye 0.9.0.
+
+    From 0.71.3: security fixes. Other websites can no longer read the app's pages
     (the settings page holds the API key) through your browser; only the API and the RSS feeds
     answer them. A watch's history and saved files stay inside its own folder even when a restored
     backup holds a strange processor name or history line. A link can no longer switch a watch's
@@ -84,18 +95,35 @@ env:
   # The generated password, read once by youeye-start.sh (below), which removes it from the environment before it
   # starts changedetection.io, so the app's process never holds it in plain text.
   YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
+  # Sign in with YouEye only (the switch), read by youeye-start.sh like the password.
+  YOUEYE_SIGN_IN: ${access.youeye_sign_in}
 secrets:
   # Added by 0.70.4.1; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
-# Access: changedetection.io has its own login (one password, no user name), so it uses it and is public on the
-# household network (YouEye's rule, "YouEye ID is convenience, not a gate"). The API
-# (/api/v1, its own api_access_token, on by default) and RSS (rss_access_token) keep their own tokens.
+# Access: with "Sign in with YouEye (the app's own login off)" on (YouEye 0.9.0+, the default at install, and what an
+# update to this release moves an installed copy to) the gate is locked closed, youeye-start.sh sets no password (no
+# login: auth_decorator.py login_optionally_required) and only the gate_bypass paths below pass without a YouEye
+# session. Switched off, changedetection.io has its own login (one password, no user name) and is public on the
+# household network (YouEye's rule, "YouEye ID is convenience, not a gate"); public_access and credentials apply only
+# then. The API (/api/v1, its own api_access_token, on by default) and RSS (rss_access_token) keep their own tokens.
 public_access: true
 credentials:
   - {label: Password (changedetection.io has no user name), username: not needed, password: admin_password}
-# The password. Upstream keeps it in /datastore/changedetection.json, settings.application.password, as
-# base64(32-byte random salt + PBKDF2-HMAC-SHA256(password, salt, 100000 iterations)) (0.71.1 forms.py
-# SaltyPasswordField.build_password; checked by flask_app.py User.check_password). The SALTED_PASS env (same format)
+# Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.3) except the OpenAPI spec
+# (/api/v1/full-spec, no secrets). Settings can switch that check off, as upstream allows; the API is then open with
+# or without this switch, as it was with the app's own login. Every /rss route checks rss_access_token, which the app
+# makes at every start when it is missing (blueprint/rss/_util.py validate_rss_token, store _after_load); /rss/* also
+# matches /rss, the main feed. Left behind the gate: MCP (/mcp/v1, its own OAuth) and shared diff pages.
+gate_bypass:
+  - paths: [/api/v1/*]
+    methods: [GET, POST, PUT, DELETE]
+    why: The browser extension and scripts use changedetection.io's API with its API key.
+  - paths: [/rss/*]
+    methods: [GET]
+    why: Feed readers read changedetection.io's RSS feeds with their token.
+# The password (only while the switch is off). Upstream keeps it in /datastore/changedetection.json,
+# settings.application.password, as base64(32-byte random salt + PBKDF2-HMAC-SHA256(password, salt, 100000
+# iterations)) (0.71.1 forms.py SaltyPasswordField.build_password; checked by flask_app.py User.check_password). The SALTED_PASS env (same format)
 # overrides it and locks it, so Settings could no longer change or remove it (blueprint/settings/__init__.py): not
 # used permanently. Instead the container starts as /bin/bash /datastore/youeye-start.sh, which once (until the
 # marker /datastore/.youeye-password-set exists) writes the hash into changedetection.json, only if no password is
@@ -103,6 +131,9 @@ credentials:
 # first start the file doesn't exist yet and a hand-written one would skip upstream's init_fresh_install, so that
 # one run gets SALTED_PASS (the hash) instead and the next start writes it into the file. A password the household
 # changes or removes later in Settings is kept. Recovery: delete the marker (and set no password) and restart.
+# The switch, acted on at each start: on, the password is set to none (upstream's False) and its hash waits in
+# /datastore/.youeye-password-kept (0600); off again after on (the state file /datastore/.youeye-sign-in), that hash
+# comes back, or the generated password when none was kept. A fresh install with the switch on gets no SALTED_PASS.
 # From 0.71 a login cookie carries a fingerprint of the stored hash (flask_app.py password_fingerprint), so the move
 # from SALTED_PASS into the file (a new salt) signs a fresh install's first browser out once; nothing else changes.
 # The script then execs the image's own ENTRYPOINT and CMD (/docker-entrypoint.sh python ./changedetection.py -d
@@ -115,23 +146,45 @@ files:
       #!/bin/bash
       d=/datastore
       j="$d/changedetection.json"
-      m="$d/.youeye-password-set"
       p="$YOUEYE_ADMIN_PASSWORD"
-      unset YOUEYE_ADMIN_PASSWORD
-      if [ ! -e "$m" ] && [ -n "$p" ]; then
-        if [ -e "$j" ]; then
-          if YE_P="$p" python3 - "$j" <<'PY'
+      s="$YOUEYE_SIGN_IN"
+      unset YOUEYE_ADMIN_PASSWORD YOUEYE_SIGN_IN
+      if [ -e "$j" ]; then
+        YE_P="$p" python3 - "$j" "$s" <<'PY' || echo "youeye: could not update the password, trying again at the next start"
       import base64, hashlib, json, os, secrets, sys, tempfile
-      path = sys.argv[1]
+      path, sign_in = sys.argv[1], sys.argv[2] == 'true'
+      marker, state, kept = '/datastore/.youeye-password-set', '/datastore/.youeye-sign-in', '/datastore/.youeye-password-kept'
+      was_on = os.path.exists(state) and open(state).read().strip() == 'true'
       with open(path, encoding='utf-8') as f:
           data = json.load(f)
       application = data.setdefault('settings', {}).setdefault('application', {})
-      if application.get('password'):
-          print('youeye: changedetection.io already has a password, left unchanged')
-      else:
+      def generated():
           salt = secrets.token_bytes(32)
-          key = hashlib.pbkdf2_hmac('sha256', os.environ['YE_P'].encode('utf-8'), salt, 100000)
-          application['password'] = base64.b64encode(salt + key).decode('ascii')
+          return base64.b64encode(salt + hashlib.pbkdf2_hmac('sha256', os.environ['YE_P'].encode('utf-8'), salt, 100000)).decode('ascii')
+      changed = False
+      if sign_in:
+          if application.get('password'):
+              fd = os.open(kept, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+              with os.fdopen(fd, 'w') as f:
+                  f.write(application['password'])
+              application['password'] = False
+              changed = True
+              print('youeye: signs in with YouEye only, the password is kept aside')
+      elif was_on:
+          if os.path.exists(kept):
+              application['password'] = open(kept).read().strip()
+          elif os.environ['YE_P']:
+              application['password'] = generated()
+          changed = True
+          print('youeye: its own password is back')
+      elif not os.path.exists(marker) and os.environ['YE_P']:
+          if application.get('password'):
+              print('youeye: changedetection.io already has a password, left unchanged')
+          else:
+              application['password'] = generated()
+              changed = True
+              print('youeye: set the changedetection.io password')
+      if changed:
           fd, tmp = tempfile.mkstemp(prefix='json-', suffix='.tmp', dir=os.path.dirname(path))
           with os.fdopen(fd, 'w', encoding='utf-8') as f:
               json.dump(data, f, indent=2)
@@ -139,20 +192,19 @@ files:
               os.fsync(f.fileno())
           os.chmod(tmp, os.stat(path).st_mode & 0o7777)
           os.replace(tmp, path)
-          print('youeye: set the changedetection.io password')
+      if not sign_in:
+          if was_on and os.path.exists(kept):
+              os.unlink(kept)
+          open(marker, 'a').close()
+      with open(state, 'w') as f:
+          f.write('true\n' if sign_in else 'false\n')
       PY
-          then
-            touch "$m"
-          else
-            echo "youeye: could not set the password, trying again at the next start"
-          fi
-        else
-          SALTED_PASS=$(YE_P="$p" python3 -c "import base64, hashlib, os, secrets; s = secrets.token_bytes(32); print(base64.b64encode(s + hashlib.pbkdf2_hmac('sha256', os.environ['YE_P'].encode('utf-8'), s, 100000)).decode('ascii'))")
-          export SALTED_PASS
-          echo "youeye: first start, password set for this run; it moves into changedetection.json at the next start"
-        fi
+      elif [ "$s" != true ] && [ -n "$p" ]; then
+        SALTED_PASS=$(YE_P="$p" python3 -c "import base64, hashlib, os, secrets; s = secrets.token_bytes(32); print(base64.b64encode(s + hashlib.pbkdf2_hmac('sha256', os.environ['YE_P'].encode('utf-8'), s, 100000)).decode('ascii'))")
+        export SALTED_PASS
+        echo "youeye: first start, password set for this run; it moves into changedetection.json at the next start"
       fi
-      unset p
+      unset p s
       cd /app
       exec /docker-entrypoint.sh python ./changedetection.py -d /datastore
 # No browser sidecar (sockpuppetbrowser/Chrome) in this release: the listing says JavaScript-heavy pages aren't
