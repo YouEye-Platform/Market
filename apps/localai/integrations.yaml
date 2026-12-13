@@ -1,0 +1,33 @@
+# What upstream LocalAI can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "5.2.0"
+checked: 2026-12-13
+sources:
+  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/cli/run.go
+  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/http/auth/oauth.go
+  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/http/auth/public_routes.go
+  - https://localai.io/docs/
+uses:
+  - protocol: oidc
+    how: OpenID Connect sign-in (LOCALAI_OIDC_ISSUER, LOCALAI_OIDC_CLIENT_ID, LOCALAI_OIDC_CLIENT_SECRET); no groups claim
+  - protocol: smtp
+    how: Password reset and invite emails (LOCALAI_SMTP_*)
+  - protocol: s3
+    how: Model and file storage on S3 or a database other than its own SQLite (LOCALAI_AUTH_DATABASE_URL for PostgreSQL)
+    decision: waiting
+    on: box storage over S3
+  - name: Hugging Face
+    how: Model downloads from its galleries (index.localai.io, Hugging Face, quay.io for backends)
+offers:
+  - protocol: openai
+    how: OpenAI-compatible API at /v1 (chat, completions, embeddings, images, audio transcription and speech, models); YouEye AI uses it
+  - protocol: anthropic
+    how: Anthropic-compatible /v1/messages
+  - protocol: api
+    how: Its own API (/models/apply, /backends, galleries), with the API key or a person's key
+  - protocol: mcp
+    how: MCP servers for its agents (configured per model)
+  - protocol: metrics
+    how: Prometheus metrics at /metrics
+notes: |
+  Other Market apps reach LocalAI's models through YouEye AI, which lists them for the people the app is open to, so no
+  app is wired to LocalAI directly. Distributed inference over P2P (LOCALAI_P2P_MODE) stays off, as upstream has it.

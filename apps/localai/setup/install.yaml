@@ -1,0 +1,18 @@
+# LocalAI's first account becomes its admin, whoever makes it (core/http/auth/roles.go, v5.2.0), and its sign-in page
+# lets anyone register while there is none. So the install makes the recovery admin before the app has a route:
+# a local account admin@localai.invalid with a generated password (the email is only a login name; .invalid is
+# reserved and never delivers). Registering an existing email answers a generic success, so the step is idempotent.
+# People who sign in with YouEye ID are users; LOCALAI_ADMIN_EMAIL (the Admin email input) or the recovery admin on
+# the Users page makes someone an admin.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /readyz, timeout: 300}
+  - http:
+      method: POST
+      path: /api/auth/register
+      body:
+        email: admin@localai.invalid
+        password: ${secret.admin_password}
+        name: Recovery admin
+      ok: [200, 201]

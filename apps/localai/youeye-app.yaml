@@ -1,0 +1,103 @@
+schema: youeye.app.v1
+id: localai
+version: 5.2.0
+name: LocalAI
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
+requires: {youeye: ">=0.10.0"}
+listing:
+  tagline: Runs AI models on your box, chosen from its own page
+  description: LocalAI runs open AI models for chat, images, speech and embeddings on your box, with its own page to pick them
+  long_description: |
+    LocalAI runs open AI models on your box's processor: chat models, image generation, speech to text, text to
+    speech and embeddings. Its page has a gallery of hundreds of models to install with a click, a chat to try them
+    and a page to manage who may use it. Once it is installed, the models you install show up in YouEye AI for
+    everyone the app is open to, so nothing you ask leaves the box.
+
+    Sign in with your YouEye account. LocalAI has no YouEye administrator mapping: everyone signs in as a user, and
+    the recovery admin (admin@localai.invalid, its password in the app's credentials) installs models and can make
+    other people admins on the Users page. Enter your YouEye email address under "Admin email" to be LocalAI's admin
+    when you sign in. Anyone on your network can also create an account on its sign-in page, as upstream allows
+    (admins can change that in its settings).
+
+    Small models such as qwen3-0.6b (0.5 GB) answer on a few GB of memory; larger ones need more memory and time.
+    The first model you install also downloads LocalAI's runtime for it. This release runs on the processor; GPUs
+    need LocalAI's GPU builds, which aren't in the Market yet.
+
+    LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
+    and shows a plain icon, not LocalAI's logo.
+  release_notes: |
+    LocalAI 5.2.0 in the Market.
+  category: ai
+  tags: [ai, llm, models, local-ai, images, speech]
+  icon: cpu
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/models.png, caption: "The models installed on the box, with the gallery to add more"}
+    - {path: screenshots/chat.png, caption: "A small model answering on the box's processor"}
+  website: https://localai.io
+  developer: LocalAI project (Ettore Di Giacinto)
+  license: MIT
+  source_code: https://github.com/mudler/LocalAI
+  support: https://github.com/mudler/LocalAI/issues
+  docs: https://localai.io/docs/
+# v5.2.0, OCI index (linux/amd64, linux/arm64): the plain CPU image (no backend inside: the first model install
+# downloads the CPU llama.cpp backend into /backends).
+image: docker.io/localai/localai@sha256:a1d7e168f81f4da1ebaf065933c862b0a4377a16cfa5c3e8642c46cafea28a2c
+port: 8080
+# Public without a session (auth/public_routes.go); answers once the server is up.
+health: {path: /readyz, timeout: 300}
+# Models and backends from its galleries (index.localai.io, Hugging Face, quay.io).
+internet: true
+public_access: true
+data:
+  # Installed models and their YAML configs.
+  - {path: /models, kind: data}
+  # Backends (llama.cpp and others) downloaded at the first model install of each kind.
+  - {path: /backends, kind: data}
+  # api_keys.json, external_backends.json, runtime_settings.json (the settings page).
+  - {path: /configuration, kind: config}
+  # The accounts database (database.db), chats, uploads, generated images and audio.
+  - {path: /data, kind: data}
+secrets:
+  # The key YouEye AI uses (api_key below); with sign-in on it still counts as an admin key on every route.
+  api_key: {kind: key, length: 48}
+  admin_password: {kind: password}
+api_key: {secret: api_key}
+credentials:
+  - {label: Recovery admin, username: admin@localai.invalid, password: admin_password}
+inputs:
+  admin_email:
+    label: Admin email
+    help: >-
+      Optional. The email address of your YouEye account: you become LocalAI's admin when you sign in with YouEye
+      (LocalAI reads no YouEye groups). Without it, the recovery admin makes people admins on LocalAI's Users page.
+env:
+  LOCALAI_API_KEY: ${secret.api_key}
+  # Accounts and sign-in (upstream's default is no accounts, every route open): the install makes the recovery admin
+  # as the first account (setup/install.yaml), since the first account becomes admin. Registration stays upstream's
+  # (open).
+  LOCALAI_AUTH: 'true'
+  LOCALAI_ADMIN_EMAIL: ${input.admin_email}
+  # The OIDC callback, links in mail and to generated files.
+  LOCALAI_BASE_URL: ${app.url}
+sso:
+  callback: /api/auth/oidc/callback
+  env:
+    # go-oidc (coreos/go-oidc v3) discovers the issuer at start and wants it equal to the discovery document's issuer,
+    # which is YouEye ID's address on the app network; the browser is sent to the document's authorize endpoint.
+    # Scopes are fixed upstream (openid profile email); claims come from the ID token.
+    LOCALAI_OIDC_ISSUER: ${sso.issuer}
+    LOCALAI_OIDC_CLIENT_ID: ${sso.client_id}
+    LOCALAI_OIDC_CLIENT_SECRET: ${sso.client_secret}
+smtp:
+  env:
+    # Password resets and invites. ${smtp.security} is starttls or none, both LocalAI words (it also knows tls).
+    LOCALAI_SMTP_HOST: ${smtp.host}
+    LOCALAI_SMTP_PORT: ${smtp.port}
+    LOCALAI_SMTP_USER: ${smtp.user}
+    LOCALAI_SMTP_PASSWORD: ${smtp.password}
+    LOCALAI_SMTP_FROM: ${smtp.from}
+    LOCALAI_SMTP_TLS: ${smtp.security}
+provides:
+  # An OpenAI-compatible API at http://localai:8080/v1 for YouEye AI, with the api_key secret.
+  - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8080, scope: service}

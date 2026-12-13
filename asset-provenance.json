@@ -1612,6 +1612,27 @@
       "source": "https://raw.githubusercontent.com/BerriAI/litellm-docs/7dac8ac3bfb7589128e812651eeab197f905126b/blog/gemini-4-neon-claude-code-codex/ui-create_key.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from LiteLLM's official docs repository (litellm-docs, MIT) at a fixed commit, from a 2026-12 blog post. The Create New Key dialog (key owner, team, models). Demo content; no key value shown. Reviewed visually 2026-12-13 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/localai/icon.svg",
+      "sha256": "sha256:cbf533240ce6fe1d31763ec6f9600d7f2b8a536674651831d70bb6f5f9b0266f",
+      "source": "https://unpkg.com/lucide-static@1.91.0/icons/cpu.svg",
+      "evidence": "project-reference",
+      "notes": "Not LocalAI's logo (its BRAND-USAGE.md reserves the logo and refuses app icons without written permission; the owner chose a plain icon). The Lucide icon cpu from lucide-static 1.91.0 (ISC), only stroke=\"currentColor\" set to #6366f1 so it shows on light and dark tiles; ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/localai/screenshots/models.png",
+      "sha256": "sha256:bd907c1ac5ca074fadc32f2e567e31bf0dbd9874a872d8f3b28b9e1945f03cbc",
+      "source": "https://github.com/mudler/LocalAI",
+      "evidence": "local-capture",
+      "notes": "The Models page, Installed tab: qwen3-0.6b (llama-cpp, 0.5 GB) installed from the gallery, with Add model, Import model and Connect a remote. Captured 2026-12-13 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) at LocalAI 5.1.1 with the test account tester, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
+    },
+    {
+      "path": "apps/localai/screenshots/chat.png",
+      "sha256": "sha256:66a64a252b3a1338241e8fc351bb770c3cfc400cc74b64dde78e1d0521ec58aa",
+      "source": "https://github.com/mudler/LocalAI",
+      "evidence": "local-capture",
+      "notes": "A chat answered by qwen3-0.6b on the box's processor: three names for a family recipe book. Captured 2026-12-13 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) at LocalAI 5.1.1 with the test account tester, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
     }
   ]
 }

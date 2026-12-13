@@ -1,0 +1,53 @@
+# Maintaining LocalAI (`localai`)
+
+## Upstream
+- Project: https://github.com/mudler/LocalAI; image: `docker.io/localai/localai` (built by upstream). Pin the plain
+  CPU tag `vX.Y.Z` (no `-cpu` tag exists); the `-gpu-*` tags are other builds the main container can't switch to.
+- Versions: semver (`5.2.0`); ours is the same, plus `.N` for a YouEye rebuild
+- Release notes: https://github.com/mudler/LocalAI/releases
+
+## Listing: no logo (owner, 2026-12-12)
+LocalAI's name, logo and mascot are outside its MIT licence (`BRAND-USAGE.md`: no app icons without written permission;
+"a product that bundles LocalAI" is "ask first"). The owner chose a plain icon (Lucide `cpu`, `ASSET-NOTICES.md`) and
+our own screenshots of the main panel without the logo, and no request to the project: agents post nothing on outside
+projects. Never add its logo or mascot, also not in a screenshot; a swap needs the owner to ask the project.
+
+## Data that matters
+- `/models` (models and their YAML configs), `/backends` (runtimes downloaded at the first install of a model of
+  each kind; the CPU llama.cpp backend from quay.io follows a floating `latest-cpu-llama-cpp` tag), `/configuration`
+  (settings page, API keys file), `/data` (`database.db`: accounts, sessions, keys; chats, uploads, generated files).
+- The entrypoint chowns these to uid 10001 and drops to it (`entrypoint.sh`).
+- Checks: `checks/snapshot.sh` (model configs by hash and files by size, backends, users with role and status). The
+  database runs in WAL mode: read it with its `-wal` and `-shm` files, or new accounts are missing.
+
+## How it is set up
+- `LOCALAI_AUTH=true`: accounts and sign-in (upstream's default is none: every route open). The first account becomes
+  admin, so `setup/install.yaml` registers the recovery admin `admin@localai.invalid` before the route exists.
+- YouEye ID through OIDC (coreos/go-oidc): `LOCALAI_OIDC_ISSUER` is `${sso.issuer}` (YouEye ID on the app network,
+  equal to its discovery document's issuer, which go-oidc checks); discovery runs once at start and the OIDC routes are
+  missing until a restart if it failed, without a log line (`core/http/routes/auth.go`, around
+  `NewOAuthManager`): if "Continue with SSO" is missing, restart the app. Across a reboot YouEye ID started first
+  (2026-12-13). Claims from the ID token only, no groups: admins come from the `admin_email`
+  input (`LOCALAI_ADMIN_EMAIL`, needs `email_verified`) or the Users page.
+- `LOCALAI_API_KEY` = the `api_key` secret, YouEye AI's key; it is an admin key on every route.
+- Registration stays upstream's `open`. Mail from the box (`smtp:`) for resets and invites.
+- Stopping takes up to `LOCALAI_SHUTDOWN_TIMEOUT` (20 s) + 21 s (1.9 s measured with a model loaded).
+
+## Updating
+- Re-pin the index digest, bump `version:`, read the release notes for env renames (`LOCALAI_*`), the data layout,
+  auth changes and backend changes (an update may want newer backends: check a chat still answers).
+- Test as an update with a model, a chat and a second user: `checks/snapshot.sh` before and after.
+
+## Gotchas and past incidents
+- 2026-12-13: first release.
+- 2026-12-14: 5.1.1 → 5.2.0 tested as an update on a box with a model, a chat and two YouEye accounts: 2 min, the
+  readings identical (models, backends, users, chats), the chat answers, roles kept, stop 2.8 s.
+- Gallery ids are `<gallery name>@<model>`, and the gallery's name is "Official model library", not `localai`:
+  `POST /models/apply {"id":"Official model library@qwen3-0.6b"}` (`GET /models/available` lists them). A wrong id
+  fails the job with "no model found".
+- The first reply loads the model: on a clone short of memory (4 GB, swap full) it took 28 minutes; the next took
+  1.7 s. The CPU llama.cpp backend holds about 1.5 GB with qwen3-0.6b loaded.
+- 2026-12-14: needs YouEye 0.10.0 (`provides: ai-models`). Checked on 0.10.0-alpha.1: provider `app-localai` with its
+  key in YouEye AI for everyone its access admits, YouEye AI's Test model answered by qwen3-0.6b; an update (test
+  version) kept models, backends, users and chats and the provider. The sign-in suite's 20 s probe can time out while
+  a model answers: run it when LocalAI is idle.
