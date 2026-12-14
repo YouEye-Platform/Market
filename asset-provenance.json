@@ -1633,6 +1633,27 @@
       "source": "https://github.com/mudler/LocalAI",
       "evidence": "local-capture",
       "notes": "A chat answered by qwen3-0.6b on the box's processor: three names for a family recipe book. Captured 2026-12-13 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) at LocalAI 5.1.1 with the test account tester, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
+    },
+    {
+      "path": "apps/opencodex/icon.svg",
+      "sha256": "sha256:ab14ffe6e7cb92026d01d6772f40cc571278371c0addcc1d48d46ea812a5745b",
+      "source": "https://raw.githubusercontent.com/lidge-jun/opencodex/v2.100.23/gui/public/favicon.svg",
+      "evidence": "exact-source",
+      "notes": "OpenCodex logo (the dashboard favicon), copied byte for byte from the repo at tag v2.100.23. MIT (LICENSE.upstream.txt)."
+    },
+    {
+      "path": "apps/opencodex/screenshots/model-picker.png",
+      "sha256": "sha256:552a28e848460c776ea12aa994250bc1cf8d706d8b74f8e54e5b01c02f6099a4",
+      "source": "https://raw.githubusercontent.com/lidge-jun/opencodex/v2.100.23/assets/codex-app-picker.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v2.100.23: a client's model picker listing models that OpenCodex routes to other services. No keys or private data. MIT (LICENSE.upstream.txt)."
+    },
+    {
+      "path": "apps/opencodex/screenshots/youeye-ai-models.png",
+      "sha256": "sha256:7106d904a1f6738d6b5706b6fe11c11709b3f2a0e0f65dcb990fb826e5037f01",
+      "source": "https://github.com/lidge-jun/opencodex",
+      "evidence": "local-capture",
+      "notes": "YouEye AI's provider page for the OpenCodex app (Settings, AI, Providers, OpenCodex) right after a fresh install, listing OpenCodex's built-in GPT models before any ChatGPT sign-in. Crop of the page's main column, top 1000 px. Captured 2026-12-14 at 1440 px wide on a throw-away YouEye test box (YouEye 0.10.0-alpha.1, OpenCodex 2.100.23 from the test market) with the test account tester. YouEye's own interface around OpenCodex, whose own page needs its admin token; no passwords, keys, addresses or personal data. OpenCodex is MIT (lidge-jun/opencodex); not made or endorsed by the project."
     }
   ]
 }

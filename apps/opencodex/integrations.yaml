@@ -1,0 +1,42 @@
+# What upstream OpenCodex can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.100.23"
+checked: 2026-12-14
+sources:
+  - https://github.com/lidge-jun/opencodex/blob/v2.100.23/README.md
+  - https://github.com/lidge-jun/opencodex/blob/v2.100.23/src/server/auth-cors.ts
+  - https://github.com/lidge-jun/opencodex/tree/v2.100.23/src/oauth
+  - https://opencodex.me/guides/remote-hub/
+offers:
+  - protocol: openai
+    how: OpenAI-compatible API at /v1 (chat completions, responses, models) with its data-plane key; YouEye AI uses it
+  - protocol: anthropic
+    how: Anthropic-compatible /v1/messages for the same models, for clients such as Claude Code
+  - protocol: api
+    how: Management API at /api (providers, sign-ins, keys, usage) with its admin token
+uses:
+  - protocol: openai
+    how: Any OpenAI-compatible service or server as a provider (an API key, or a model server on the home network), added on its page
+  - protocol: anthropic
+    how: Anthropic's API as a provider
+  - app: ollama
+    how: Ollama's OpenAI-compatible API as a provider
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI itself, so routing it through OpenCodex adds nothing; an Ollama on another computer is added on OpenCodex's page
+  - app: litellm
+    how: LiteLLM's OpenAI-compatible API as a provider
+    decision: declined
+    reason: both are gateways that YouEye AI uses directly; chaining them adds nothing
+  - app: localai
+    how: LocalAI's OpenAI-compatible API as a provider
+    decision: declined
+    reason: the Market's LocalAI serves YouEye AI itself
+  - protocol: oidc
+    decision: declined
+    reason: OpenCodex has no OIDC sign-in; its page has one admin token, so it stays behind the YouEye sign-in
+  - name: Codex CLI, Claude Code, Grok CLI
+    how: Coding tools on a computer pointed at OpenCodex as their model server (its client integrations, switched off in the container, which has no such tools)
+notes: |
+  Other Market apps reach OpenCodex's models through YouEye AI, which lists them for the people the app is open to,
+  so no app is wired to OpenCodex directly. Its page also offers subscription sign-ins (ChatGPT, Claude, Copilot,
+  Grok and others): the household's choice, which may break those services' terms; the listing says so.
+  Telemetry (one anonymous daily summary) is off in the Market's copy.
