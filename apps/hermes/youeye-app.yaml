@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.2
+version: 1.0.3
 name: Hermes Agent
 # default_access (and the home-network switch it relies on: no lan_access, so it starts off) are 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -38,11 +38,12 @@ listing:
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    Hermes Agent 1.0.2, the first stable 1.0 line: a redesigned workspace, MCP servers you can switch on and off,
-    six messaging platforms moved to plugins (moved over for you) and many fixes. At its first start the update
-    converts Hermes's settings file (config version 57: subagents no longer have a fixed step limit unless you set
-    one) and its session database (schema 35, data only: continued subagent sessions keep their parent); your
-    sessions, memories, skills, tokens and files stay. There is no way back to 0.23 other than a backup.
+    Hermes Agent 1.0.3, a patch release that rolls up upstream's fixes since 1.0.2: many speedups and fixes in the
+    workspace, new speech-to-text and voice options, and security fixes (comments and tasks made in the signed-in
+    dashboard carry the real sign-in, a spoken refusal can no longer approve a dangerous command, debug reports mask
+    secrets better and now go privately to Nous Research only when you agree). At its first start the update adds one
+    setting to Hermes's settings file (config version 58: voice chat keeps its current, chained mode, so no paid live
+    voice engine starts by itself); your sessions, memories, skills, tokens and files stay as they are.
   category: ai
   tags: [ai, agent, assistant, automation, chat]
   icon: bot
@@ -58,8 +59,8 @@ listing:
   source_code: https://github.com/NousResearch/hermes-agent
   support: https://github.com/NousResearch/hermes-agent/issues
   docs: https://hermes-agent.nousresearch.com/docs/
-# v1.0.2 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/nousresearch/hermes-agent@sha256:08cb9e4a747055943ab6e7d9c3940c1a622cd032e7bf2f0c63cf9afcb080158a
+# v1.0.3 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/nousresearch/hermes-agent@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
 # s6-overlay must be PID 1 (Incus makes an entrypoint PID 1 only when it is /init), and the image's CMD is empty
 # (main-wrapper.sh with no arguments starts the interactive CLI). This is what the image's entrypoint-dispatch.sh
 # runs for `gateway run`: one gateway process serves the Webapp, messaging, cron and the API server, and s6
@@ -98,7 +99,7 @@ secrets:
   session_secret: {kind: key, length: 64}
 # Access: Hermes has its own sign-in (a generated password), so it installs with public access: anyone on the
 # household network (LAN/VPN) reaches its sign-in page (YouEye's rule, "YouEye lives on the
-# LAN; apps behave like upstream"). YouEye ID is impossible at 1.0.2: Hermes's own OIDC provider takes only an https
+# LAN; apps behave like upstream"). YouEye ID is impossible at 1.0.3: Hermes's own OIDC provider takes only an https
 # issuer (or http on localhost; plugins/dashboard_auth/self_hosted), and YouEye ID's issuer is http.
 public_access: true
 credentials:
