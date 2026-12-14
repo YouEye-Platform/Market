@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: rallly
-version: 4.17.2.1
+version: 4.18.0
 name: Rallly
 requires: {youeye: ">=0.6.24"}      # its database holds extensions (citext, pgcrypto): older engines refuse its update
 listing:
@@ -29,10 +29,20 @@ listing:
     Mail: Rallly sends sign-in codes, notifications and invitations with your box's mail settings. Without mail,
     sign in with YouEye ID; guests can still vote.
   release_notes: |
-    Rallly 4.17.2.1: its upload store, rclone, moves from 1.76.0 to 1.76.1, a security and bug-fix release of the
-    same line. Your polls, votes and uploaded pictures are not changed.
+    Rallly 4.18.0, with the security fix of 4.17.3: the poll CSV export now neutralises spreadsheet formulas, so a
+    participant name starting with =, +, - or @ can no longer run as a formula when the file is opened in a
+    spreadsheet app.
 
-    First Market release of Rallly 4.17.2.
+    New: a rebuilt vote page (change your answer at any time, see who answered each option, comments, language and
+    time zone pickers, ask for a lost edit link again) and a poll page for hosts with Overview, Results and Activity
+    tabs. When finalizing, choose who is emailed; a scheduled poll can be reopened. Polls with times store their
+    time zone. Invite several people at once by email. A redesigned home page, poll selection and filters, and
+    search in settings. Guests give a recovery email when they create a poll.
+
+    The update converts your database in 12 steps at first start: polls with times but no time zone are marked as
+    floating times (shown the same as before), the sign-in tokens Rallly kept from YouEye ID are cleared (it never
+    used them; sign-in is not affected), and new tables and columns are added. Your polls, votes, comments and
+    uploaded pictures are kept.
   category: productivity
   tags: [scheduling, polls, meetings, calendar]
   icon: calendar-check
@@ -43,25 +53,26 @@ listing:
     - path: screenshots/voting.png
       caption: "Voting on a poll by link, no account needed"
     - path: screenshots/review-results.png
-      caption: "Everyone's answers in one grid, ready to finalize"
+      caption: "The host's poll page: invite link, settings and the top dates so far"
   website: https://rallly.co
   developer: Luke Vella and contributors
   license: AGPL-3.0 (more than one account needs a paid licence key)
   source_code: https://github.com/lukevella/rallly
   support: https://github.com/lukevella/rallly/discussions
   docs: https://support.rallly.co/self-hosting/introduction
-# 4.17.2 (= latest on 2026-11-24; upstream has no v-prefixed tag), multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/lukevella/rallly@sha256:e43d8f750728ba500f512c4f3ae2c26d66c2666e68447659825a8ed2618f7ced
+# 4.18.0 (Docker tag 4.18.0 = GitHub release v4.18.0, latest on 2026-12-15), multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/lukevella/rallly@sha256:bd50a353f0f2a568c7e19ac36724d0b6e26268f51186f01fd890a1a094d0e081
 port: 3000
 # 200 once `prisma migrate deploy` finished and the server listens (the image's own HEALTHCHECK route).
 health: {path: /api/status, timeout: 180}
 internet: true                    # licence activation and the update check (api.rallly.co, upstream default), mail
 database: postgres                # all of Rallly's state
 # The image's docker-start.sh runs node without exec, so /bin/sh would stay PID 1 and ignore the stop signal (every
-# update would refuse: writer-stop-timeout). Same steps here, with exec. SUPPORT_EMAIL/NOREPLY_EMAIL become the box's
+# update would refuse: writer-stop-timeout). Same steps here, with exec, and its local Prisma CLI (never npx, which
+# would fetch from the npm registry). SUPPORT_EMAIL/NOREPLY_EMAIL become the box's
 # mail sender when it has one (Rallly refuses to start with an empty email value). The background loop makes the
 # first YouEye ID user admin while there is none (YOUEYE_FIRST_ADMIN_SQL below) and ends once an admin exists.
-command: [/bin/sh, -c, 'if [ -n "$YOUEYE_SMTP_FROM" ]; then export SUPPORT_EMAIL="$YOUEYE_SMTP_FROM" NOREPLY_EMAIL="$YOUEYE_SMTP_FROM"; fi; npx prisma migrate deploy --config=./prisma.config.ts || exit 1; ( sleep 20; until printf %s "$YOUEYE_FIRST_ADMIN_SQL" | npx prisma db execute --stdin --config=./prisma.config.ts >/dev/null 2>&1; do sleep 60; done ) & exec node apps/web/server.js']
+command: [/bin/sh, -c, 'if [ -n "$YOUEYE_SMTP_FROM" ]; then export SUPPORT_EMAIL="$YOUEYE_SMTP_FROM" NOREPLY_EMAIL="$YOUEYE_SMTP_FROM"; fi; ./node_modules/.bin/prisma migrate deploy --config=./prisma.config.ts || exit 1; ( sleep 20; until printf %s "$YOUEYE_FIRST_ADMIN_SQL" | ./node_modules/.bin/prisma db execute --stdin --config=./prisma.config.ts >/dev/null 2>&1; do sleep 60; done ) & exec node apps/web/server.js']
 env:
   NEXT_PUBLIC_BASE_URL: ${app.url}
   AUTH_URL: ${app.url}            # what docker-start.sh exports; better-auth's origin check
@@ -88,7 +99,7 @@ secrets:                          # formats as upstream's rallly.sh (openssl ran
   s3_access_key: {kind: hex, length: 16}
   s3_secret_key: {kind: hex, length: 32}
 # Access: Rallly has its own sign-in and guests vote by link, so it installs with public access: anyone on the
-# household network (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24,
+# household network (LAN/VPN) can reach it, protected by the app (YouEye's rule,
 # "YouEye lives on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to
 # the app. Registration stays as upstream (open; by email code, so only with the box's mail set).
 public_access: true

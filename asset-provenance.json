@@ -1083,17 +1083,17 @@
     },
     {
       "path": "apps/rallly/screenshots/voting.png",
-      "sha256": "sha256:bc3cece0612e50ac8f742fa2122e5945616163e3235d899ecf92b753c0efeeff",
-      "source": "https://raw.githubusercontent.com/lukevella/rallly/v4.17.2/apps/landing/public/press/screenshots/voting.png",
+      "sha256": "sha256:7239cb2031147f34b3279ca6bb07c587fb6296cbd8c4f1deb2c829df37aaf25c",
+      "source": "https://raw.githubusercontent.com/lukevella/rallly/v4.18.0/apps/landing/public/press/screenshots/voting.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Rallly's official press kit in the repository at tag v4.17.2 (commit ee0603bb), apps/landing/public/press/screenshots/voting.png (2560x1920, light theme); the press-kit page offers these screenshots for use. AGPL-3.0 repository (LICENSE.upstream.txt). Shows a participant voting on the poll \"Monthly Meetup\" (Yes / If need be / No per time option, three other participants). Reviewed visually 2026-11-24 (YouEye Market curator): made-up demo names only (Jessie Smith, Olivia Brown, Liam Nguyen, Emma Davis, \"Joe's Coffee Shop\"), no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Rallly's official press kit in the repository at tag v4.18.0 (commit 20338b57), apps/landing/public/press/screenshots/voting.png (2560x1920, light theme); the press-kit page offers these screenshots for use. AGPL-3.0 repository (LICENSE.upstream.txt). Shows the rebuilt vote page of 4.18.0 for the poll \"Monthly Meetup\" (time zone picker, Yes / If need be / No per time option, how many answered each). Reviewed visually 2026-12-15 (YouEye Market curator): made-up demo names only (Jessie Smith, \"Joe's Coffee Shop\"), no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/rallly/screenshots/review-results.png",
-      "sha256": "sha256:90fc7ffff3ff5d7a2a5d4956e1227721d1068b6214fc8e35f99b83047ad4adc8",
-      "source": "https://raw.githubusercontent.com/lukevella/rallly/v4.17.2/apps/landing/public/press/screenshots/review-results.png",
+      "sha256": "sha256:9e605456805ff6499b048fc6d548eb18d767f95847a11a6251a682d0c51704b6",
+      "source": "https://raw.githubusercontent.com/lukevella/rallly/v4.18.0/apps/landing/public/press/screenshots/review-results.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Rallly's official press kit in the repository at tag v4.17.2 (commit ee0603bb), apps/landing/public/press/screenshots/review-results.png (2560x1920, light theme); the press-kit page offers these screenshots for use. AGPL-3.0 repository (LICENSE.upstream.txt). Shows the organiser reviewing the poll's answers in one grid, with Share and Finalize. Reviewed visually 2026-11-24 (YouEye Market curator): made-up demo names only (Jessie Smith, Olivia Brown, Liam Nguyen, Emma Davis, \"Joe's Coffee Shop\"), no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Rallly's official press kit in the repository at tag v4.18.0 (commit 20338b57), apps/landing/public/press/screenshots/review-results.png (2560x1920, light theme); the press-kit page offers these screenshots for use. AGPL-3.0 repository (LICENSE.upstream.txt). Shows the host's new poll page of 4.18.0 (Overview tab: invite link, invite by email, settings, top dates). Reviewed visually 2026-12-15 (YouEye Market curator): made-up demo data only (Jessie Smith, \"Joe's Coffee Shop\", upstream's own example invite address on app.rallly.co), no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/mosquitto/icon.svg",
