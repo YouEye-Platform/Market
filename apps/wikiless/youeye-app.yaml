@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: wikiless
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.12
+version: 2026.12.14
 name: Wikiless
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
@@ -13,11 +13,13 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
-    Wikiless 2026.12.12: upstream's 2026-12-12 build, which updates its HTML
-    parser (node-html-parser 9.0.18 with css-select 5.2.2 and css-what
-    6.2.2, patch and minor releases). Same look, features and settings.
-    Nothing to do on your side; no stored data changes, and the page cache,
-    Valkey, stays 8.1.13.
+    Wikiless 2026.12.14: upstream's 2026-12-14 build, which moves its HTML
+    parser's selector libraries to their current major releases
+    (node-html-parser 9.0.22 with css-select 7.0.0 and css-what 8.1.0).
+    This closes three moderate css-what advisories that upstream's audit
+    still listed. Same look, features and settings. Nothing to do on your
+    side; no stored data changes, the page cache is emptied by the update,
+    and Valkey stays 8.1.13.
   category: search
   tags: [wikipedia, privacy, wiki, knowledge, no-javascript]
   icon: book-open
@@ -35,9 +37,9 @@ listing:
   source_code: https://github.com/tiekoetter/Wikiless
   support: https://github.com/tiekoetter/Wikiless/issues
   docs: https://github.com/tiekoetter/Wikiless#readme
-# sha-01fbad4 (upstream commit 01fbad4, built 2026-12-12 on node 26.14.0-trixie-slim; Wikiless has no releases, so the version is the build date).
+# sha-4446063 (upstream commit 4446063, built 2026-12-14 on node 26.14.0-trixie-slim; Wikiless has no releases, so the version is the build date).
 # Index digest of :latest; upstream publishes linux/amd64 only (plus an attestation manifest).
-image: ghcr.io/tiekoetter/wikiless@sha256:717204e41924e80f110a0e503b3b9bd2a05ea2e6427825a1df356ce8a0ab05c6
+image: ghcr.io/tiekoetter/wikiless@sha256:e367243ea40c1a36aa279b10501445e7a2db5afba8192da890df5d7c3062ff33
 port: 8080
 health: /health
 internet: true
