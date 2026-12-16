@@ -1,0 +1,61 @@
+upstream: '1.4.7'
+checked: 2026-12-15
+sources:
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/SELF_HOSTING.md
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/AI_COACH.md
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docker-compose.yml
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/INTEGRATIONS.md
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/CALENDAR.md
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/WEBDAV_BACKUP.md
+uses:
+  - protocol: oidc
+    how: Server-side login and admin role mapping using the provider's groups claim.
+  - protocol: openai
+    how: An app admin can configure an OpenAI-compatible endpoint in the Coach settings.
+    decision: waiting
+    on: Managed credential updates for the API sidecar and the Coach's settings file.
+  - protocol: anthropic
+    how: The AI Coach supports Anthropic directly.
+    decision: declined
+    reason: Keep the app's own provider settings; a managed connection should use the compatible endpoint.
+  - protocol: google-ai
+    how: The AI Coach supports Gemini directly.
+    decision: declined
+    reason: Keep the app's own provider settings; a managed connection should use the compatible endpoint.
+  - protocol: webhooks
+    how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks.
+    decision: waiting
+    on: Install settings for upstream's opt-in webhook provider.
+  - app: home-assistant
+    how: A Home Assistant webhook automation can receive openGym events.
+    decision: waiting
+    on: An opt-in webhook provider and a household-selected automation URL.
+  - protocol: webdav
+    how: A phone or browser can back up a profile directly to a WebDAV folder.
+    decision: declined
+    reason: Each device sets its own WebDAV credentials, and browser clients also need the server to allow their origin.
+  - app: nextcloud
+    how: A person can select their own Nextcloud WebDAV folder for backups from their device.
+    decision: declined
+    reason: The device stores the person's app password and configures its own backups.
+  - name: Strava
+    how: Upstream supports per-profile Strava sync after the owner configures a Strava OAuth client.
+    decision: waiting
+    on: Install settings for the optional provider and its OAuth credentials.
+  - name: Hevy
+    how: Import workout history from a Hevy export.
+  - name: Apple Health
+    how: The iOS app syncs workout and body-weight data.
+  - name: Health Connect
+    how: The Android app syncs health data on the device.
+offers:
+  - protocol: ical
+    how: Each person can generate a private subscription link for planned sessions and completed workouts.
+    decision: declined
+    reason: The link belongs to the person's profile and is generated and shared by that person.
+  - protocol: api
+    how: The first-party phone and watch clients use the same server as the web app.
+  - protocol: mcp
+    how: Upstream has an optional MCP container behind a Compose profile.
+    decision: waiting
+    on: Optional MCP container packaging and household authorization.

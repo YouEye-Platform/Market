@@ -445,6 +445,34 @@
       "notes": "Copied byte for byte from the official docs repo open-webui/docs at commit 74951d2 (static/images/landing/hero.png, last changed 2026-11-05; the docs landing-page image). Shows the current workspace: the sidebar (models, notes, channels, folders, chats) with a generated page open in a preview tab; demo data, viewed 2026-11-24. Licence: Open WebUI docs repo; app under Open WebUI License. Replaces docs-demo.png (static/images/demo.png of 2025-10, older UI). 2026-11-24."
     },
     {
+      "path": "apps/opengym/icon.svg",
+      "sha256": "sha256:d35dfd5ab8fe682b5e575d18f0935941062a1478d252c90944a6a9530958dda8",
+      "source": "https://raw.githubusercontent.com/DuarteSantos8/openGym/v1.4.7/website/brand/kit/icons/opengym-icon-rounded.svg",
+      "evidence": "exact-source",
+      "notes": "Unmodified rounded app icon from the tagged brand kit; referential use under https://opengym.ch/brand#using-h."
+    },
+    {
+      "path": "apps/opengym/screenshots/home.png",
+      "sha256": "sha256:4ba35869114990c0b7de5ba349b9d3c2fd8a3737c76719d762fb63265e2df6b6",
+      "source": "https://raw.githubusercontent.com/DuarteSantos8/openGym/v1.4.7/assets/screenshots/home.png",
+      "evidence": "exact-source",
+      "notes": "Exact bytes of the official v1.4.7 screenshots; see the upstream NOTICE.md and ASSET-NOTICES.md for attribution."
+    },
+    {
+      "path": "apps/opengym/screenshots/stats.png",
+      "sha256": "sha256:df049a3e0bc83c9458ab57d2988a89c05b64d3544d84f184322ece9d1c5ed248",
+      "source": "https://raw.githubusercontent.com/DuarteSantos8/openGym/v1.4.7/assets/screenshots/stats.png",
+      "evidence": "exact-source",
+      "notes": "Exact bytes of the official v1.4.7 screenshots; see the upstream NOTICE.md and ASSET-NOTICES.md for attribution."
+    },
+    {
+      "path": "apps/opengym/screenshots/workout.png",
+      "sha256": "sha256:b646e9ae2f4366abe2e2f17b97a9aa4f42e39e6253fa3279040ccd797307a920",
+      "source": "https://raw.githubusercontent.com/DuarteSantos8/openGym/v1.4.7/assets/screenshots/workout.png",
+      "evidence": "exact-source",
+      "notes": "Exact bytes of the official v1.4.7 screenshots; see the upstream NOTICE.md and ASSET-NOTICES.md for attribution."
+    },
+    {
       "path": "apps/paperless-ngx/icon.svg",
       "sha256": "sha256:27a6a4519fa481a1181a3b9b52513763740dce9d0eb073bc874a1a4ae3d7d759",
       "source": "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.1/docs/assets/logo_leaf.svg",

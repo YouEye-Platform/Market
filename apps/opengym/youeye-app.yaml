@@ -1,0 +1,105 @@
+schema: youeye.app.v1
+id: opengym
+version: 1.4.7
+name: openGym
+listing:
+  # Tagline and description from upstream's README and image labels (v1.4.7).
+  tagline: The gym tracker you host yourself
+  description: Plan routines, log workouts (supersets and cardio too), track your body weight and progress, with passkey sign-in.
+  long_description: |
+    openGym is a gym and body-weight tracker. Plan routines and a weekly schedule, log every set (weight,
+    reps, effort, supersets, timed holds and cardio) with a rest timer, and see personal records, progress
+    charts, streaks and monthly challenges. It comes with a library of more than 5,000 exercises with
+    pictures, and you can add your own with photos or videos. Every person has their own profile and data.
+
+    Phones: the openGym apps for iPhone, Apple Watch and Android connect to your server's address
+    (https://opengym.<your site>). The web app also installs to a phone's home screen.
+
+    AI Coach: optional. An openGym admin can choose a provider in the app's own Admin dashboard.
+
+    Sign-in: Sign in with your YouEye account. Members of the YouEye admin group are openGym admins (the
+    Admin dashboard in Settings → Account). As upstream, anyone who can open openGym can also make a profile
+    with a passkey, or use it as a guest on one device. openGym has its own sign-in, so it installs with
+    public access, which the phone apps need. To keep it to people with a YouEye account, turn public access
+    off in the install dialog or later in the app's access settings (the phone apps then can't connect).
+  release_notes: |
+    First Market release. openGym 1.4.7 adds training-max plans like 5/3/1, routine updates from completed workouts,
+    full-workout share images, and fixes for watches and sync.
+  category: home
+  tags: [fitness, gym, workout, tracker, health]
+  icon: dumbbell
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/home.png
+      caption: "Home: this week's plan, today's workout, recovery hints and the month's challenges"
+    - path: screenshots/workout.png
+      caption: "Logging a workout: sets with weight, reps and effort, progression hints and the rest timer"
+    - path: screenshots/stats.png
+      caption: "Stats: workouts, total weight lifted, the week streak and badges"
+  website: https://opengym.ch
+  developer: Duarte Santos and openGym contributors
+  license: AGPL-3.0-or-later
+  source_code: https://github.com/DuarteSantos8/openGym
+  support: https://github.com/DuarteSantos8/openGym/issues
+  docs: https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/SELF_HOSTING.md
+# openGym is two containers (upstream docker-compose.yml): `web` (nginx: the React app, the exercise pictures, and a
+# proxy of /api to the API) and `api` (Node, every account and all data as JSON files in /data, no database).
+# Main is `web`, so the page and its API share one origin, which passkeys need.
+# Official opengym-web 1.4.7 index (linux/amd64, linux/arm64); revision label matches tag v1.4.7 (30ae44c5).
+image: ghcr.io/duartesantos8/opengym-web@sha256:082c6734871eed56d9f870cc6184d7bbf40e0e790cf2d151912bf0139f6ea681
+# The image runs nginx as uid 101 (nginx-unprivileged), which can't bind port 80 in a YouEye container.
+port: 8080
+# Proxied to the API: 200 {"ok":true,…} once both containers answer and /data is writable (server.js), so the check
+# covers the whole app. No sign-in needed.
+health: /api/health
+# The exercise library's update check and video links, the routines library index, push notifications, web
+# research for the AI Coach, the phone apps' release check.
+internet: true
+env:
+  NGINX_PORT: '8080'
+  BACKEND: ${sidecar.api.host}
+  PORT: '3000'
+# nginx resolves the API's name per request through `resolver ${RESOLVER}` (web/nginx.conf.template), Docker's
+# 127.0.0.11 by default, which doesn't exist here: nginx refuses to start ("no name servers defined"). So before the
+# image's entrypoint renders the template, the command (1) waits up to 10 s for Incus' DHCP client to write a
+# name server into /etc/resolv.conf (none yet at the first instant of a start), (2) sets RESOLVER to it, and
+# (3) restores the image's empty defaults that Incus drops before envsubst. Keep the shell argument on one line
+# without single quotes or backslashes (Incus strips backslashes inside the quoted script).
+command: [/bin/sh, -c, "i=0; until grep -q \"^nameserver [0-9]\" /etc/resolv.conf || [ $i -ge 50 ]; do i=$((i+1)); sleep 0.2; done; export RESOLVER=$(sed -n \"/^nameserver [0-9.]*$/s/^nameserver //p\" /etc/resolv.conf | head -n 1) BASE_PATH= CF_CONNECTING_IP= REAL_IP_FROM=; exec /docker-entrypoint.sh nginx -g \"daemon off;\""]
+# openGym has its own accounts (YouEye ID, passkeys); its phone apps cannot pass the separate YouEye gate.
+public_access: true
+# YouEye ID through openGym's own OIDC client (api/oidc). The values go to the api sidecar's env below; this block
+# makes the client. Callback: <ORIGIN>/api/oidc/callback (oidc/config.js). Admins: OIDC_ROLE_MAP admin=<group>,
+# applied at every YouEye ID sign-in, added and taken away with the group (role-claims.js). A map with only
+# `admin` lets everyone in (oidcConfig `gated` needs an `access` rule or OIDC_ALLOWED_GROUPS).
+sso:
+  callback: /api/oidc/callback
+  admin_group: admin
+sidecars:
+  - name: api
+    # Official opengym-api 1.4.7 index (linux/amd64, linux/arm64); revision label matches tag v1.4.7 (30ae44c5).
+    # Default target: the Coach uses HTTPS providers, not the optional local runtimes.
+    image: ghcr.io/duartesantos8/opengym-api@sha256:8f66d869af24b6c41cdb847f4ade24a42eae0d415389a6e2a51e9899fd2f4056
+    port: 3000
+    health: /api/health
+    # Accounts, passkeys, sessions' secret, every profile's state, uploads (photos and videos of own exercises),
+    # coach.json. Upstream's backup is this folder.
+    data:
+      - /data
+    env:
+      PORT: '3000'
+      DATA_DIR: /data
+      # Behind web's nginx, which overwrites X-Forwarded-For with its peer (upstream compose sets the same).
+      TRUST_PROXY: '1'
+      # Passkeys are bound to this host name; the API refuses requests from another origin (origin.js).
+      RP_ID: ${app.fqdn}
+      ORIGIN: ${app.url}
+      TZ: ${platform.timezone}
+      # Empty while YouEye ID sign-in is off for the app: openGym's OIDC is then off (oidcConfig).
+      OIDC_ISSUER: ${sso.issuer}
+      OIDC_CLIENT_ID: ${sso.client_id}
+      OIDC_CLIENT_SECRET: ${sso.client_secret}
+      OIDC_LABEL: ${identity.name}
+      OIDC_SCOPES: openid profile email groups
+      OIDC_GROUPS_CLAIM: groups
+      OIDC_ROLE_MAP: admin=${sso.admin_group}
