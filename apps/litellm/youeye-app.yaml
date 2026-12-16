@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.113.4
+version: 1.113.5
 name: LiteLLM
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
 requires: {youeye: ">=0.10.0"}
@@ -25,7 +25,9 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
-    LiteLLM 1.113.4 in the Market.
+    LiteLLM 1.113.5 fixes virtual-key authentication and startup with PostgreSQL transaction poolers.
+    Python-served requests use spend queues by default. If you rely on a SpendLogs ledger row for every request,
+    set `use_spend_logs_ledger: true` in LiteLLM's general settings.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: network
@@ -39,9 +41,9 @@ listing:
   source_code: https://github.com/BerriAI/litellm
   support: https://github.com/BerriAI/litellm/issues
   docs: https://docs.litellm.ai/docs/proxy/quick_start
-# v1.113.4, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
+# v1.113.5, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
 # new digest with cosign before pinning it (MAINTAINING.md); never the latest, main-* or *-database tags.
-image: ghcr.io/berriai/litellm@sha256:81d3e9bd0f7f2009b8da0fcf2c047f8b83b1dabbd040e62db613cb43ea597bed
+image: ghcr.io/berriai/litellm@sha256:929120feb76d45552a9514f1b22a30a18d1ba1fbd0518a70dae63be5dc956759
 port: 4000
 # The port opens only after the database migrations (prisma migrate deploy) at start; readiness answers 200 with
 # db: connected, and 503 while the database doesn't answer.

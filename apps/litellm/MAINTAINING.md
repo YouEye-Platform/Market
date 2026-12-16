@@ -62,3 +62,5 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   key in YouEye AI for everyone its access admits; a model added on its page (`/model/new`) is listed there and YouEye
   AI's Test model answers through it; an update (test version) kept the data and the provider. Its performance-alert
   scheduler row (`LiteLLM_PerformanceAlertState`) changes while it runs: shown, not compared.
+- 2026-12-16: v1.113.5 `sha256:929120fe…` passed keyless verification. Python-served requests use spend queues by
+  default again. Set `general_settings.use_spend_logs_ledger: true` only when every request needs a ledger row.
