@@ -215,24 +215,24 @@
     },
     {
       "path": "apps/immich/icon.svg",
-      "sha256": "sha256:a5d4a43899e63ffc7e97246034f7f63cdfdc410aa803c5713d545290601c4d89",
-      "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/immich.svg",
+      "sha256": "sha256:dbd4c7be538fffd3d91b1b5c5cfd7c0a514a998f4058259b195b6a4fc68bb2b8",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/web/static/icon.svg",
       "evidence": "exact-source",
-      "notes": "Exact bytes matched; collection licence and underlying brand rights still require review."
+      "notes": "The official web app icon, copied byte for byte from the Immich repository (AGPL-3.0). It identifies the app in the catalog."
     },
     {
       "path": "apps/immich/screenshots/admin-server-stats.webp",
       "sha256": "sha256:82532e7a0e326e2ceee9671a4e2c94536351f93c90b750afe5425bae70b1dc38",
-      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.2/docs/docs/administration/img/server-stats.webp",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/docs/docs/administration/img/server-stats.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/immich-app/immich/blob/v3.4.2/docs/docs/administration/server-stats.md. Licence: AGPL-3.0 (immich-app/immich). Admin docs image at tag; screenshot age unknown, may predate v3 UI tweaks. Shows example user names from the docs. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "The Immich administration docs screenshot (AGPL-3.0). The bytes match the screenshot at v3.4.3."
     },
     {
       "path": "apps/immich/screenshots/web-timeline-light.webp",
       "sha256": "sha256:a2a36dee23ddb2d4d4b2830848d5e847ae717623137b00746da1e165ec06399f",
-      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.2/docs/static/img/screenshot-light.webp",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/docs/static/img/screenshot-light.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/immich-app/immich/tree/v3.4.2/docs/static/img. Licence: AGPL-3.0 (immich-app/immich). Docs static image at tag; caption from file name and docs usage. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "The Immich documentation's timeline screenshot (AGPL-3.0). The bytes match the screenshot at v3.4.3."
     },
     {
       "path": "apps/jellyfin/icon.svg",
