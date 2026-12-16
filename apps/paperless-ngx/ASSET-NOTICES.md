@@ -1,5 +1,5 @@
 # Paperless-ngx assets
 
-Official leaf logo from https://github.com/paperless-ngx/paperless-ngx/blob/v3.3.4/docs/assets/logo_leaf.svg, fetched2026-10-23. GPL-3.0 project licence retained in LICENSE.upstream.txt. Used to identify the project without endorsement.
+The [official leaf logo](https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.1/docs/assets/logo_leaf.svg) identifies the project without implying endorsement.
 
-Historical repository captures depict version3.0.5 and are captioned accordingly. Current3.3.4 acceptance is recorded separately. Inspected full resolution2026-10-23: minimal synthetic first/second PDF text, no credentials/private links/personal content/third-party media visible. App UI under retained upstream GPL-3.0.
+The [official screenshots in the 3.6.1 documentation](https://github.com/paperless-ngx/paperless-ngx/tree/v3.6.1/docs/assets/screenshots) show the dashboard and document list in Paperless-ngx 3.1.1 with demo documents. The upstream GPL-3.0 licence is in `LICENSE.upstream.txt`.

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.6.0
+version: 3.6.1
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -14,34 +14,30 @@ listing:
     reach it, and Paperless phone apps (with an API token) and share links work. To keep it to people with a
     YouEye account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Paperless-ngx 3.6.0: OCR templates (zones of a page to read for a kind of document), in-app release notes
-    ("What's new"), a Croatian translation, an easier way to keep tags private, and many fixes: mail rules make one
-    processed-mail record per mail, uploads stream to disk instead of memory, a reused file name in the consume
-    folder is handled, and cache entries in the task queue are signed so nothing planted there is ever unpickled.
+    Paperless-ngx 3.6.1 fixes OCR template permissions and reduces timeouts when reading selected page areas.
+    Documents with NUL characters in their extracted text can now be imported. Invalid bulk-selection filters
+    return an error, and Paperless checks document permissions again when rebuilding a shared bundle.
+    The release also fixes handling of missing search index folders and large custom logos and updates Django
+    and filelock with security fixes.
 
-    The update adds the OCR template tables to the database and, at first start, rebuilds the search index for the
-    new search engine version (the first start takes longer on a large archive; search is complete once it ends).
-    Documents, tags, correspondents, saved views, settings and sign-in don't change.
-
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    If you're updating from a version before 3.6.0, the first start adds OCR templates and rebuilds the search index.
   category: productivity
   tags: [documents, ocr, archival, scanning]
   icon: file-text
   icon_file: icon.svg
   screenshots:
     - path: screenshots/dashboard.png
-      caption: "Dashboard with saved views and statistics"
+      caption: "Dashboard with saved views and statistics (official 3.1.1 screenshot)"
     - path: screenshots/documents-smallcards.png
-      caption: "Document list with tags and correspondents"
+      caption: "Document list with tags and correspondents (official 3.1.1 screenshot)"
   website: https://docs.paperless-ngx.com
   developer: Paperless-ngx community
   license: GPL-3.0
   source_code: https://github.com/paperless-ngx/paperless-ngx
   support: https://github.com/paperless-ngx/paperless-ngx/discussions
   docs: https://docs.paperless-ngx.com
-# 3.6.0, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/paperless-ngx/paperless-ngx@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0
+# 3.6.1, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/paperless-ngx/paperless-ngx@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056
 port: 8000
 health: {path: /, timeout: 180}
 internet: true
