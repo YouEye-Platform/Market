@@ -1,10 +1,26 @@
 # AirTrail presentation and source notices
 
-Reviewed 2026-12-01 for 3.14.0.
+Applies to AirTrail 3.15.1.
 
-- Application source/UI: https://github.com/johanohly/AirTrail/tree/v3.14.0, GPL-3.0. Exact tagged LICENSE retained as LICENSE.upstream.txt. Source is unmodified; the Market points to the official container image and the corresponding upstream source.
-- Official release: https://github.com/johanohly/AirTrail/releases/tag/v3.14.0 (tag commit 551f7dd, 2026-11-01).
-- Docker Hub johly/airtrail v3.14.0 index sha256:69ef0a421d6a5f99c06d04ea6b66445a5d1261dd533d6efe3bd8bc3e2dfd018f (linux/amd64, linux/arm64).
-- icon.svg is AirTrail's own icon, copied byte for byte from static/favicon.svg at v3.14.0 (the favicon, and the logo in the README and the docs). The mark is Lucide's "tower-control" icon (ISC licence, Copyright (c) Lucide Contributors) as AirTrail ships it. No separate logo or trademark policy; the name and icon identify the product without endorsement.
-- The three screenshots are copied byte for byte from the official documentation's screenshots in the repository at v3.14.0 (docs/public/screenshots/map-overview.light.webp, statistics.light.webp, add-flight.light.webp). UI attribution: AirTrail contributors, GPL-3.0. The map shows OpenFreeMap tiles (OpenMapTiles, OpenStreetMap data, attribution in the picture); the statistics show airline names and logos as AirTrail displays them. Sample data with fictional names. Inspected in full: no credentials or personal data.
+- Application source and UI are GPL-3.0. The Market uses the official container image. `LICENSE.upstream.txt` contains the exact tagged license. https://github.com/johanohly/AirTrail/tree/v3.15.1
+- Official release at commit `f3a671b`. https://github.com/johanohly/AirTrail/releases/tag/v3.15.1
+- Docker Hub `johly/airtrail` v3.15.1 index `sha256:0d81f5f09affe6ece156cdd504a9dc573cac45014ddf73555a5ef1da65c4654b` (linux/amd64, linux/arm64).
+- `icon.svg` is AirTrail's favicon, copied byte for byte from `static/favicon.svg` at v3.15.1. It uses Lucide's `tower-control` icon under the ISC license below.
+- The three screenshots come directly from the v3.15.1 documentation. The UI is GPL-3.0, AirTrail contributors. The map shows OpenFreeMap tiles with OpenMapTiles and OpenStreetMap data attribution, and the statistics show airline names and logos. https://github.com/johanohly/AirTrail/tree/v3.15.1/docs/public/screenshots
 - Asset hashes are in asset-provenance.json.
+
+## Lucide ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

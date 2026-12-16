@@ -1,14 +1,15 @@
 # What upstream AirTrail can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.15.0"
-checked: 2026-12-14
+upstream: "3.15.1"
+checked: 2026-12-17
 sources:
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/administration/environment-variables.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/features/oauth.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/features/import.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/features/export.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/api/getting-started.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/api/model-context-protocol.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.0/docs/content/docs/administration/basemaps.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/administration/environment-variables.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/oauth.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/add-flight.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/import.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/export.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/api/getting-started.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/api/model-context-protocol.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/administration/basemaps.mdx
 uses:
   - protocol: oidc
     how: OAuth sign-in (Settings → OAuth or OAUTH_* variables), role mapping from claims (Settings or OAUTH_ROLE_* variables), profile pictures synced from the provider (optional)
@@ -18,8 +19,10 @@ uses:
   - protocol: notifications
     decision: declined
     reason: AirTrail sends no notifications
+  - name: adsbdb
+    how: Default flight number lookup provider
   - name: AeroDataBox
-    how: Flight lookup by flight number (INTEGRATIONS_AERO_DATA_BOX_KEY)
+    how: Optional flight lookup by number and date (INTEGRATIONS_AERO_DATA_BOX_KEY)
   - name: Planespotters.net
     how: Aircraft photos (INTEGRATIONS_AIRCRAFT_PHOTOS_ENABLED)
   - name: OpenAIP
