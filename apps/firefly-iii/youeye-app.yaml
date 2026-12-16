@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.18
+version: 6.7.19
 name: Firefly III
 # ${app.network_cidr} (TRUSTED_PROXIES) needs YouEye 0.6.15.
 requires: { youeye: ">=0.6.15" }
@@ -47,7 +47,7 @@ listing:
   support: https://github.com/firefly-iii/firefly-iii/discussions
   docs: https://docs.firefly-iii.org
 # version-6.7.17, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
-image: docker.io/fireflyiii/core@sha256:22bf873cb4a29ee3f4bfe559d9c349da3909456675a8cd9a9d0f972f1c069c6f
+image: docker.io/fireflyiii/core@sha256:973b5fb2cf533c5cfdabf521a47104c6dc0051ae0cd6fde5ea68d3149c9b4119
 port: 8080
 # OK 200 only when Firefly's database answers (HealthcheckController: User::count()); no login involved.
 health: {path: /health, timeout: 300}
