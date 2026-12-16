@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: aiostreams
-version: 2.39.1
+version: 2.39.2
 name: AIOStreams
 listing:
   tagline: All your Stremio add-ons in one
@@ -43,7 +43,7 @@ listing:
   docs: https://docs.aiostreams.viren070.me
 # v2.39.1 (2026-12-12), multi-arch index (linux/amd64, linux/arm64). The author's own image (official). Distroless
 # Node 24, node is PID 1 and stops on SIGTERM in well under a second.
-image: ghcr.io/viren070/aiostreams@sha256:2ffa22fa1af4d259e5ee0c451afa48e7bfe7695d46ec73dfcfdc2bcac3b0371b
+image: ghcr.io/viren070/aiostreams@sha256:372af7fc6d6a9c548bd1af6ae4d91fe86727b86eb2912fa075716d1535394a4d
 port: 3000
 # Checks the database and answers only once the app has loaded (it rebuilds its title datasets at every start,
 # about 30 s).
