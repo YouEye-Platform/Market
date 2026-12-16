@@ -20,3 +20,5 @@
 - SSO/SAML is a Pro feature: own accounts only, public access for the working local login. The admin e-mail `admin@home.arpa` is fixed (it passes DocuSeal's e-mail check).
 - 3.4.1's one migration is PostgreSQL-only and does nothing on SQLite.
 - 2026-12-08, 3.4.2: no migration and the same image config (command, workdir, port, Ruby); `SetupController`, the models and `db/` unchanged, so the admin script stays as it is. The update bot handed it on only because `dev` held an unpublished comment edit to this app (the bot publishes only when `dev`'s copy of the app equals `main`'s).
+- 2026-12-16, 3.4.3: same image startup settings, no database migration, and `SetupController#create` is unchanged. The update bot handed off before testing because a manifest comment differed between the branches. Upstream removed its legacy `POST /api/submitter_form_views` route.
+- New installs default to DocuSeal's own login so recipients on the LAN can follow scoped signing links. An update preserves the installed app's access policy.
