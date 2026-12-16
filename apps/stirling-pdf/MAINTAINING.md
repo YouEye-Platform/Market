@@ -2,7 +2,8 @@
 
 ## Upstream
 - Project: https://github.com/Stirling-Tools/Stirling-PDF; image: `docker.io/stirlingtools/stirling-pdf` (built by upstream, multi-arch index)
-- Versions: semver tags (`3.6.0`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Versions: semver tags (`3.6.1`); ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Branding: keep the unmodified mark from https://www.stirling.com/brand, not a third-party redraw.
 - Release notes: https://github.com/Stirling-Tools/Stirling-PDF/releases
 
 ## Data that matters
@@ -19,3 +20,4 @@
 - 3.x: server-side file storage defaults on and sits outside the data path (files would be lost on update), so it is forced off; the first-launch analytics question is answered no (`SYSTEM_ENABLEANALYTICS=false`).
 - 3.4 added a first-run setup wizard. It does not appear here: Stirling marks setup done itself when the initial admin is created.
 - 2026-12-14, 3.6.0: the first image without LibreOffice, Calibre, WeasyPrint, OpenCV and ImageMagick (base 1.2.0); conversions run in-process (Office Convert). Same entrypoint, init scripts, port, health route and config keys; no database change. At first start it rewrites only old default values in `settings.yml` (legal links, MCP hosts). The update bot handed it over only because dev held a comment-only commit main lacked.
+- 2026-12-15, 3.6.1: the OAuth token exchange fix does not change normal login, the database or settings. The update runner saw 3.5.0 instead of 3.6.0 before the update. Refresh the source and check the installed version and the startup banner before comparing data.

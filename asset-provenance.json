@@ -642,24 +642,24 @@
     },
     {
       "path": "apps/stirling-pdf/icon.svg",
-      "sha256": "sha256:09b653138e5d13b640ad94ca097b89200337dfb1c7b19dbea038853d12007bdb",
-      "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/stirling-pdf.svg",
+      "sha256": "sha256:8a6abaf29b46b0f9dee8ffeba083918fc5c993e5fd22e574da925ceaf0ed59d8",
+      "source": "https://www.stirling.com/brand/stirling-pdf-mark.svg",
       "evidence": "exact-source",
-      "notes": "Exact bytes matched; collection licence and underlying brand rights still require review."
+      "notes": "Unmodified official mark. Stirling PDF Inc. permits free catalog listings of the unmodified software under https://www.stirling.com/brand (2026-12-04)."
     },
     {
       "path": "apps/stirling-pdf/screenshots/dashboard-dark.png",
       "sha256": "sha256:12a6bb3be7bb898b8ba6b80763dca0a27a65afee986c978d4b8f267429fbd7ac",
-      "source": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/v3.5.0/docs/images/home.png",
+      "source": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/v3.6.1/docs/images/home.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/Stirling-Tools/Stirling-PDF/tree/v3.5.0/docs/images. Licence: MIT core (Stirling-Tools/Stirling-PDF; some proprietary modules). Image in docs/images at tag, not embedded in the README; same view as the light one. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/Stirling-Tools/Stirling-PDF/tree/v3.6.1/docs/images. Licence: MIT core (Stirling-Tools/Stirling-PDF; some proprietary modules). Image in docs/images at tag, not embedded in the README; same view as the light one. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/stirling-pdf/screenshots/dashboard-light.png",
       "sha256": "sha256:4098e6d253812d141664daf3a18280121184c85cae8e3c200ec196f0994ce0e3",
-      "source": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/v3.5.0/docs/images/home-light.png",
+      "source": "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/v3.6.1/docs/images/home-light.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/README.md. Licence: MIT core (Stirling-Tools/Stirling-PDF; some proprietary modules). README image at tag. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.1/README.md. Licence: MIT core (Stirling-Tools/Stirling-PDF; some proprietary modules). README image at tag. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/trek/icon.svg",

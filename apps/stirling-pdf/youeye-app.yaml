@@ -1,30 +1,25 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.6.0
+version: 3.6.1
 requires: { youeye: ">=0.6.21" }   # the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
   tagline: A private, self-hosted toolkit for everyday PDF work
   description: All-in-one PDF toolkit for merging, splitting, and converting
   long_description: |
-    Stirling PDF is a powerful, open-source PDF editing platform. Edit, sign, redact, convert
-    and automate PDFs without sending documents to external services: more than 50 tools
-    (merge, split, OCR, compress and more), no-code pipelines and a REST API for nearly every
-    tool, in an interface available in 40+ languages.
+    Stirling PDF is an open-core PDF editor. Edit, sign, redact and convert PDFs on your box.
+    Choose from more than 50 tools, including merging, splitting, OCR and compression. Automate
+    repeated tasks with no-code pipelines or use the REST API. The interface is available in
+    over 40 languages. The free self-hosted plan supports up to five accounts.
 
     Stirling PDF has its own sign-in (its own accounts, and the admin password YouEye generates), so it installs
     with public access: anyone on your network can reach it, and scripts with an API key and the phone scanner
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
-    Stirling PDF 3.6.0 adds a PDF accessibility tool that checks and fixes PDFs for screen readers,
-    redesigns certificate signing (automatic placement, a visible stamp, your organisation's logo),
-    the viewer, the text editor and Automate, and adds Auto Redact presets, Bates numbering and
-    pasting an image from the clipboard. PDF/A moved from Convert to its own "Prepare for Archive"
-    tool, and PDF to Excel and CSV go through Office Convert. Signing with a certificate alias that
-    doesn't exist now fails instead of using the first key. The image is about a third smaller: the
-    old LibreOffice and Calibre converters, unused since 3.5.0, are gone. No data change; accounts
-    and settings stay as they are.
+    Stirling PDF 3.6.1 fixes a “no token received” error on servers that use an external sign-in
+    provider. On YouEye, Stirling PDF still uses its own accounts. Your accounts and settings stay
+    as they are.
 
     Since 3.5.0.1 Stirling PDF uses your box's mail settings (Settings → Mail) when the box has them.
 
@@ -36,7 +31,7 @@ listing:
   icon_file: icon.svg
   screenshots:
     - path: screenshots/dashboard-light.png
-      caption: "Workspace with every PDF tool in the side panel"
+      caption: "Workspace with PDF tools in the side panel"
     - path: screenshots/dashboard-dark.png
       caption: "The same workspace in the dark theme"
   website: https://www.stirling.com
@@ -45,8 +40,8 @@ listing:
   source_code: https://github.com/Stirling-Tools/Stirling-PDF
   support: https://github.com/Stirling-Tools/Stirling-PDF/issues
   docs: https://docs.stirlingpdf.com/
-# 3.6.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/stirlingtools/stirling-pdf@sha256:e24e3c603598dd45ca54a50d6e82a8cafb211e7bd3bc1e4530e404d4d8f8d6b1
+# 3.6.1, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/stirlingtools/stirling-pdf@sha256:50d14668b3354152f5f8ed50be3daef98225cf6266a9531c131f15f580281055
 port: 8080
 health: /api/v1/info/status
 internet: true
