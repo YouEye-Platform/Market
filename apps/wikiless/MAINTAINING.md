@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/tiekoetter/Wikiless; image: `ghcr.io/tiekoetter/wikiless` (built by upstream, linux/amd64 only), with a Valkey sidecar (`docker.io/valkey/valkey`)
-- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.14`), and the manifest comment names the upstream commit (`sha-4446063`). The tracked image is `:latest`: a new digest is a new build.
+- Versions: Wikiless has no releases or version tags. Ours is the build date of the image (`2026.12.15`), and the manifest comment names the upstream commit (`sha-3437767`). The tracked image is `:latest`: a new digest is a new build.
 - Release notes: none; read the commit log at https://github.com/tiekoetter/Wikiless/commits
 
 ## Data that matters
@@ -15,6 +15,7 @@
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-16: upstream build 3437767 updates Node.js to 26.15.0, Got to 16.3.1 and express-rate-limit to 8.7.6. The image's user, port, entrypoint and storage requirements are unchanged. This is the 2026.12.15 build.
 - 2026-12-15: upstream's audit workflow (commit 4446063) moved the parser's selector stack up majors: node-html-parser 9.0.22 with css-select 7.0.0, css-what 8.1.0, domutils 4.1.2, domhandler 6.0.1, entities 9.0.0 (its own entities stays 8.0.0). Same image config: shipped as 2026.12.14. Its `.github/npm-audit-report.md` now lists no findings. A selector-library major can change page output: compare articles before and after (on the lived-in test box: the same pages, the same bytes).
 - 2026-12-12: dependency bumps upstream (node-html-parser 9.0.18, css-select 5.2.2, css-what 6.2.2; commits 49267c7 and 01fbad4, the second by its npm audit workflow), same image config: shipped as 2026.12.12. Upstream's `.github/npm-audit-report.md` still lists three moderate css-what advisories (fixed only in css-what 8.1.0, which node-html-parser 9 doesn't take); Wikiless runs only its own selectors on Wikipedia's HTML. Read that file at each update.
 - 2026-12-11: a dependency bump upstream (node-html-parser 9.0.14, commit 169523f; cross-spawn is dev-only), same image config: shipped as 2026.12.10.
