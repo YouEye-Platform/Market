@@ -19,3 +19,4 @@
 - 2026-11-30: `initUser` is added only while no admin and no `admin@example.invalid` exists, because upstream `migrateInitUser` skips it only when exactly one admin exists; with a second admin it recreates the user, hits the unique e-mail and stops.
 - No automatic link by e-mail: a local account links YouEye ID from My account. Sign-up and password login stay as upstream ships them.
 - The init script needs the image's non-root `caddy` account (uid 100, `PUID`) so the entrypoint's `adduser` never prompts for a password.
+- 2026-12-16, 2.3.0: Prisma adds `Share.legacyS3Keys` and marks existing S3 shares so their object keys still use filenames. New S3 shares use file IDs. When comparing the 2.2.1 to 2.3.0 snapshots, project the `Share` rows onto their old columns and check the new flag separately. The entrypoint also adds missing web app icons to the images volume.

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pingvin-share
-version: 2.2.1.1
+version: 2.3.0
 name: Pingvin Share X
 listing:
   tagline: Secure, expiring file transfers from your own server
@@ -15,10 +15,17 @@ listing:
     upload link to can open it. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
+    Pingvin Share X 2.3.0 adds a share password generator, European Portuguese, and the ability
+    to send files to the installed web app from a supported device's share menu. It also fixes upload
+    handling and keeps standard users out of the admin navigation.
+
+    The database update marks existing S3 shares so their files stay at their current locations.
+    New S3 shares store files by ID, so files with the same name use different storage keys.
+
     Pingvin Share X now sends mail through your box's mail settings (Settings → Mail), when the box
     has them: password reset, a new user's password mailed by the admin, and a reverse share's
-    notice. Mail to share recipients and download notices stay off until you turn them on in Pingvin, as upstream has
-    them. A box without mail settings changes nothing. No data change.
+    notice. Mail to share recipients and download notices remain off by default. A box without mail settings
+    changes nothing. The mail setup does not change stored shares or files.
 
     Pingvin Share X 2.2.1 closes the bare /admin page to people who aren't admins (only the
     pages under it were closed before) and updates libraries with known security problems.
@@ -44,8 +51,8 @@ listing:
   source_code: https://github.com/smp46/pingvin-share-x
   support: https://github.com/smp46/pingvin-share-x/issues
   docs: https://smp46.github.io/pingvin-share-x/
-# v2.2.1, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/smp46/pingvin-share-x@sha256:970428f5ca12842fbfda50b8eb0f2a227a57f30749a9bf00eec0b97096fc5875
+# v2.3.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/smp46/pingvin-share-x@sha256:bc396247d3e5109a0297e6adf3e37621400622735af62fecd8671a669ab93768
 port: 3000
 health: /api/health
 # Pingvin reads config.yaml once at start and refuses config changes from its admin UI while CONFIG_FILE is set
@@ -84,7 +91,7 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Pingvin Share X has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -112,7 +119,7 @@ files:
         appUrl: "${app.url}"
       # 2.x keys (1.x had general.secureCookies and share.allowRegistration; 2.x still maps those, with a warning).
       # Sign-up stays open as upstream ships it: with public access, anyone on the household network (LAN/VPN) can
-      # make an account (owner, 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
+      # make an account (YouEye's rule, "YouEye lives on the LAN; apps behave like upstream").
       security:
         secureCookies: "true"
         allowRegistration: "true"

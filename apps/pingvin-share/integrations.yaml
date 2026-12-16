@@ -1,12 +1,12 @@
 # What upstream Pingvin Share X can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.2.1"
-checked: 2026-12-07
+upstream: "2.3.0"
+checked: 2026-12-16
 sources:
-  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/config.example.yaml
-  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/oauth2login.md
-  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/s3.md
-  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/docs/docs/setup/integrations.md
-  - https://github.com/smp46/pingvin-share-x/blob/v2.2.1/backend/src/main.ts
+  - https://github.com/smp46/pingvin-share-x/blob/v2.3.0/config.example.yaml
+  - https://github.com/smp46/pingvin-share-x/blob/v2.3.0/docs/docs/setup/oauth2login.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.3.0/docs/docs/setup/s3.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.3.0/docs/docs/setup/integrations.md
+  - https://github.com/smp46/pingvin-share-x/blob/v2.3.0/backend/src/main.ts
 uses:
   - protocol: oidc
     how: Generic OpenID Connect provider (oauth.oidc-* in the config file), admin by role claim

@@ -496,9 +496,9 @@
     {
       "path": "apps/pingvin-share/icon.svg",
       "sha256": "sha256:797384b57bab118d2b4598fbfffe315f6b584658686f1996378387ad542ad1b5",
-      "source": "https://raw.githubusercontent.com/smp46/pingvin-share-x/v2.1.1/docs/static/img/pingvinshare.svg",
+      "source": "https://raw.githubusercontent.com/smp46/pingvin-share-x/v2.3.0/docs/static/img/pingvinshare.svg",
       "evidence": "exact-source",
-      "notes": "Pingvin Share X's logo (the penguin with an X), copied byte for byte from the fork's repo at tag v2.1.1 (docs/static/img/pingvinshare.svg). Licence: BSD-2-Clause (LICENSE.upstream.txt); no trademark or branding file. Replaces the original stonith404 Pingvin Share penguin (a dashboard-icons copy) (2026-11-24)."
+      "notes": "Pingvin Share X's logo (the penguin with an X), verified byte for byte against the fork's repo at tag v2.3.0 (docs/static/img/pingvinshare.svg). Licence: BSD-2-Clause (LICENSE.upstream.txt)."
     },
     {
       "path": "apps/pingvin-share/screenshots/pingvin-share-sign-in.png",
@@ -509,10 +509,10 @@
     },
     {
       "path": "apps/pingvin-share/screenshots/pingvin-share-upload.png",
-      "sha256": "sha256:9a4309ef1c7ccfe769526f9d92f7534516c9771cb1c56a5ede0ad88b5a981e1a",
+      "sha256": "sha256:4d5f9cf4d821dddcf8169aaf0ea768f8796fb3652d2f7e086dc9149cc4ea3b90",
       "source": "https://github.com/smp46/pingvin-share-x",
       "evidence": "local-capture",
-      "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at Pingvin Share X 2.1.1, with demo data only. Shows the upload page of a demo account with three demo files queued for a new share."
+      "notes": "Captured 2026-12-16 at 1280x800 from Pingvin Share X 2.3.0 on a temporary test box. Shows the upload page with three queued demo files. The upstream documentation still uses a screenshot of the original project."
     },
     {
       "path": "apps/prowlarr/icon.svg",
