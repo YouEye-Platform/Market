@@ -64,3 +64,7 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   scheduler row (`LiteLLM_PerformanceAlertState`) changes while it runs: shown, not compared.
 - 2026-12-16: v1.113.5 `sha256:929120fe…` passed keyless verification. Python-served requests use spend queues by
   default again. Set `general_settings.use_spend_logs_ledger: true` only when every request needs a ledger row.
+- 2026-12-18: v1.114.0 `sha256:083269b7…` passed keyless verification. Startup adds nine Prisma migrations. The
+  deferred daily team spend key repair applies to a development build's index. Stable 1.113.5 already has the
+  expected seven-column key. This image builds its own dashboard and installs the proxy and agent extras, including
+  dependencies reported missing from the v1.114.0 PyPI installation.
