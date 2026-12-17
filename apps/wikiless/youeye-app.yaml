@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: wikiless
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.15
+version: 2026.12.17
 name: Wikiless
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
@@ -13,9 +13,8 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
-    This build updates Node.js to 26.15.0, the HTTP client to Got 16.3.1,
-    and the rate limiter to express-rate-limit 8.7.6. The update clears
-    the temporary page cache.
+    This build updates Got, the HTTP client Wikiless uses to fetch Wikipedia
+    pages and media, to 16.3.2. The update clears the temporary cache.
   category: search
   tags: [wikipedia, privacy, wiki, knowledge, no-javascript]
   icon: book-open
@@ -33,9 +32,9 @@ listing:
   source_code: https://github.com/tiekoetter/Wikiless
   support: https://github.com/tiekoetter/Wikiless/issues
   docs: https://github.com/tiekoetter/Wikiless#readme
-# sha-3437767 (upstream commit 3437767, built 2026-12-15 on node 26.15.0-trixie-slim; Wikiless has no releases, so the version is the build date).
+# sha-6d7adff (upstream commit 6d7adff, built 2026-12-17 on node 26.15.0-trixie-slim; Wikiless has no releases, so the version is the build date).
 # Index digest of :latest; upstream publishes linux/amd64 only (plus an attestation manifest).
-image: ghcr.io/tiekoetter/wikiless@sha256:7f9907c448d61635260d02b7f1a99ee651a4da76057ac30d4bbb8977023dc331
+image: ghcr.io/tiekoetter/wikiless@sha256:32548d878f87490ff6dffcf08f3da2b33a0687023b2574d47fee5cebf3bbcf8a
 port: 8080
 health: /health
 internet: true
