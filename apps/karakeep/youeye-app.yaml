@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.36.0.3
+version: 0.36.0.4
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,9 +22,10 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
-    Karakeep's search engine Meilisearch is updated from v1.60.0 to v1.60.1: a ranking fix that finds more matching
-    bookmarks, and updated dependencies with security fixes. The search index is upgraded in place on the first
-    start; your bookmarks, lists and settings don't change. Same Karakeep 0.36.0.
+    Meilisearch v1.60.2 fixes a security issue in Karakeep's search engine. The search index upgrades automatically
+    on first start. Karakeep stays on 0.36.0.
+
+    From 0.36.0.3: Meilisearch v1.60.1 improved search recall and updated dependencies with security fixes.
 
     From 0.36.0.2: Karakeep sends mail with your YouEye's mail settings: password-reset mails and invitations reach people
     once mail is set up in YouEye's settings. Nothing else changes, and nothing is sent until then. Same Karakeep
@@ -105,9 +106,8 @@ ai:
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
 sidecars:
   - name: meilisearch
-    # v1.60.1 (Karakeep 0.36.0's compose pins v1.55.0; later v1.x releases keep its API and upgrade the index in
-    # place, and v1.55.1, v1.60.0 and v1.60.1 brought security fixes), multi-arch index (linux/amd64, linux/arm64)
-    image: docker.io/getmeili/meilisearch@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
+    # v1.60.2, multi-arch index (linux/amd64, linux/arm64). Karakeep 0.36.0's compose pins v1.55.0.
+    image: docker.io/getmeili/meilisearch@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
     port: 7700
     health: /health
     data:
