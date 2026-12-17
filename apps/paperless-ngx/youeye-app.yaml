@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.6.1
+version: 3.6.2
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -14,11 +14,9 @@ listing:
     reach it, and Paperless phone apps (with an API token) and share links work. To keep it to people with a
     YouEye account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Paperless-ngx 3.6.1 fixes OCR template permissions and reduces timeouts when reading selected page areas.
-    Documents with NUL characters in their extracted text can now be imported. Invalid bulk-selection filters
-    return an error, and Paperless checks document permissions again when rebuilding a shared bundle.
-    The release also fixes handling of missing search index folders and large custom logos and updates Django
-    and filelock with security fixes.
+    Paperless-ngx 3.6.2 fixes a security issue by requiring permission to view document notes. It also fixes
+    stale notes, dashboard card navigation, workflow filters, OCR date fields and page counts in search for
+    documents with multiple versions.
 
     If you're updating from a version before 3.6.0, the first start adds OCR templates and rebuilds the search index.
   category: productivity
@@ -36,8 +34,8 @@ listing:
   source_code: https://github.com/paperless-ngx/paperless-ngx
   support: https://github.com/paperless-ngx/paperless-ngx/discussions
   docs: https://docs.paperless-ngx.com
-# 3.6.1, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/paperless-ngx/paperless-ngx@sha256:8e9c6b70613bedf4c5c9cfaf651a75707261c8d6e83f43efbe7e21bd207e6056
+# 3.6.2, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/paperless-ngx/paperless-ngx@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
 port: 8000
 health: {path: /, timeout: 180}
 internet: true
