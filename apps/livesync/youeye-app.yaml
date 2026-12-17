@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: livesync
-version: 3.5.3
+version: 3.5.4
 name: Self-hosted LiveSync
 listing:
   tagline: Sync your Obsidian vaults between your devices, end-to-end encrypted
@@ -52,8 +52,8 @@ listing:
 # - /_up answers anonymously (require_valid_user_except_for_up); everything else needs a CouchDB user.
 # - No YouEye ID: CouchDB has proxy-header and JWT auth only; the plugin has no OIDC flow. Own accounts, public.
 # - Node name stays nonode@nohost (never set NODENAME: renaming orphans the shards).
-# 3.5.3, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/library/couchdb@sha256:907eab5b7e55ab7cfd241d39b90b2a335ea40bef82acee5a37388c08bf201dda
+# 3.5.4, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/library/couchdb@sha256:7a230ebf27b5889f263108ea3d3bb37ae3337302c4a40520ded6571690425214
 port: 5984
 health: /_up
 data:
