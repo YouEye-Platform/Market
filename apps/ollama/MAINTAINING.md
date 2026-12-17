@@ -40,3 +40,5 @@
   Test model answered by it. YouEye AI's page draws inside a shadow root, so a capture script waits with Playwright
   locators, not `document.body.innerText`. On a box updated from 0.9 the YouEye AI app updates on its own, after
   the System: until it is 0.10 the Control Panel logs `[app-providers] … platform_auth_invalid` or "an older release".
+- 2026-12-17: the 0.40.23 runner could not install 0.40.22 on YouEye 0.6.23. Test Ollama updates on
+  YouEye 0.10.0 or newer so the existing AI model provider can load.

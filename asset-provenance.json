@@ -1602,9 +1602,9 @@
     {
       "path": "apps/ollama/icon.svg",
       "sha256": "sha256:397a6ee071cce1496edd8a86dd1c91ce005712ec161690e411b3dc7f151181f5",
-      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.40.22/docs/ollama-logo.svg",
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.40.23/docs/ollama-logo.svg",
       "evidence": "exact-source",
-      "notes": "Ollama's logo, copied byte for byte from the repo at tag v0.40.22 (docs/ollama-logo.svg). Licence: MIT (LICENSE.upstream.txt); no separate trademark or branding policy in the repository."
+      "notes": "Ollama's logo, verified byte for byte against tag v0.40.23 (docs/ollama-logo.svg). Licence: MIT (LICENSE.upstream.txt); no separate trademark or branding policy in the repository."
     },
     {
       "path": "apps/ollama/screenshots/models.png",
