@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.3.1
+version: 0.71.4
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
 # and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
@@ -32,24 +32,12 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
-    changedetection.io now signs in with YouEye only: its own password is turned off and YouEye's sign-in takes its
-    place, so there is one login instead of two. The people already chosen in its Access settings keep it; if
-    nobody was ever chosen, only you can open it until you add others. The browser extension, scripts and feed
-    readers keep working with the API key on its API (/api/v1) and the token on its RSS feeds (/rss). Shared diff
-    links now open only for people you let in. To keep changedetection.io's own password instead, turn "Sign in
-    with YouEye" off in the app's Access settings: the password you had comes back. Same changedetection.io 0.71.3.
-    Needs YouEye 0.9.0.
-
-    From 0.71.3: security fixes. Other websites can no longer read the app's pages
-    (the settings page holds the API key) through your browser; only the API and the RSS feeds
-    answer them. A watch's history and saved files stay inside its own folder even when a restored
-    backup holds a strange processor name or history line. A link can no longer switch a watch's
-    type and delete its history. The "URL is invalid" message and RSS item texts are shown as text,
-    never as markup. Assistant (MCP) tools no longer show a watch's browser steps and recorded login
-    without the browser permission. Settings now warns by name about a proxy or browser at a
-    private address that checks refuse. The JSON library is now upstream's maintained fork. Fixes:
-    a plugin watch's edit page and the width of the Browser Steps and Visual Selector tabs. Your
-    watches, history, settings and password are kept; nothing on disk converts.
+    changedetection.io 0.71.4 fixes security issues in screenshot and preview lookups, HTML
+    rendering, template resource limits and notification secret masking. Notification activity
+    has a Failed tab, notifications refused because of configuration are retried on restart,
+    and Settings can log out all sessions that used the app password. Watch lists and XPath checks are faster. The image
+    now uses Debian 13 and Python 3.13. Watches, histories and settings are kept without a
+    datastore migration.
   category: utilities
   tags: [monitoring, website, alerts, price-tracking]
   icon: eye
@@ -65,9 +53,9 @@ listing:
   source_code: https://github.com/dgtlmoon/changedetection.io
   support: https://github.com/dgtlmoon/changedetection.io/issues
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
-# 0.71.3, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
+# 0.71.4, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
-image: ghcr.io/dgtlmoon/changedetection.io@sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480
+image: ghcr.io/dgtlmoon/changedetection.io@sha256:444db9ddda32fbec09b1026d3f9664367209fa1376b7e4f6cb11660fff45eb05
 port: 5000
 # No readiness route upstream; / is the watch list (200 without a password, 302 to its login with one; both answer
 # without a sign-in, so the check works whether or not the household keeps the password).
@@ -109,7 +97,7 @@ secrets:
 public_access: true
 credentials:
   - {label: Password (changedetection.io has no user name), username: not needed, password: admin_password}
-# Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.3) except the OpenAPI spec
+# Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.4) except the OpenAPI spec
 # (/api/v1/full-spec, no secrets). Settings can switch that check off, as upstream allows; the API is then open with
 # or without this switch, as it was with the app's own login. Every /rss route checks rss_access_token, which the app
 # makes at every start when it is missing (blueprint/rss/_util.py validate_rss_token, store _after_load); /rss/* also
