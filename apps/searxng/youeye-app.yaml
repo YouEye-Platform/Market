@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: searxng
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.12
+version: 2026.12.16
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -11,9 +11,7 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    SearXNG 2026.12.12: the Yandex search service no longer fails where Yandex sends searches on to your
-    country's own site, and the web server and page scripts get updated libraries. Your settings stay as they
-    are: nothing converts.
+    SearXNG 2026.12.16 fixes how very large numbers and file sizes are displayed.
     Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
@@ -33,8 +31,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.12-01a122555, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:90a1434f9681b174675c183054238a37c55da9dac86bd4b0cec14045093eac4b
+# 2026.12.16-8394d4f5b, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:dd79ab04f65f3a68b5fcf5530b6fb51958b2e1e965c9e771318571e600fcd5f2
 port: 8080
 health: /
 internet: true

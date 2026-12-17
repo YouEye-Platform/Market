@@ -20,3 +20,4 @@
 - Always: the environment beats `settings.yml` for `SEARXNG_CONTACT_URL`, the secret and the Valkey address.
 - 2026-12-09: Valkey 8.1.12 → 8.1.13 as 2026.12.6.1 (a helper image update adds a part to upstream's build date; the next upstream build, e.g. 2026.12.10, is newer either way). Valkey has no `data:` volume here (caches and rate state only), so a Valkey patch converts nothing.
 - 2026-12-13: 2026.12.12 (yandex fixes, granian 2.8.10, web-client libraries; same image layout, no settings change). The update bot stopped only because dev held a comment-only change to the manifest that main lacked; it went to main with this update.
+- 2026-12-18: 2026.12.16 fixes formatting above the largest named number or byte unit. No settings migration.
