@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.105.0
+version: 3.106.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,6 +22,12 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    Ghostfolio 3.106.0 formats numbers in the investment chart and FIRE calculator for your language,
+    improves the Japanese and Portuguese translations, and fixes empty holdings and rounded percentages
+    in AI portfolio summaries. Quote lookups skip providers that cannot handle the symbol. API clients
+    using the deprecated admin list, user detail or access-token endpoints should use `/api/v1/users`,
+    `/api/v1/users/:id` or `/api/v1/users/:id/access-token`, respectively. No database migration is needed.
+
     Ghostfolio 3.105.0: the experimental connection for AI assistants (MCP) gains its consent screen, account
     tags leave the experimental features, the asset profile endpoints check countries and sectors more strictly,
     country flags show in Chromium browsers on Windows, and the French and German translations are better.
@@ -41,7 +47,7 @@ listing:
   category: productivity
   tags: [finance, investments, portfolio, wealth, budget]
   icon: line-chart
-  icon_file: icon.svg
+  icon_file: icon.png
   screenshots:
     - path: screenshots/phone-app.png
       caption: "Portfolio performance on a phone"
@@ -56,7 +62,7 @@ listing:
 # The main container is a small Caddy front for the Ghostfolio sidecar. Ghostfolio has no OIDC-only switch: its
 # sign-up setting (IS_USER_SIGNUP_ENABLED) also gates YouEye ID's account creation, so it must stay on, and with it
 # anyone admitted could create a password-less "security token" account by POST /api/v1/user (user.controller.ts,
-# 3.104.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
+# 3.106.0; ENABLE_FEATURE_AUTH_TOKEN only hides the button). The front refuses those routes, so YouEye ID is the
 # only way in.
 # 2.11.9, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x, windows/amd64)
 image: docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
@@ -73,7 +79,7 @@ secrets:
   access_token_salt: {kind: hex, length: 32}
   jwt_secret: {kind: hex, length: 32}
 # Access: Ghostfolio has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -110,8 +116,8 @@ sidecars:
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.105.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:c45fbc17a17ef0ba0fc35235a2947620ad8801d916229fda172b2a1bad6f9dc3
+    # 3.106.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:0a1563c364c045fc4fc416a29c2e80c098fc6ab38364e7579f563b6aa680945b
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:

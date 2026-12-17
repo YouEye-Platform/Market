@@ -130,11 +130,11 @@
       "notes": "Copied byte for byte from the official website repo FreshRSS/freshrss.org at commit 31c5099 (2026-11-09; static/images/dark-screenshort.webp, upstream's spelling). Licence: AGPL-3.0 (FreshRSS and its website repo). The same main stream in a dark theme; demo feeds dated February 2025. Viewed 2026-11-24. Replaces theme-dark-preview.png (Dark theme thumbnail, 2014 content)."
     },
     {
-      "path": "apps/ghostfolio/icon.svg",
-      "sha256": "sha256:9d48139ef4232c0e779d1f666214ba1fb298afc9c64814af05e7b5ba6a133175",
-      "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/svg/ghostfolio.svg",
+      "path": "apps/ghostfolio/icon.png",
+      "sha256": "sha256:ac44a0550444b6d5c66faf5857a451d25105d8d54bbf1ffcf1aab2ee4fd29e38",
+      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.106.0/apps/client/src/assets/android-chrome-512x512.png",
       "evidence": "exact-source",
-      "notes": "Exact bytes matched (homarr-labs/dashboard-icons); collection licence and underlying brand rights still require review."
+      "notes": "Official 512px web app icon from the Ghostfolio 3.106.0 tag, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
     },
     {
       "path": "apps/ghostfolio/screenshots/ghostfolio-overview.png",
@@ -146,9 +146,9 @@
     {
       "path": "apps/ghostfolio/screenshots/phone-app.png",
       "sha256": "sha256:3327befb7849e3f9d4fbb8776494ee021f3aefad0e619b34ea32a35d10620852",
-      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.100.0/apps/client/src/assets/images/screenshot.png",
+      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.106.0/apps/client/src/assets/images/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/ghostfolio/ghostfolio/blob/3.100.0/README.md. Licence: AGPL-3.0 (ghostfolio/ghostfolio). README image at tag. Device-framed mock-up. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Device-framed portfolio image from the Ghostfolio 3.106.0 README, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
     },
     {
       "path": "apps/gramps-web/icon.svg",
