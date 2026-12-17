@@ -11,11 +11,12 @@
 
 ## Updating
 - Only the sidecar image moves for a Kavita update; the Caddy front changes only for its own reasons.
-- The entrypoint script (`files:`) rewrites the `OpenIdConnectSettings` block of `appsettings.json` at every start and registers the admin if missing; keep both working.
+- The entrypoint script (`files:`) copies `/kavita/appsettings-init.json` on a fresh install, rewrites the `OpenIdConnectSettings` block of `appsettings.json` at every start, and registers the admin if missing; keep all three working.
 - Setup files do not run on update; OIDC provisioning settings stay in Kavita's database.
 
 ## Gotchas and past incidents
 - Kavita's OIDC client needs HTTPS metadata, so the authority is YouEye ID's public per-app address; the app's own address cannot serve metadata because every app route is behind the gate. The settings API refuses this authority, which is why it goes into `appsettings.json`.
-- Invitations are blocked in Caddy (`/api/Account/invite*` answers 403): Kavita gives an invited user a password that is a constant in its source (`AccountService.DefaultPassword`) and never checks it at sign-in.
+- 2026-12-18, 0.9.2: Kavita moved the image's initial settings from `/tmp/config/appsettings.json` to `/kavita/appsettings-init.json`. It upgrades the SQLite schema, moves Continue Reading defaults to user preferences, and migrates covers into the managed image store at startup. Allow the first start to finish before checking the data.
+- 2026-12-18, 0.9.2: New invitations create accounts without a password until the recipient accepts. The Caddy route now passes invitations through to Kavita. Unaccepted invitations created by older releases may still carry their old initial password. Delete those before re-inviting.
 - Role sync is off on purpose: it would also take library access from the token, which YouEye ID cannot know, so standard users would lose every library. Admins are managed in Kavita.
 - The main container is a Caddy front, so the install health check also proves the proxy path.

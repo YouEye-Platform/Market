@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: kavita
-version: 0.9.1.4.1
+version: 0.9.2.0
 name: Kavita
 listing:
   tagline: Your digital reading library, on every device
@@ -9,31 +9,33 @@ listing:
     Kavita is a fast, feature-rich, cross-platform reading server. Supports manga, comics,
     and ebooks in multiple formats (CBZ, CBR, ZIP, EPUB, PDF). Features include reading
     progress tracking, library management, metadata handling, OPDS support, and a responsive
-    web reader for personal reading libraries.
+    web reader. Kobo Sync sends books from selected libraries, collections, and reading lists
+    to Kobo devices and syncs reading progress and annotations.
 
     Kavita has its own sign-in (YouEye ID, or the admin password YouEye generates), so it installs with public
     access: anyone on your network can reach it, and OPDS readers, KOReader and reading apps with your API key
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
-    Kavita 0.9.1 (build 0.9.1.4) improves reading progress, OPDS and metadata, and uses
-    less memory. The front proxy moves to Caddy 2.11.9.
+    Kavita 0.9.2 adds Kobo Sync, speeds up library scans, improves the folder watcher and
+    reader, and includes upstream security fixes.
 
-    Email invitations are off: an invited person had a fixed, publicly known password until they
-    accepted. People get an account by signing in with YouEye ID. If you invited someone who never
-    accepted, delete that invite under Users.
+    At first startup, Kavita updates its database, moves Continue Reading settings into user
+    preferences, and updates its cover-image storage. If you use Kavita's password sign-in,
+    sign in again after updating.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    Kavita can send email invitations again once you configure its email settings. New invites
+    let recipients set their own password. If you still have an unaccepted invite from an older
+    Kavita release, delete it under Users before sending a new one.
   category: media
   tags: [reading, manga, comics, ebooks, library]
   icon: book-open
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/wiki-homepage-dark.png
-      caption: "Series page with volumes and details"
-    - path: screenshots/admin-statistics.png
-      caption: "Admin dashboard: server statistics"
+    - path: screenshots/kobo-sync-sources.png
+      caption: "Choose which libraries, collections, and reading lists sync to Kobo"
+    - path: screenshots/event-widget.png
+      caption: "See upcoming library scans and when they are scheduled"
   website: https://www.kavitareader.com
   developer: Kavita project and contributors
   license: GPL-3.0
@@ -60,7 +62,7 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Kavita has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
-# can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the
+# can reach it, protected by the app (YouEye's rule, "YouEye lives on the
 # LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the app.
 public_access: true
 credentials:
@@ -75,13 +77,6 @@ files:
       }
 
       :5000 {
-        # Invitations are off: Kavita creates an invited user with a password that is a constant in its source
-        # (AccountService.DefaultPassword, 0.9.1.4) and keeps it until the invite is accepted, and sign-in never
-        # checks that; a well-known default password (owner, 2026-11-24: generate them, or don't ship them). People
-        # get a Kavita account by signing in with YouEye ID instead. Caddy's path matcher ignores case, as ASP.NET
-        # routing does.
-        @invite path /api/Account/invite /api/Account/invite/*
-        respond @invite "Invitations are off: people get a Kavita account by signing in with YouEye ID." 403
         reverse_proxy {$YOUEYE_KAVITA_HOST}:5000
       }
   - container: kavita
@@ -93,7 +88,7 @@ files:
 
       settings=/kavita/config/appsettings.json
       if [ ! -f "$settings" ]; then
-        cp /tmp/config/appsettings.json "$settings"
+        cp /kavita/appsettings-init.json "$settings"
       fi
 
       perl -e '
@@ -169,15 +164,15 @@ files:
       }
 
       bootstrap_admin &
-      exec ./Kavita
+      exec /entrypoint.sh
 sso:
   callback: /signin-oidc
 sidecars:
   # Kavita itself runs behind the main Caddy gateway. Its entrypoint writes the OIDC values from its env
   # and creates the first (admin) account.
   - name: kavita
-    # 0.9.1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-    image: docker.io/jvmilazz0/kavita@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a
+    # Upstream tag 0.9.2.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/jvmilazz0/kavita@sha256:699638256eaf484bb634deb9a68dbf93b9aeb77562bfe2f90c9b57dbdfff2571
     port: 5000
     data:
       - {path: /kavita/config, kind: config}

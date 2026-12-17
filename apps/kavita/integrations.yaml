@@ -1,17 +1,18 @@
 # What upstream Kavita can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.9.1.4"
-checked: 2026-12-07
+upstream: "0.9.2.0"
+checked: 2026-12-18
 sources:
   - https://wiki.kavitareader.com/
   - https://wiki.kavitareader.com/guides/admin-settings/email/
   - https://wiki.kavitareader.com/guides/features/opds/
+  - https://wiki.kavitareader.com/guides/features/kobo-sync/
   - https://wiki.kavitareader.com/kavita+/
-  - https://github.com/Kareadita/Kavita/tree/v0.9.1.4/Kavita.Server/Controllers
+  - https://github.com/Kareadita/Kavita/tree/v0.9.2/Kavita.Server/Controllers
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (Server Settings → Security; authority in appsettings.json)
   - protocol: smtp
-    how: Email settings for Send to device, password resets and email changes (Server Settings → Email)
+    how: Email settings for invitations, Send to device, password resets and email changes (Server Settings → Email)
     decision: declined
     reason: Kavita keeps its SMTP settings in its database (Server Settings → Email); no environment variable
   - name: Kavita+ subscription
@@ -27,6 +28,8 @@ offers:
     how: REST API with per-user API keys (OpenAPI document)
   - name: KOReader
     how: KOReader progress sync endpoint
+  - name: Kobo
+    how: Native device sync for selected libraries, collections, and reading lists, including progress and annotations
   - name: Mihon
     how: Kavita extension (Tachiyomi API) for Mihon and Tachiyomi forks
   - name: Komf

@@ -278,24 +278,24 @@
     },
     {
       "path": "apps/kavita/icon.svg",
-      "sha256": "sha256:f03ab7420b8b36ad6b43e88723f794d76c411f728fb020fbeee470f6e1e7696b",
-      "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/kavita.svg",
+      "sha256": "sha256:24d93390f282b7f45abd5118fae75081bc23662046e308d72917eb74666fc722",
+      "source": "https://raw.githubusercontent.com/Kareadita/Kavita/v0.9.2/Logo/kavita.svg",
       "evidence": "exact-source",
-      "notes": "Exact bytes matched; collection licence and underlying brand rights still require review."
+      "notes": "Official Kavita logo at v0.9.2. Licence: GPL-3.0 (Kareadita/Kavita)."
     },
     {
-      "path": "apps/kavita/screenshots/admin-statistics.png",
-      "sha256": "sha256:9f7551badd5ae5270919ab2a9e7a12055935ac19255ae2025a7e286e9a50fafc",
-      "source": "https://raw.githubusercontent.com/Kareadita/Wiki-Nextra/8f4850b5c0b31a43c9fb76175c54f988bafc0bd4/public/guides/admin-settings/admin-settings-statistics.png",
+      "path": "apps/kavita/screenshots/event-widget.png",
+      "sha256": "sha256:dac3d2dd7e6de15d4e0b5653e4270264e340103c9a45c37ec347ff2e8dee2dfd",
+      "source": "https://github.com/user-attachments/assets/7e63b26e-174b-4899-be65-ab05881e8b34",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://wiki.kavitareader.com/guides/admin-settings. Licence: GPL-3.0 (Kareadita/Kavita); wiki repo Kareadita/Wiki-Nextra. Official wiki repo pinned to commit 8f4850b (2026-11-14); not tied to app tag v0.9.1.4. Caption from file name. Wide crop of the statistics section (1662x589), not a full window. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Event widget from the official Kavita v0.9.2 release notes. Licence: GPL-3.0 (Kareadita/Kavita)."
     },
     {
-      "path": "apps/kavita/screenshots/wiki-homepage-dark.png",
-      "sha256": "sha256:e6d47a157aa707ca2abf22a2c342614027ad1b4ef255ab3b4b5fc3423d65ab36",
-      "source": "https://raw.githubusercontent.com/Kareadita/Wiki-Nextra/8f4850b5c0b31a43c9fb76175c54f988bafc0bd4/public/homepage-dark3.png",
+      "path": "apps/kavita/screenshots/kobo-sync-sources.png",
+      "sha256": "sha256:17e129f94cba3e8789c7b5b98f44b20fcc81aae89b9003191f7747d3fc304ca8",
+      "source": "https://raw.githubusercontent.com/Kareadita/Wiki-Nextra/7d3e7df8315a113ceddcc5b85fb471d66f8bcca6/public/guides/features/kobo_sync_sources.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://wiki.kavitareader.com/. Licence: GPL-3.0 (Kareadita/Kavita); wiki repo Kareadita/Wiki-Nextra. Official wiki repo pinned to commit 8f4850b (2026-11-14); not tied to app tag v0.9.1.4. The wiki homepage embeds raw .../Wiki-Nextra/main/public/homepage-dark3.png. Covers of real comics/books likely. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Kobo Sync sources from the official Kavita wiki guide. Licence: GPL-3.0 (Kareadita/Wiki-Nextra)."
     },
     {
       "path": "apps/linkwarden/icon.svg",
