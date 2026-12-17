@@ -1682,6 +1682,27 @@
       "source": "https://github.com/lidge-jun/opencodex",
       "evidence": "local-capture",
       "notes": "YouEye AI's provider page for the OpenCodex app (Settings, AI, Providers, OpenCodex) right after a fresh install, listing OpenCodex's built-in GPT models before any ChatGPT sign-in. Crop of the page's main column, top 1000 px. Captured 2026-12-14 at 1440 px wide on a throw-away YouEye test box (YouEye 0.10.0-alpha.1, OpenCodex 2.100.23 from the test market) with the test account tester. YouEye's own interface around OpenCodex, whose own page needs its admin token; no passwords, keys, addresses or personal data. OpenCodex is MIT (lidge-jun/opencodex); not made or endorsed by the project."
+    },
+    {
+      "path": "apps/webtop/icon.png",
+      "sha256": "sha256:c0e7920bff0e7a9364c02e5ef0f472dd26d7c9fde714ffe1648ef38fff28aa93",
+      "source": "https://raw.githubusercontent.com/linuxserver/docker-templates/7cb3c6e4cca5648a0a6cadf3b945bf315e600e50/linuxserver.io/img/webtop-logo.png",
+      "evidence": "exact-source",
+      "notes": "LinuxServer’s Webtop logo, used by its image and documentation."
+    },
+    {
+      "path": "apps/webtop/screenshots/ubuntu-xfce-amd64.png",
+      "sha256": "sha256:8ace8bacedb87879a45fafed40aa29a78f3a6aa2e5440e90135b1e3cb23227fa",
+      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-14282511-ls17/amd64-ubuntu-xfce-14282511-ls17.png",
+      "evidence": "exact-source",
+      "notes": "LinuxServer’s published amd64 CI desktop screenshot for this release."
+    },
+    {
+      "path": "apps/webtop/screenshots/ubuntu-xfce-arm64.png",
+      "sha256": "sha256:59624d8b63f30637483ef778b261df208773a56a592e3ab9c67910baa2868f1e",
+      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-14282511-ls17/arm64v8-ubuntu-xfce-14282511-ls17.png",
+      "evidence": "exact-source",
+      "notes": "LinuxServer’s published arm64 CI desktop screenshot for this release."
     }
   ]
 }

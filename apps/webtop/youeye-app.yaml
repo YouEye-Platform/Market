@@ -1,0 +1,48 @@
+schema: youeye.app.v1
+id: webtop
+version: 0.0.17
+name: Webtop
+requires: {youeye: ">=0.10.0"}
+listing:
+  tagline: An Ubuntu XFCE desktop in your browser
+  description: Open an Ubuntu XFCE desktop with Chromium, a file manager and a terminal from a web browser.
+  long_description: |
+    LinuxServer Webtop streams an Ubuntu XFCE desktop to your browser over HTTPS. Use Chromium, manage files
+    with Thunar or work in a terminal. Reopen Webtop to return to the same desktop while the app is running.
+    Files and settings in the desktop home folder are kept in a private volume.
+
+    Webtop uses the processor for desktop rendering and streaming. A GPU is optional upstream, and this
+    installation uses software rendering. YouEye signs you in and opens the app to Only me by default.
+    Anyone you admit shares the same desktop, files and terminal.
+  release_notes: |
+    New in the Market. Runs the LinuxServer Ubuntu XFCE build ubuntu-xfce-14282511-ls17.
+  category: utilities
+  tags: [linux, desktop, xfce, remote-desktop]
+  icon: monitor
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/ubuntu-xfce-amd64.png, caption: "LinuxServer’s Ubuntu XFCE desktop on amd64"}
+    - {path: screenshots/ubuntu-xfce-arm64.png, caption: "LinuxServer’s Ubuntu XFCE desktop on arm64"}
+  website: https://www.linuxserver.io/
+  developer: LinuxServer.io
+  license: GPL-3.0
+  source_code: https://github.com/linuxserver/docker-webtop
+  support: https://github.com/linuxserver/docker-webtop/issues
+  docs: https://docs.linuxserver.io/images/docker-webtop/
+# ubuntu-xfce-14282511-ls17, LinuxServer's stable Ubuntu XFCE build (linux/amd64 and linux/arm64).
+image: lscr.io/linuxserver/webtop@sha256:eea1ac1fc08104b9d69684985c2e2d3795173573ce5c50e98b0c965450c4bf71
+# Selkies serves HTTP and WebSocket upgrades on the same internal port. YouEye terminates HTTPS.
+port: 3000
+health: {path: /api/health, timeout: 300}
+# The desktop's browser uses the internet.
+internet: true
+# The image shares one local account, with no login of its own in the default configuration.
+default_access: owner
+data:
+  # The desktop user's home, including XFCE and Chromium settings and user files.
+  - /config
+env:
+  # The upstream desktop home must outrank the OCI runtime root home.
+  HOME: /config
+  # Bind Selkies' browser origin to the same HTTPS address as the YouEye gate.
+  SELKIES_ALLOWED_ORIGINS: ${app.url}

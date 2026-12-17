@@ -1,0 +1,11 @@
+upstream: ubuntu-xfce-14282511-ls17
+checked: 2026-12-17
+sources:
+  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-14282511-ls17/README.md
+  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-14282511-ls17/Dockerfile
+  - https://docs.linuxserver.io/images/docker-webtop/
+uses: []
+offers: []
+notes: |
+  Selkies uses HTTPS and WebSocket for a browser client. The desktop has no integration with other Market apps.
+  Authentication and HTTPS are handled by the YouEye app gate.
