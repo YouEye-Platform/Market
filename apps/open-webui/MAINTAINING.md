@@ -40,3 +40,8 @@
   on (`ENABLE_BEARER_SESSIONS`, default true). The bot's box failed `setup/install.yaml`'s sign-up step on 0.14.0 and
   0.14.2 alike, while a clone installed 0.14.2 first time: the engine's setup `http` step makes one attempt with a 30 s
   limit, so a slow first start can fail it. Look at the box's Control Panel log before changing the step.
+- 2026-12-19: 0.14.3 is a security release (fixes not itemized until their CVEs) with no migration and the same image
+  config. The bot handed it over because its box failed to install the current 0.14.2 three times (the same
+  install-step failure as above); a clone installed 0.14.3 at once, and a test box updated in place with identical
+  readings. A failed fresh install on a lab clone that says `EAI_AGAIN pkg-containers.githubusercontent.com` in the
+  Control Panel's console log (`/var/log/incus/youeye-control/console.log`) is the lab's DNS: try again.
