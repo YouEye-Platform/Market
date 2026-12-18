@@ -1703,6 +1703,27 @@
       "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-14282511-ls17/arm64v8-ubuntu-xfce-14282511-ls17.png",
       "evidence": "exact-source",
       "notes": "LinuxServer’s published arm64 CI desktop screenshot for this release."
+    },
+    {
+      "path": "apps/tailscale/icon.svg",
+      "sha256": "sha256:1a3439f7c745ded2d074091c4b0dc4e3b9701e072425ee2871e8a0e135c80c50",
+      "source": "https://cdn.sanity.io/files/w77i7m8x/production/a426ba5f63316745e108a18a6dbbfed6970752fd.zip?dl=",
+      "evidence": "exact-source",
+      "notes": "Exact member Tailscale Logo/svg/Blk/Tailscale_squircle_blk_rgb.svg from the official press kit linked at https://tailscale.com/press. Official mark used to identify the app."
+    },
+    {
+      "path": "apps/tailscale/screenshots/approve-device-tag.png",
+      "sha256": "sha256:aab649a5df72a5c0838e5e0184326752abb5081650b58b8e3fcba730775053fa",
+      "source": "https://tailscale.com/_next/static/media/approve-device-tag.964c17f8.png",
+      "evidence": "exact-source",
+      "notes": "Official Tailscale device approval documentation at https://tailscale.com/docs/features/access-control/device-management/device-approval."
+    },
+    {
+      "path": "apps/tailscale/screenshots/approve-device.png",
+      "sha256": "sha256:a47abf7d37e13ea62f2c283eb9631b6431e156ab4163b2b866c97d991855b538",
+      "source": "https://tailscale.com/_next/static/media/approve-device.5f06e0fc.png",
+      "evidence": "exact-source",
+      "notes": "Official Tailscale device approval documentation at https://tailscale.com/docs/features/access-control/device-management/device-approval."
     }
   ]
 }

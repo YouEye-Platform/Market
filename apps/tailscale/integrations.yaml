@@ -1,0 +1,14 @@
+upstream: "1.106.6"
+checked: 2026-12-18
+sources:
+  - https://tailscale.com/kb/1282/docker
+  - https://tailscale.com/kb/1019/subnets
+  - https://headscale.net/
+uses:
+  - name: Headscale
+    how: An optional self-hosted control server instead of a Tailscale account
+offers:
+  - name: Tailscale clients
+    how: Devices on the same tailnet can reach the box through its approved subnet route
+notes: |
+  The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.

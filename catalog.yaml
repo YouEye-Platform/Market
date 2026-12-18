@@ -34,15 +34,20 @@ categories:
     icon: wrench
     order: 6
     tile: {bg: '#f0f9ff', fg: '#0284c7'}
+  - id: away-from-home
+    label: Away from home
+    icon: globe-lock
+    order: 7
+    tile: {bg: '#eef2ff', fg: '#4338ca'}
   - id: downloaders
     label: Downloaders
     icon: download
-    order: 7
+    order: 8
     tile: {bg: '#fff7ed', fg: '#ea580c'}
   - id: ai
     label: AI
     icon: bot
-    order: 8
+    order: 9
     tile: {bg: '#eef2ff', fg: '#4f46e5'}
   - id: other
     label: Other

@@ -31,7 +31,7 @@ function block(text, key) {
 }
 
 // Accepted apps passed their own fresh-install acceptance; new apps start in REMAINING_DEBT.
-const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble', 'your-spotify', 'yuvomi', 'ollama', 'litellm', 'localai', 'opengym', 'webtop']);
+const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble', 'your-spotify', 'yuvomi', 'ollama', 'litellm', 'localai', 'opengym', 'webtop', 'tailscale']);
 const REMAINING_DEBT = new Set(['aiostreams', 'stremio', 'chaptarr', 'cleanuparr', 'profilarr', 'byparr', 'razzia', 'filebrowser', 'livesync', 'forgejo', 'romm', 'changedetection', 'kiwix', 'karakeep', 'lidarr', 'wallos', 'donetick', 'sabnzbd', 'firefly-iii', 'radicale', 'onlyoffice', 'rallly', 'home-assistant', 'mosquitto', 'zigbee2mqtt', 'kitchenowl', 'collabora', 'hermes', 'opencodex']);
 // Native apps (YouEye 0.6.20): their manifest is the app release's own (Tools/market/native-pin), listed as
 // the release ships it; they implement their own widgets and embeds.
@@ -67,7 +67,7 @@ test('accepted apps have complete store listings with local icons and captioned 
 
 // The variable registry of YouEye docs/app-environment.md.
 const MANIFEST_VARIABLES = [
-  /^platform\.(domain|version|locale|timezone|site_name)$/,
+  /^platform\.(domain|version|locale|timezone|site_name|lan_address|lan_cidr)$/,
   /^app\.(id|name|subdomain|fqdn|url|internal_url|network_cidr)$/,
   /^sidecar\.[a-z0-9-]+\.(host|url)$/,
   /^secret\.[a-z0-9_]{1,40}$/,
@@ -83,6 +83,8 @@ const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
 const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key|name|public_url)$/, /^peer\.page\.(title|icon|audience)$/, /^self\.(host|url|api_key)$/];
 // Only in youeye-app.yaml (env, command, files), of an app that declares gate_bypass: (0.9.0); never in setup files.
 const ACCESS_VARIABLES = [/^access\.youeye_sign_in$/];
+// Only in runtime fields of an app that declares remote_access: (0.10.0).
+const REMOTE_ACCESS_VARIABLES = [/^remote_access\.(routes|exit_node)$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 
@@ -95,6 +97,7 @@ function variableProblems(where, text, allowed, declared) {
     if (sidecar && !declared.sidecars.includes(sidecar)) problems.push(`${where}: \${${name}} names no declared sidecar`);
     const input = name.match(/^input\.(.+)$/)?.[1];
     if (input && !declared.inputs.includes(input)) problems.push(`${where}: \${${name}} names no declared input`);
+    if (name.startsWith('remote_access.') && !declared.remote_access) problems.push(`${where}: \${${name}} without remote_access:`);
     if (name.startsWith('access.') && !declared.gate_bypass) problems.push(`${where}: \${${name}} without gate_bypass:`);
     for (const feature of ['sso', 'smtp', 'ai', 'database', 'gpu']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
@@ -111,9 +114,9 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       sidecars: [...block(text, 'sidecars').matchAll(/^  - name:\s*([a-z0-9-]+)/gm)].map(match => match[1]),
       inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
       sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
-      gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text),
+      gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text), remote_access: /^remote_access:/m.test(text),
     };
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES], declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES], declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
         ...(name === 'gpu.yaml' ? GPU_VARIABLES : [])];

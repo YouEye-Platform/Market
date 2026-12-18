@@ -19,11 +19,11 @@ for (const id of readdirSync(join(root, 'apps')).sort()) {
   const native = Boolean(m.source);
   const db = typeof m.database === 'string' || m.database?.postgres ? 'pg' : m.database?.sidecar ? `sidecar ${m.database.sidecar}` : '—';
   const sidecars = (m.sidecars ?? []).map((s) => s.name).join(', ') || '—';
-  const signIn = m.sso ? (m.sso.env ? 'YouEye ID (env)' : 'YouEye ID (setup)') : m.gate_bypass ? 'YouEye only (switch; own admin at install)' : m.forward_auth ? 'gate header' : m.credentials ? 'own (admin at install)' : m.public_access ? 'own' : 'gate';
-  const access = m.gate_bypass ? `gate + key paths (${m.gate_bypass.flatMap(e => e.paths).length})` : m.public_access ? 'public' : 'gate';
+  const signIn = m.remote_access ? 'VPN enrollment' : m.sso ? (m.sso.env ? 'YouEye ID (env)' : 'YouEye ID (setup)') : m.gate_bypass ? 'YouEye only (switch; own admin at install)' : m.forward_auth ? 'gate header' : m.credentials ? 'own (admin at install)' : m.public_access ? 'own' : 'gate';
+  const access = m.remote_access ? '—' : m.gate_bypass ? `gate + key paths (${m.gate_bypass.flatMap(e => e.paths).length})` : m.public_access ? 'public' : 'gate';
   const other = [
     m.ai && 'ai', m.smtp && 'smtp', m.lan && 'lan', m.lan_access && 'lan_access', m.usb && 'usb', m.gpu && 'gpu',
-    m.shared && 'shared', m.ports && 'ports', m.manual_update && 'manual_update', m.requires?.youeye && `needs ${m.requires.youeye.slice(2)}`,
+    m.shared && 'shared', m.ports && 'ports', m.remote_access && 'remote_access', m.manual_update && 'manual_update', m.requires?.youeye && `needs ${m.requires.youeye.slice(2)}`,
   ].filter(Boolean).join(', ') || '—';
   const connects = (m.connects ?? []).map((c) => c.app ?? `type ${c.type}`).join(', ') || '—';
   const provides = (m.provides ?? []).map((p) => p.type).join(', ') || '—';
