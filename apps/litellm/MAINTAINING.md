@@ -68,3 +68,6 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   deferred daily team spend key repair applies to a development build's index. Stable 1.113.5 already has the
   expected seven-column key. This image builds its own dashboard and installs the proxy and agent extras, including
   dependencies reported missing from the v1.114.0 PyPI installation.
+- 2026-12-18: v1.114.1 `sha256:978a6546…` passed keyless verification (cosign 3.0.2). A security backport (critical
+  virtual-key auth bypass, admin escalation, unauthenticated spend writes): no Prisma schema or migration change, the
+  same image config. The update bot could not test it: its test box ran a YouEye older than `requires` (0.10.0).
