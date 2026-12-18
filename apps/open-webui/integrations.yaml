@@ -1,11 +1,11 @@
 # What upstream Open WebUI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.14.0"
-checked: 2026-12-09
+upstream: "0.14.2"
+checked: 2026-12-18
 sources:
-  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/config.py
-  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/main.py
-  - https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/utils/webhook.py
-  - https://github.com/open-webui/open-webui/tree/v0.14.0/backend/open_webui/retrieval/web
+  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/config.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/main.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/utils/webhook.py
+  - https://github.com/open-webui/open-webui/tree/v0.14.2/backend/open_webui/retrieval/web
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
 uses:
   - protocol: oidc
@@ -19,7 +19,7 @@ uses:
   - protocol: mcp
     how: MCP tool servers over Streamable HTTP (Settings → External Tools)
   - protocol: ldap
-    how: LDAP sign-in (ENABLE_LDAP, LDAP_SERVER_HOST)
+    how: LDAP sign-in (ENABLE_LDAP, LDAP_SERVER_HOST; since 0.14.1 also a bind as the person, "%s" in Application DN)
   - app: searxng
     how: Web search engine SearXNG (SEARXNG_QUERY_URL)
   - app: hermes
@@ -51,5 +51,7 @@ offers:
     how: Automations can be started by an incoming webhook URL
 notes: |
   OpenTelemetry metrics are pushed to an OTLP collector (ENABLE_OTEL_METRICS); there is no Prometheus endpoint, so no
-  metrics entry. SCIM provisioning (ENABLE_SCIM) exists but has no protocol word. It speaks the Anthropic API only
+  metrics entry. SAML 2.0 sign-in (0.14.1, SAML_IDP_METADATA_URL) has no protocol word and YouEye ID speaks OIDC.
+  Runtimes (0.14.1) install Ollama or llama.cpp on the Open WebUI server or over SSH; the box's models arrive through
+  openai instead. SCIM provisioning (ENABLE_SCIM) exists but has no protocol word. It speaks the Anthropic API only
   to Anthropic's own server (api.anthropic.com), so it has no anthropic use; the box's AI arrives through openai.

@@ -32,3 +32,11 @@
   `admin_password` file (that YouEye made no new secrets in an update), and every later update stops with
   `installed-secret-missing` until the engine handles it. No account uses the secret on such a box (the install step that
   creates `admin@localhost` never ran there). Not fixable in the catalog: renaming the secret would break boxes that have it.
+- 2026-12-18: 0.14.1 drops `auth.active` and archives deactivated people instead (`user.archived_at`, migration
+  b475faffe76a); the check's "sign-ins" reading changed shape and the update bot reported "readings differ". The check
+  now reads one sign-in flag from either place (no data had changed). 0.14.2 keeps browser sessions in HTTP-only cookies
+  (people sign in again after the update; `localStorage.token` is gone, so scripts in a page call the API with the
+  cookie) and still makes the first sign-up admin (`signup_handler`); bearer sessions for the install's API call stay
+  on (`ENABLE_BEARER_SESSIONS`, default true). The bot's box failed `setup/install.yaml`'s sign-up step on 0.14.0 and
+  0.14.2 alike, while a clone installed 0.14.2 first time: the engine's setup `http` step makes one attempt with a 30 s
+  limit, so a slow first start can fail it. Look at the box's Control Panel log before changing the step.

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: open-webui
-version: 0.14.0
+version: 0.14.2
 name: Open WebUI
 listing:
   tagline: Chat with the model group selected in YouEye AI Settings
@@ -16,16 +16,19 @@ listing:
     phone too. To keep it to people with a YouEye account instead, turn public access off in the install dialog
     or later in the app's access settings.
   release_notes: |
-    Open WebUI 0.14.0 adds teams for sharing folders, models and knowledge bases, scheduled
-    automations with Python actions, calendar subscriptions, programmatic tool calling, a sandbox
-    for workspace tools and per-task system models, and makes signed-in requests and tool loading faster.
+    Open WebUI 0.14.2 (with 0.14.1) fixes security problems, among them one that let people whose access was
+    taken away still read channel messages and note edits, and one that let webhook users stall the app. It adds
+    saved artifacts, shared canvases, links, backlinks and version history in Notes, Home widgets, archiving of
+    user accounts, and faster admin lists.
 
-    Database migration: on its first start the new version changes its database: settings are
-    stored one per row, and existing automations move to the new format. YouEye keeps a checkpoint of
-    the app's data during the update and restores it if the new version doesn't start, so nothing
-    needs to be done by hand. Workspace tools and functions written by hand must use "async def"
-    (Open WebUI converts most older ones itself), the Her theme is gone (it switches to System), and
-    webhook event names changed (existing subscriptions carry over).
+    Sign in again after the update: browser sessions now live in secure cookies. Memories saved in a shared
+    folder now belong to the folder, so everyone who can open it sees them. Creating an API key asks you to
+    confirm your sign-in if it is older than five minutes.
+
+    Database migration: on its first start the new version changes its database: deactivated accounts
+    become archived accounts, and new tables hold note links and history, canvases, artifacts and pins.
+    YouEye keeps a checkpoint of the app's data during the update and restores it if the new version
+    doesn't start, so nothing needs to be done by hand.
   category: ai
   tags: [ai, chat, openai-compatible, models]
   icon: message-circle
@@ -37,14 +40,14 @@ listing:
       caption: "Settings: the features an admin turns on for everyone"
   website: https://openwebui.com
   developer: Open WebUI Inc. and contributors
-  # The selected v0.14.0 release uses the Open WebUI License, including branding conditions (LICENSE.upstream.txt).
-  # https://github.com/open-webui/open-webui/blob/v0.14.0/LICENSE
+  # The selected v0.14.2 release uses the Open WebUI License, including branding conditions (LICENSE.upstream.txt).
+  # https://github.com/open-webui/open-webui/blob/v0.14.2/LICENSE
   license: Open WebUI License
   source_code: https://github.com/open-webui/open-webui
   support: https://github.com/open-webui/open-webui/discussions
   docs: https://docs.openwebui.com
-# v0.14.0, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/open-webui/open-webui@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10
+# v0.14.2, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/open-webui/open-webui@sha256:61c582c36a63cc69b43787a596a026882df69a110bb3d0a51ce34a707f62ab2e
 port: 8080
 health: {path: /health, timeout: 300}
 internet: true
