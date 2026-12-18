@@ -1,0 +1,13 @@
+upstream: "1.22.2"
+checked: 2026-12-18
+sources:
+  - https://github.com/fosrl/newt
+  - https://docs.pangolin.net/
+uses:
+  - name: Pangolin control server
+    how: A Pangolin Cloud organization or self-hosted server supplies this site's ID and secret
+offers:
+  - name: Pangolin clients
+    how: Clients with policy access to a private resource reach the box through this site's Newt client
+notes: |
+  The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.
