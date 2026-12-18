@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: vikunja
-version: 2.8.0
+version: 2.9.1
 name: Vikunja
 listing:
   tagline: The flexible task manager you control
@@ -19,11 +19,15 @@ listing:
     it, and calendar apps (CalDAV) and Vikunja's apps with a token work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Vikunja 2.8.0 fixes 19 security issues and adds a trash bin (deleted projects and
-    tasks are kept for 30 days) and an account lockout after repeated failed sign-ins.
-    2.6 and 2.7 brought many fixes to task views, reminders and sharing. A few features
-    of the optional paid Vikunja licence (admin panel, time tracking, audit logs, user
-    invites) stay off; everything else is free as before.
+    Vikunja 2.9 fixes 26 security issues and adds bulk editing of tasks in the list and
+    table views, links from tasks to other systems (task references), an always-visible
+    task sidebar, and CalDAV tokens made in the CalDAV settings. Subprojects' tasks can
+    show in their parent's list, table and Gantt views.
+
+    The update converts the database at its first start: webhooks get an owner and those
+    whose owner lost access are switched off, shares of teams that no longer exist are
+    removed, each account keeps one authenticator, and display names are cut to 250
+    characters. Your projects, tasks and attachments stay as they are.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -42,8 +46,8 @@ listing:
   source_code: https://github.com/go-vikunja/vikunja
   support: https://community.vikunja.io/
   docs: https://vikunja.io/docs/
-# 2.8.0, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/vikunja/vikunja@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+# 2.9.1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/vikunja/vikunja@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
 port: 3456
 health: /api/v1/info
 internet: true
@@ -56,7 +60,7 @@ env:
   # No local sign-up (the /register route is not registered); YouEye ID still creates accounts.
   VIKUNJA_SERVICE_ENABLEREGISTRATION: 'false'
 # Access: Vikunja has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true

@@ -7,7 +7,7 @@
 
 ## Data that matters
 - `/db`: the SQLite database (users, projects, tasks). `/app/vikunja/files`: task attachments and avatars. No external database.
-- Checks: none beyond the generic checks. A snapshot could read the SQLite file under `/db`.
+- Checks: `checks/snapshot.sh` (the SQLite database row by row, the files folder).
 
 ## Updating
 - Migrations run at start; compare projects, tasks, labels and attachments. Read the release notes for removed or renamed settings.
@@ -15,4 +15,10 @@
 
 ## Gotchas and past incidents
 - The OpenID `AUTHURL` setting must be the issuer, because Vikunja passes it to go-oidc `NewProvider()`.
-- There is no admin to map: the instance admin panel is a paid licence feature since 2.5.0 (re-checked at 2.8.0). Time tracking, audit logs and user invites stay off.
+- There is no admin to map: the instance admin panel is a paid licence feature since 2.5.0 (re-checked at 2.9.1). Time tracking, audit logs and user invites stay off.
+- 2026-12-19, 2.8.0 → 2.9.1: eight migrations at start. The snapshot compare differs exactly by them: the new empty
+  `task_references` table, `users.overdue_tasks_reminders_time` padded ('9:00' → '09:00'), and `webhooks` gaining
+  `is_enabled` and `owner_id` (= the creator). Read the rows when the compare fails; every other table stayed the same.
+- Vikunja limits unauthenticated requests (the OpenID callback included) to 10 a minute per client address, and it
+  sees every request coming from the box's front proxy, so the whole household shares that budget. A test run that
+  signs in many times in a minute gets "Too Many Requests"; wait a minute and run again.
