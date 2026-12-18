@@ -1,0 +1,13 @@
+upstream: "0.85.2"
+checked: 2026-12-18
+sources:
+  - https://docs.netbird.io/about-netbird/how-netbird-works
+  - https://docs.netbird.io/manage/networks
+uses:
+  - name: NetBird Management
+    how: A NetBird Cloud account or self-hosted management server enrolls the routing peer
+offers:
+  - name: NetBird clients
+    how: Clients with an access policy can reach the box's address as a network resource
+notes: |
+  The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.

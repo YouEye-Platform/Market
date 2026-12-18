@@ -1724,6 +1724,27 @@
       "source": "https://tailscale.com/_next/static/media/approve-device.5f06e0fc.png",
       "evidence": "exact-source",
       "notes": "Official Tailscale device approval documentation at https://tailscale.com/docs/features/access-control/device-management/device-approval."
+    },
+    {
+      "path": "apps/netbird/icon.svg",
+      "sha256": "sha256:64773bd313506a921e51558fdb0c243da6fb0c0df0a81c1f2cd4bc733a54838e",
+      "source": "https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/client/ui/frontend/src/assets/logos/netbird.svg",
+      "evidence": "exact-source",
+      "notes": "NetBird client source at v0.85.2 (BSD-3-Clause). Official mark used to identify the app."
+    },
+    {
+      "path": "apps/netbird/screenshots/add-resource.png",
+      "sha256": "sha256:fddbb732bafb4922a6be038352cf8940abf2de359758ef6b65f0dcc0992e944c",
+      "source": "https://docs.netbird.io/docs-static/img/manage/networks/add-resource.png",
+      "evidence": "exact-source",
+      "notes": "Official NetBird Networks documentation at https://docs.netbird.io/manage/networks."
+    },
+    {
+      "path": "apps/netbird/screenshots/add-routing-peer.png",
+      "sha256": "sha256:6c525857e7379342f94873eadd7b3f9ec59d412ce189f8683b7bd784b821841b",
+      "source": "https://docs.netbird.io/docs-static/img/manage/networks/add-routing-peer.png",
+      "evidence": "exact-source",
+      "notes": "Official NetBird Networks documentation at https://docs.netbird.io/manage/networks."
     }
   ]
 }
