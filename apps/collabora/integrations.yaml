@@ -1,10 +1,10 @@
-# What upstream Collabora Online can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "26.04.6.2"
-checked: 2026-12-07
+# What upstream Collabora Office for Web (formerly Collabora Online) can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "26.04.7.1"
+checked: 2026-12-20
 sources:
-  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/coolwsd.xml.in
-  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/wsd/ClientRequestDispatcher.cpp
-  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.6-2/wsd/metrics.txt
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.7-1/coolwsd.xml.in
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.7-1/wsd/ClientRequestDispatcher.cpp
+  - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.7-1/wsd/metrics.txt
   - https://www.collaboraonline.com/integrations/
 uses:
   - protocol: openai
@@ -24,6 +24,8 @@ offers:
     how: WOPI client for document hosts (discovery at /hosting/discovery)
   - protocol: api
     how: REST conversion and thumbnails (/cool/convert-to, get-thumbnail, extract-document-structure)
+  - protocol: mcp
+    how: MCP server at /cool/mcp (ai.mcp.enable and ai.mcp.api_key in coolwsd.xml, off by default) with tools to convert, transform and build documents
   - protocol: metrics
     how: Prometheus text format at /cool/getMetrics (admin console credentials unless enable_metrics_unauthenticated)
   - protocol: page
@@ -40,6 +42,7 @@ offers:
   - name: EGroupware
     how: Collabora Online in EGroupware
 notes: |
-  CODE 26.04 also has DeepL translation, the Duden and Grammalecte checkers, a Zotero plugin and image generation
-  through an OpenAI-style /v1/images/generations endpoint (ai.image_api_url); the cloud services need the internet,
+  CODE 26.04 also has DeepL translation, the Duden and Grammalecte checkers, a Zotero plugin, image generation
+  through an OpenAI-style /v1/images/generations endpoint (ai.image_api_url) and, from 26.04.7, a remote Python
+  service for Calc =PY() formulas (net.python_compute, off by default); the cloud services need the internet,
   which the manifest keeps off. The AI requests to ai.api_url need no net.lok_allow entry.
