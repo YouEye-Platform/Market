@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.106.0
+version: 3.107.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,6 +22,13 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    Ghostfolio 3.107.0 adds a scratchpad to your account page (turn on experimental features to see it),
+    shows an account's note in its overview, and formats numbers on the allocations page, the FIRE page,
+    the benchmark comparator and the chart tooltips for your language. It fixes the investment of a holding
+    bought and sold on the same day, the line chart's colour for negative values, and deleting a currency's
+    market data in the admin control panel. The update adds one empty table for the scratchpad; your
+    portfolios, accounts and settings are kept.
+
     Ghostfolio 3.106.0 formats numbers in the investment chart and FIRE calculator for your language,
     improves the Japanese and Portuguese translations, and fixes empty holdings and rounded percentages
     in AI portfolio summaries. Quote lookups skip providers that cannot handle the symbol. API clients
@@ -116,8 +123,8 @@ sidecars:
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.106.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:0a1563c364c045fc4fc416a29c2e80c098fc6ab38364e7579f563b6aa680945b
+    # 3.107.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:fc0a45c54384b939a16eb570e18322e9266fdc398ec3e46d664ccdd6c0d0c54d
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:
