@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.6.1
+version: 3.6.2
 requires: { youeye: ">=0.6.21" }   # the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
@@ -17,9 +17,11 @@ listing:
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
-    Stirling PDF 3.6.1 fixes a “no token received” error on servers that use an external sign-in
-    provider. On YouEye, Stirling PDF still uses its own accounts. Your accounts and settings stay
-    as they are.
+    Stirling PDF 3.6.2 adds a reading-order mode and font embedding to the accessibility editor, and a
+    reworked Repair that recovers more broken files. Merge can add a table of contents page, and the
+    text editor keeps the real names of fonts that a PDF does not embed. PDF to Excel and CSV no
+    longer drop tables with coloured rows. Thumbnails now show Japanese, Chinese, Korean and Arabic text.
+    Your accounts and settings stay as they are.
 
     Since 3.5.0.1 Stirling PDF uses your box's mail settings (Settings → Mail) when the box has them.
 
@@ -40,8 +42,8 @@ listing:
   source_code: https://github.com/Stirling-Tools/Stirling-PDF
   support: https://github.com/Stirling-Tools/Stirling-PDF/issues
   docs: https://docs.stirlingpdf.com/
-# 3.6.1, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/stirlingtools/stirling-pdf@sha256:50d14668b3354152f5f8ed50be3daef98225cf6266a9531c131f15f580281055
+# 3.6.2, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/stirlingtools/stirling-pdf@sha256:0f41c2a866925e049394adcc1cd00347501038ee30cacddf4b3a74fb0aae9660
 port: 8080
 health: /api/v1/info/status
 internet: true
