@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stremio
-version: 1.3.18
+version: 1.3.19
 name: Stremio
 # listing.how_to_connect needs YouEye 0.6.21; gpu: needs 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -48,7 +48,7 @@ listing:
 # only its streaming server as an image (docker.io/stremio/server), and its web player only as source and a zip, so
 # this image, which builds the official web player (Stremio/stremio-web v6.2.0) and runs the official server
 # (4.20.16) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
-image: docker.io/tsaridas/stremio-docker@sha256:719622eea74438a852f776ab2bce7261963d51edb3bc64e059e371cc39c601bb
+image: docker.io/tsaridas/stremio-docker@sha256:df8b51be80c26e21594682847819e493c8d89f5788a3c84897c14f34c9fbfbd8
 # The image's own start script (nginx on 8080 in front of the server on 11470), with two things first:
 # - /run/nginx for nginx's pid file (Incus mounts an empty /run);
 # - the torrent cache (up to 2 GB by default, set in the player) on the container's own disk instead of the data
