@@ -71,3 +71,7 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
 - 2026-12-18: v1.114.1 `sha256:978a6546…` passed keyless verification (cosign 3.0.2). A security backport (critical
   virtual-key auth bypass, admin escalation, unauthenticated spend writes): no Prisma schema or migration change, the
   same image config. The update bot could not test it: its test box ran a YouEye older than `requires` (0.10.0).
+- 2026-12-20: v1.114.2 `sha256:bbd6a421…` passed keyless verification (cosign 3.0.2). Fix release: no Prisma schema or
+  migration change, the same image config. Upstream now keeps spend reconciliation and prompt cache alerts off unless
+  `LITELLM_ENABLE_EXPERIMENTAL_SPEND_RECONCILIATION` / `…_PROMPT_CACHE_ALERTS` is set; we keep upstream's default.
+  The update bot again could not test it (its box below `requires` 0.10.0).

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.114.1
+version: 1.114.2
 name: LiteLLM
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
 requires: {youeye: ">=0.10.0"}
@@ -25,19 +25,20 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
-    LiteLLM 1.114.1 is a security update. It fixes a critical flaw that let any virtual key get past the request
-    checks and read the gateway's own credentials, a spend-log query that let a signed-in user become an admin and
-    run code outside the guardrail sandbox, spend that could be added without signing in, and MCP sign-in addresses
-    that could make LiteLLM call hosts on your network. Your models, keys and spend data stay as they are.
+    LiteLLM 1.114.2 is a small fix release. Adding a customer with per-model request or token limits works again
+    (1.114.1 refused it), Gemini and Vertex AI models take their behaviour from the model list instead of the model
+    name, and Entra ID user sync (SCIM) can map user names to LiteLLM user IDs. Your models, keys and spend data stay
+    as they are; nothing in the database changes.
 
-    MCP servers that sign in with OAuth now reach addresses on your home network only when you allow their host in
-    `user_url_allowed_hosts`, and LiteLLM no longer follows redirects for OAuth token and registration URLs. Programs
-    that send a `Content-Type` that doesn't match the request body can now get a 401 or 403.
+    Spend reconciliation and prompt cache alerts, two experimental cost features, are now off unless their
+    `LITELLM_ENABLE_EXPERIMENTAL_SPEND_RECONCILIATION` or `LITELLM_ENABLE_EXPERIMENTAL_PROMPT_CACHE_ALERTS` setting
+    is on (upstream's new default).
 
-    Updating from 1.113 or earlier: if you set access rules or budgets on a provider's `latest` alias, use the
-    versioned model name. Anthropic adaptive thinking through the Messages API now defaults to `high` effort and can
-    bill more output; set effort to `medium` to keep the old default. See upstream's release notes for other changes
-    to custom configurations.
+    Updating from 1.114.0 or earlier: this update also brings 1.114.1's security fixes (virtual keys that could read
+    the gateway's credentials, a way to become admin, spend added without signing in, MCP sign-in addresses on your
+    network). MCP servers that sign in with OAuth reach hosts on your home network only when you allow them in
+    `user_url_allowed_hosts`, and programs that send a `Content-Type` that doesn't match the body can get a 401 or
+    403. From 1.113 or earlier, see upstream's release notes for changes to custom configurations.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: network
@@ -51,9 +52,9 @@ listing:
   source_code: https://github.com/BerriAI/litellm
   support: https://github.com/BerriAI/litellm/issues
   docs: https://docs.litellm.ai/docs/proxy/quick_start
-# v1.114.1, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
+# v1.114.2, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
 # new digest with cosign before pinning it (MAINTAINING.md); never the latest, main-* or *-database tags.
-image: ghcr.io/berriai/litellm@sha256:978a6546f3789c5632eed2416c3fd9e908632d7ce330ab9ba3d48fe1022029d6
+image: ghcr.io/berriai/litellm@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
 port: 4000
 # The port opens only after the database migrations (prisma migrate deploy) at start; readiness answers 200 with
 # db: connected, and 503 while the database doesn't answer.
