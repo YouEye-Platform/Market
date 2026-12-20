@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: localai
-version: 5.2.0
+version: 5.3.0
 name: LocalAI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
 requires: {youeye: ">=0.10.0"}
@@ -26,7 +26,12 @@ listing:
     LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
     and shows a plain icon, not LocalAI's logo.
   release_notes: |
-    LocalAI 5.2.0 in the Market.
+    LocalAI now builds its own llama.cpp, which drafts replies from the text already written, so code, edits and
+    quotes come faster once an admin updates the installed llama.cpp backend, which LocalAI now offers as an update.
+    Storage settings can limit the disk used by models and generated files (off until you turn them on), the
+    installed models show when each was last used, and chats show when each message was written. Images can be
+    edited through the API. Many old models left the gallery (the Llama 2 and Llama 3 generations among them):
+    models you installed stay.
   category: ai
   tags: [ai, llm, models, local-ai, images, speech]
   icon: cpu
@@ -40,9 +45,9 @@ listing:
   source_code: https://github.com/mudler/LocalAI
   support: https://github.com/mudler/LocalAI/issues
   docs: https://localai.io/docs/
-# v5.2.0, OCI index (linux/amd64, linux/arm64): the plain CPU image (no backend inside: the first model install
+# v5.3.0, OCI index (linux/amd64, linux/arm64): the plain CPU image (no backend inside: the first model install
 # downloads the CPU llama.cpp backend into /backends).
-image: docker.io/localai/localai@sha256:a1d7e168f81f4da1ebaf065933c862b0a4377a16cfa5c3e8642c46cafea28a2c
+image: docker.io/localai/localai@sha256:251caca25f7544de6d276c6d0786aa5330a86cac471645899784218af3ffd862
 port: 8080
 # Public without a session (auth/public_routes.go); answers once the server is up.
 health: {path: /readyz, timeout: 300}

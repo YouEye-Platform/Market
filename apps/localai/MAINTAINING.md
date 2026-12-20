@@ -51,3 +51,11 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
   key in YouEye AI for everyone its access admits, YouEye AI's Test model answered by qwen3-0.6b; an update (test
   version) kept models, backends, users and chats and the provider. The sign-in suite's 20 s probe can time out while
   a model answers: run it when LocalAI is idle.
+- 2026-12-20: 5.2.0 → 5.3.0 tested as an update on a box with a model, a chat and three accounts: 3.6 min, the
+  readings identical, the chat answers, roles kept, stop 2.8 s. The image config is unchanged. The server update
+  leaves the installed backends as they were: 5.3.0 shows "Backend upgrade available (new build)" for
+  `cpu-llama-cpp` (`GET /backends/upgrades`), and `POST /backends/upgrade/cpu-llama-cpp` (admin) took 30 s; the chat
+  answered on the new backend. Its log says once at start "Storage reclaim of generated files is not available"
+  (the image's own `LOCALAI_GENERATED_CONTENT_PATH=/data/generated` lies inside its data path): upstream's image
+  default, only the new reclaim of generated files (off by default) is affected. The bot's box ran 0.6.23, below
+  `requires`, so it could not test: until its box is 0.10.0 or newer, LocalAI updates come here.

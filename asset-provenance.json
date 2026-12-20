@@ -1650,17 +1650,17 @@
     },
     {
       "path": "apps/localai/screenshots/models.png",
-      "sha256": "sha256:bd907c1ac5ca074fadc32f2e567e31bf0dbd9874a872d8f3b28b9e1945f03cbc",
+      "sha256": "sha256:af55847be1d99774d92476ed5c27a39c2627c672b5fe8603cf48ac90178be443",
       "source": "https://github.com/mudler/LocalAI",
       "evidence": "local-capture",
-      "notes": "The Models page, Installed tab: qwen3-0.6b (llama-cpp, 0.5 GB) installed from the gallery, with Add model, Import model and Connect a remote. Captured 2026-12-13 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) at LocalAI 5.1.1 with the test account tester, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
+      "notes": "The Models page, Installed tab: qwen3-0.6b (llama-cpp, 0.5 GB) with its state, size and when it was last used, the Explore and Remotes tabs and Add model. Captured 2026-12-20 at 1440x900 on a YouEye test box at LocalAI 5.3.0 with the test account tester, in LocalAI's default theme, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
     },
     {
       "path": "apps/localai/screenshots/chat.png",
-      "sha256": "sha256:66a64a252b3a1338241e8fc351bb770c3cfc400cc74b64dde78e1d0521ec58aa",
+      "sha256": "sha256:6b3b247e39dbb366504dccbeec2423750576f08d6ac0a6803273b8bfeb2c253c",
       "source": "https://github.com/mudler/LocalAI",
       "evidence": "local-capture",
-      "notes": "A chat answered by qwen3-0.6b on the box's processor: three names for a family recipe book. Captured 2026-12-13 at 1440x900 on a throw-away YouEye test box (template clone, destroyed afterwards) at LocalAI 5.1.1 with the test account tester, as an element shot of the main panel only: LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
+      "notes": "A chat answered by qwen3-0.6b on the box's processor: three names for a family recipe book, with the time of each message. Captured 2026-12-20 at 1440x900 on a YouEye test box at LocalAI 5.3.0 with the test account tester, as an element shot of the main panel only, cut to the conversation (520 px high): LocalAI's logo and mascot sit in the sidebar and are not in the picture (owner, D-152). No passwords, keys, private addresses or personal data. LocalAI is MIT (mudler/LocalAI); not made or endorsed by the project."
     },
     {
       "path": "apps/opencodex/icon.svg",
