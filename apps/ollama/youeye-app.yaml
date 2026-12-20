@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ollama
-version: 0.40.24
+version: 0.40.25
 name: Ollama
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
 requires: {youeye: ">=0.10.0"}
@@ -26,8 +26,8 @@ listing:
     ollama.com/library, separated by spaces); once they are downloaded they show up in YouEye AI for everyone the
     app is open to.
   release_notes: |
-    Adds Ai2's MolmoWeb2 models, makes tool calling through the OpenAI-compatible API more reliable, and stops Qwen
-    models from failing on a malformed tool call when no tools were asked for.
+    Updates its llama.cpp engine and supports newer models, such as Mistral's NemoChonk. The models you have
+    downloaded stay as they are.
   category: ai
   tags: [ai, llm, models, local-ai, gpu]
   icon: bot
@@ -41,8 +41,8 @@ listing:
   source_code: https://github.com/ollama/ollama
   support: https://github.com/ollama/ollama/issues
   docs: https://docs.ollama.com
-# 0.40.24, OCI index (linux/amd64, linux/arm64). The amd64 image carries the processor, Vulkan and CUDA runners.
-image: docker.io/ollama/ollama@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
+# 0.40.25, OCI index (linux/amd64, linux/arm64). The amd64 image carries the processor, Vulkan and CUDA runners.
+image: docker.io/ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
 # The API (and its OpenAI-compatible /v1) on 11434. Ollama has no login and no key of its own (OLLAMA_API_KEY is only
 # for ollama.com), so it stays behind the YouEye gate: no public_access, no lan_access, no ports.
 port: 11434

@@ -42,3 +42,5 @@
   the System: until it is 0.10 the Control Panel logs `[app-providers] … platform_auth_invalid` or "an older release".
 - 2026-12-17: the 0.40.23 runner could not install 0.40.22 on YouEye 0.6.23. Test Ollama updates on
   YouEye 0.10.0 or newer so the existing AI model provider can load.
+- 2026-12-20: 0.40.25 (llama.cpp b13494, new model families; same image config). The update bot's box (YouEye
+  0.6.23) can't install it (`requires >=0.10.0`), so Ollama updates keep coming to a person until it runs 0.10.
