@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: grimmory
-version: 3.6.0
+version: 3.7.0
 name: Grimmory
 listing:
   tagline: Your ebooks, comics and audiobooks in one library, with a reader
@@ -29,13 +29,13 @@ listing:
     it to people with a YouEye account, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
-    Grimmory 3.6.0: a faster library for large collections. The book list, authors, series, dashboard and
-    statistics pages are rebuilt on paged browsing (a new grid and table, redesigned book cards, a redesigned
-    statistics page, series collapse is back); double-tap zoom in the comic reader; Kobo and KOReader always sync
-    reading progress both ways; Douban as a metadata source; many fixes (Goodreads metadata works again, library
-    scans run one at a time, audiobook covers and MP4 tracks, bookdrop, OPDS sort order, the PDF reader keeps its
-    page). The update keeps your library and settings: at its first start Grimmory removes the two-way sync
-    switches (now always on), adds the Douban fields and stores sign-in sessions by their ID; nothing else converts.
+    Grimmory 3.7.0: a security release. It fixes nine reported issues where a person could reach books, covers,
+    reviews or shelves in libraries they have no access to (through reviews, shelves, Kobo sync, sending a book by
+    email, the bookdrop import and its covers), a path traversal when renaming or organising files, cover images
+    served without a restrictive content policy, and OIDC auto-provisioning linking local accounts it should not.
+    Also: Douban ratings in the book list, the statistics pages merged into one tabbed page, new page headers, and
+    fixes for Kobo and KOReader sync, the folder watcher's allowed formats and comic creators. The update keeps your
+    library and settings: nothing in the database converts.
   category: media
   tags: [books, ebooks, comics, audiobooks, reader, library, opds, kobo]
   icon: book-open
@@ -51,7 +51,8 @@ listing:
   support: https://github.com/grimmory-tools/grimmory/issues
   docs: https://grimmory.org/docs
 # Research 2026-12-01, Grimmory v3.5.1 (tag commit dfbf756, 2026-11-20); re-checked 2026-12-13 for v3.6.0 (same
-# entrypoint and CMD, Flyway V149-V150, the browser-side OIDC discovery unchanged):
+# entrypoint and CMD, Flyway V149-V150, the browser-side OIDC discovery unchanged); re-checked 2026-12-21 for v3.7.0
+# (same entrypoint and CMD, no new Flyway or start-up migration, the browser-side OIDC discovery unchanged):
 # - Spring Boot (Java 25, Temurin on Alpine) serving the Angular web app and the API on port 6060. The entrypoint
 #   (packaging/docker/entrypoint.sh) runs as root, makes /app/data, /books and /bookdrop and gives them (not
 #   recursively) to USER_ID:GROUP_ID (1000:1000), then `exec su-exec … java …`, so java is PID 1 and stops on SIGTERM.
@@ -80,8 +81,8 @@ listing:
 # - Outbound: metadata providers, the Kobo store passthrough, a GitHub release check. No telemetry found.
 # - Memory: the image's JAVA_TOOL_OPTIONS (Shenandoah compact, MaxRAMPercentage 60, uncommit after 5 s) keep the
 #   footprint small; upstream defaults kept.
-# v3.6.0, multi-arch OCI index (linux/amd64, linux/arm64)
-image: ghcr.io/grimmory-tools/grimmory@sha256:d410bb532922f0487af68e3d8f120906411d746d4b6b8e0b7e7811783f286f77
+# v3.7.0, multi-arch OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/grimmory-tools/grimmory@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
 port: 6060
 # The first start runs Flyway's migrations (about 150) before Spring answers; upstream reports cold starts near 100 s.
 health: {path: /api/v1/healthcheck, timeout: 600}
