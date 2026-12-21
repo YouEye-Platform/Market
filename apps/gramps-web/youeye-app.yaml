@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: gramps-web
 # Upstream's version, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 26.12.0
+version: 26.12.1
 name: Gramps Web
 # The worker mounts main's volumes (from: main), which YouEye reads from 0.6.9.
 requires: { youeye: ">=0.6.9" }
@@ -21,15 +21,11 @@ listing:
     reach it, and anniversary calendar subscriptions work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Gramps Web 26.12.0: tree owners can link accounts to people in the tree (the account button shows their picture, and the
-    AI assistant knows who is asking), browse and filter the change history by date and by person, readable changes
-    in revisions, much faster relationship calculation (up to 99 generations), relationships through marriage on a
-    person's page, ancestor filtering on the map, nested lists in notes, a frontend plugin system, right-to-left
-    pages for Hebrew and Arabic, and the new Gramps Web logo. The assistant can now also read the Gramps Web
-    documentation online.
+    Gramps Web 26.12.1 adds a two-way fan chart, a map heatmap, a task board, and a prototype lifespan timeline.
+    It also improves relationship charts, user management, and navigation on narrow screens.
 
-    At its first start the update adds one empty column to the user database (the person an account is linked to).
-    Your tree, media and users stay as they are.
+    Gramps Web API 3.27.2 fixes two security issues. Generated reports omit embedded media images and no longer
+    accept custom CSS. HTML and SVG media download as files. The update requires no data migration.
   category: home
   tags: [genealogy, family, history, family-tree]
   icon: git-fork
@@ -38,15 +34,15 @@ listing:
     - path: screenshots/interface.png
       caption: "A person's page with events and relationships"
     - path: screenshots/website-screenshot.png
-      caption: "Ancestor tree chart"
+      caption: "Two-way fan chart with ancestors above and family below"
   website: https://www.grampsweb.org
   developer: Gramps project contributors
   license: AGPL-3.0-or-later
   source_code: https://github.com/gramps-project/gramps-web
   support: https://gramps.discourse.group
   docs: https://www.grampsweb.org
-# 26.12.0 (Gramps Web API 3.27.0), multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/gramps-project/grampsweb@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
+# 26.12.1 (Gramps Web API 3.27.2), multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/gramps-project/grampsweb@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
 port: 5000
 # Unauthenticated JSON, answered once the API is up.
 health: {path: /api/oidc/config/, timeout: 180}
@@ -85,7 +81,7 @@ sidecars:
     image: docker.io/valkey/valkey@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
   - name: worker
     # The same image as main (keep the digests equal), running upstream's worker command.
-    image: ghcr.io/gramps-project/grampsweb@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
+    image: ghcr.io/gramps-project/grampsweb@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
     command: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=2]
     data:
       - {path: /root/.gramps, from: main}

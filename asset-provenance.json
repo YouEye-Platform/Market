@@ -153,23 +153,23 @@
     {
       "path": "apps/gramps-web/icon.svg",
       "sha256": "sha256:edca095ccfcdd5f5ca338c68565bb007b872d82c4cfa1b7989b04835474a1a47",
-      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.0/images/favicon.svg",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.1/images/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the Gramps Web repository at v26.12.0 (images/favicon.svg, upstream's new logo since 26.12.0, used for its app icons and favicon). Licence: AGPL-3.0 (gramps-project/gramps-web). Light and dark colours through prefers-color-scheme; no scripts or links."
+      "notes": "Matches the Gramps Web v26.12.1 favicon byte for byte. Licence: AGPL-3.0-or-later (gramps-project/gramps-web). The SVG provides light and dark colours through prefers-color-scheme."
     },
     {
       "path": "apps/gramps-web/screenshots/interface.png",
       "sha256": "sha256:70885a7434c0e7fef221480fb3c2b14fc3f800e15708f92affe2323886b94954",
-      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.11.3/screenshot.png",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.1/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/gramps-project/gramps-web/blob/v26.11.3/README.md. Licence: AGPL-3.0 (gramps-project/gramps-web). README image at tag; check it shows example genealogy data, not a real family. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Matches the Gramps Web v26.12.1 README screenshot byte for byte. Licence: AGPL-3.0-or-later (gramps-project/gramps-web). Shows the individual profile with events and relationships."
     },
     {
       "path": "apps/gramps-web/screenshots/website-screenshot.png",
-      "sha256": "sha256:1db73e37e27960988fd1b17db2b8b09ddd68a86967c78ecdcafa0a1f5a4fa2d7",
-      "source": "https://www.grampsweb.org/screenshot.png",
+      "sha256": "sha256:fa3990bf67c2c2117cbc9fc17aa4ecd9599ce504ab1a3c1ba293aeb403fdeb0c",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web-docs/9e3b534ef76543062318ca506c4e4e1df2ec146d/public/blog/gramps-web-26-12-1/two-way-fan-chart.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://www.grampsweb.org/ (the light-theme hero image, alt text \"Gramps Web\"), fetched 2026-12-14 for 26.12.0. Licence: AGPL-3.0 (gramps-project/gramps-web). Official website image, not version-pinned. Shows the current interface (ancestor tree) with upstream's example tree of historical public figures. Reviewed visually 2026-12-14 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the official Gramps Web 26.12.1 release announcement. Shows a two-way fan chart with George V, his ancestors, and his family."
     },
     {
       "path": "apps/hedgedoc/icon.svg",
