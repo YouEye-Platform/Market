@@ -1,17 +1,14 @@
 # SearXNG presentation assets
 
-The icon is an unmodified copy from Homarr dashboard-icons revision
-`ce550a844bad92ea19b5926cb887285c46bac01a`:
-https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/searxng.svg
+The icon is the unmodified SearXNG favicon from revision `7338ddb4683a620c534c4803b7c29dc091949131`:
+https://raw.githubusercontent.com/searxng/searxng/7338ddb4683a620c534c4803b7c29dc091949131/searx/static/themes/simple/img/favicon.svg
 
-That collection supplies the Apache License 2.0, retained verbatim in
-`LICENSE-dashboard-icons.txt`. This attribution identifies the collection and
-does not assert ownership of SearXNG branding or trademark endorsement.
+It identifies SearXNG. No trademark endorsement is claimed.
 
 The two existing screenshots are local repository acceptance captures of
 SearXNG 2026.8.12, rather than current-version test evidence. The application
-source is https://github.com/searxng/searxng; its licence is AGPL-3.0:
-https://github.com/searxng/searxng/blob/81371861f/LICENSE.
+source is https://github.com/searxng/searxng; its licence is AGPL-3.0-or-later:
+https://github.com/searxng/searxng/blob/7338ddb4683a620c534c4803b7c29dc091949131/LICENSE.
 No application binaries are distributed by this catalog.
 
 Full-resolution review on 2026-10-23 found an empty search home and search

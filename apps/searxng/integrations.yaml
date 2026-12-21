@@ -1,12 +1,12 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.6-8db8dcca1"
-checked: 2026-12-08
+upstream: "2026.12.20-7338ddb46"
+checked: 2026-12-22
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
   - https://docs.searxng.org/admin/settings/settings_search.html
   - https://docs.searxng.org/dev/engines/index.html
-  - https://github.com/searxng/searxng/blob/8db8dcca1d56edcc537a5094384b6d32fa264ae4/searx/settings.yml
-  - https://github.com/searxng/searxng/tree/8db8dcca1d56edcc537a5094384b6d32fa264ae4/searx/engines
+  - https://github.com/searxng/searxng/blob/7338ddb4683a620c534c4803b7c29dc091949131/searx/settings.yml
+  - https://github.com/searxng/searxng/tree/7338ddb4683a620c534c4803b7c29dc091949131/searx/engines
 uses:
   - app: forgejo
     how: Gitea engine searches repositories of a Gitea or Forgejo server (base_url)
@@ -28,6 +28,8 @@ uses:
       (Wikiless takes it from ?lang= or a cookie), the wrong or a missing article for every other language
   - name: LibreTranslate
     how: LibreTranslate engine for translation answers
+  - name: Parallel Search API
+    how: Optional web search engine (inactive by default, requires an API key)
   - name: Tube Archivist
     how: Tube Archivist engine searches a self-hosted video archive
   - protocol: oidc

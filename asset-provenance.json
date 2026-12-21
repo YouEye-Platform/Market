@@ -600,10 +600,10 @@
     },
     {
       "path": "apps/searxng/icon.svg",
-      "sha256": "sha256:e0f4c72fe58055043d04446350e7d3e6a25105e507519b1ceacffd5b9aa89593",
-      "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/searxng.svg",
+      "sha256": "sha256:c852f912d69550e4ba16a2c87eb7cc081d63bcf9a6d9d25aa3b5223561de428d",
+      "source": "https://raw.githubusercontent.com/searxng/searxng/7338ddb4683a620c534c4803b7c29dc091949131/searx/static/themes/simple/img/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Unmodified exact-source icon from Homarr dashboard-icons revision ce550a844bad92ea19b5926cb887285c46bac01a. Collection Apache-2.0 licence retained in apps/searxng/LICENSE-dashboard-icons.txt; see apps/searxng/ASSET-NOTICES.md. Used only to identify SearXNG; no trademark endorsement claimed."
+      "notes": "Unmodified upstream SearXNG favicon at the pinned revision (AGPL-3.0-or-later). See apps/searxng/ASSET-NOTICES.md. Used only to identify SearXNG; no trademark endorsement claimed."
     },
     {
       "path": "apps/searxng/screenshots/searxng-home.png",
