@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: vaultwarden
-version: 1.37.5
+version: 1.38.0
 name: Vaultwarden
 listing:
   tagline: Lightweight Bitwarden-compatible server
@@ -16,10 +16,14 @@ listing:
     and desktop apps, browser extensions and the command line work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Vaultwarden 1.37.5 is a security release: it fixes two advisories (website icon
-    fetching and emergency access) and ships web vault 2026.10.1. It is needed for the
-    two-step login settings of newer web vaults and fixes email two-step login after
-    YouEye ID sign-in on phones.
+    Vaultwarden 1.38.0 is a security release: it fixes two advisories (admin panel role
+    changes and account recovery enrollment) and ships web vault 2026.11.5. New: sign in
+    with a passkey, Sends for specific people with a code by email, and My Items collections
+    in organizations. Bitwarden apps 2026.12 and newer need this version.
+
+    New accounts use Bitwarden's newer account encryption and work only with Bitwarden apps
+    from 2026.10.1 on, so update older apps first. The update adds the tables and columns for
+    these features to the app's database; vaults, attachments and Sends are kept.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -38,8 +42,8 @@ listing:
   source_code: https://github.com/dani-garcia/vaultwarden
   support: https://vaultwarden.discourse.group
   docs: https://github.com/dani-garcia/vaultwarden/wiki
-# 1.37.5, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/vaultwarden/server@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+# 1.38.0, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/vaultwarden/server@sha256:56a42f2a8c00a9cdc4ba9e4bcbbe752799d2fa602544b380aa487ca1013ff950
 port: 80
 health: /alive
 internet: true
@@ -65,7 +69,7 @@ env:
 secrets:
   admin_token: {kind: key, length: 48}
 # Access: Vaultwarden has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true

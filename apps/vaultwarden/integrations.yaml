@@ -1,9 +1,9 @@
 # What upstream Vaultwarden can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.37.5"
-checked: 2026-12-07
+upstream: "1.38.0"
+checked: 2026-12-21
 sources:
-  - https://github.com/dani-garcia/vaultwarden/blob/1.37.5/.env.template
-  - https://github.com/dani-garcia/vaultwarden/blob/1.37.5/docker/Dockerfile.debian
+  - https://github.com/dani-garcia/vaultwarden/blob/1.38.0/.env.template
+  - https://github.com/dani-garcia/vaultwarden/blob/1.38.0/docker/Dockerfile.debian
   - https://github.com/dani-garcia/vaultwarden/wiki/Enabling-Mobile-Client-push-notification
   - https://github.com/dani-garcia/vaultwarden/wiki/Third-party-packages
 uses:

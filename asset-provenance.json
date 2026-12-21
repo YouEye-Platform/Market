@@ -685,9 +685,9 @@
     {
       "path": "apps/vaultwarden/icon.svg",
       "sha256": "sha256:c58fe91554bda6e1be51bd0cf56ac84ab63f798d5173e41e71e1aa1de515c7ef",
-      "source": "https://raw.githubusercontent.com/dani-garcia/vaultwarden/1.37.5/resources/vaultwarden-icon.svg",
+      "source": "https://raw.githubusercontent.com/dani-garcia/vaultwarden/1.38.0/resources/vaultwarden-icon.svg",
       "evidence": "exact-source",
-      "notes": "Byte-matched official icon (unchanged at 1.37.5), AGPL-3.0-only; unmodified. See apps/vaultwarden/ASSET-NOTICES.md and LICENSE.upstream.txt."
+      "notes": "Byte-matched official icon (unchanged at 1.38.0), AGPL-3.0-only; unmodified. See apps/vaultwarden/ASSET-NOTICES.md and LICENSE.upstream.txt."
     },
     {
       "path": "apps/vaultwarden/screenshots/vaultwarden-vault.png",
