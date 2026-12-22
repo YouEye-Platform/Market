@@ -8,7 +8,7 @@
 ## Data that matters
 - `/usr/src/paperless/data` (search index, classifier, app state), `/usr/src/paperless/media` (originals and archive, media), `/usr/src/paperless/consume` (inbox), `/usr/src/paperless/export`
 - Database: the shared PostgreSQL (`paperless`); a Valkey sidecar (`/data`) as the task queue
-- Checks: none beyond the generic checks (a snapshot would read the `paperless` database and hash `media`)
+- Checks: `checks/snapshot.sh` (row hashes of the `paperless` database and the hashes of the files under `media`)
 
 ## Updating
 - Migrations run at start. A new Valkey major reads the old queue file; check that nothing needs migrating (9.1.4 to 9.2.1 did not).
@@ -23,3 +23,4 @@
 - 2026-12-12: 3.5.1.2 → 3.6.0. One additive migration (`documents.0031`, the OCR template tables). Upstream bumped the search index `SCHEMA_VERSION` (4 → 5, tantivy 0.27), so the image's s6 `init-search-index` runs `document_index reindex --if-needed` at first start: on a large archive the first start is longer (the health timeout is 180 s; the reindex runs before the web server). The update bot sent the card over because dev's manifest differed from main's (a comment-only commit): keep main's `apps/paperless-ngx` equal to dev's.
 - 2026-12-16: 3.6.0 → 3.6.1 has no schema migration or search index version change. The update bot handed this over after the Control Panel restarted during its 3.6.0 install and network reconciliation blocked the retry. Check a claimed clone and the normal in-place update separately.
 - 2026-12-17: 3.6.1 → 3.6.2 fixes document note permissions without a database migration or search index schema change. The update runner stopped on its 3.6.1 baseline after it reported no container address even though the route and sign-in answered. Check both the container address and the application route on a claimed box.
+- 2026-12-23: 3.6.2 → 3.6.3 is bug fixes only: no migration, no settings change, the same search index schema (5) and image config. The per-person keys need YouEye 0.11.0, so a release for older boxes is built on the manifest without them, and the one with them takes `.1` on top (3.6.3 and 3.6.3.1). The search fix shows in the app: a joined term such as `ORD-2003` no longer finds a document that only holds `ord`.
