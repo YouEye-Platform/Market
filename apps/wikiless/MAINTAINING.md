@@ -11,10 +11,11 @@
 
 ## Updating
 - Pin the index digest of the new `:latest` and check that it exists. Only amd64 is published upstream.
-- Keep `THEME` and `WIKIMEDIA_USERAGENT` unset (upstream defaults): pages follow the browser's light or dark setting, and Wikimedia sees Wikiless's own user agent.
+- Keep `THEME`, `WIKIMEDIA_USERAGENT` and the `WIKILESS_*` instance settings unset (upstream defaults): pages follow the browser's light or dark setting, and Wikimedia sees Wikiless's own user agent.
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-22: upstream build 2f72996 adds Dracula themes and optional settings for instance name, operator links, About page and Redis socket or database (`WIKILESS_*`, `REDIS_SOCKET`, `REDIS_DB`; README). All stay unset here. The image configuration is unchanged; the page cache keys changed, which an update empties anyway. Shipped as 2026.12.21.
 - 2026-12-18: upstream build 6d7adff updates Got to 16.3.2 to fix its build. The runtime configuration is unchanged. Shipped as 2026.12.17.
 - 2026-12-16: upstream build 3437767 updates Node.js to 26.15.0, Got to 16.3.1 and express-rate-limit to 8.7.6. The image's user, port, entrypoint and storage requirements are unchanged. This is the 2026.12.15 build.
 - 2026-12-15: upstream's audit workflow (commit 4446063) moved the parser's selector stack up majors: node-html-parser 9.0.22 with css-select 7.0.0, css-what 8.1.0, domutils 4.1.2, domhandler 6.0.1, entities 9.0.0 (its own entities stays 8.0.0). Same image config: shipped as 2026.12.14. Its `.github/npm-audit-report.md` now lists no findings. A selector-library major can change page output: compare articles before and after (on the lived-in test box: the same pages, the same bytes).
