@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: webtop
-version: 0.0.17
+version: 0.0.18
 name: Webtop
 requires: {youeye: ">=0.10.0"}
 listing:
@@ -15,7 +15,11 @@ listing:
     installation uses software rendering. YouEye signs you in and opens the app to Only me by default.
     Anyone you admit shares the same desktop, files and terminal.
   release_notes: |
-    New in the Market. Runs the LinuxServer Ubuntu XFCE build ubuntu-xfce-14282511-ls17.
+    - Chromium 156.0.8078.159, and Ubuntu's fixes for curl, sudo, perl, vim and other packages.
+    - Selkies 2.3.1 streams the desktop: sound and picture hold up better on slow connections, shortcut keys no
+      longer stick, and security fixes from an audit of the streaming server.
+    - Files and settings in the desktop home folder stay as they are. Programs installed elsewhere in the desktop
+      are not kept through an update.
   category: utilities
   tags: [linux, desktop, xfce, remote-desktop]
   icon: monitor
@@ -29,8 +33,9 @@ listing:
   source_code: https://github.com/linuxserver/docker-webtop
   support: https://github.com/linuxserver/docker-webtop/issues
   docs: https://docs.linuxserver.io/images/docker-webtop/
-# ubuntu-xfce-14282511-ls17, LinuxServer's stable Ubuntu XFCE build (linux/amd64 and linux/arm64).
-image: lscr.io/linuxserver/webtop@sha256:eea1ac1fc08104b9d69684985c2e2d3795173573ce5c50e98b0c965450c4bf71
+# ubuntu-xfce-e3522475-ls18, LinuxServer's stable Ubuntu XFCE build (linux/amd64 and linux/arm64).
+# From ghcr.io, not LinuxServer's lscr.io front: YouEye installs from lscr.io but refuses its updates.
+image: ghcr.io/linuxserver/webtop@sha256:f1b598cc2c93daa042a4fe87926b22abaddb8fd190bb25d02f01cca80b0ad6aa
 # Selkies serves HTTP and WebSocket upgrades on the same internal port. YouEye terminates HTTPS.
 port: 3000
 health: {path: /api/health, timeout: 300}
