@@ -1,20 +1,20 @@
 # DocuSeal asset sources
 
-Verified against DocuSeal 3.4.3.
+Verified against DocuSeal 3.4.4.
 
-The official logo is byte-identical at 3.4.0, 3.4.2 and 3.4.3.
-https://raw.githubusercontent.com/docusealco/docuseal/3.4.3/public/logo.svg
+The official logo is byte-identical at 3.4.0, 3.4.2, 3.4.3 and 3.4.4.
+https://raw.githubusercontent.com/docusealco/docuseal/3.4.4/public/logo.svg
 
 Copyright 2023-2026 DocuSeal LLC. The logo identifies DocuSeal without implying endorsement.
 
-The template builder and phone signing image is the upstream demo embedded in the 3.4.3 README.
-https://github.com/docusealco/docuseal/blob/3.4.3/README.md
+The template builder and phone signing image is the upstream demo embedded in the 3.4.4 README.
+https://github.com/docusealco/docuseal/blob/3.4.4/README.md
 
 The recipient signing form is a YouEye capture from DocuSeal 3.4.0 using a demo agreement. The upstream licence and attribution terms are reproduced below.
 
-- [DocuSeal 3.4.3 source](https://github.com/docusealco/docuseal/tree/3.4.3)
-- [AGPLv3 licence](https://raw.githubusercontent.com/docusealco/docuseal/3.4.3/LICENSE)
-- [Section 7(b) additional terms](https://raw.githubusercontent.com/docusealco/docuseal/3.4.3/LICENSE_ADDITIONAL_TERMS)
+- [DocuSeal 3.4.4 source](https://github.com/docusealco/docuseal/tree/3.4.4)
+- [AGPLv3 licence](https://raw.githubusercontent.com/docusealco/docuseal/3.4.4/LICENSE)
+- [Section 7(b) additional terms](https://raw.githubusercontent.com/docusealco/docuseal/3.4.4/LICENSE_ADDITIONAL_TERMS)
 
 Additional Terms
 

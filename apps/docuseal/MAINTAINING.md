@@ -21,4 +21,5 @@
 - 3.4.1's one migration is PostgreSQL-only and does nothing on SQLite.
 - 2026-12-08, 3.4.2: no migration and the same image config (command, workdir, port, Ruby); `SetupController`, the models and `db/` unchanged, so the admin script stays as it is. The update bot handed it on only because `dev` held an unpublished comment edit to this app (the bot publishes only when `dev`'s copy of the app equals `main`'s).
 - 2026-12-16, 3.4.3: same image startup settings, no database migration, and `SetupController#create` is unchanged. The update bot handed off before testing because a manifest comment differed between the branches. Upstream removed its legacy `POST /api/submitter_form_views` route.
+- 2026-12-22, 3.4.4: one additive migration (index on `users.created_at`), same image config, `SetupController#create` unchanged. The update bot publishes only the version and the image: it left `release_notes` describing the previous version, so rewrite them after a bot update.
 - New installs default to DocuSeal's own login so recipients on the LAN can follow scoped signing links. An update preserves the installed app's access policy.

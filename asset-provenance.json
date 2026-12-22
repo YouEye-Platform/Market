@@ -90,16 +90,16 @@
     {
       "path": "apps/docuseal/icon.svg",
       "sha256": "sha256:fde5f71884ac625107c918c5c2a555b07b533bcf04a3df622588db99a629f506",
-      "source": "https://raw.githubusercontent.com/docusealco/docuseal/3.4.3/public/logo.svg",
+      "source": "https://raw.githubusercontent.com/docusealco/docuseal/3.4.4/public/logo.svg",
       "evidence": "exact-source",
-      "notes": "Official unmodified logo, byte-identical at 3.4.0, 3.4.2 and 3.4.3. The AGPLv3 and Section 7(b) attribution terms are retained in apps/docuseal/ASSET-NOTICES.md. Used to identify DocuSeal."
+      "notes": "Official unmodified logo, byte-identical at 3.4.0, 3.4.2, 3.4.3 and 3.4.4. The AGPLv3 and Section 7(b) attribution terms are retained in apps/docuseal/ASSET-NOTICES.md. Used to identify DocuSeal."
     },
     {
       "path": "apps/docuseal/screenshots/readme-demo.png",
       "sha256": "sha256:543d5012c39a235698f7f4687db158db9757d91378770f68c3e52b0c4690d62c",
       "source": "https://github.com/user-attachments/assets/8344a341-96cf-4df3-aaae-5458a21a65b3",
       "evidence": "exact-source",
-      "notes": "Byte-identical to the GitHub attachment embedded in https://github.com/docusealco/docuseal/blob/3.4.3/README.md. The checked-in image shows the template builder with signature, date and text fields alongside the phone signing view. See apps/docuseal/ASSET-NOTICES.md for the upstream licence and attribution terms."
+      "notes": "Byte-identical to the GitHub attachment embedded in https://github.com/docusealco/docuseal/blob/3.4.4/README.md. The checked-in image shows the template builder with signature, date and text fields alongside the phone signing view. See apps/docuseal/ASSET-NOTICES.md for the upstream licence and attribution terms."
     },
     {
       "path": "apps/docuseal/screenshots/docuseal-signing-form.png",
