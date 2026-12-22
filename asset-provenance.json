@@ -132,9 +132,9 @@
     {
       "path": "apps/ghostfolio/icon.png",
       "sha256": "sha256:ac44a0550444b6d5c66faf5857a451d25105d8d54bbf1ffcf1aab2ee4fd29e38",
-      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.107.0/apps/client/src/assets/android-chrome-512x512.png",
+      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.108.0/apps/client/src/assets/android-chrome-512x512.png",
       "evidence": "exact-source",
-      "notes": "Official 512px web app icon from the Ghostfolio 3.107.0 tag, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
+      "notes": "Official 512px web app icon from the Ghostfolio 3.108.0 tag, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
     },
     {
       "path": "apps/ghostfolio/screenshots/ghostfolio-overview.png",
@@ -146,9 +146,9 @@
     {
       "path": "apps/ghostfolio/screenshots/phone-app.png",
       "sha256": "sha256:3327befb7849e3f9d4fbb8776494ee021f3aefad0e619b34ea32a35d10620852",
-      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.107.0/apps/client/src/assets/images/screenshot.png",
+      "source": "https://raw.githubusercontent.com/ghostfolio/ghostfolio/3.108.0/apps/client/src/assets/images/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Device-framed portfolio image from the Ghostfolio 3.107.0 README, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
+      "notes": "Device-framed portfolio image from the Ghostfolio 3.108.0 README, copied byte for byte. Licence: AGPL-3.0 (ghostfolio/ghostfolio)."
     },
     {
       "path": "apps/gramps-web/icon.svg",
