@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.3
+version: 2.11.4
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -43,8 +43,8 @@ listing:
   docs: https://cleanuparr.github.io/Cleanuparr/docs/
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
 requires: {youeye: ">=0.6.22"}
-# 2.11.3, OCI index (linux/amd64, linux/arm64)
-image: ghcr.io/cleanuparr/cleanuparr@sha256:cdfeff21366be8a1018b90af9e98467f555ace2b738a5a50961546bdf673c1f5
+# 2.11.4, OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/cleanuparr/cleanuparr@sha256:571d93bcd854912a4be20b399600899947bcbe81bdc92cfa0fefb4b4a12f2c70
 port: 11011
 # Anonymous and answers once the database migrations have run (Program.cs: liveness only). Not /health/ready: that
 # one turns 503 when more than half the download clients are down.
