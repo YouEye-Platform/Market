@@ -1,20 +1,24 @@
 # What upstream Navidrome can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.65.0"
-checked: 2026-12-07
+upstream: "0.66.0"
+checked: 2026-12-23
 sources:
   - https://www.navidrome.org/docs/usage/configuration-options/
   - https://www.navidrome.org/docs/usage/monitoring/
-  - https://github.com/navidrome/navidrome/blob/v0.65.0/conf/configuration.go
+  - https://github.com/navidrome/navidrome/blob/v0.66.0/conf/configuration.go
+  - https://github.com/navidrome/oidc-plugin
 uses:
   - protocol: oidc
-    decision: declined
-    reason: Navidrome has no OpenID Connect sign-in (its own login, or a trusted login header)
+    how: From 0.66.0 a plugin can add a sign-in button; the project's OIDC Login plugin does this for any provider
+    decision: waiting
+    on: >-
+      a tested way to install and set up the separate OIDC Login plugin (a file in /data/plugins, its settings and
+      permissions in Navidrome's database; upstream looks for a maintainer for it, and it never makes administrators)
   - name: Last.fm
     how: Scrobbling and artist and album information (LastFM.*)
   - name: ListenBrainz
     how: Scrobbling (ListenBrainz.*, its server address can be changed)
   - name: Deezer
-    how: Artist images (Deezer.*)
+    how: Artist images and biographies, from 0.66.0 also album covers (Deezer.*); upstream warns that Deezer may close this API in 2027
 offers:
   - protocol: subsonic
     how: Subsonic / OpenSubsonic API for music apps
