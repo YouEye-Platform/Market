@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.36.0.4
+version: 0.36.0.5
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -22,6 +22,10 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
+    YouEye can now make your own Karakeep key for you when you, a connection or your AI agent needs one. With it your
+    agent can search and read your bookmarks and, if you allow changes, save a new one.
+
+    From 0.36.0.4:
     Meilisearch v1.60.2 fixes a security issue in Karakeep's search engine. The search index upgrades automatically
     on first start. Karakeep stays on 0.36.0.
 
@@ -49,6 +53,7 @@ listing:
   docs: https://docs.karakeep.com
 # 0.36.0, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/karakeep-app/karakeep@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2
+requires: {youeye: '>=0.11.0'}
 port: 3000
 # 200 from the web service, which s6 starts only after the database migration (init-db-migration).
 health: {path: /api/health, timeout: 300}
@@ -104,6 +109,51 @@ ai:
     OPENAI_API_KEY: ${ai.api_key}
     INFERENCE_TEXT_MODEL: ${ai.default_model}
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
+# A person's own Karakeep API key, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint).
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Karakeep, click your profile picture, then Settings → API keys → New API key. Give it a name, keep Full
+        access and click Create API key. Copy the key: Karakeep shows it only once. It doesn't expire.
+      check: /api/v1/users/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: search_bookmarks
+      description: Full-text search of the person's bookmarks; returns titles, links, notes, tags and summaries.
+      access: read
+      method: GET
+      path: /api/v1/bookmarks/search
+      query: {limit: '20', includeContent: 'false'}
+      input:
+        q: {type: string, required: true, in: query, description: Words to search for}
+    - name: read_bookmark
+      description: The saved text of one bookmark as Markdown, by its id from search_bookmarks.
+      access: read
+      method: GET
+      path: /api/v1/bookmarks/{id}/content
+      query: {format: markdown}
+      input:
+        id: {type: string, in: path, description: The bookmark's id}
+    - name: list_lists
+      description: List the person's bookmark lists, with their ids and names.
+      access: read
+      method: GET
+      path: /api/v1/lists
+    - name: add_bookmark
+      description: Save a web page to the person's bookmarks.
+      access: change
+      method: POST
+      path: /api/v1/bookmarks
+      body: {type: link}
+      input:
+        url: {type: string, required: true, in: body, description: The page's address}
+        note: {type: string, in: body, description: A note to keep with it}
 sidecars:
   - name: meilisearch
     # v1.60.2, multi-arch index (linux/amd64, linux/arm64). Karakeep 0.36.0's compose pins v1.55.0.

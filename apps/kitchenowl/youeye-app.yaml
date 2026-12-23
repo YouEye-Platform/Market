@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: kitchenowl
-version: 0.9.1
+version: 0.9.1.2
 name: KitchenOwl
 listing:
   tagline: Shopping lists, recipes and meal plans for the household
@@ -23,6 +23,10 @@ listing:
     public access off in the install dialog or later in the app's access settings (the phone apps then can't
     connect).
   release_notes: |
+    YouEye can now make your own KitchenOwl key for you when you, a connection or your AI agent needs one. With it your
+    agent can read your shopping lists and recipes and, if you allow changes, put things on a list.
+
+    From 0.9.1:
     First release in the YouEye Market: KitchenOwl 0.9.1, with YouEye ID sign-in (web and phone apps), the box's
     PostgreSQL and an administrator created at install.
   category: home
@@ -48,6 +52,7 @@ listing:
 # uid 1000 with gosu, runs `flask db upgrade` (migrations at every start) and the default-items upgrade, then execs
 # uwsgi (die-on-term), which serves the Flutter web app on :8080 and the API (and socket.io) behind it.
 image: docker.io/tombursch/kitchenowl@sha256:e7526a4df44c779dfd70da6e46d9ec77b2d934fbafd1e7ebbcab75e4d49d8ac1
+requires: {youeye: '>=0.11.0'}
 port: 8080
 # Upstream's own HEALTHCHECK path (Dockerfile); unauthenticated, 200 JSON that lists "custom" under oidc_provider
 # once OIDC is configured. The first start runs all migrations.
@@ -97,3 +102,47 @@ sso:
     OIDC_ISSUER: ${sso.issuer}
     OIDC_CLIENT_ID: ${sso.client_id}
     OIDC_CLIENT_SECRET: ${sso.client_secret}
+# A person's own KitchenOwl long-lived token, made by YouEye when they, a connection or an AI agent acting for them
+# needs one (setup/api-user.yaml); a person can also paste one they made (the hint).
+# KitchenOwl's own MCP server (/mcp) is off by default (KITCHENOWL_MCP_ENABLED), so agents get the calls below instead.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In KitchenOwl, open Settings, click your name at the top, then Sessions. Click + beside Long-lived tokens,
+        confirm, type a name and click Add. Copy the token: KitchenOwl shows it only once. It doesn't expire.
+      check: /api/user
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_households
+      description: List the person's KitchenOwl households, with the ids the other tools need.
+      access: read
+      method: GET
+      path: /api/household
+    - name: list_shopping_lists
+      description: The shopping lists of a household with the items on them, by the household's id from list_households.
+      access: read
+      method: GET
+      path: /api/household/{household_id}/shoppinglist
+      input:
+        household_id: {type: integer, in: path, description: The household's id}
+    - name: search_recipes
+      description: Search a household's recipes by name; returns each with its ingredients and steps.
+      access: read
+      method: GET
+      path: /api/household/{household_id}/recipe/search
+      input:
+        household_id: {type: integer, in: path, description: The household's id}
+        query: {type: string, required: true, in: query, description: Words in the recipe's name}
+    - name: add_shopping_item
+      description: Put an item on a shopping list, by the list's id from list_shopping_lists.
+      access: change
+      method: POST
+      path: /api/shoppinglist/{list_id}/add-item-by-name
+      input:
+        list_id: {type: integer, in: path, description: The shopping list's id}
+        name: {type: string, required: true, in: body, description: "What to buy, such as milk"}
+        description: {type: string, in: body, description: "Amount or note, such as 2 litres"}

@@ -1,0 +1,78 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Karakeep API key, when that person (or a connection or an agent acting for them) needs one.
+# Karakeep makes a key only for the person who is signed in in the browser (packages/trpc/routers/apiKeys.ts); its
+# admin can't make one for someone else. So the key is made in Karakeep's own SQLite database, the way Karakeep makes
+# one (packages/trpc/auth.ts generateApiKey): ak2_<key id>_<secret>, stored as the base64 SHA-256 of the secret, with
+# the scope "fullaccess" (what the person can do in Karakeep, never more). It runs in the app's container with the
+# SQLite library the image brings for its own database updates (/db_migrations).
+# The person is found by their YouEye ID subject, which Karakeep keeps as the accountId of the person's "custom"
+# account from their first YouEye ID sign-in. The subject is passed as an argument (process.argv[1]), never as code.
+# The key is called "YouEye", or "YouEye 2" and so on when the person already has a key with that name (Karakeep allows
+# each name once): they see it in Karakeep under Settings → API keys and can delete it there; keys they made themself
+# stay. It doesn't expire. Someone who never signed in to Karakeep has no account yet: the step fails with that
+# reason. Any failure, or a key that doesn't answer as this person, keeps nothing, and YouEye offers "Add key" with
+# the hint in api.auth.
+# Written against Karakeep 0.36.0 (tables apiKey, account); every Karakeep update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const { createHash, randomBytes } = require('crypto');
+          const Database = require('/db_migrations/node_modules/better-sqlite3');
+          const db = new Database('/data/db.db', { fileMustExist: true, timeout: 10000 });
+          db.pragma('foreign_keys = ON');
+          const account = db.prepare("select userId from account where providerId = 'custom' and accountId = ?").get(process.argv[1]);
+          if (!account) {
+            console.error('This person has no Karakeep account yet: they sign in to Karakeep once with YouEye ID, then YouEye can make their key');
+            process.exit(1);
+          }
+          const taken = db.prepare('select name from apiKey where userId = ?').all(account.userId).map((row) => row.name);
+          let name = 'YouEye';
+          for (let n = 2; taken.includes(name); n++) name = 'YouEye ' + n;
+          const id = randomBytes(16).toString('hex');
+          const keyId = randomBytes(10).toString('hex');
+          const secret = randomBytes(16).toString('hex');
+          db.prepare('insert into apiKey (id, name, createdAt, keyId, keyHash, scopes, userId) values (?, ?, ?, ?, ?, ?, ?)')
+            .run(id, name, Math.floor(Date.now() / 1000), keyId, createHash('sha256').update(secret).digest('base64'), '["fullaccess"]', account.userId);
+          db.close();
+          console.log(JSON.stringify({ key: 'ak2_' + keyId + '_' + secret, user: account.userId, key_id: id }));
+        - --
+        - ${person.sub}
+      timeout: 60
+      # The code prints {"key": …, "user": "<Karakeep user id>", "key_id": …}.
+      save: {made: key, user: user, key_id: key_id}
+  # The new key must answer as this person before YouEye keeps it: Karakeep refuses an unknown one (401, the run
+  # fails), and it is kept only when it answers as the user the person's account belongs to (a run that keeps no key
+  # fails).
+  - http:
+      method: GET
+      path: /api/v1/users/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+# Removing the person's key in YouEye (or the person), or making a new one, deletes this key in Karakeep and no other.
+remove:
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const Database = require('/db_migrations/node_modules/better-sqlite3');
+          const db = new Database('/data/db.db', { fileMustExist: true, timeout: 10000 });
+          db.prepare('delete from apiKey where id = ?').run(process.argv[1]);
+          db.close();
+        - --
+        - ${vault.key_id}
+      timeout: 60

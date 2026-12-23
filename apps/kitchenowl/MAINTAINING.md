@@ -20,3 +20,4 @@
 - Onboarding makes the first visitor the admin; `setup/install.yaml` creates the local `admin` so the window never opens. OIDC users are never admin; the local `admin` promotes people.
 - 2026-11-30: the web sign-in bug was fixed upstream in 0.9.0. The first admin sign-in after an install once sat on the YouEye ID authorize page for 60 s, then worked.
 - Not verified: the phone and desktop apps.
+- 2026-12-24, 0.9.1.1: per-person tokens (`setup/api-user.yaml`, YouEye 0.11.0). KitchenOwl makes a long-lived token only for the signed-in person, so the recipe runs its own code in the container (`from app import app`, as `manage.py` does): `OIDCLink.find_by_ids(<YouEye ID subject>, "custom")`, then `Token.create_longlived_token`. On updates re-check those two functions (`backend/app/models/oidc.py`, `token.py`), the provider name `custom` (`app/config.py`), and the image's `/opt/venv`, `/usr/src/kitchenowl` and `kitchenowl` user.

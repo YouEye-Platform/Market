@@ -1,0 +1,63 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own KitchenOwl long-lived token, when that person (or a connection or an agent acting for them)
+# needs one. KitchenOwl makes one only for the person who is signed in (POST /api/auth/llt), not even its admin can
+# for someone else. So the token comes from KitchenOwl's own code (Token.create_longlived_token, what that call
+# uses), run in the app's container as the kitchenowl user, loaded the way KitchenOwl's own manage.py loads it.
+# The person is found by their YouEye ID subject, which KitchenOwl keeps in its oidc_link table (provider "custom",
+# YouEye ID sign-in) from their first YouEye ID sign-in. The subject is passed as an argument (sys.argv[1]), never as
+# Python text.
+# The token is called "YouEye": the person sees it in KitchenOwl under Settings → their name → Sessions and can delete
+# it there; tokens they made themself stay. It doesn't expire. Someone who never signed in to KitchenOwl has no
+# account yet: the step fails with that reason. Any failure, or a token that doesn't answer as this person, keeps
+# nothing, and YouEye offers "Add key" with the hint in api.auth.
+# Written against KitchenOwl 0.9.1; every KitchenOwl update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - gosu
+        - kitchenowl
+        - /opt/venv/bin/python3
+        - -c
+        - |
+          import json, os, sys
+          sys.path.insert(0, '/usr/src/kitchenowl')
+          os.chdir('/usr/src/kitchenowl')
+          from app import app
+          from app.models import OIDCLink, Token
+          with app.app_context():
+              link = OIDCLink.find_by_ids(sys.argv[1], 'custom')
+              if not link:
+                  sys.exit('This person has no KitchenOwl account yet: they sign in to KitchenOwl once with YouEye ID, then YouEye can make their key')
+              token, row = Token.create_longlived_token(link.user, 'YouEye')
+              print(json.dumps({'key': token, 'user': str(link.user_id), 'token_id': str(row.id)}), flush=True)
+        - ${person.sub}
+      timeout: 120
+      # The code prints {"key": …, "user": "<KitchenOwl user id>", "token_id": …}.
+      save: {made: key, user: user, token_id: token_id}
+  # The new token must answer as this person before YouEye keeps it: KitchenOwl refuses an unknown one (401, the run
+  # fails), and it is kept only when it answers as the user linked to the person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/user
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: token_id
+      value: ${vars.token_id}
+# Removing the person's key in YouEye (or the person), or making a new one, deletes this token in KitchenOwl and no
+# other. 401: the person already deleted it there.
+remove:
+  - http:
+      method: DELETE
+      path: /api/auth/llt/${vault.token_id}
+      headers:
+        Authorization: Bearer ${vault.key}
+      ok: [200, 401]
