@@ -16,6 +16,7 @@
 - `API_KEY` in the environment replaces the settings key at every start; YouEye's connections rely on it.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye Seerr's API key themselves (`api:`, `provision: manual`): it is one key for the whole app and acts as user 1 with full control (`server/middleware/auth.ts`), so YouEye never hands it out. Re-check on updates: Settings → General → API Key, the `X-Api-Key` header, and that `/api/v1/auth/me` answers 403 to a wrong key. No search tool: Seerr's request check refuses a `+` in the query, which is how YouEye writes a space.
 - With the Jellyfin type and no Jellyfin API key, Seerr's settings migration 0002 tries to make one from the admin's Jellyfin token at every start and stops Seerr; the start script writes a placeholder key until Jellyfin is connected.
 - Seerr is restarted after connecting Jellyfin because of an engine bug (the hot-plug DHCP client blocks the next stop); re-check when the engine changes.
 - 2026-11-30: 3.5.2.4 introduced the Sonarr/Radarr connect scripts; 3.5.2.6 makes Jellyfin libraries when missing on connecting.

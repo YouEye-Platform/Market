@@ -36,6 +36,6 @@ uses:
     reason: Seerr 3.5.2 has no OpenID Connect sign-in (local, Plex, Jellyfin or Emby accounts only)
 offers:
   - protocol: api
-    how: REST API with an API key (/api/v1, documented at /api-docs)
+    how: REST API with one admin API key (/api/v1, documented at /api-docs); a person adds it in YouEye for AI agents (api.tools)
   - name: Homepage
     how: Dashboard widget with pending and approved requests
