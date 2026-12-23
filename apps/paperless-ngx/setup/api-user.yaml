@@ -1,0 +1,56 @@
+schema: youeye.setup.v1
+for: api-user
+# Gives one person their own Paperless-ngx API token, when that person (or a connection or an agent acting for them)
+# needs one. Paperless-ngx makes a token only for the person who is signed in (/api/profile/generate_auth_token/),
+# and on YouEye it has no admin password login to act with. So the token comes from Paperless-ngx's own Django code
+# (the REST framework's Token model, which its profile page uses too), run in the app's container as the paperless
+# user.
+# The person is found by their YouEye ID subject: Paperless-ngx keeps it as the uid of the person's social account
+# (provider "authentik", the provider_id of YouEye ID sign-in, sso.env) from their first YouEye ID sign-in. The
+# subject is passed as an argument (sys.argv[1]), never as Python text.
+# A Paperless-ngx user has one token. If the person already made one (Profile → API Auth Token), YouEye gets that
+# same token instead of replacing it, so their phone apps keep working; if they regenerate it later, the old one
+# stops working, YouEye sees the 401 and runs this again. Someone who never signed in to Paperless-ngx has no account
+# yet: the step fails with that reason. Any failure, or a token that doesn't answer as this person, keeps nothing,
+# and YouEye offers "Add key" with the hint in api.auth.
+# Proven on Paperless-ngx 3.6.3 (django-allauth SocialAccount, rest_framework.authtoken Token).
+steps:
+  - exec:
+      run:
+        - runuser
+        - -u
+        - paperless
+        - --
+        - python3
+        - -c
+        - >-
+          import json, os, sys;
+          sys.path.insert(0, '/usr/src/paperless/src'); os.chdir('/usr/src/paperless/src');
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'paperless.settings');
+          import django; django.setup();
+          from allauth.socialaccount.models import SocialAccount;
+          from rest_framework.authtoken.models import Token;
+          account = SocialAccount.objects.filter(provider='authentik', uid=sys.argv[1], user__is_active=True).select_related('user').first();
+          account or sys.exit('This person has no Paperless-ngx account yet: they sign in to Paperless-ngx once with YouEye ID, then YouEye can make their key');
+          token, _ = Token.objects.get_or_create(user=account.user);
+          print(json.dumps({'key': token.key, 'user': str(account.user.id)}))
+        - ${person.sub}
+      timeout: 120
+      # The code prints {"key": …, "user": "<Paperless user id>"}.
+      save: {made: key, user: user}
+  # The token must answer as this person before YouEye keeps it: Paperless-ngx refuses an unknown one (401, the run
+  # fails), and it is kept only when it answers as the user the person's social account belongs to (a run that keeps
+  # no key fails).
+  - http:
+      method: GET
+      path: /api/ui_settings/
+      headers:
+        Authorization: Token ${vars.made}
+      save: {owner: user.id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# No remove: the token is the person's one Paperless-ngx token, which their own apps may use too. Removing it in
+# YouEye only forgets it; the person deletes or regenerates it in Paperless-ngx (Profile → API Auth Token).

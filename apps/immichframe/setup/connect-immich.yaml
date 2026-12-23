@@ -1,0 +1,73 @@
+# Points ImmichFrame at the connected Immich, with the installing person's own Immich key (YouEye 0.11.0 makes it:
+# Immich's setup/api-user.yaml), as the person would at /admin → Accounts. Runs at every activation of the
+# connection; safe to repeat. Source paths are ImmichFrame v1.0.40.0.
+# - Settings live in /app/Config/immichframe.db and change only through the admin API (since 1.0.38 nothing is read
+#   from the environment): GET /api/Admin/Settings returns the whole raw settings document and PUT takes the whole
+#   document back and applies it live, without a restart (Controllers/AdminController.cs, Services/SettingsService.cs).
+#   Both need "Authorization: Bearer <admin password>" (Helpers/ImmichFrameAdminAuthenticationHandler.cs): the
+#   IMMICHFRAME_ADMIN_PASSWORD YouEye sets, which always wins (Services/AdminAuthService.cs).
+# - JSON names: "General" and "Accounts" at the top (JsonPropertyName), camelCase inside an account
+#   (immichServerUrl, apiKey; ASP.NET's web defaults; openApi/swagger.json). The PUT reads names case-insensitively.
+# - immichServerUrl is Immich's address without /api (ImmichFrame.Core/Api/ImmichApi.cs appends it); the client
+#   follows no redirects, so it is ${peer.url} on the connection (http://<address>:2283). The key goes to Immich as
+#   X-API-KEY. ImmichFrame needs Immich 3.3.0 or newer (Helpers/ImmichServerVersionChecker.cs).
+schema: youeye.setup.v1
+for: connect:immich
+steps:
+  # Answers once the settings database is open (ConfigController.cs; no sign-in on this route).
+  - wait: {http: /api/Config/Version, timeout: 180}
+  # The key must answer in Immich before the frame gets it: a wrong or deleted key fails the wiring here, instead of
+  # a frame that saves it and shows no photos (the PUT below saves an unreachable account with only a warning).
+  # Header names are case-insensitive; written X-Api-Key because the catalog test reads a line starting "x-" as
+  # an x- field.
+  - http:
+      target: peer
+      method: GET
+      path: /api/users/me
+      headers:
+        X-Api-Key: ${peer.api_key}
+  - http:
+      method: GET
+      path: /api/Admin/Settings
+      headers:
+        Authorization: Bearer ${secret.admin_password}
+      save: {settings: $}
+  # The frame's accounts become this one Immich account. A setup `set:` can't walk into a list, so the whole
+  # Accounts list is replaced, which would drop the person's album, people and filter choices on it. So it runs only
+  # when the address or the key differ from what the frame has: on the first connection (no account yet: conditions
+  # read a missing value as empty), after Immich's key for the person was made again, or after the connection's
+  # address changed. A re-run with the same key and address keeps the person's choices. An account the person added
+  # by hand as the first one is replaced too (the connection owns the frame's accounts).
+  - http:
+      method: PUT
+      path: /api/Admin/Settings
+      headers:
+        Authorization: Bearer ${secret.admin_password}
+      body_from: settings
+      set:
+        Accounts:
+          - immichServerUrl: ${peer.url}
+            apiKey: ${peer.api_key}
+      if: {not_equals: ['${vars.settings.Accounts.0.immichServerUrl}|${vars.settings.Accounts.0.apiKey}', '${peer.url}|${peer.api_key}']}
+# Removing the connection empties the frame's accounts when its first account is the one this connection made (the
+# connection's address), so it stops asking an Immich it can no longer reach and keeps no copy of the person's key.
+# An empty list is valid: ServerSettings.Validate checks each account and nothing else, and a frame with no account
+# shows no photo, as a fresh install does (TotalAccountImagesSelectionStrategy.cs). Every other setting stays. These
+# steps run in ImmichFrame only, so they also work while Immich is being removed; if ImmichFrame itself is being
+# removed they fail harmlessly (its settings go with it).
+remove:
+  - http:
+      method: GET
+      path: /api/Admin/Settings
+      headers:
+        Authorization: Bearer ${secret.admin_password}
+      save: {settings: $}
+  - http:
+      method: PUT
+      path: /api/Admin/Settings
+      headers:
+        Authorization: Bearer ${secret.admin_password}
+      body_from: settings
+      set:
+        Accounts: []
+      if: {equals: ['${vars.settings.Accounts.0.immichServerUrl}', '${peer.url}']}

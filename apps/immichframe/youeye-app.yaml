@@ -1,0 +1,88 @@
+schema: youeye.app.v1
+id: immichframe
+version: 1.0.40.0
+name: ImmichFrame
+# The connection to Immich uses the installing person's own Immich key, which YouEye makes for that person
+# (connects[].key: person below, and Immich's setup/api-user.yaml): YouEye 0.11.0. default_access is 0.6.22.
+requires: {youeye: '>=0.11.0'}
+# The frame shows one person's photos: the connection to Immich carries the key of the person who installed it, so
+# anyone else who opened it would see that person's library. A new install is "Only me" unless the installer
+# chooses others (the listing says so).
+default_access: owner
+listing:
+  tagline: Turn a tablet, TV or old phone into a frame for your Immich photos
+  description: A digital photo frame that shows your photos from Immich
+  long_description: |
+    ImmichFrame turns any screen with a web browser into a digital photo frame: an old tablet or phone, a TV, a
+    Raspberry Pi with a monitor. It shows a slideshow of your photos from Immich, with the date, the place and the
+    people in each photo, a clock, and optionally the weather and your calendars. You choose which albums, people,
+    favourites or memories it shows, how long each photo stays and how it looks.
+
+    **Your photos, from your Immich.** Connect ImmichFrame to Immich in YouEye and it shows the photos of the person
+    who installed it, from their own Immich account: YouEye gives the frame that person's own Immich key, so it sees
+    exactly what they see in Immich and nothing else. That person needs to have signed in to Immich once with
+    YouEye ID first. Because the frame shows your photos, a new install is for you only ("Only me"); share it in the
+    app's access settings in YouEye only with people who may see those photos.
+
+    **Signing in.** The frame has no sign-in of its own, so it stays behind YouEye sign-in: open its address in the
+    browser of the tablet or TV, sign in with your YouEye account once, and leave the page open (full screen works
+    best).
+
+    **Settings.** Albums, people, the slideshow, the clock, weather (with your own OpenWeatherMap key) and calendars
+    are set at `/admin` on the frame's address. The password for that page is in the app's credentials in YouEye.
+    Changes apply at once, without a restart.
+  release_notes: |
+    ImmichFrame 1.0.40.0, the first version in the YouEye Market. Connect it to Immich and it shows the photos of the
+    person who installed it. Needs YouEye 0.11.0 or newer and Immich 3.3.0 or newer.
+  category: media
+  tags: [photos, slideshow, photo-frame, immich, kiosk]
+  icon: image
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/client-demo.png
+      caption: "A photo on the frame, with its place, date, the time and the weather"
+    - path: screenshots/web-demo.png
+      caption: "A portrait photo in the split view, with the clock and the photo's date and place"
+  website: https://immichframe.dev
+  developer: ImmichFrame contributors
+  license: GPL-3.0
+  source_code: https://github.com/immichFrame/ImmichFrame
+  support: https://github.com/immichFrame/ImmichFrame/issues
+  docs: https://immichframe.dev/docs/overview
+# v1.0.40.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7). The image runs `dotnet
+# ImmichFrame.WebApi.dll` in /app as uid 1000 (Dockerfile at v1.0.40.0).
+image: ghcr.io/immichframe/immichframe@sha256:907902c8be42629ea71b13e5f5b7996d83f2420270e2c404ebf282d2fd00c39a
+port: 8080
+# No health route upstream. /api/Config/Version (ConfigController.cs) needs no sign-in, even when the admin sets an
+# AuthenticationSecret, and answers only once SettingsService.InitializeAsync has opened the settings database.
+health: {path: /api/Config/Version}
+# Immich is reached over the connection, not the internet. The internet is for the optional features the person can
+# turn on at /admin, as upstream has them: the weather (OpenWeatherMap, with their own key), web calendars (iCal
+# URLs) and a webhook. All three are empty by default (Models/ServerSettings.cs), so a fresh frame calls nothing.
+internet: true
+data:
+  # immichframe.db (SQLite): every setting, the Immich account and the admin password if one is saved at /admin.
+  # The image makes the folder for uid 1000. DownloadImages is off by default, so no image cache is kept here.
+  - /app/Config
+env:
+  # Since 1.0.38 settings come from the database, edited at /admin, not from the environment; only this, TZ,
+  # LOG_LEVEL and IMMICHFRAME_CONFIG_PATH/_SOURCE are read from it. Without a password, the first visitor of a fresh
+  # instance claims /admin (POST /api/Admin/Setup is anonymous, AdminController.cs). The variable always wins over a
+  # password saved at /admin (AdminAuthService.cs), so the generated one is never lost. YouEye's connect file uses it
+  # too (Authorization: Bearer).
+  IMMICHFRAME_ADMIN_PASSWORD: ${secret.admin_password}
+  # The clock and the photo dates.
+  TZ: ${platform.timezone}
+secrets:
+  admin_password: {length: 24}
+credentials:
+  - {label: Settings page password (at /admin; ImmichFrame has no user name), username: not needed, password: admin_password}
+connects:
+  - app: immich
+    name: Immich
+    description: Show your Immich photos
+    # The installing person's own Immich key, made by YouEye (Immich's setup/api-user.yaml), not a key of the
+    # Immich app.
+    key: person
+    setup: setup/connect-immich.yaml
+    port: 2283

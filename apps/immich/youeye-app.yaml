@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.3
+version: 3.4.3.1
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,7 +14,13 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich 3.4.3 fixes a critical security vulnerability when uploading files and restores Prometheus metrics.
+    Immich 3.4.3.1: YouEye can make each person their own Immich API key when an app or an AI agent needs one
+    (Settings → Keys and access). The key is called "YouEye" in Immich's Account Settings → API Keys, can do what
+    the person can do in Immich and nothing more, and the person can remove it there or in YouEye. AI agents you
+    allow can search your photos and list your albums, as you. Immich itself and your photos don't change.
+    Needs YouEye 0.11.0 or newer.
+
+    From 3.4.3: Immich 3.4.3 fixes a critical security vulnerability when uploading files and restores Prometheus metrics.
     The machine-learning images also move to 3.4.3. The update from 3.4.2.10 keeps your database and photo library in place.
 
     From 3.4.2.10: its job queue, Valkey, moves to 9.2.2, a patch release of the same line with security and bug
@@ -64,7 +70,8 @@ listing:
 image: ghcr.io/immich-app/immich-server@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
 # The box's GPU for video transcoding (setup/gpu.yaml sets ffmpeg.accel: qsv on Intel, vaapi on AMD).
 gpu: {use: [video]}
-requires: {youeye: '>=0.6.22'}
+# api.auth hint, api.tools and setup/api-user.yaml (per-person keys made by YouEye, agents' tools): YouEye 0.11.0.
+requires: {youeye: '>=0.11.0'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
 internet: true
@@ -99,6 +106,35 @@ sso:
   entry: /auth/login?autoLaunch=1
   extra_callbacks: [/user-settings, 'app.immich:///oauth-callback']
   role_claim: {claim: immich_role, admin_value: admin, default_value: user}
+# A person's own Immich key, made by YouEye when they, a connection (connects[].key: person, e.g. ImmichFrame) or
+# an AI agent acting for them needs one (setup/api-user.yaml); a person can also paste one they made (the hint).
+# Immich takes it as the x-api-key header. The tools are what an AI agent may call with that key (read only).
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: header:x-api-key
+      provision: setup
+      hint: >-
+        In Immich, click your profile picture (top right), then Account Settings → API Keys → New API Key. Give it a
+        name, keep All permissions, and copy the key: Immich shows it only once.
+      check: /api/users/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: search_photos
+      description: Find the person's photos and videos by what they show, such as "beach at sunset" or "receipts" (Immich smart search).
+      access: read
+      method: POST
+      path: /api/search/smart
+      input:
+        query: {type: string, required: true, in: body, description: What the photos or videos show}
+        size: {type: integer, in: body, description: How many results to return}
+    - name: list_albums
+      description: List the person's albums and the albums shared with them, with their photo counts.
+      access: read
+      method: GET
+      path: /api/albums
 sidecars:
   # Immich migrated its vector backend from pgvecto.rs to VectorChord (server v1.133+). This
   # purpose-built image (PostgreSQL 18 since 3.4.2.8, VectorChord 1.5.0 since 3.4.2.9) bundles VectorChord and pgvector. On a fresh

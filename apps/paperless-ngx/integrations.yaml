@@ -39,7 +39,7 @@ uses:
     reason: remote OCR is a paid cloud service outside the box; local OCR covers it
 offers:
   - protocol: api
-    how: REST API with per-user tokens (/api/), including document upload
+    how: REST API with per-user tokens (/api/), including document upload; YouEye gives each person their token (setup/api-user.yaml) for connections and AI agents (api.tools)
   - protocol: page
     decision: declined
     reason: Paperless sends X-Frame-Options SAMEORIGIN, so other sites can't frame it

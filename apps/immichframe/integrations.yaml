@@ -1,0 +1,32 @@
+# What upstream ImmichFrame can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.0.40.0"
+checked: 2026-12-21
+sources:
+  - https://immichframe.dev/docs/overview
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.WebApi/Models/ServerSettings.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.Core/Services/OpenWeatherMapService.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.Core/Services/IcalCalendarService.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/docs/docs/getting-started/configuration.md
+uses:
+  - app: immich
+    how: Its photo source (Accounts at /admin; an Immich API key, Immich 3.3.0 or newer); several Immich accounts can be mixed
+  - name: OpenWeatherMap
+    how: Current weather on the frame (General → WeatherApiKey, WeatherLatLong; the household's own key)
+  - protocol: ical
+    how: Upcoming events from web calendars (General → Webcalendars, iCal or webcal URLs)
+  - protocol: webhooks
+    how: Posts an event to a URL each time the frame shows a photo (General → Webhook; AssetRequestedNotification)
+  - protocol: oidc
+    decision: declined
+    reason: The frame page has no sign-in of its own (only a shared AuthenticationSecret for its API, passed in the URL); it stays behind YouEye sign-in
+offers:
+  - protocol: api
+    how: REST API for the frame (/api/Asset, /api/Config, /api/Calendar, /api/Weather) and the admin API (/api/Admin, the admin password as a bearer token)
+  - name: ImmichFrame apps
+    how: Upstream's Android (also as an Android TV screensaver), iOS/iPad, Apple TV and Frameo apps show a frame's address full screen
+    decision: waiting
+    on: A way for a device app to pass YouEye sign-in (the frame stays behind it; the WebView apps may sign in like a browser, Apple TV's native app can't)
+notes: |
+  Weather, calendars and the webhook are upstream features the household turns on at /admin; they need nothing from
+  YouEye except the app's internet access. The frame stays behind YouEye sign-in, so its AuthenticationSecret is
+  left unset.

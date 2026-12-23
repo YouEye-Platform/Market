@@ -32,8 +32,8 @@ function block(text, key) {
 
 // Accepted apps passed their own fresh-install acceptance; new apps start in REMAINING_DEBT.
 const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble', 'your-spotify', 'yuvomi', 'ollama', 'litellm', 'localai', 'opengym', 'webtop', 'tailscale', 'netbird', 'pangolin']);
-const REMAINING_DEBT = new Set(['aiostreams', 'stremio', 'chaptarr', 'cleanuparr', 'profilarr', 'byparr', 'razzia', 'filebrowser', 'livesync', 'forgejo', 'romm', 'changedetection', 'kiwix', 'karakeep', 'lidarr', 'wallos', 'donetick', 'sabnzbd', 'firefly-iii', 'radicale', 'onlyoffice', 'rallly', 'home-assistant', 'mosquitto', 'zigbee2mqtt', 'kitchenowl', 'collabora', 'hermes', 'opencodex']);
-// Native apps (YouEye 0.6.20): their manifest is the app release's own (Tools/market/native-pin), listed as
+const REMAINING_DEBT = new Set(['stremio', 'aiostreams', 'byparr', 'chaptarr', 'profilarr', 'cleanuparr', 'razzia', 'filebrowser', 'livesync', 'forgejo', 'romm', 'changedetection', 'kiwix', 'karakeep', 'lidarr', 'wallos', 'donetick', 'sabnzbd', 'firefly-iii', 'radicale', 'onlyoffice', 'rallly', 'home-assistant', 'mosquitto', 'zigbee2mqtt', 'kitchenowl', 'collabora', 'hermes', 'opencodex', 'immichframe']);
+// Native apps (YouEye 0.6.20): their manifest is the app release's own (pinned by the Market's release tooling), listed as
 // the release ships it; they implement their own widgets and embeds.
 const NATIVE = new Set(['notes', 'wiki', 'search', 'translate', 'weather', 'cinema']);
 
@@ -89,6 +89,8 @@ const REMOTE_ACCESS_VARIABLES = [/^remote_access\.(routes|exit_node)$/];
 const OPENS_VARIABLES = [/^opens\.wopi_host$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
+// Only in setup/api-user.yaml (for: api-user, 0.11.0): the person whose key it makes, and what the run keeps.
+const API_USER_VARIABLES = [/^person\.(sub|username|email|name)$/, /^vault\.[A-Za-z0-9_-]+$/];
 
 function variableProblems(where, text, allowed, declared) {
   const problems = [];
@@ -123,7 +125,7 @@ test('every ${…} variable is in the registry and its feature is declared', () 
     problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
-        ...(name === 'gpu.yaml' ? GPU_VARIABLES : [])];
+        ...(name === 'gpu.yaml' ? GPU_VARIABLES : []), ...(name === 'api-user.yaml' ? API_USER_VARIABLES : [])];
       problems.push(...variableProblems(`${id}/setup/${name}`, setup, allowed, declared));
     }
   }
@@ -147,7 +149,7 @@ test('setup steps use relative paths and act only on the app\'s own containers',
       const where = `${id}/setup/${name}`;
       const forValue = setup.match(/^for:\s*(\S+)/m)?.[1];
       const expected = name === 'sso.yaml' ? 'sso' : name === 'install.yaml' ? 'install' : name === 'url-change.yaml' ? 'url-change'
-        : name === 'gpu.yaml' ? 'gpu' : connectFor(text, name);
+        : name === 'gpu.yaml' ? 'gpu' : name === 'api-user.yaml' ? 'api-user' : connectFor(text, name);
       if (forValue !== expected) problems.push(`${where}: for is ${forValue}, expected ${expected}`);
       for (const [, path] of setup.matchAll(/^\s+path:\s*["']?(\S+?)["']?\s*$/gm)) {
         if (!path.startsWith('/')) problems.push(`${where}: path ${path} is not relative to the app`);

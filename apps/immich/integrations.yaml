@@ -27,11 +27,11 @@ uses:
     how: Casting photos and videos from the web app
 offers:
   - protocol: api
-    how: REST API with API keys (OpenAPI)
+    how: REST API with API keys (OpenAPI); YouEye makes each person their own key (setup/api-user.yaml) for per-person connections and AI agents (api.tools)
   - protocol: metrics
     how: Prometheus endpoints (IMMICH_TELEMETRY_INCLUDE, off by default)
-  - name: ImmichFrame
-    how: Photo frame display through the API (also Immich Kiosk)
+  - name: Immich Kiosk
+    how: Photo frame display through the API (ImmichFrame is in the Market and connects with the person's own key)
   - name: immich-go
     how: Bulk upload from Google Photos takeouts and folders
 notes: |

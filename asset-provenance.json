@@ -1766,6 +1766,27 @@
       "source": "https://raw.githubusercontent.com/fosrl/pangolin/1.28.3/public/screenshots/private-resources.png",
       "evidence": "exact-source",
       "notes": "Official Pangolin public documentation assets at 1.28.3 (AGPL-3.0)."
+    },
+    {
+      "path": "apps/immichframe/icon.svg",
+      "sha256": "sha256:7e76694ffe27d7b1e3a0f9bddad3249c3bd4ad733ec4a814e20243979d3c0130",
+      "source": "https://raw.githubusercontent.com/immichFrame/ImmichFrame/v1.0.40.0/design/immich-frame-icon.svg",
+      "evidence": "exact-source",
+      "notes": "ImmichFrame's own logo (coloured petals inside a picture frame), copied byte for byte from the repo at tag v1.0.40.0 (design/immich-frame-icon.svg); made by blisterexe with help from damongolding (design/Credits.md). GPL-3.0 repository; no separate trademark or brand policy found. ImmichFrame is not affiliated with Immich (README). Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-21 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/immichframe/screenshots/client-demo.png",
+      "sha256": "sha256:067a86a26ee08bedb1d589bce158d3b2a5e5ac325ebc8e4e7656fa99ef11777f",
+      "source": "https://raw.githubusercontent.com/immichFrame/ImmichFrame/v1.0.40.0/design/demo/client_demo.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v1.0.40.0 (design/demo/client_demo.png): the frame full screen with a landscape photo (a stream, a field and a house), its place, the date, the time and the weather. GPL-3.0 repository. Reviewed visually 2026-12-21 (YouEye Market curator): no people's faces, passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/immichframe/screenshots/web-demo.png",
+      "sha256": "sha256:c5bfdbcf558b40ed5617d80e985b190cf69886e6688befc2f3a8a234ca8278b4",
+      "source": "https://raw.githubusercontent.com/immichFrame/ImmichFrame/v1.0.40.0/design/demo/web_demo.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v1.0.40.0 (design/demo/web_demo.png, the README's demo image): a portrait photo of a city skyline through a window in the split view, with the clock, the date and the photo's place; the UI as of late 2024, which 1.0.40.0 still shows this way. GPL-3.0 repository. Reviewed visually 2026-12-21 (YouEye Market curator): no people, passwords, tokens, private addresses or personal data."
     }
   ]
 }
