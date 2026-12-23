@@ -1892,6 +1892,62 @@
       "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.21.0/docs/images/references.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the WordCraft repository at v0.21.0: the sample handbook with a table of contents. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/gridcraft/icon.svg",
+      "sha256": "sha256:a4c55f2f52893b319862b610c006af83da9f097a4112b5a982b8ba95f43d2850",
+      "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.20.0/assets/app-icon/gridcraft.svg",
+      "evidence": "exact-source",
+      "notes": "GridCraft's own icon at v0.20.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/gridcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/gridcraft/screenshots/budget.png",
+      "sha256": "sha256:64d736e4082fe4716d9a4a7518e127e81e1bb13c9f5f101e65995de944b5cd91",
+      "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.20.0/docs/images/budget.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the GridCraft repository at v0.20.0: the made-up household budget. Licence: MIT OR Apache-2.0 (storytold/gridcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/gridcraft/screenshots/charts.png",
+      "sha256": "sha256:52056707a075707a47266742fbc5db08ecf190bca8c7f315398fcf8dff7275d9",
+      "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.20.0/docs/images/hero-sales.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the GridCraft repository at v0.20.0: the made-up sales table. Licence: MIT OR Apache-2.0 (storytold/gridcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/gridcraft/screenshots/pivot.png",
+      "sha256": "sha256:ea5a0851931ecbd3693f74adde4695e8bb62b2247ecf4d93585f40ded0701639",
+      "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.20.0/docs/images/pivot.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the GridCraft repository at v0.20.0: a pivot table over made-up orders. Licence: MIT OR Apache-2.0 (storytold/gridcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/deckcraft/icon.svg",
+      "sha256": "sha256:23eedc47e14cea6f4cc6724b13aec3e668e4e0177f6cee1f072f428385e0e6dd",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/assets/app-icon/hicolor/scalable/apps/ai.storyteller.deckcraft.svg",
+      "evidence": "exact-source",
+      "notes": "DeckCraft's own icon at v0.20.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/deckcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/deckcraft/screenshots/editor.png",
+      "sha256": "sha256:45ef129dcc26f3ce829cc8f30879e5547afc6f29054f9abff13e4e1a2cb04350",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/editor.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the built-in sample presentation. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/deckcraft/screenshots/sorter.png",
+      "sha256": "sha256:e0f6d1e03d6b55d3c3e33670a4dab02ad19666feec76829c064c7e697db8dc45",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/slide-sorter.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the built-in sample presentation in the slide sorter. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/deckcraft/screenshots/format.png",
+      "sha256": "sha256:32e99f6023e32d0faff01cb641feb8fd5737ff57ef4f9a18d38eb4acb4a71b6b",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/format-pane.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the sample presentation with the Format Shape pane. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }

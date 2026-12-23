@@ -1,0 +1,22 @@
+# Maintaining DeckCraft (`deckcraft`)
+
+## Upstream
+- Project: https://github.com/storytold/deckcraft. No image: we run its official web build, `deckcraft-web-<version>.zip` of the GitHub release, on a stock Caddy
+- Versions: semver tags (`v0.20.0`), several a month; ours is the upstream version, plus `.N` for a YouEye rebuild of the same one
+- Release notes: https://github.com/storytold/deckcraft/releases; `HOSTING.md` inside the zip (headers, `?host=parent`)
+
+## Data that matters
+- None: files live in Drive, on the person's device or in their browser. `/srv/app` holds the unpacked build and is downloaded again when missing
+- Checks: none beyond the generic checks (nothing to snapshot)
+
+## Updating
+- **An update is a new version and a new SHA-256, not a new image digest.** Change `version:`, and `name=`, `sum=` and `url=` in `start.sh`. The release API lists the file's `digest`; compare it with the SHA-256 of your own download.
+- Only stable releases that carry the web zip. Open the new zip in a browser first: a web build can be broken while the desktop builds work (PhotoCraft 0.24.6 lacks a file its page loads).
+- `start.sh`, `Caddyfile` and `drive.html` are the same in `pdfcraft`, `vectorcraft`, `wordcraft`, `gridcraft`: change them in all of them.
+- `drive.html` joins Drive's messages to the app's own (`?host=parent`, HOSTING.md) and saves with the app's `file.save` command on `window.deckcraft`. A renamed message or command breaks Drive without failing the health check, so after an update open a file from Drive, change it, go back and open it again; also open one with view-only access.
+- Only .pptx from Drive. .ppt, .pot and .pps are import only: a save asks for a new name.
+- The icon is the app's own. The ArtCraft name and logos are trademarks (docs/brand/LICENSE-brand.txt): keep them out of the listing's name and pictures.
+
+## Gotchas and past incidents
+- A save writes the whole presentation again. Checked with 0.20.0: slides, text, tables, charts with their data, SmartArt, a video,
+  transitions, animations and notes stay; the document properties and the preview picture are lost.
