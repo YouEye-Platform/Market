@@ -1,12 +1,12 @@
 # What upstream Radicale can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.9.3"
-checked: 2026-12-07
+upstream: "3.9.4"
+checked: 2026-12-23
 sources:
   - https://radicale.org/v3.html
-  - https://github.com/Kozea/Radicale/blob/v3.9.3/DOCUMENTATION.md
-  - https://github.com/Kozea/Radicale/blob/v3.9.3/SHARING.md
-  - https://github.com/Kozea/Radicale/tree/v3.9.3/radicale/auth
-  - https://github.com/Kozea/Radicale/blob/v3.9.3/Dockerfile
+  - https://github.com/Kozea/Radicale/blob/v3.9.4/DOCUMENTATION.md
+  - https://github.com/Kozea/Radicale/blob/v3.9.4/SHARING.md
+  - https://github.com/Kozea/Radicale/tree/v3.9.4/radicale/auth
+  - https://github.com/Kozea/Radicale/blob/v3.9.4/Dockerfile
 uses:
   - protocol: oidc
     decision: declined
