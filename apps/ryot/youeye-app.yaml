@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ryot
-version: 10.6.1
+version: 10.6.1.1
 name: Ryot
 listing:
   tagline: Track the books, shows, games and workouts in your life
@@ -37,6 +37,10 @@ listing:
     Not set up on this box: exporting your data from Ryot's settings and uploading your own pictures need S3 file
     storage, which Ryot's standard install doesn't include. YouEye's backups keep all of Ryot's data.
   release_notes: |
+    You can now add your own Ryot token in YouEye, so an AI agent you allow can look at your collections and your body
+    measurements. YouEye shows you where to make the token; it works for 90 days.
+
+    From 10.6.1:
     Ryot 10.6.1, new in the YouEye Market.
   category: media
   tags: [tracker, books, movies, tv, games, anime, fitness, workouts]
@@ -73,6 +77,8 @@ listing:
 #   GraphQL playground at /backend/graphql is on.
 # v10.6.1, multi-arch OCI index (linux/amd64, linux/arm64)
 image: docker.io/ignisda/ryot@sha256:2556d076a03960d2b09d339065479e6ef1e8d9e04c8aa6977370a682ca6870d3
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 8000
 # Caddy's /health includes the frontend (/actions) and the backend (/backend/config): it fails until both run. The
 # first start runs every migration and loads the exercise library.
@@ -97,6 +103,36 @@ secrets:
 public_access: true
 credentials:
   - {label: Ryot administrator, username: admin, password: admin_password}
+# Each person's own token for Ryot's GraphQL API. Ryot makes one only for the person who is signed in, so the person
+# makes it and gives it to YouEye (the hint). Ryot takes it as a Bearer token and ends it after 90 days.
+# No check: Ryot has no address that refuses a wrong token by its status (GraphQL answers 200 with an error inside), so
+# YouEye keeps what is pasted and a wrong token shows only when it is used.
+api:
+  base: /backend/graphql
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Ryot, open Settings → Integrations, press Create API token and copy it. Ryot shows it only once. It can do
+        what you can do in Ryot and works for 90 days; after that, make a new one and add it here again.
+  # The tools an AI agent may call with the person's token. Each sends one fixed GraphQL query; it only reads.
+  tools:
+    - name: list_collections
+      description: List the person's Ryot collections, such as Watchlist, In Progress and Completed, with how many entries each has.
+      access: read
+      method: POST
+      path: /backend/graphql
+      body:
+        query: 'query { userCollectionsList { response { id name count description } } }'
+    - name: list_measurements
+      description: List the body measurements the person logged in Ryot, such as weight, with their dates.
+      access: read
+      method: POST
+      path: /backend/graphql
+      body:
+        query: 'query { userMeasurementsList(input: {}) { response { name comment timestamp information { statistics { name value } } } } }'
 sso:
   callback: /api/auth
   env:

@@ -52,7 +52,7 @@ uses:
     how: MediaTracker import
 offers:
   - protocol: api
-    how: GraphQL API (/backend/graphql) with auth tokens made in Settings → Integrations
+    how: GraphQL API (/backend/graphql) with auth tokens made in Settings → Integrations; a person adds their own in YouEye for AI agents (api.tools)
   - protocol: webhooks
     how: Sink integration URLs (/_i/<slug>) for Jellyfin, Emby, Plex, Kodi and generic JSON
 notes: |

@@ -15,6 +15,7 @@
 - Config is env only. `SESSION_SECRET` is generated (upstream's fallback is the literal "secret"). `setup/install.yaml` registers `admin` through GraphQL `registerUser` with `SERVER_ADMIN_ACCESS_TOKEN`; it runs on install only.
 
 ## Gotchas and past incidents
+- 2026-12-24: people add their own Ryot token in YouEye (`api:`, `provision: manual`): Ryot makes tokens only for the signed-in person, and its way to act for another user (`generateImpersonationLink`) is a paid feature. There is no `check:`, because Ryot answers 200 to a wrong token (a GraphQL error inside) and a GET of `/backend/graphql` is its playground. Re-check on updates: Settings → Integrations → Create API token, the 90 days (`token_valid_for_days`), and that the two fixed GraphQL queries in `api.tools` still match the schema.
 - 2026-12-01: the very first account Ryot creates becomes Admin, and there is no claim mapping, so the install registers `admin` before anyone signs in. Its admin pages can only disable, reset or delete, not promote.
 - Metadata keys (TMDB, IGDB, ...) are env only and optional, with no defaults since v9: films, shows and games search nothing without them (the listing says so).
 - Picture uploads and exports need S3 used by the browser through presigned URLs, so a sidecar on the app network would not work; not configured (upstream's own compose has none).
