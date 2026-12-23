@@ -15,6 +15,7 @@
 - Setup files do not run on update; OIDC provisioning settings stay in Kavita's database.
 
 ## Gotchas and past incidents
+- 2026-12-23: 0.9.2.0.1 mounts the household Books read-only at `/household/books`, in a library of its own (one empty folder stops the scan of a whole library). Only a new install gets the library. Upstream gives accounts from a sign-in provider the age limit "Unknown, without unknowns", which hides books without a rating; `install.yaml` now sets no limit for new people.
 - Kavita's OIDC client needs HTTPS metadata, so the authority is YouEye ID's public per-app address; the app's own address cannot serve metadata because every app route is behind the gate. The settings API refuses this authority, which is why it goes into `appsettings.json`.
 - 2026-12-18, 0.9.2: Kavita moved the image's initial settings from `/tmp/config/appsettings.json` to `/kavita/appsettings-init.json`. It upgrades the SQLite schema, moves Continue Reading defaults to user preferences, and migrates covers into the managed image store at startup. Allow the first start to finish before checking the data.
 - 2026-12-18, 0.9.2: New invitations create accounts without a password until the recipient accepts. The Caddy route now passes invitations through to Kavita. Unaccepted invitations created by older releases may still carry their old initial password. Delete those before re-inviting.

@@ -18,6 +18,34 @@ steps:
         username: admin
         password: ${secret.admin_password}
       save: {token: token}
+  # The Books library on the household folder: type 2 is Book, file groups 2 and 3 are EPUB and PDF, folder watching on
+  # (1). metadataProvider must be sent (2, Hardcover, one that fits books): left out it is 0 and refused.
+  - http:
+      container: kavita
+      method: POST
+      path: /api/Library/create
+      headers:
+        Authorization: Bearer ${vars.token}
+      body:
+        id: 0
+        name: Books
+        type: 2
+        folders: [/household/books]
+        folderWatchMode: 1
+        includeInDashboard: true
+        includeInSearch: true
+        manageCollections: false
+        manageReadingLists: false
+        allowScrobbling: false
+        allowMetadataMatching: true
+        enableMetadata: true
+        removePrefixForSortName: false
+        inheritWebLinksFromFirstChapter: false
+        defaultLanguage: ''
+        metadataProvider: 2
+        fileGroupTypes: [2, 3]
+        excludePatterns: []
+      save: {books: id}
   - http:
       container: kavita
       method: GET
@@ -40,3 +68,8 @@ steps:
         oidcConfig.defaultRoles: [Login, Download, Change Password, Bookmark]
         oidcConfig.autoLogin: false
         oidcConfig.disablePasswordAuthentication: false
+        # New people see the Books library, and books without an age rating: upstream's defaults for accounts from a
+        # sign-in provider hide those (OidcConfigDto.cs: Unknown, without unknowns), which is nearly every book.
+        oidcConfig.defaultLibraries: ['${vars.books}']
+        oidcConfig.defaultAgeRestriction: -1
+        oidcConfig.defaultIncludeUnknowns: true

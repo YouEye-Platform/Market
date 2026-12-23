@@ -16,5 +16,6 @@
 - OIDC needs an https issuer and makes any signed-in OIDC user admin unless one subject is set, so no YouEye ID sign-in. Leave "Disable auth for local addresses" off.
 
 ## Gotchas and past incidents
+- 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-07: health is `/health` (liveness, answers once migrations ran), not `/health/ready`, which returns 503 when over half of the download clients are down.
 - 2026-12-07: it must run as root (`PUID`/`PGID` 0) to delete what the download clients wrote.

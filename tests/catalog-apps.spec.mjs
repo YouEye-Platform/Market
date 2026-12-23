@@ -221,7 +221,7 @@ test('install setup files write only inside the app\'s own data, never in a shar
 });
 
 test('the media apps share one media folder and connect to the downloader with its password', () => {
-  for (const id of ['qbittorrent', 'sonarr', 'radarr', 'jellyfin']) assert.match(block(manifest(id), 'shared'), /^  media: \/data$/m, id);
+  for (const id of ['qbittorrent', 'sonarr', 'radarr']) assert.match(block(manifest(id), 'shared'), /^  media: \/data$/m, id);
   const qbittorrent = manifest('qbittorrent');
   for (const folder of ['/data/torrents/incomplete', '/data/media/tv', '/data/media/movies']) {
     assert.match(block(qbittorrent, 'files'), new RegExp(`mkdir -p [^\\n]*${folder}([ )]|$)`, 'm'), `qBittorrent's per-start script makes ${folder}`);

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.12
+version: 12.4.0.15
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -17,6 +17,20 @@ listing:
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    Jellyfin gets a Music library, on your household's Music folder where Lidarr saves its albums. It now sees only
+    the household folders it plays (Movies, TV shows, Music, Books and Audiobooks) instead of the whole media
+    folder, and can't change them. Your libraries on those folders, watched marks and settings stay as they are.
+
+    What changes with that:
+    - Deleting a movie or show from inside Jellyfin no longer works; delete it in Radarr, Sonarr or Drive.
+    - Subtitles Jellyfin downloads are kept in its own data instead of beside the video.
+    - A library you made on another folder of the media space keeps its entries but can't play them until you move
+      its files into one of the folders above and point the library there.
+
+    New files now show up within minutes even in a folder that was empty before. Same Jellyfin 12.4. Needs YouEye
+    0.11.0.
+
+    From 12.4.0.12:
     A new Jellyfin starts with two libraries, Movies and Shows, on the shared media folder where Radarr and Sonarr
     save what they download, so Seerr finds them as soon as you connect it. Connect Sonarr and Radarr to Jellyfin
     too, and what they import shows up in Jellyfin within a minute, even the first movie or show of an empty
@@ -63,17 +77,10 @@ listing:
 image: docker.io/jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
 # The box's GPU for transcoding: Quick Sync on Intel, VA-API on AMD (setup/gpu.yaml sets which).
 gpu: {use: [video]}
-# lan_access (asks to reach devices on the home network) and gpu: need YouEye 0.6.22.
-requires: {youeye: '>=0.6.22'}
-# The image's own start (ENTRYPOINT /jellyfin/jellyfin), after making the folders of the Movies and Shows libraries
-# in the shared media folder: Jellyfin refuses a library whose folder doesn't exist, and on a box where Jellyfin is
-# the first media app nothing else has made them yet (Sonarr, Radarr and qBittorrent make them at their start too).
-# Each folder also gets a hidden .youeye-library file: Jellyfin's scan skips a library whose folder is empty
-# ("inaccessible or empty, skipping"), and a change report under a skipped folder (Sonarr's and Radarr's
-# /Library/Media/Updated after an import) then finds no item to refresh and is dropped, so the household's first
-# movie or show would wait for the 12-hour scan. Jellyfin counts hidden files (ManagedFileSystem: AttributesToSkip
-# 0) and its scan ignores this one (no media extension).
-command: [/bin/sh, -c, mkdir -p /data/media/movies /data/media/tv && touch /data/media/movies/.youeye-library /data/media/tv/.youeye-library && exec /jellyfin/jellyfin]
+# folders: needs YouEye 0.11.0.
+requires: {youeye: '>=0.11.0'}
+# youeye/start.sh (below), then the image's own start (ENTRYPOINT /jellyfin/jellyfin).
+command: [/bin/sh, /config/youeye/start.sh]
 port: 8096
 # Health on an API page, not /health: while Jellyfin starts, its startup server answers /health (and
 # /System/Info/Public) with 200 while the API and sign-in still answer 503. The branding settings are open to
@@ -85,9 +92,17 @@ lan_access:
 data:
   - /config
   - {path: /cache, kind: cache}
-shared:
-  media: /data
+# The household folders Jellyfin plays, each mounted alone and read-only at the place it has always had there, so
+# libraries made before keep their paths. Books and audiobooks have no library until somebody adds one.
+folders:
+  movies: /data/media/movies
+  tv: /data/media/tv
+  music: /data/media/music
+  books: /data/media/books/ebooks
+  audiobooks: /data/media/books/audiobooks
 env:
+  # For start.sh only, which takes it out of the environment before Jellyfin starts.
+  YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
   JELLYFIN_PublishedServerUrl: ${app.url}
   # Jellyfin 12 refuses to start with less than 2 GiB free in its cache folder (StorageHelper.
   # TestCommonPathsForStorageCapacity). /cache above is a RAM-sized tmpfs (kind: cache), so a box with less than ~4.5 GB
@@ -97,6 +112,80 @@ env:
   JELLYFIN_CACHE_DIR: /config/cache
 secrets:
   admin_password: {length: 24}
+files:
+  - path: /config/youeye/start.sh
+    mode: '0700'
+    template: |
+      #!/bin/sh
+      # Three things Jellyfin needs with read-only household folders (12.4), then Jellyfin itself.
+      p="$YOUEYE_ADMIN_PASSWORD"
+      unset YOUEYE_ADMIN_PASSWORD
+      libs=/config/root/default
+
+      # 1. Before 12.4.0.15 all of the media folder was here, so a library may be on a folder that is gone now. A scan
+      # deletes the entries of a library whose folder doesn't exist, but keeps them when it is empty
+      # (Folder.IsLibraryFolderAccessible): make the folder.
+      find "$libs" -name '*.mblink' 2>/dev/null | while IFS= read -r link; do
+        dir=$(cat "$link")
+        case "$dir" in
+          /data/*) [ -d "$dir" ] || mkdir -p "$dir" 2>/dev/null && [ -d "$dir" ] || echo "youeye: no folder $dir" ;;
+        esac
+      done
+
+      # 2. Subtitles beside the video fail on a read-only folder, with no other place tried (SubtitleManager): libraries
+      # that are all in /data keep downloaded subtitles in Jellyfin's own data. It reads options.xml at start.
+      for lib in "$libs"/*/; do
+        o="$lib"options.xml
+        [ -f "$o" ] || continue
+        cat "$lib"*.mblink 2>/dev/null | grep -q . || continue
+        for link in "$lib"*.mblink; do
+          case "$(cat "$link")" in /data/*) ;; *) continue 2 ;; esac
+        done
+        if grep -q '<SaveSubtitlesWithMedia>' "$o"; then
+          sed -i 's|<SaveSubtitlesWithMedia>true<|<SaveSubtitlesWithMedia>false<|' "$o"
+        else
+          sed -i 's|</LibraryOptions>|  <SaveSubtitlesWithMedia>false</SaveSubtitlesWithMedia>\n</LibraryOptions>|' "$o"
+        fi
+      done
+
+      # 3. Jellyfin skips a library folder while it is empty, and drops every change report about it until a scan has
+      # seen something there; its own scan runs every 12 hours. So each folder gets one scan as soon as it holds
+      # something (looked at every minute), which the marker scanned-<folder> remembers.
+      # api <path> [token]: POST with the body from stdin
+      api() {
+        auth='Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-folders", Version="1.0.0"'
+        [ -n "$2" ] && auth="$auth, Token=\"$2\""
+        curl -fsS -m 30 -H "Content-Type: application/json" -H "$auth" -d @- "http://127.0.0.1:8096$1" 2>/dev/null
+      }
+      scan() {
+        curl -fsS -m 10 http://127.0.0.1:8096/System/Info/Public 2>/dev/null | grep -q '"StartupWizardCompleted":true' || return 1
+        curl -fsS -m 10 -o /dev/null http://127.0.0.1:8096/Branding/Configuration 2>/dev/null || return 1
+        t=$(printf '{"Username":"YouEye Admin","Pw":"%s"}' "$p" | api /Users/AuthenticateByName | sed -n 's/.*"AccessToken":"\([^"]*\)".*/\1/p')
+        # Never try a password that isn't taken again: Jellyfin may lock the account.
+        [ -n "$t" ] || { echo "youeye: could not sign in as YouEye Admin, new folders wait for Jellyfin's own scan"; exit 0; }
+        api /Library/Refresh "$t" </dev/null; r=$?
+        # A restart before this ends leaves the markers out, so the scan runs again.
+        sleep 120
+        api /Sessions/Logout "$t" </dev/null
+        return $r
+      }
+      watch() {
+        while :; do
+          sleep 60
+          new=; open=
+          for d in movies tv music books/ebooks books/audiobooks; do
+            seen=/config/youeye/scanned-$(basename "$d")
+            [ -e "$seen" ] && continue
+            open=1
+            [ -n "$(ls -A "/data/media/$d" 2>/dev/null)" ] && new="$new $seen"
+          done
+          [ -n "$open" ] || exit 0
+          [ -n "$new" ] && scan && touch $new
+        done
+      }
+      watch &
+      unset p
+      exec /jellyfin/jellyfin
 # Apps connected to Jellyfin sign in as "YouEye Admin" with this (${peer.api_key} in their connect setup): Seerr's
 # connect-jellyfin.yaml makes its Jellyfin token with it. Jellyfin can't take an API key of our choosing (POST
 # /Auth/Keys generates one), so the password is the key, as qBittorrent's is.

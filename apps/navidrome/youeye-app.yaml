@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: navidrome
-version: 0.66.0
+version: 0.66.0.1
 # 0.6.20: an update generates the new admin_password secret for copies installed before and writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
-requires: { youeye: ">=0.6.20" }
+# 0.11.0: folders:.
+requires: { youeye: ">=0.11.0" }
 name: Navidrome
 listing:
   tagline: Your music, your server, everywhere
@@ -14,6 +15,8 @@ listing:
     smart playlists, album art, lyrics, and fast transcoding. Works with DSub, Symfonium,
     play:Sub, and many more clients for your personal library.
 
+    It plays its own music folder and your household's Music folder, where Lidarr saves its albums.
+
     Navidrome signs you in with its own login. The administrator is user admin, with the
     password shown under Credentials on the app's page; the admin adds an account for each
     household member in Settings, Users. It installs open to everyone on your home network,
@@ -21,6 +24,13 @@ listing:
     each person's Navidrome user name and password. Sharing links work as in upstream
     Navidrome.
   release_notes: |
+    Navidrome now also plays your household's Music folder, where Lidarr saves its albums: it appears as a second
+    library, "Household music", for everyone who has an account, and new files show up by themselves. Navidrome
+    can't change that folder. Your own library, playlists, favourites and play counts stay as they are. An album
+    that is in both shows twice; an admin can turn a library off for a person, or delete it, in Settings. Same
+    Navidrome 0.66.0. Needs YouEye 0.11.0.
+
+    From 0.66.0:
     Navidrome 0.66.0 fixes nine security problems, two of them rated high: anyone who could
     reach the server could make it run out of memory without signing in. The first start
     after the update converts all dates in the music database to a new format, which can take
@@ -58,6 +68,10 @@ internet: true
 data:
   - /data
   - {path: /music, kind: media}
+# The household's Music, where Lidarr files its albums: a second library beside /music, made by youeye-start.sh.
+# Navidrome never writes into a music folder.
+folders:
+  music: /household/music
 # Access: Navidrome itself has no OIDC (its ExtAuth trusts a login header; from 0.66.0 a separate plugin can add an
 # OIDC button to the login page, not shipped here), so it uses its own login and is public on the household network (YouEye's rule, "YouEye ID is
 # convenience, not a gate"). No ND_EXTAUTH_* at all: with TrustedSources empty ExtAuth is off
@@ -145,4 +159,18 @@ files:
         fi
       fi
       unset p
+      # The library "Household music", once: the property row is written with it, so one an admin deletes stays deleted.
+      # Everyone who has an account gets it here, later accounts through default_new_users. No dates in the insert: 0.66.0
+      # keeps them as Unix milliseconds. A database from before multiple libraries (0.58) gets it at the next start.
+      if [ -d /household/music ] && [ -e "$db" ] &&
+         [ "$(q "select count(*) from pragma_table_info('library') where name='default_new_users'")" = 1 ] &&
+         [ "$(q "select count(*) from property where id='YouEyeHouseholdMusic'")" = 0 ]; then
+        sqlite3 -bail -cmd ".timeout 10000" "$db" "
+          begin immediate;
+          insert or ignore into library (name, path, remote_path, default_new_users) values ('Household music', '/household/music', '', 1);
+          insert or ignore into user_library (user_id, library_id)
+            select u.id, l.id from user u cross join library l where l.path='/household/music';
+          insert into property (id, value) select 'YouEyeHouseholdMusic', cast(l.id as text) from library l where l.path='/household/music';
+          commit;" && echo "youeye: added the library Household music" || echo "youeye: could not add the library Household music, trying again at the next start"
+      fi
       exec /app/navidrome

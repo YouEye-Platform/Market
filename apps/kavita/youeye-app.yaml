@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: kavita
-version: 0.9.2.0
+version: 0.9.2.0.1
 name: Kavita
 listing:
   tagline: Your digital reading library, on every device
@@ -17,6 +17,15 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
+    Kavita can now read your household's Books folder, where Chaptarr saves its ebooks (EPUB and PDF; Kavita doesn't
+    open MOBI or AZW3). It can't change that folder. A new Kavita starts with a Books library on it that everyone
+    in your household sees. On a copy you already have, an admin adds it once: Server Settings, Libraries, Add
+    Library, type Book, folder /household/books. Then, under Users, edit each person: share the library with them
+    and set Age Rating Restriction to No Restriction, or books without an age rating (most of them) stay hidden from
+    people who sign in with YouEye. Your libraries and reading progress stay as they are. Same Kavita 0.9.2. Needs
+    YouEye 0.11.0.
+
+    From 0.9.2.0:
     Kavita 0.9.2 adds Kobo Sync, speeds up library scans, improves the folder watcher and
     reader, and includes upstream security fixes.
 
@@ -44,6 +53,8 @@ listing:
   docs: https://wiki.kavitareader.com
 # 2.11.9, multi-arch index (linux/amd64, linux/arm, linux/arm64, linux/ppc64le, linux/riscv64, linux/s390x, windows/amd64)
 image: docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+# folders: needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 5000
 health: {path: /api/health, timeout: 180}
 internet: true
@@ -177,6 +188,11 @@ sidecars:
     data:
       - {path: /kavita/config, kind: config}
       - {path: /manga, kind: media}
+    # The household's Books, where Chaptarr files its ebooks, read-only (Kavita keeps covers and its database in
+    # /kavita/config). Its own library, never one shared with /manga: one empty folder stops a whole library's scan
+    # (ScannerService.cs).
+    folders:
+      books: /household/books
     command: [/bin/bash, /kavita/config/youeye-entrypoint.sh]
     health: /api/health
     env:

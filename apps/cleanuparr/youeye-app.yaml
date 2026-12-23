@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.4
+version: 2.11.4.1
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -25,7 +25,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    Cleanuparr 2.11.3 in the Market.
+    YouEye now knows that Cleanuparr works in your household's Downloads folder, which shows under that name in
+    Drive and on the app's page in Settings. Nothing moves, and nothing changes in Cleanuparr itself. Needs
+    YouEye 0.11.0.
+
+    From 2.11.4: Cleanuparr 2.11.4, with fixes from upstream.
   category: media
   tags: [media, arr, downloads, automation]
   icon: brush-cleaning
@@ -42,7 +46,7 @@ listing:
   support: https://github.com/Cleanuparr/Cleanuparr/issues
   docs: https://cleanuparr.github.io/Cleanuparr/docs/
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+requires: {youeye: ">=0.11.0"}
 # 2.11.4, OCI index (linux/amd64, linux/arm64)
 image: ghcr.io/cleanuparr/cleanuparr@sha256:571d93bcd854912a4be20b399600899947bcbe81bdc92cfa0fefb4b4a12f2c70
 port: 11011
@@ -60,6 +64,9 @@ data:
 # cleaners read and delete files at the paths those clients report, so it is mounted at the same place.
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  downloads: {}
 env:
   # The download clients and the arr apps write the media folder as root; Cleanuparr runs as the same user so it
   # can delete what they wrote (entrypoint.sh runs it as root when both are 0, without changing owners).

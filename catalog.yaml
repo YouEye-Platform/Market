@@ -68,3 +68,68 @@ curation:
     - id: media-and-files
       label: Media & files
       apps: [jellyfin, immich, nextcloud]
+
+# The household's folders (YouEye 0.11.0): apps name them under `folders:`, so people read "Movies" in Drive and before
+# an install instead of the media folder's own layout. A place (`at`) never changes on a box that has the folder, so
+# each one is where the apps have always kept it. `whole` lists the apps that move files between folders (instant moves
+# and hard links need one mount) or show the whole space; every other app mounts single folders, read-only unless it
+# writes. No app of the Market uses a folder of `personal` yet.
+spaces:
+  media:
+    names: {en: Media, ru: Медиа, es: Multimedia, de: Medien, fr: Médias}
+    whole: [bazarr, chaptarr, cleanuparr, filebrowser, kiwix, lidarr, qbittorrent, radarr, sabnzbd, sonarr]
+  personal:
+    names: {en: Personal, ru: Личное, es: Personal, de: Persönlich, fr: Personnel}
+    private: true
+folders:
+  movies:
+    names: {en: Movies, ru: Фильмы, es: Películas, de: Filme, fr: Films}
+    icon: film
+    space: media
+    at: media/movies
+  tv:
+    names: {en: TV shows, ru: Сериалы, es: Series, de: Serien, fr: Séries}
+    icon: tv
+    space: media
+    at: media/tv
+  music:
+    names: {en: Music, ru: Музыка, es: Música, de: Musik, fr: Musique}
+    icon: music
+    space: media
+    at: media/music
+  # Ebooks; Chaptarr has always kept them beside the audiobooks, so media/books itself is no folder.
+  books:
+    names: {en: Books, ru: Книги, es: Libros, de: Bücher, fr: Livres}
+    icon: book-open
+    space: media
+    at: media/books/ebooks
+  audiobooks:
+    names: {en: Audiobooks, ru: Аудиокниги, es: Audiolibros, de: Hörbücher, fr: Livres audio}
+    icon: headphones
+    space: media
+    at: media/books/audiobooks
+  # The download clients' folders, incomplete files too. People read them; the apps empty them.
+  downloads:
+    names: {en: Downloads, ru: Загрузки, es: Descargas, de: Downloads, fr: Téléchargements}
+    icon: download
+    space: media
+    parts:
+      torrents: {names: {en: Torrents, ru: Торренты, es: Torrents, de: Torrents, fr: Torrents}, at: torrents}
+      usenet: {names: {en: Usenet, ru: Usenet, es: Usenet, de: Usenet, fr: Usenet}, at: usenet}
+    people: read
+    working: true
+  photos:
+    names: {en: Photos, ru: Фотографии, es: Fotos, de: Fotos, fr: Photos}
+    icon: image
+    space: personal
+    at: photos
+  documents:
+    names: {en: Documents, ru: Документы, es: Documentos, de: Dokumente, fr: Documents}
+    icon: file-text
+    space: personal
+    at: documents
+  scans:
+    names: {en: Scans, ru: Сканы, es: Escaneos, de: Scans, fr: Numérisations}
+    icon: scan-line
+    space: personal
+    at: scans

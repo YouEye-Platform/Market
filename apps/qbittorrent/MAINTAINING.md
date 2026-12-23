@@ -19,6 +19,7 @@
 - No subnet whitelist bypass: the WebUI keeps its own password.
 
 ## Gotchas and past incidents
+- 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-09 (5.3.1.1001): moved from linuxserver.io's image to the official one (rule 27). The profile layout differs (`config/` and `data/` under `/config/qBittorrent`); the start script copies the old layout once, so torrents and settings carry over. The owner accepted a fresh start if that had failed.
 - qBittorrent 5 moved `WebUI\ServerDomains` from `[Preferences]` into a `[WebUI]` section and reads only that: write both forms and read the real config file after the first start of a new major.
 - 2026-11-30: a restore (app-only and full) brought app, config and password hash back, but also rolled the shared folder back to the backup time (an engine behaviour, reported).

@@ -17,6 +17,7 @@
 - An updated copy keeps its access setting; `lan_access` needs YouEye 0.6.22.
 
 ## Gotchas and past incidents
+- 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-26: the per-start script needs PyYAML, which is vendored in `/app/bazarr/bin/libs`, not in the image's Python: run it with `PYTHONPATH=/app/bazarr/bin/libs` (`No module named 'yaml'` otherwise).
 - 2026-11-26: on test boxes running 0.6.20-alpha.3, an updated, connected app's default route could end on a connection network card (no internet) until the engine fix; if an update test shows it, suspect the box's version first.
 - 2026-12-13: linuxserver.io builds a stable tag (`v1.6.3-lsN`) only when its external trigger runs, which can be many hours after upstream's release; the `development-*` tags are their beta branch (`package_info` Branch=development), not a stable build. A stable upstream release can be the same commit as the last beta (1.6.3 = 1.6.3-beta.54).

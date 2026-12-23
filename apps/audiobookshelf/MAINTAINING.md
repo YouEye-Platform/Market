@@ -16,6 +16,7 @@
 - The web app lives under the `/audiobookshelf` path on its address, which the install and SSO files rely on.
 
 ## Gotchas and past incidents
+- 2026-12-23: 2.39.0.1 mounts the household Audiobooks read-only at `/household/audiobooks`. Only a new install gets a library on it: on an installed copy it would need the root password, which the household may have changed. "Delete from file system" on such a book removes only the entry; it comes back with the next scan.
 - Audiobookshelf calls `.map` on the claim, so it must be a list (a string claim breaks sign-in).
 - 2026-12-13 (2.39.0): a YouEye admin who signs in with YouEye ID gets the `admin` type but keeps the permissions of a new standard user (`update`, `delete`, `upload`, `createEreader` false; only `root` has them all), so it can't create collections or edit items (403, log "attempted to update without permission"). Read them with a read-only query on `users.permissions` (no sqlite3 CLI in the image; `node` with `/app/node_modules/sqlite3`, `OPEN_READONLY`). Present before 2.39.0; not fixed by a setup file (nothing runs at sign-in).
 - 2026-12-13 (2.39.0): no migration, same image config (Node 24.24.0). Update on a box with a library, a book, progress, a bookmark and a playlist kept all of them; a standard user syncing an admin's playback session (`POST /api/session/<id>/sync`) answered 403 on 2.38.0 already and on 2.39.0.

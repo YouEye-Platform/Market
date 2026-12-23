@@ -55,6 +55,36 @@ steps:
       set:
         HardwareAccelerationType: none
       if: {equals: ['${gpu.vendor}', none]}
+  # The Music library, for a Jellyfin installed before 12.4.0.15: setup files other than this one don't run after an
+  # update. Only until the marker exists, so a library somebody deletes stays deleted. An existing library on the folder
+  # or with the name counts. "skip" stands for either below.
+  - exec:
+      run: [sh, -c, "if [ -e /config/youeye/music-library ]; then echo skip; else echo '\"\"'; fi"]
+      save: {musicLibrary: $}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/music}}
+      save: {musicLibrary: Id}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Music}}
+      save: {musicLibrary: Id}
+  - http:
+      method: POST
+      path: /Library/VirtualFolders?name=Music&collectionType=music&paths=/data/media/music&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true, SaveSubtitlesWithMedia: false}
+      if: {empty: '${vars.musicLibrary}'}
+  # The marker, once. The restart below may stop the new library's first scan, so start.sh scans that folder again.
+  - exec: {run: [sh, -c, "[ -e /config/youeye/music-library ] || rm -f /config/youeye/scanned-music; touch /config/youeye/music-library"]}
   - http:
       method: POST
       path: /System/Restart

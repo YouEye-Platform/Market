@@ -17,5 +17,6 @@
 - Connect files: Prowlarr, qBittorrent, Jellyfin, Cleanuparr (in `setup/`).
 
 ## Gotchas and past incidents
+- 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-26: after the own-login update on test boxes the default route sat briefly on Prowlarr's bridge until the engine's guard restored it at `instance-started`; check it if an update shows no internet.
 - 2026-11-30: `connect-prowlarr` has no `allow_failure` (Prowlarr's save test needs no indexer), so a failure there is a real broken link.

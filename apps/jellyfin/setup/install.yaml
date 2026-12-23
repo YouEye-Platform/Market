@@ -7,8 +7,8 @@
 # The admin is named "YouEye Admin": the SSO plugin signs a YouEye ID user in as the local user with the
 # same name (case-insensitive), and YouEye ID usernames cannot contain a space, so no YouEye ID user can
 # become this account. Admin rights for YouEye ID users come from the admin group only (adminRoles).
-# Then the Movies and Shows libraries on the shared media folder (/data/media/movies, /data/media/tv), where Radarr
-# and Sonarr file what they download, so Seerr finds them whichever app is installed first. Seerr's
+# Then the Movies, Shows and Music libraries on the household folders (/data/media/movies, tv, music), where Radarr,
+# Sonarr and Lidarr file what they download, so Seerr finds them whichever app is installed first. Seerr's
 # connect-jellyfin.yaml makes the same two (when missing) on a Jellyfin installed before they existed.
 schema: youeye.setup.v1
 for: install
@@ -52,7 +52,7 @@ steps:
       path: /Startup/Complete
       headers:
         Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-setup", Version="1.0.0"
-  # The libraries, as the admin. Jellyfin refuses a library whose folder doesn't exist; the start command makes both.
+  # The libraries, as the admin. Jellyfin refuses a library whose folder doesn't exist; YouEye makes them.
   - http:
       method: POST
       path: /Users/AuthenticateByName
@@ -87,7 +87,7 @@ steps:
       headers:
         Authorization: MediaBrowser Token="${vars.jellyfinToken}"
       body:
-        LibraryOptions: {EnableRealtimeMonitor: true}
+        LibraryOptions: {EnableRealtimeMonitor: true, SaveSubtitlesWithMedia: false}
       if: {empty: '${vars.moviesLibrary}'}
   - http:
       method: GET
@@ -109,5 +109,29 @@ steps:
       headers:
         Authorization: MediaBrowser Token="${vars.jellyfinToken}"
       body:
-        LibraryOptions: {EnableRealtimeMonitor: true}
+        LibraryOptions: {EnableRealtimeMonitor: true, SaveSubtitlesWithMedia: false}
       if: {empty: '${vars.showsLibrary}'}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Locations.0: /data/media/music}}
+      save: {musicLibrary: Id}
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      for_each: {path: /Library/VirtualFolders, where: {Name: Music}}
+      save: {musicLibrary: Id}
+  - http:
+      method: POST
+      path: /Library/VirtualFolders?name=Music&collectionType=music&paths=/data/media/music&refreshLibrary=true
+      headers:
+        Authorization: MediaBrowser Token="${vars.jellyfinToken}"
+      body:
+        LibraryOptions: {EnableRealtimeMonitor: true, SaveSubtitlesWithMedia: false}
+      if: {empty: '${vars.musicLibrary}'}
+  # Once only: a Music library somebody deletes stays deleted (setup/gpu.yaml looks at this marker after an update).
+  - exec: {run: [touch, /config/youeye/music-library]}

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: qbittorrent
-version: 5.3.1.1001
+version: 5.3.1.1002
 name: qBittorrent
 listing:
   tagline: A fast, lightweight BitTorrent client
@@ -24,6 +24,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    YouEye now knows that qBittorrent works in your household's Downloads folder, which shows under that name in
+    Drive and on the app's page in Settings. Nothing moves, and nothing changes in qBittorrent itself. Needs
+    YouEye 0.11.0.
+
+    From 5.3.1.1001:
     qBittorrent now runs the image the qBittorrent team itself publishes (qbittorrentofficial/qbittorrent-nox)
     instead of linuxserver.io's build. Same qBittorrent 5.3.1. Your torrents, categories, RSS feeds and settings
     are carried over into the new image's folders on the first start (the old files stay where they were), the
@@ -77,7 +82,7 @@ ports:
     flexible: false
     description: Incoming connections from other BitTorrent peers
 # ports: needs YouEye 0.6.21.
-requires: {youeye: '>=0.6.21'}
+requires: {youeye: ">=0.11.0"}
 internet: true
 # /custom-cont-init.d was linuxserver.io's per-start folder; it stays declared (an update keeps the data paths) and
 # holds YouEye's start script.
@@ -86,6 +91,9 @@ data:
   - {path: /custom-cont-init.d, kind: config}
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  downloads: {}
 env:
   # Root inside the container, as before: the shared media folder and the existing /config are owned by root, and
   # the other media apps write the same folder as root.

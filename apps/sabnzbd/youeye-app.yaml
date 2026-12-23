@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: sabnzbd
-version: 5.1.3.4
+version: 5.1.3.5
 name: SABnzbd
 # gate_bypass: and ${access.youeye_sign_in} (sign in with YouEye only) need YouEye 0.9.0.
-requires: {youeye: ">=0.9.0"}
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Usenet downloads, fully automated
   description: Binary newsreader that downloads, verifies, repairs and unpacks NZB downloads
@@ -28,6 +28,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    YouEye now knows that SABnzbd works in your household's Downloads folder, which shows under that name in
+    Drive and on the app's page in Settings. Nothing moves, and nothing changes in SABnzbd itself. Needs
+    YouEye 0.11.0.
+
+    From 5.1.3.4:
     SABnzbd now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
     there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was ever
     chosen, only you can open it until you add others. Phone apps, browser extensions and Sonarr or Radarr on other
@@ -77,6 +82,9 @@ data:
   - {path: /custom-cont-init.d, kind: config}
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  downloads: {}
 env:
   PUID: '0'
   PGID: '0'

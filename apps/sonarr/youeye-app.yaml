@@ -1,12 +1,12 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.7
+version: 4.0.20.3014.6.8
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
 # ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: {youeye: ">=0.9.0"}
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Your TV library, automated
   description: Smart PVR for your TV series
@@ -29,6 +29,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    YouEye now knows which of your household's folders Sonarr works in: TV shows and Downloads. They show
+    under those names in Drive and on the app's page in Settings. Nothing moves, and nothing changes in
+    Sonarr itself. Needs YouEye 0.11.0.
+
+    From 4.0.20.3014.6.7:
     Sonarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its
     place, so there is one login instead of two. The people already chosen in its Access settings
     keep it; if nobody was ever chosen, only you can open it until you add others (everyone you
@@ -71,6 +76,10 @@ data:
   - {path: /custom-cont-init.d, kind: config}
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  downloads: {}
+  tv: {}
 env:
   PUID: '0'
   PGID: '0'

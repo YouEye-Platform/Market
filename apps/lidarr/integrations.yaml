@@ -21,6 +21,10 @@ uses:
       monitor and scheduled scan find the new music
   - app: navidrome
     how: Subsonic connection starts a library scan after an import (Settings → Connect → Subsonic, startScan)
+    decision: declined
+    reason: >-
+      Navidrome plays the household's Music folder itself since 0.66.0.1 and its folder watcher adds new albums within
+      seconds, so there is nothing to wire
   - app: cleanuparr
     how: Cleanuparr removes stalled and failed downloads from Lidarr's queue
   - app: byparr

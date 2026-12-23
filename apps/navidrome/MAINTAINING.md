@@ -17,6 +17,7 @@
 - Accounts made earlier by the header sign-in keep their data but have random passwords; the admin sets them in Settings, Users.
 
 ## Gotchas and past incidents
+- 2026-12-23: 0.66.0.1 adds the library "Household music" (`/household/music`, read-only) once, from `youeye-start.sh` by SQL while Navidrome is off; the property row `YouEyeHouseholdMusic` remembers it, so one an admin deletes stays deleted. Re-check the `library` and `user_library` columns on a bump.
 - 2026-12-23: 0.66.0 brought nine security fixes and ten migrations. One rewrites every date column from text to Unix milliseconds (UTC), so a snapshot from before 0.66.0 differs from one after it in every table with a date: compare the instants, not the text. Upstream recommends a full scan afterwards; it is optional and the update doesn't start one. Versions before 0.66.0 can't read the converted database.
 - 2026-11-30: 0.65.0 brought ten security fixes and six SQL migrations (album `birth_time`, `created_at` = first scan; per-library PID, old album PID kept for existing libraries); an update on a test box with data kept every row except the migrated fields.
 - 2026-11-26: the own-login update kept stars, plays, ratings and playlists with the same ids and added `admin`.

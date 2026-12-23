@@ -1,12 +1,12 @@
 schema: youeye.app.v1
 id: bazarr
-version: 1.6.3.377
+version: 1.6.3.378
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
 # ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: {youeye: ">=0.9.0"}
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Subtitles for your movies and series, found automatically
   description: Subtitle manager for Sonarr and Radarr
@@ -24,6 +24,11 @@ listing:
     it or later in the app's Access settings, to use Bazarr's own login instead: user admin, with the password
     shown under Credentials on the app's page.
   release_notes: |
+    YouEye now knows which of your household's folders Bazarr works in: Movies and TV shows. They show
+    under those names in Drive and on the app's page in Settings. Nothing moves, and nothing changes in
+    Bazarr itself. Needs YouEye 0.11.0.
+
+    From 1.6.3.377:
     Security fix: Bazarr 1.6.3 closes a critical hole (CVE-2026-130156) through which anyone holding Bazarr's API
     key, or anyone who can open Bazarr while its own login is off, could read and overwrite files outside the media
     library. Also new: an OpenAI-compatible subtitle translator, LAPSE as a second subtitle sync engine, the
@@ -78,6 +83,10 @@ data:
 # Radarr and writes .srt files next to the videos, so no path mappings are needed.
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  movies: {}
+  tv: {}
 env:
   PUID: '0'
   PGID: '0'

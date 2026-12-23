@@ -1,11 +1,11 @@
 schema: youeye.app.v1
 id: chaptarr
-version: 0.9.1000.3
+version: 0.9.1000.4
 name: Chaptarr
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; the Cleanuparr connection needs 0.6.24
 # (the Control Panel brings a connection's network card up in an image without a DHCP client by a restart);
 # gate_bypass: and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: {youeye: ">=0.9.0"}
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Your audiobooks and ebooks, organised
   description: Book collection manager for audiobooks and ebooks, for Usenet and BitTorrent
@@ -15,9 +15,8 @@ listing:
     metadata, narrators, series and covers. Audiobooks and ebooks live side by side in one Chaptarr, each with
     its own folder and quality profile; MP3 audiobooks can be turned into one chaptered M4B.
 
-    Your books go to the shared media folder: audiobooks to media/books/audiobooks and ebooks to
-    media/books/ebooks, where Jellyfin and FileBrowser can read them. Audiobookshelf and Kavita in YouEye keep
-    their books in folders of their own, so they don't see Chaptarr's books yet.
+    Your books go to your household's Audiobooks and Books folders, where Audiobookshelf, Kavita, Jellyfin and
+    FileBrowser can read them.
 
     Connect Prowlarr, qBittorrent and SABnzbd to Chaptarr in YouEye, on each of their pages, and they are wired to
     it: Prowlarr sends it your indexers, the download clients add themselves. Chaptarr is beta software, built by a small team: upstream asks you to keep backups (YouEye's
@@ -32,6 +31,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    YouEye now knows which of your household's folders Chaptarr works in: Books, Audiobooks and Downloads. They
+    show under those names in Drive and on the app's page in Settings, and the newest Audiobookshelf and Kavita
+    read Chaptarr's books there. Nothing moves, and nothing changes in Chaptarr itself. Needs YouEye 0.11.0.
+
+    From 0.9.1000.3:
     Chaptarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its place, so
     there is one login instead of two. The people already chosen in its Access settings keep it; if nobody was ever
     chosen, only you can open it until you add others (everyone you add gets full admin rights in Chaptarr). Phone
@@ -78,6 +82,11 @@ data:
   - {path: /config, kind: config}
 shared:
   media: /data
+# The household folders it works in, at their places in the media folder mounted whole above (catalog.yaml).
+folders:
+  downloads: {}
+  books: {}
+  audiobooks: {}
 env:
   # The download clients and the other media apps write the media folder as root; Chaptarr runs as the same user
   # (docker-entrypoint.sh runs it as root when PUID or PGID is 0).
