@@ -1,11 +1,12 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3
+version: 2026.12.3.1
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
 # Other apps' pages in the sidebar (a link connection by type, setup/connect-page.yaml) need YouEye 0.6.24.
-requires: {youeye: ">=0.6.24"}
+# Per-person app keys and agents' tools: YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Run your smart home locally, with thousands of integrations
   description: Open-source home automation that puts local control and privacy first
@@ -46,6 +47,11 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
+    You can now add your own Home Assistant key in YouEye (Settings → Keys and access), so your AI agent can see how things
+    are at home, such as temperatures, lights and doors. It can look but not switch anything. The steps are shown beside
+    "Add key".
+
+    From 2026.12.3:
     Home Assistant 2026.12.3, a bug-fix release: utility meter tariffs no longer count the source twice or lose
     readings when the tariff changes, automations keep reloading when one fails, camera streams (go2rtc, Ring)
     are steadier, backups skip database files in subfolders and large encrypted backups open again, and fixes for
@@ -368,6 +374,45 @@ sso:
 public_access: true
 credentials:
   - {label: Owner account, username: admin, password: admin_password}
+# A person's own Home Assistant key: a long-lived access token they make in Home Assistant and paste in YouEye.
+# Home Assistant makes one only for the person who is signed in, over its WebSocket API (components/auth/__init__.py),
+# not for someone else, and it keeps its accounts and tokens in memory and rewrites their file, so nothing outside may
+# write there. A token acts as its person, with no narrower scope. Home Assistant's own MCP server is an integration
+# that is off until an admin adds it, so the tools are plain API calls. They only read: a call that runs services
+# could also unlock a door.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Home Assistant, click your name at the bottom of the sidebar, then the Security tab. Scroll to Long-lived
+        access tokens, click Create token and name it YouEye. Copy the token: it is shown only once. It can do
+        everything you can in Home Assistant and works for 10 years, or until you delete it there.
+      check: /api/
+  tools:
+    - name: list_states
+      description: Every device and sensor the person can see in Home Assistant with its current state. The list can be long; use get_state when the entity id is known.
+      access: read
+      method: GET
+      path: /api/states
+    - name: get_state
+      description: The current state and details of one device or sensor.
+      access: read
+      method: GET
+      path: /api/states/{entity_id}
+      input:
+        entity_id: {type: string, required: true, in: path, description: 'The entity id, such as sensor.kitchen_temperature or light.hall'}
+    - name: get_history
+      description: How one device or sensor changed over the last 24 hours.
+      access: read
+      method: GET
+      path: /api/history/period
+      query: {minimal_response: '1', no_attributes: '1'}
+      input:
+        filter_entity_id: {type: string, required: true, in: query, description: The entity id}
 connects:
   - app: mosquitto
     name: Mosquitto

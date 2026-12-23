@@ -26,7 +26,7 @@ offers:
   - protocol: opds
     how: OPDS server with its own OPDS accounts (off by default)
   - protocol: api
-    how: Komga-compatible API for Komga clients (off by default)
+    how: Komga-compatible API for Komga clients (off by default, marked for removal upstream); AI agents read the OPDS feeds with the person's own OPDS user (api.tools)
   - name: Kobo
     how: Kobo e-readers sync shelves and reading progress
   - name: KOReader

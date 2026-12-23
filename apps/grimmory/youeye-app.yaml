@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: grimmory
-version: 3.7.0
+version: 3.7.0.1
 name: Grimmory
 listing:
   tagline: Your ebooks, comics and audiobooks in one library, with a reader
@@ -29,6 +29,10 @@ listing:
     it to people with a YouEye account, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    You can now add your own Grimmory reading-app sign-in in YouEye, so an AI agent you allow can search your books and
+    see what is new. A Grimmory admin turns on the OPDS Server first; YouEye shows you the steps.
+
+    From 3.7.0:
     Grimmory 3.7.0: a security release. It fixes nine reported issues where a person could reach books, covers,
     reviews or shelves in libraries they have no access to (through reviews, shelves, Kobo sync, sending a book by
     email, the bookdrop import and its covers), a path traversal when renaming or organising files, cover images
@@ -83,6 +87,8 @@ listing:
 #   footprint small; upstream defaults kept.
 # v3.7.0, multi-arch OCI index (linux/amd64, linux/arm64)
 image: ghcr.io/grimmory-tools/grimmory@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 6060
 # The first start runs Flyway's migrations (about 150) before Spring answers; upstream reports cold starts near 100 s.
 health: {path: /api/v1/healthcheck, timeout: 600}
@@ -111,6 +117,43 @@ secrets:
 public_access: true
 credentials:
   - {label: Grimmory admin, username: admin, password: admin_password}
+# Grimmory has no API keys: its own API takes only the web app's short-lived token. What lasts is its OPDS catalogue for
+# reading apps, with a separate user name and password each person makes for themself (an OPDS user), sent as HTTP
+# Basic. YouEye sends the person's YouEye user name with it, so the OPDS user must have that name (the hint). It only
+# reads: the person's libraries, shelves and books, as XML. An admin turns the OPDS server on first (off upstream).
+api:
+  base: /api/v1/opds
+  auth:
+    - id: own
+      principal: user
+      scheme: basic
+      provision: manual
+      hint: >-
+        In Grimmory, open Settings → OPDS and press Add User. As Username, type your YouEye user name exactly; choose a
+        new password, and paste that password here. If there is no OPDS page, or it says OPDS is off, a Grimmory
+        admin turns on OPDS Server there and gives you OPDS Feed Access under Users.
+      check: /api/v1/opds
+  # The tools an AI agent may call with the person's OPDS user. The answers are OPDS feeds (XML).
+  tools:
+    - name: search_books
+      description: Search the person's Grimmory books by title, author or series; returns titles, authors and summaries.
+      access: read
+      method: GET
+      path: /api/v1/opds/catalog
+      query: {page: '1', size: '20'}
+      input:
+        q: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_recent_books
+      description: List the books added to the person's Grimmory libraries last.
+      access: read
+      method: GET
+      path: /api/v1/opds/recent
+      query: {page: '1', size: '20'}
+    - name: list_shelves
+      description: List the person's Grimmory shelves.
+      access: read
+      method: GET
+      path: /api/v1/opds/shelves
 sidecars:
   - name: mariadb
     # 11.4.14 (the 11.4 LTS line upstream's compose uses), multi-arch index (linux/amd64, linux/arm64, ppc64le, s390x)

@@ -15,6 +15,7 @@
 - Keep `OAUTHLIB_INSECURE_TRANSPORT` (the OAuth back channel is plain HTTP on the app network).
 
 ## Gotchas and past incidents
+- 2026-12-24: people add their own Calibre-Web password in YouEye (`api:`, `provision: manual`, scheme basic): there are no API keys, and OPDS takes the account's name and password (`cps/usermanagement.py verify_password`), also while password sign-in on the web page is off. Re-check on updates: that OPDS still takes it, that a new person may set a password on their profile page (role value 338 includes it), that `/opds/stats` answers 401 to a wrong one, and whether API keys arrived. YouEye sends the person's YouEye user name: an account that was matched by email under another name can't be used.
 - The image creates `admin/admin123` on first start: `setup/install.yaml` renames it to `_youeye` with the generated password before the route exists. A new upstream default account would need the same treatment.
 - Calibre-Web's password policy needs upper, lower, digit and a special character; the generated secret is 47 bytes of base64 and must contain no `:` (`cps.py -s user:password` splits on it).
 - Admin follows YouEye ID's admin group at every sign-in, but OAuth-created admins get only the admin bit; new users get read, download and shelf rights (role value 338).

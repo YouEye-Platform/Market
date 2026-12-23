@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: calibre-web-automated
-version: 4.0.8
+version: 4.0.8.1
 name: Calibre-Web Automated
 listing:
   tagline: Your ebook library, organised for you
@@ -24,6 +24,10 @@ listing:
     turns them on, Kobo and KOReader sync work. To keep it to people with a YouEye account instead, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
+    You can now add your own Calibre-Web password in YouEye, so an AI agent you allow can search the ebook library and see
+    your shelves. YouEye shows you where to set it.
+
+    From 4.0.8:
     Calibre-Web Automated 4.0.8 is the first version in the YouEye Market: automatic import, conversion and
     metadata for your ebook library, with a web reader, signed in with YouEye ID.
 
@@ -46,6 +50,8 @@ listing:
   docs: https://github.com/crocodilestick/Calibre-Web-Automated/wiki
 # v4.0.8, multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/crocodilestick/calibre-web-automated@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 8083
 # 200 only when the Calibre library (metadata.db) opens. Each new container re-runs Calibre's post-install, so the
 # first start (and every update) is slow.
@@ -73,6 +79,46 @@ secrets:
 public_access: true
 credentials:
   - {label: Recovery admin (password sign-in is off while YouEye ID sign-in is on), username: _youeye, password: admin_password}
+# Calibre-Web has no API keys. Its OPDS catalogue for reading apps takes the person's Calibre-Web name and password as
+# HTTP Basic, also while password sign-in on the web page is off (cps/usermanagement.py). An account made by YouEye ID
+# has the person's YouEye user name and no password, so the person sets one on their profile (the hint); with YouEye ID
+# on it opens only OPDS and e-reader sync, not the web page. The feeds show what the person may see, as XML.
+api:
+  base: /opds
+  auth:
+    - id: own
+      principal: user
+      scheme: basic
+      provision: manual
+      hint: >-
+        In Calibre-Web, click your name (top right), type a new Password and press Save. It needs a capital and a small
+        letter, a number and a special character. Paste the same password here. If your e-reader or reading app already
+        uses one, paste that instead: a new password would sign it out.
+      check: /opds/stats
+  # The tools an AI agent may call with the person's password. The answers are OPDS feeds (XML), but library_stats.
+  tools:
+    - name: search_books
+      description: Search the ebook library by title, author, series, tag or publisher; returns titles, authors and descriptions.
+      access: read
+      method: GET
+      path: /opds/search
+      input:
+        query: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_new_books
+      description: List the books added to the ebook library last.
+      access: read
+      method: GET
+      path: /opds/new
+    - name: list_shelves
+      description: List the person's shelves and the public ones.
+      access: read
+      method: GET
+      path: /opds/shelfindex
+    - name: library_stats
+      description: Count the books, authors, series and categories in the ebook library.
+      access: read
+      method: GET
+      path: /opds/stats
 # Sign-in settings live in Calibre-Web's database (oauthProvider and settings tables in /config/app.db), so they are
 # written by setup files with sqlite3 and the app restarted (it builds its OAuth client at start).
 sso:

@@ -25,7 +25,7 @@ offers:
   - protocol: opds
     how: OPDS-PS feed per user (API key in the URL)
   - protocol: api
-    how: REST API with per-user API keys (OpenAPI document)
+    how: REST API with per-user auth keys (OpenAPI document); a person adds their own in YouEye for AI agents (api.tools)
   - name: KOReader
     how: KOReader progress sync endpoint
   - name: Kobo

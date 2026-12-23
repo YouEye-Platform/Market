@@ -15,6 +15,7 @@
 - Setup files do not run on update; OIDC provisioning settings stay in Kavita's database.
 
 ## Gotchas and past incidents
+- 2026-12-24: people add their own Kavita auth key in YouEye (`api:`, `provision: manual`): Kavita makes auth keys only for the signed-in person, and the image has no tool to write its SQLite database. Re-check on updates: Settings → Account → Auth Keys / OPDS, the `x-api-key` header, that `/api/Account` answers 401 to a wrong key, and whether an admin can make a key for someone else (then YouEye could make it).
 - 2026-12-23: 0.9.2.0.1 mounts the household Books read-only at `/household/books`, in a library of its own (one empty folder stops the scan of a whole library). Only a new install gets the library. Upstream gives accounts from a sign-in provider the age limit "Unknown, without unknowns", which hides books without a rating; `install.yaml` now sets no limit for new people.
 - Kavita's OIDC client needs HTTPS metadata, so the authority is YouEye ID's public per-app address; the app's own address cannot serve metadata because every app route is behind the gate. The settings API refuses this authority, which is why it goes into `appsettings.json`.
 - 2026-12-18, 0.9.2: Kavita moved the image's initial settings from `/tmp/config/appsettings.json` to `/kavita/appsettings-init.json`. It upgrades the SQLite schema, moves Continue Reading defaults to user preferences, and migrates covers into the managed image store at startup. Allow the first start to finish before checking the data.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node scripts/app-table.mjs: one Markdown table row per app, read from the manifests (version, category, database,
-// sidecars, sign-in, access, home network, GPU, connections, setup files). For handbooks that list the catalog:
+// sidecars, sign-in, access, home network, GPU, app keys, connections, setup files). For handbooks that list the catalog:
 // generate it, never type it. Needs the yaml package of a YouEye checkout (YOUEYE_ROOT, default ../YouEye).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -22,6 +22,7 @@ for (const id of readdirSync(join(root, 'apps')).sort()) {
   const signIn = m.remote_access ? 'VPN enrollment' : m.sso ? (m.sso.env ? 'YouEye ID (env)' : 'YouEye ID (setup)') : m.gate_bypass ? 'YouEye only (switch; own admin at install)' : m.forward_auth ? 'gate header' : m.credentials ? 'own (admin at install)' : m.public_access ? 'own' : 'gate';
   const access = m.remote_access ? '—' : m.gate_bypass ? `gate + key paths (${m.gate_bypass.flatMap(e => e.paths).length})` : m.public_access ? 'public' : 'gate';
   const other = [
+    m.api?.auth?.length && `keys ${[...new Set(m.api.auth.map((a) => a.provision))].join('+')}`, m.api?.tools && 'agent tools', m.api?.mcp && 'mcp',
     m.ai && 'ai', m.smtp && 'smtp', m.lan && 'lan', m.lan_access && 'lan_access', m.usb && 'usb', m.gpu && 'gpu',
     m.shared && 'shared', m.ports && 'ports', m.remote_access && 'remote_access', m.manual_update && 'manual_update', m.requires?.youeye && `needs ${m.requires.youeye.slice(2)}`,
   ].filter(Boolean).join(', ') || '—';
