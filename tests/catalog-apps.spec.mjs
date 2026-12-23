@@ -91,6 +91,8 @@ const OPENS_VARIABLES = [/^opens\.wopi_host$/];
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 // Only in setup/api-user.yaml (for: api-user, 0.11.0): the person whose key it makes, and what the run keeps.
 const API_USER_VARIABLES = [/^person\.(sub|username|email|name)$/, /^vault\.[A-Za-z0-9_-]+$/];
+// Drive resolves these when a person opens an app. The strict parser checks their placement within drive:.
+const DRIVE_VARIABLES = [/^person\.(sub|username)$/, /^vault\.(?!key$)[A-Za-z0-9_-]+$/, /^file\.(name|size|changed|type)$/];
 
 function variableProblems(where, text, allowed, declared) {
   const problems = [];
@@ -122,7 +124,9 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text), remote_access: /^remote_access:/m.test(text),
       opens: /^  wopi:/m.test(block(text, 'opens')),
     };
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
+    const drive = block(text, 'drive');
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text.replace(drive, ''), [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml (drive)`, drive, DRIVE_VARIABLES, declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
         ...(name === 'gpu.yaml' ? GPU_VARIABLES : []), ...(name === 'api-user.yaml' ? API_USER_VARIABLES : [])];

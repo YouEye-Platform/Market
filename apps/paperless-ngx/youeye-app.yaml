@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.6.3.1
+version: 3.6.3.2
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -14,10 +14,13 @@ listing:
     reach it, and Paperless phone apps (with an API token) and share links work. To keep it to people with a
     YouEye account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Paperless-ngx 3.6.3.1: YouEye can give each person their Paperless-ngx API token when an app or an AI agent
+    Paperless-ngx 3.6.3.2: Browse the documents you can see in Paperless-ngx under Apps in Drive. See their
+    titles, dates and tags, and download the original files. Needs YouEye 0.11.0 or newer.
+
+    From 3.6.3.1: YouEye can give each person their Paperless-ngx API token when an app or an AI agent
     needs one (Settings → Keys and access). If you already made a token in Paperless-ngx (My Profile → API Auth
     Token), YouEye uses that same one, so your phone apps keep working. AI agents you allow can search your
-    documents and read one, as you, seeing only what you can see. Needs YouEye 0.11.0 or newer.
+    documents and read one, as you, seeing only what you can see.
 
     From 3.6.3: fixes searching for words joined by a slash, dash or similar (every part must now match), mail
     import stopping on unusual messages, buttons in dialogs acting twice on a double click, keyboard shortcuts
@@ -43,7 +46,7 @@ listing:
   docs: https://docs.paperless-ngx.com
 # 3.6.3, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/paperless-ngx/paperless-ngx@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
-# api.auth hint, api.tools and setup/api-user.yaml (per-person keys made by YouEye, agents' tools): YouEye 0.11.0.
+# Per-person app keys, agents' tools and Drive: YouEye 0.11.0.
 requires: {youeye: '>=0.11.0'}
 port: 8000
 health: {path: /, timeout: 180}
@@ -140,6 +143,28 @@ api:
       path: /api/documents/{id}/
       input:
         id: {type: integer, required: true, in: path, description: The document's id}
+drive:
+  auth: own
+  view: documents
+  tree:
+    - folder: Documents
+      files:
+        path: /api/documents/
+        query: {page_size: '100', ordering: '-created,-id', fields: 'id,original_file_name,title,modified,created,tags'}
+        items: results
+        next: next
+        id: id
+        name: original_file_name
+        title: title
+        changed: modified
+        taken: created
+        tags: tags
+        tag_names: {path: /api/tags/, query: {page_size: '100'}, items: results, id: id, name: name, next: next}
+        stat: {path: '/api/documents/{id}/metadata/', size: original_size}
+        download: /api/documents/{id}/download/
+        download_query: {original: 'true'}
+        thumbnail: /api/documents/{id}/thumb/
+        open: /documents/{id}/details
 sidecars:
   - name: valkey
     # 9.2.2, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64, linux/ppc64le)

@@ -1,8 +1,8 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4
-# lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.6.22"}
+version: 35.0.4.1
+# Per-person app passwords and Drive need YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 name: Nextcloud
 listing:
   tagline: Your files, contacts and calendars at home
@@ -28,6 +28,10 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    Browse and edit your Nextcloud files under Apps in Drive. Open Nextcloud with YouEye ID first so
+    YouEye can make an app password for your account. You can see or remove it in Settings → Keys
+    and access. Needs YouEye 0.11.0 or newer.
+
     Nextcloud 35.0.4: a bug-fix and security release of the same line. Shares, calendars and address books
     keep to their sharing rules over WebDAV (public and federated access, password-protected shares, chunked
     uploads), old sign-in tokens are cleaned up, remembered logins last across the session timeout, and an OAuth2
@@ -122,6 +126,22 @@ sso:
   # No entry path: user_oidc's provider id is not fixed (it changes when sign-in is turned off and on).
   # With one provider and allow_multiple_user_backends=0 (setup/sso.yaml), Nextcloud's /login goes
   # straight to YouEye ID, so the app's own address is the entry.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: basic
+      provision: setup
+      hint: Open Nextcloud with YouEye ID first. To add your own app password, open Nextcloud's Personal settings → Security → Devices & sessions.
+      check: /remote.php/webdav/
+drive:
+  auth: own
+  view: files
+  webdav:
+    path: /remote.php/dav/files/${vault.user}
+    user: ${vault.user}
+    write: true
+    open: /apps/files/files?dir={dir}
 smtp:
   env:
     SMTP_HOST: ${smtp.host}

@@ -16,6 +16,11 @@
 - The one-line `command:` carries everything installed copies get on update (cron, HSTS, the circles loopback key, busybox `ip` and `udhcpc` for connections, the readiness marker). Keep it one line with no single quotes: Incus cannot run a multi-line entrypoint and the update rolled back.
 - Setup files (`sso`, `url-change`, `connect-*`) wait for `/run/youeye-ready`, written when the start-up loop is done.
 - Trusted proxies are `${app.network_cidr}` (needs YouEye 0.6.15); `lan_access` needs 0.6.22.
+- On updates, recheck `setup/api-user.yaml` against Nextcloud and `user_oidc`. It looks up the signed-in subject in
+  `user_oidc_sessions` for the configured provider, checks the account's backend, and uses the OCC app-password
+  command. Test with two people and a person who has never opened Nextcloud. If a person's OIDC session record has
+  expired, they can sign in again before making a key. Verify that Make key adds one `YouEye` token in OCC, the key
+  works at `/remote.php/webdav/`, and Remove deletes that token while leaving other devices alone.
 
 ## Gotchas and past incidents
 - 2026-11-30: every `occ` call writes back the whole `config.php` it read at its start, so the expensive repair (minutes, on a first start) dropped `allow_local_remote_servers` set meanwhile and YouEye ID sign-in answered 404. Hence the readiness marker, and the loop sets the key again while YouEye ID is on (this also repairs affected copies).

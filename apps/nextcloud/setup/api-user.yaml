@@ -1,0 +1,84 @@
+schema: youeye.setup.v1
+for: api-user
+steps:
+  # The username mapping preserves existing Nextcloud UIDs. The OIDC session records the actual
+  # signed-in subject, provider and Nextcloud UID, even though the user table stores the mapped name.
+  - exec:
+      run:
+        - runuser
+        - -u
+        - www-data
+        - --
+        - php
+        - -r
+        - |
+          define('OC_CONSOLE', 1);
+          require '/var/www/html/lib/base.php';
+          [$script, $subject, $providerName] = $argv;
+
+          try {
+              $provider = \OCP\Server::get(\OCA\UserOIDC\Db\ProviderMapper::class)
+                  ->findProviderByIdentifier($providerName);
+          } catch (\OCP\AppFramework\Db\DoesNotExistException) {
+              fwrite(STDERR, "Open Nextcloud with YouEye ID first.\n");
+              exit(1);
+          }
+
+          $db = \OCP\Server::get(\OCP\IDBConnection::class);
+          $sessions = $db->getQueryBuilder();
+          $users = $sessions->selectDistinct('user_id')->from('user_oidc_sessions')
+              ->where($sessions->expr()->eq('provider_id', $sessions->createNamedParameter($provider->getId(), \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+              ->andWhere($sessions->expr()->eq('sub', $sessions->createNamedParameter($subject)))
+              ->andWhere($sessions->expr()->isNotNull('user_id'))
+              ->setMaxResults(2)->executeQuery()->fetchFirstColumn();
+          if (count($users) !== 1) {
+              fwrite(STDERR, "Open Nextcloud with YouEye ID first so YouEye can verify your account.\n");
+              exit(1);
+          }
+          $uid = $users[0];
+          $sessions = $db->getQueryBuilder();
+          $otherSubject = $sessions->select('sub')->from('user_oidc_sessions')
+              ->where($sessions->expr()->eq('provider_id', $sessions->createNamedParameter($provider->getId(), \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+              ->andWhere($sessions->expr()->eq('user_id', $sessions->createNamedParameter($uid)))
+              ->andWhere($sessions->expr()->neq('sub', $sessions->createNamedParameter($subject)))
+              ->setMaxResults(1)->executeQuery()->fetchOne();
+          $user = \OCP\Server::get(\OCP\IUserManager::class)->get($uid);
+          if ($otherSubject !== false || !$user || !$user->isEnabled() || !($user->getBackend() instanceof \OCA\UserOIDC\User\Backend)) {
+              fwrite(STDERR, "Nextcloud could not verify an enabled YouEye ID account for this person.\n");
+              exit(1);
+          }
+
+          $tokens = \OCP\Server::get(\OC\Authentication\Token\IProvider::class);
+          $command = \OCP\Server::get(\OC\Core\Command\User\AuthTokens\Add::class);
+          $input = new \Symfony\Component\Console\Input\ArrayInput(['user' => $uid, '--name' => 'YouEye']);
+          $input->setInteractive(false);
+          $output = new \Symfony\Component\Console\Output\BufferedOutput();
+          if ($command->run($input, $output) !== 0 || !preg_match('/\b([A-Za-z0-9]{72})\s*\z/', $output->fetch(), $match)) {
+              fwrite(STDERR, "Nextcloud could not create an app password.\n");
+              exit(1);
+          }
+          $key = $match[1];
+          try {
+              $token = $tokens->getToken($key);
+              if ($token->getUID() !== $uid || $token->getLoginName() !== $uid) {
+                  throw new \RuntimeException('Token account mismatch');
+              }
+              echo json_encode(['key' => $key, 'user' => $uid, 'token_id' => (string) $token->getId()], JSON_THROW_ON_ERROR), PHP_EOL;
+          } catch (\Throwable) {
+              $tokens->invalidateToken($key);
+              fwrite(STDERR, "Nextcloud could not verify the new app password.\n");
+              exit(1);
+          }
+        - --
+        - ${person.sub}
+        - ${identity.name}
+      timeout: 30
+      save: {made: key, user: user, token_id: token_id}
+  - keep: {into: vault, name: key, value: '${vars.made}'}
+  - keep: {into: vault, name: user, value: '${vars.user}'}
+  - keep: {into: vault, name: token_id, value: '${vars.token_id}'}
+remove:
+  # Delete the exact token YouEye created, even if this person's OIDC session has expired.
+  - exec:
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'user:auth-tokens:delete', --, '${vault.user}', '${vault.token_id}']
+      timeout: 30

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.3.1
+version: 3.4.3.2
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,7 +14,10 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
-    Immich 3.4.3.1: YouEye can make each person their own Immich API key when an app or an AI agent needs one
+    Immich 3.4.3.2: Browse your own albums and the albums shared with you under Apps in Drive. View thumbnails,
+    open photos in Immich and download the originals. Needs YouEye 0.11.0 or newer.
+
+    From 3.4.3.1: YouEye can make each person their own Immich API key when an app or an AI agent needs one
     (Settings → Keys and access). The key is called "YouEye" in Immich's Account Settings → API Keys, can do what
     the person can do in Immich and nothing more, and the person can remove it there or in YouEye. AI agents you
     allow can search your photos and list your albums, as you. Immich itself and your photos don't change.
@@ -70,7 +73,7 @@ listing:
 image: ghcr.io/immich-app/immich-server@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
 # The box's GPU for video transcoding (setup/gpu.yaml sets ffmpeg.accel: qsv on Intel, vaapi on AMD).
 gpu: {use: [video]}
-# api.auth hint, api.tools and setup/api-user.yaml (per-person keys made by YouEye, agents' tools): YouEye 0.11.0.
+# Per-person app keys, agents' tools and Drive: YouEye 0.11.0.
 requires: {youeye: '>=0.11.0'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
@@ -135,6 +138,30 @@ api:
       access: read
       method: GET
       path: /api/albums
+drive:
+  auth: own
+  view: photos
+  tree:
+    - folder: Albums
+      # Without an ownership filter, Immich returns albums the authenticated person owns or was invited to.
+      each: {path: /api/albums, items: $, id: id, name: albumName, changed: updatedAt, open: '/albums/{id}'}
+      files:
+        # The album detail has metadata and a count. Asset lists come from album-scoped search.
+        path: /api/search/metadata
+        method: POST
+        body: {albumIds: ['{id}'], size: 250, order: desc}
+        page: {param: page, start: 1, in: body}
+        items: assets.items
+        id: id
+        name: originalFileName
+        changed: fileModifiedAt
+        taken: localDateTime
+        stat: {path: '/api/assets/{id}', size: exifInfo.fileSizeInByte}
+        type: originalMimeType
+        download: /api/assets/{id}/original
+        thumbnail: /api/assets/{id}/thumbnail
+        thumbnail_query: {size: thumbnail}
+        open: /photos/{id}
 sidecars:
   # Immich migrated its vector backend from pgvecto.rs to VectorChord (server v1.133+). This
   # purpose-built image (PostgreSQL 18 since 3.4.2.8, VectorChord 1.5.0 since 3.4.2.9) bundles VectorChord and pgvector. On a fresh
