@@ -36,7 +36,7 @@ uses:
     reason: Miniflux sends no mail
 offers:
   - protocol: api
-    how: REST API (API keys), Fever and Google Reader compatible APIs for mobile and desktop apps
+    how: REST API (API keys), Fever and Google Reader compatible APIs for mobile and desktop apps; a person adds their own key in YouEye for AI agents (api.tools)
   - protocol: metrics
     how: Prometheus endpoint /metrics (METRICS_COLLECTOR=1)
 notes: |

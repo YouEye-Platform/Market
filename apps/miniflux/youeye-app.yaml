@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: miniflux
-version: 2.3.6
+version: 2.3.6.1
 name: Miniflux
 listing:
   tagline: A fast, focused feed reader without distractions
@@ -20,6 +20,10 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
+    You can now add your own Miniflux key in YouEye, so an AI agent you allow can read your feeds: what is new, what you
+    follow, and any article you ask about. YouEye shows you where to make the key.
+
+    From 2.3.6:
     Miniflux 2.3.6 is a security and bug-fix release. The update converts the stored API keys and the
     Fever API key to SHA-256 digests, so a copy of the database can no longer call the API; existing
     keys and feed reader apps keep working. A new API key is shown only once, when you create it.
@@ -46,6 +50,8 @@ listing:
   docs: https://miniflux.app/docs/
 # 2.3.6, multi-arch index (linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64, linux/riscv64)
 image: docker.io/miniflux/miniflux@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 8080
 health: /healthcheck
 internet: true
@@ -66,6 +72,45 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# Each person's own key for Miniflux's API. Miniflux makes a key only for the person who is signed in, so the person
+# makes it and gives it to YouEye (the hint). Miniflux takes it as the X-Auth-Token header.
+api:
+  base: /v1
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Auth-Token
+      provision: manual
+      hint: >-
+        In Miniflux, open Settings → API Keys → Create a new API key. Type YouEye as the API Key Label, save, and copy
+        the key right away: Miniflux shows it only once. It can do what you can do in Miniflux and doesn't expire.
+      check: /v1/me
+  # The tools an AI agent may call with the person's key. Few articles at a time: each comes with its whole text.
+  tools:
+    - name: search_articles
+      description: Search the articles of the person's feeds, newest first; returns titles, links and texts.
+      access: read
+      method: GET
+      path: /v1/entries
+      query: {limit: '10', order: published_at, direction: desc}
+      input:
+        search: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_unread_articles
+      description: List the newest unread articles of the person's feeds, with titles, links and texts.
+      access: read
+      method: GET
+      path: /v1/entries
+      query: {status: unread, limit: '10', order: published_at, direction: desc}
+    - name: list_feeds
+      description: List the feeds the person follows, with their categories.
+      access: read
+      method: GET
+      path: /v1/feeds
+    - name: list_categories
+      description: List the categories the person sorts their feeds into.
+      access: read
+      method: GET
+      path: /v1/categories
 sso:
   callback: /oauth2/oidc/callback
   env:

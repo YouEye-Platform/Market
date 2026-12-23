@@ -15,6 +15,7 @@
 - Existing API keys and Fever keys must keep working across an update.
 
 ## Gotchas and past incidents
+- 2026-12-24: people add their own Miniflux API key in YouEye (`api:`, `provision: manual`): Miniflux makes keys only for the signed-in person, stores only their SHA-256, and its database is the box's PostgreSQL, which a setup file can't reach. Re-check on updates: Settings → API Keys, the `X-Auth-Token` header, that `/v1/me` answers 401 to a wrong key, and whether an admin can make a key for someone else (then YouEye could make it).
 - 2026-12-01: 2.3.6's migration converts the stored API keys and the Fever key to SHA-256 digests. Tested on a test box with keys, feeds and entries: all identical and the old keys still worked. Said in the release notes.
 - 2026-12-01: 2.3.6 caps request bodies at 15 MiB, which limits OPML imports; blocks more private addresses for feeds.
 - `OAUTH2_OIDC_DISCOVERY_ENDPOINT` takes the issuer, not a discovery URL (go-oidc discovers itself), despite its name.

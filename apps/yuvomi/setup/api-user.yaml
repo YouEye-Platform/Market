@@ -1,0 +1,100 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Yuvomi API token, when that person (or a connection or an agent acting for them) needs one.
+# In Yuvomi an admin makes tokens for people (POST /api/v1/auth/api-tokens with subject_user_id), but only from a
+# signed-in browser session with its CSRF cookie. So the token is made in Yuvomi's database the way that route makes
+# one (server/auth/routes/api-tokens.ts and server/auth/tokens.ts at v2.100.0): "yuvomi_" and 32 random bytes, kept
+# as its SHA-256, with no end date and no scope limit (what the person can do in Yuvomi, never more).
+# The database is encrypted (SQLCipher), so the code runs in Yuvomi's own container as its node user, with Yuvomi's
+# own driver and key: DB_ENCRYPTION_KEY, or the file Yuvomi made beside the database at its first start. The key and
+# the database stay in the container. SQLite's own locking (WAL) lets this write while Yuvomi runs.
+# The person is found by their YouEye ID subject (users.oidc_sub, set at their first YouEye ID sign-in or when they
+# link their account). Like the route, it refuses deactivated accounts, wall displays and shared-costs guests. The
+# subject is a program argument and a query parameter, never SQL or code.
+# The token is called "YouEye" and has the person as its creator too; an admin sees it in Yuvomi under Settings →
+# Household → API access and can revoke it there.
+steps:
+  - exec:
+      run:
+        - setpriv
+        - --reuid=node
+        - --regid=node
+        - --init-groups
+        - --
+        - node
+        - --input-type=module
+        - -e
+        - |
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+          import Database from '/app/server/utils/sqlite-driver.js';
+          const file = process.env.DB_PATH || '/data/yuvomi.db';
+          const secret = process.env.DB_ENCRYPTION_KEY
+            || fs.readFileSync('/data/.secrets/DB_ENCRYPTION_KEY', 'utf8').trim();
+          const db = new Database(file, { fileMustExist: true, timeout: 10000 });
+          db.pragma("cipher = 'sqlcipher'");
+          db.pragma('key="x\'' + Buffer.from(secret, 'utf8').toString('hex') + '\'"');
+          db.pragma('foreign_keys = ON');
+          const user = db.prepare(
+            'SELECT u.id FROM users u WHERE u.oidc_sub = ? AND u.deactivated_at IS NULL'
+            + ' AND NOT EXISTS (SELECT 1 FROM display_accounts d WHERE d.user_id = u.id)'
+            + ' AND NOT EXISTS (SELECT 1 FROM split_expense_guest_users g WHERE g.user_id = u.id)').get(process.argv[1]);
+          if (!user) {
+            console.error('This person has no active Yuvomi account yet: they open Yuvomi once with YouEye ID, then YouEye can make their key');
+            process.exit(1);
+          }
+          const key = 'yuvomi_' + crypto.randomBytes(32).toString('base64url');
+          const row = db.prepare(
+            'INSERT INTO api_tokens (name, token_hash, token_prefix, created_by, subject_user_id, expires_at, scopes)'
+            + ' VALUES (?, ?, ?, ?, ?, NULL, NULL)').run(
+            'YouEye', crypto.createHash('sha256').update(key, 'utf8').digest('hex'), key.slice(0, 12), user.id, user.id);
+          db.close();
+          console.log(JSON.stringify({ key, user: String(user.id), key_id: String(row.lastInsertRowid) }));
+        - --
+        - ${person.sub}
+      timeout: 60
+      # The code prints {"key": …, "user": "<Yuvomi user id>", "key_id": "<the token's id>"}.
+      save: {made: key, user: user, key_id: key_id}
+  # The token must answer as this person before YouEye keeps it: Yuvomi refuses an unknown one (401, the run fails),
+  # and it is kept only when it answers as the user found above (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/v1/auth/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: user.id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep: {into: vault, name: key_id, value: '${vars.key_id}'}
+# Removing the person's key in YouEye (or the person) revokes that one token the way Yuvomi's own Revoke does; tokens
+# an admin made for the person stay.
+remove:
+  - exec:
+      run:
+        - setpriv
+        - --reuid=node
+        - --regid=node
+        - --init-groups
+        - --
+        - node
+        - --input-type=module
+        - -e
+        - |
+          import fs from 'node:fs';
+          import Database from '/app/server/utils/sqlite-driver.js';
+          const file = process.env.DB_PATH || '/data/yuvomi.db';
+          const secret = process.env.DB_ENCRYPTION_KEY
+            || fs.readFileSync('/data/.secrets/DB_ENCRYPTION_KEY', 'utf8').trim();
+          const db = new Database(file, { fileMustExist: true, timeout: 10000 });
+          db.pragma("cipher = 'sqlcipher'");
+          db.pragma('key="x\'' + Buffer.from(secret, 'utf8').toString('hex') + '\'"');
+          db.prepare(
+            "UPDATE api_tokens SET revoked_at = COALESCE(revoked_at, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))"
+            + " WHERE id = ? AND name = 'YouEye' AND kind = 'integration'").run(Number(process.argv[1]));
+          db.close();
+        - --
+        - ${vault.key_id}
+      timeout: 60

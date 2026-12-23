@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.100.0
+version: 2.100.0.1
 name: Yuvomi
-# lan_access (0.6.22).
-requires: {youeye: ">=0.6.22"}
+# lan_access (0.6.22), per-person app keys and agents' tools (0.11.0).
+requires: {youeye: ">=0.11.0"}
 listing:
   # Tagline and the first paragraph are upstream's README copy (v2.99.0).
   tagline: The self-hosted family planner. One home instead of many subscriptions.
@@ -30,6 +30,11 @@ listing:
     app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    YouEye can now make your own Yuvomi key for you when you, a connection or your AI agent needs one (Settings → Keys and
+    access). With it your agent can look at your tasks, upcoming events and shopping lists and, if you allow changes, add a
+    task.
+
+    From 2.100.0:
     Yuvomi 2.99.0, new in the YouEye Market.
   category: productivity
   tags: [family, planner, calendar, tasks, budget, meals, shopping]
@@ -93,6 +98,49 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# A person's own Yuvomi API token, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); an admin can also make one for them in Yuvomi (the hint). Yuvomi's own MCP server takes the
+# same token, but it doesn't mark which of its tools only read, and one of them reaches the whole API, so agents get
+# the few calls below instead.
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Yuvomi, only an admin can make a key. Ask them to open Settings → Household → API access, type a token name,
+        choose your account under Acts as, pick how long it is valid, leave the limit to selected modules off and
+        click Create token. It is shown only once, so they copy it and give it to you.
+      check: /api/v1/auth/me
+  tools:
+    - name: list_tasks
+      description: The household's tasks the person can see, with status, priority, due date and who does them.
+      access: read
+      method: GET
+      path: /api/v1/tasks
+      input:
+        status: {type: string, in: query, description: 'Only tasks with this status: open, in_progress or done'}
+    - name: list_upcoming_events
+      description: The next 20 events in the family calendar the person can see.
+      access: read
+      method: GET
+      path: /api/v1/calendar/upcoming
+      query: {limit: '20'}
+    - name: list_shopping_lists
+      description: The household's shopping lists with their ids and how many items are open and ticked off.
+      access: read
+      method: GET
+      path: /api/v1/shopping
+    - name: add_task
+      description: Add a task to the household's task list.
+      access: change
+      method: POST
+      path: /api/v1/tasks
+      input:
+        title: {type: string, required: true, in: body, description: What to do}
+        due_date: {type: string, in: body, description: 'Due day, YYYY-MM-DD'}
 sso:
   callback: /api/v1/auth/oidc/callback
   env:

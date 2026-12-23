@@ -51,7 +51,7 @@ uses:
     how: Calendar sync through Microsoft Graph (MS_* variables, an app registration of your own)
 offers:
   - protocol: api
-    how: REST API with API tokens an admin creates (Settings → API tokens), as Bearer or X-API-Key
+    how: REST API with API tokens an admin creates (Settings → Household → API access) or YouEye makes per person, as Bearer or X-API-Key
   - protocol: mcp
     how: MCP server at /mcp with the same API tokens
   - protocol: ical
