@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: siyuan
-version: 3.9.0.1
+version: 3.9.0.2
 requires: { youeye: ">=0.11.0" }
 name: SiYuan
 listing:
@@ -31,6 +31,10 @@ listing:
     page, and only people with the code or a YouEye account that may use the app get in. To keep it to people with
     a YouEye account only, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    You can now add SiYuan's API token in YouEye (Settings > Keys and access), so your AI agent can search and read the
+    notes and, if you allow changes, write a new one. The steps are shown beside "Add key".
+
+    From 3.9.0.1:
     Sign in with YouEye ID: SiYuan's lock screen gets a "Sign in with OIDC" button, so the household signs in with
     their YouEye account. The access code still works. An installed SiYuan gets the button with this update. The app itself
     is SiYuan 3.9.0, as before. Needs YouEye 0.11.0 or newer.
@@ -82,6 +86,54 @@ credentials:
 # can reach it, protected by the app (YouEye's rule, "YouEye lives on the
 # LAN; apps behave like upstream").
 public_access: true
+# SiYuan's API token, copied from SiYuan and pasted into YouEye. It is the one token of the whole app, with full
+# rights (kernel/model/session.go CheckAuth): SiYuan has one workspace and no accounts, so YouEye never hands it out.
+# SiYuan's own MCP server (/mcp) takes the same token, but offers file, database and settings tools and marks almost
+# none as reading, so a few plain tools are listed here. SiYuan answers its own errors with HTTP 200 and a code.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: token
+      provision: manual
+      hint: >-
+        In SiYuan, open Settings → Authentication and copy the API token. It is the app's one key, the same for
+        everyone who uses this SiYuan, and it opens all notes and settings. You can copy it again at any time; it
+        doesn't expire. Changing it there stops the old one everywhere.
+      # A GET that needs the token (the list of loaded plugins); most of the API is POST.
+      check: /api/plugin
+  # The tools an AI agent may call with the token.
+  tools:
+    - name: search_notes
+      description: Full-text search of all notes; returns matching blocks with their text, their note's path and its id (rootID).
+      access: read
+      method: POST
+      path: /api/search/fullTextSearchBlock
+      body: {page: 1, pageSize: 20}
+      input:
+        query: {type: string, required: true, in: body, description: Words to search for}
+    - name: read_note
+      description: One note as Markdown, by its id (rootID in search_notes).
+      access: read
+      method: POST
+      path: /api/export/exportMdContent
+      input:
+        id: {type: string, required: true, in: body, description: The note's id}
+    - name: list_notebooks
+      description: List the notebooks, with their ids and names.
+      access: read
+      method: POST
+      path: /api/notebook/lsNotebooks
+    - name: create_note
+      description: Write a new note in a notebook.
+      access: change
+      method: POST
+      path: /api/filetree/createDocWithMd
+      input:
+        notebook: {type: string, required: true, in: body, description: The notebook's id from list_notebooks}
+        path: {type: string, required: true, in: body, description: "Where it goes and its title, such as /Recipes/Pancakes"}
+        markdown: {type: string, required: true, in: body, description: The note's text in Markdown}
 # YouEye ID sign-in: SiYuan's OIDC (SIYUAN_OIDC_*, model/conf.go applyOIDCEnvironment, read on every start). Its
 # validation (model/oidc.go) wants an https issuer, and go-oidc wants the discovery document's issuer to equal it
 # exactly: the client asks for YouEye ID's public https issuer (public_issuer), and the app reaches it through the
