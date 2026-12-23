@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.6.2
-requires: { youeye: ">=0.6.21" }   # the command's quotes reach the container exactly from 0.6.21
+version: 3.6.2.1
+requires: { youeye: ">=0.11.0" }   # per-person app keys; the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
   tagline: A private, self-hosted toolkit for everyday PDF work
@@ -17,6 +17,10 @@ listing:
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
+    You can now add your own Stirling PDF key in YouEye (Settings → Keys and access), for connections and scripts that work
+    on PDFs as you. The steps are shown beside "Add key".
+
+    From 3.6.2:
     Stirling PDF 3.6.2 adds a reading-order mode and font embedding to the accessibility editor, and a
     reworked Repair that recovers more broken files. Merge can add a table of contents page, and the
     text editor keeps the real names of fonts that a PDF does not embed. PDF to Excel and CSV no
@@ -98,3 +102,18 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# A person's own Stirling PDF key, which they copy from Stirling PDF and paste in YouEye. Stirling keeps its own
+# accounts (no YouEye ID), so YouEye can't tell whose key to fetch. No tools for AI agents: nearly every call takes
+# an uploaded file, and Stirling's own MCP server is off by default.
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-API-KEY
+      provision: manual
+      hint: >-
+        In Stirling PDF, sign in with your own account and open Settings. Under Preferences choose API Keys and click
+        Copy. You can come back and copy it again. Don't click Refresh unless you want a new key: it stops the old
+        one everywhere. The key can do everything your account can.
+      check: /api/v1/auth/me
