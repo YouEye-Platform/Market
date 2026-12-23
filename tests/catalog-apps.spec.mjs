@@ -31,7 +31,7 @@ function block(text, key) {
 }
 
 // Accepted apps passed their own fresh-install acceptance; new apps start in REMAINING_DEBT.
-const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble', 'your-spotify', 'yuvomi', 'ollama', 'litellm', 'localai', 'opengym', 'webtop', 'tailscale', 'netbird', 'pangolin']);
+const ACCEPTED = new Set(['bazarr', 'calibre-web-automated', 'ghostfolio', 'trek', 'gramps-web', 'homebox', 'actual-budget', 'audiobookshelf', 'docuseal', 'freshrss', 'hedgedoc', 'immich', 'jellyfin', 'jellyseerr', 'kavita', 'linkwarden', 'mealie', 'memos', 'miniflux', 'navidrome', 'nextcloud', 'open-webui', 'paperless-ngx', 'pingvin-share', 'prowlarr', 'qbittorrent', 'radarr', 'searxng', 'siyuan', 'sonarr', 'stirling-pdf', 'vaultwarden', 'vikunja', 'wallabag', 'wikiless', 'omnitools', 'anki', 'ryot', 'airtrail', 'grimmory', 'mumble', 'your-spotify', 'yuvomi', 'ollama', 'litellm', 'localai', 'opengym', 'webtop', 'tailscale', 'netbird', 'pangolin', 'drawio']);
 const REMAINING_DEBT = new Set(['stremio', 'aiostreams', 'byparr', 'chaptarr', 'profilarr', 'cleanuparr', 'razzia', 'filebrowser', 'livesync', 'forgejo', 'romm', 'changedetection', 'kiwix', 'karakeep', 'lidarr', 'wallos', 'donetick', 'sabnzbd', 'firefly-iii', 'radicale', 'onlyoffice', 'rallly', 'home-assistant', 'mosquitto', 'zigbee2mqtt', 'kitchenowl', 'collabora', 'hermes', 'opencodex', 'immichframe']);
 // Native apps (YouEye 0.6.20): their manifest is the app release's own (pinned by the Market's release tooling), listed as
 // the release ships it; they implement their own widgets and embeds.
@@ -87,6 +87,8 @@ const ACCESS_VARIABLES = [/^access\.youeye_sign_in$/];
 const REMOTE_ACCESS_VARIABLES = [/^remote_access\.(routes|exit_node)$/];
 // Only in runtime fields of an app that declares opens: with wopi: (0.11.0): Drive's address on the app's network.
 const OPENS_VARIABLES = [/^opens\.wopi_host$/];
+// Drive fills these when it opens a file in an app (opens: files:, 0.11.0). The strict parser checks their placement.
+const OPEN_FILE_VARIABLES = [/^open\.(read|save|name|type|text|dataurl|readonly)$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 // Only in setup/api-user.yaml (for: api-user, 0.11.0): the person whose key it makes, and what the run keeps.
@@ -125,7 +127,9 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       opens: /^  wopi:/m.test(block(text, 'opens')),
     };
     const drive = block(text, 'drive');
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text.replace(drive, ''), [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
+    const opens = block(text, 'opens');
+    problems.push(...variableProblems(`${id}/youeye-app.yaml (opens)`, opens, [...OPENS_VARIABLES, ...OPEN_FILE_VARIABLES], declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text.replace(drive, '').replace(opens, ''), [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
     problems.push(...variableProblems(`${id}/youeye-app.yaml (drive)`, drive, DRIVE_VARIABLES, declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),

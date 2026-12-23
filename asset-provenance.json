@@ -1787,6 +1787,27 @@
       "source": "https://raw.githubusercontent.com/immichFrame/ImmichFrame/v1.0.40.0/design/demo/web_demo.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v1.0.40.0 (design/demo/web_demo.png, the README's demo image): a portrait photo of a city skyline through a window in the split view, with the clock, the date and the photo's place; the UI as of late 2024, which 1.0.40.0 still shows this way. GPL-3.0 repository. Reviewed visually 2026-12-21 (YouEye Market curator): no people, passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/drawio/icon.svg",
+      "sha256": "sha256:a2ef3cb71309e0307e2c34f3911ac7190d9c5316293e1b3b7d0c12d59a0807ee",
+      "source": "https://unpkg.com/lucide-static@1.91.0/icons/workflow.svg",
+      "evidence": "project-reference",
+      "notes": "Not draw.io's logo (its trademark guidelines refuse the logo without written permission). The Lucide icon workflow from lucide-static 1.91.0 (ISC), only stroke=\"currentColor\" set to #ea580c so it shows on light and dark tiles; ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/drawio/screenshots/process.png",
+      "sha256": "sha256:cce83c0f04bbcaf7c6ba61a8601552be1961774380cf57ab047606a6bf1eb151",
+      "source": "https://www.drawio.com/img/home/editor-simple-bpmn.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from draw.io's home page (2026-12-24; the repository has no screenshots): a BPMN process diagram in the simple editor. Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no people, passwords, private addresses or personal data, and no draw.io logo."
+    },
+    {
+      "path": "apps/drawio/screenshots/network.png",
+      "sha256": "sha256:b67b91cdd09845a32b4ca92815d68a006be693cd8bc129cf2b62caefb5b109e4",
+      "source": "https://www.drawio.com/img/home/editor-classic-aws.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from draw.io's home page (2026-12-24; the repository has no screenshots): a cloud network diagram in the classic editor with the AWS shape library. Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no people, passwords, private addresses or personal data, and no draw.io logo."
     }
   ]
 }

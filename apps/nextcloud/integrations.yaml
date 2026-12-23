@@ -14,6 +14,10 @@ uses:
     how: Nextcloud Office (richdocuments app) over WOPI
   - app: onlyoffice
     how: ONLYOFFICE connector app
+  - app: drawio
+    how: draw.io's Nextcloud app (drawio) with the editor's address in its settings
+    decision: waiting
+    on: a release of draw.io's Nextcloud app for this Nextcloud version (4.2.3 stops at Nextcloud 33)
   - protocol: openai
     how: OpenAI and LocalAI integration app (integration_openai) with a custom service URL, used by the Nextcloud Assistant
   - protocol: ollama

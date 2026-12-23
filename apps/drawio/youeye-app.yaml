@@ -1,0 +1,91 @@
+schema: youeye.app.v1
+id: drawio
+version: 33.0.8
+# opens: (Drive opens diagrams here) is 0.11.0.
+requires: { youeye: ">=0.11.0" }
+name: draw.io
+listing:
+  tagline: Draw diagrams, flowcharts and floor plans, and keep them in Drive
+  description: A diagram editor for flowcharts, network maps, floor plans and more that opens and saves files in Drive
+  long_description: |
+    draw.io is a diagram and whiteboard editor that runs in your browser: flowcharts, mind maps, network and home
+    wiring maps, floor plans, org charts, timelines, UML and much more. It comes with large shape libraries and
+    templates, several pages per diagram, layers, sticky notes and freehand drawing, imports Visio (.vsdx), Gliffy and
+    Lucidchart files, turns Mermaid text into diagrams, and exports to PNG, SVG, PDF and HTML.
+
+    **With Drive.** Once this app is installed, diagrams in Drive (.drawio and .dio files) open here: click the file, or
+    choose Open with in its menu. Your changes are saved back to the same file as you draw, and the version from before
+    you edited it stays in Drive's trash. A diagram you may only view opens without saving. An admin can turn this off
+    in Settings, Drive. Two people should not edit one diagram at the same time: this version of draw.io has no live
+    co-editing, and Drive stops saving when the file was changed elsewhere, so nobody's work is overwritten.
+
+    **On its own.** Open draw.io from your dashboard to start a new diagram and save it as a file on your device, or in
+    this browser's own storage. To keep a diagram in Drive, save it to your device, upload it to Drive, and open it from
+    there. draw.io stores nothing on your YouEye itself.
+
+    **Signing in.** draw.io has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
+    access to can open it. Google Drive, OneDrive, GitHub and the other online storage services are not set up.
+
+    **What leaves your home.** Diagrams are drawn and exported in your browser and are not uploaded. Only things you
+    choose to share use draw.io's website: a page you make with Export as HTML or Embed loads its viewer from
+    viewer.diagrams.net, and a link you make with Publish or Export as URL opens there (the diagram is inside the link
+    itself), so people outside your home can see them.
+
+    The developer describes this free edition as a test version for evaluating draw.io, and sells a production version
+    for companies. draw.io is a registered trademark of draw.io Ltd. YouEye runs its unmodified official image and is
+    not made or endorsed by draw.io Ltd.
+  release_notes: |
+    First release in the YouEye Market: draw.io 33.0.8. Diagrams in Drive open in draw.io and are saved back as you
+    draw. Needs YouEye 0.11.
+  category: productivity
+  tags: [diagrams, flowchart, whiteboard, drawing, mind map, floor plan, network, uml]
+  icon: workflow
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/process.png, caption: "A process diagram in the simple editor, with shapes on the left and styles on the right"}
+    - {path: screenshots/network.png, caption: "A network diagram in the classic editor, with one of the shape libraries open"}
+  website: https://www.drawio.com
+  developer: draw.io Ltd
+  license: Apache-2.0
+  source_code: https://github.com/jgraph/drawio
+  support: https://github.com/jgraph/drawio/discussions
+  docs: https://www.drawio.com/docs/
+# 33.0.8 (= latest, 2026-12-23), Docker index: linux/amd64, linux/arm64. The project's own image: since 33.0 it is
+# draw.io's server on workerd (no Java, no Tomcat). Runs as uid 1001 and writes only to /tmp.
+image: docker.io/jgraph/drawio@sha256:6b303cc49aa0ff2d1c6d881808ef14994c817212ed3660e2f53ae3996b043b9b
+port: 8080
+# The editor page (200), what the image's own health check asks for.
+health: /
+# The server makes no requests of its own here: the storage sign-ins are not set up, and /proxy and the fetch= files of
+# /embed2.js stay off without their variables. The browser does everything else.
+internet: false
+# No data: diagrams live in Drive, on the person's device or in their browser.
+env:
+  # The editor's language when a person has not picked one (draw.io follows the browser only on its own sites).
+  DRAWIO_LANG: ${platform.locale}
+  # The viewer that exported HTML pages load. Upstream's default for Export as HTML is this app's own address, which is
+  # behind the YouEye sign-in, so an exported page would stay blank for anyone it is sent to. This is upstream's hosted
+  # viewer script, its default for Embed as HTML. DRAWIO_SERVER_URL stays unset for the same reason (it would move both,
+  # and lightbox links, behind the sign-in) and because it turns on the server-side fetches of /embed2.js.
+  DRAWIO_VIEWER_URL: https://viewer.diagrams.net/js/viewer-static.min.js
+# Drive opens diagrams here through draw.io's embed mode (https://www.drawio.com/docs/reference/embed-mode/): the editor
+# says init, Drive sends the file, and every change (autosave) or Save comes back as the whole file. noExitBtn and
+# saveAndExit=0 leave going back to Drive's own bar. No title in load: the editor only shows it, Drive's bar has the name
+# already, and on a phone it covers the editor's menu. Only draw.io's own text format: the editor would answer an .svg,
+# .png, .vsdx or other .xml file with a diagram file under the old name.
+opens:
+  files:
+    - types: [drawio, dio]
+      by: message
+      write: true
+      url: '/?embed=1&proto=json&spin=1&saveAndExit=0&noExitBtn=1'
+      message:
+        ready: {event: init}
+        load: {action: load, xml: '${open.text}', autosave: 1, readOnly: '${open.readonly}'}
+        save:
+          - {match: {event: save}, field: xml}
+          - {match: {event: autosave}, field: xml}
+        saved: {action: status, modified: false}
+        close: {event: exit}
+        encoding: json-text
+# Access: no accounts and no sign-in of its own, so it stays behind the YouEye gate (no public_access).

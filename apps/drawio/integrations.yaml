@@ -1,0 +1,32 @@
+# What upstream draw.io can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "33.0.8"
+checked: 2026-12-24
+sources:
+  - https://github.com/jgraph/docker-drawio/blob/v33.0.8/README.md
+  - https://www.drawio.com/docs/reference/embed-mode/
+  - https://github.com/jgraph/drawio-nextcloud
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: no accounts; it stays behind the YouEye sign-in
+  - protocol: openai
+    how: AI diagram generation (enableAi, gptApiKey, aiModels and aiConfigs in DRAWIO_CONFIG)
+    decision: declined
+    reason: the browser calls the AI service itself, so the key in DRAWIO_CONFIG is readable by everyone who opens the page
+  - protocol: anthropic
+    how: AI diagram generation (claudeApiKey in DRAWIO_CONFIG)
+    decision: declined
+    reason: the browser calls the AI service itself, so the key in DRAWIO_CONFIG is readable by everyone who opens the page
+  - name: GitLab
+    how: storage with an OAuth sign-in (DRAWIO_GITLAB_*)
+  - name: GitHub
+    how: storage with an OAuth sign-in (DRAWIO_GITHUB_*)
+  - name: Google Drive
+    how: storage with an OAuth sign-in (DRAWIO_GOOGLE_*)
+  - name: Microsoft OneDrive
+    how: storage with an OAuth sign-in (DRAWIO_MSGRAPH_*)
+offers: []
+notes: |
+  Drive opens .drawio and .dio files here through the embed mode's JSON messages (opens.files, by: message). Any app
+  that embeds an editor by the same messages (embed=1&proto=json) can use this app's address in the browser of a person
+  who is signed in to YouEye. Nextcloud's draw.io app is one (its own file says what it waits on).
