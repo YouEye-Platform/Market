@@ -12,8 +12,9 @@ listing:
     person.
 
     Next to Kavita: Kavita is a reader for comics, manga and books you already have; Calibre-Web Automated
-    manages and converts an ebook library. Kobo sync, OPDS and KOReader sync need the e-reader to reach the app
-    directly, so they work only while the app has public access (below).
+    manages and converts an ebook library of its own, so it doesn't show your household's Books folder; Kavita does.
+    Kobo sync, OPDS and KOReader sync need the e-reader to reach the app directly, so they work only while the app has
+    public access (below).
 
     Sign-in: everyone signs in with YouEye ID. Members of YouEye ID's admin group are Calibre-Web admins (admins
     created at their first sign-in tick their own reading and download rights in their profile). Book metadata is

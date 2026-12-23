@@ -30,5 +30,5 @@ offers:
   - name: Kobo
     how: Kobo e-readers sync the library and reading state (Kobo sync)
 notes: |
-  The ingest folder (/cwa-book-ingest) imports any book dropped there, so a downloader that saves books into it
-  feeds the library, but that is a shared folder, not an integration. Calibre-Web has no documented API of its own.
+  The ingest folder (/cwa-book-ingest) imports any book dropped there and deletes the file, so it stays the app's own:
+  the household's Books folder isn't connected to it (MAINTAINING.md). Calibre-Web has no documented API of its own.
