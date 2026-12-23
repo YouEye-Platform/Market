@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: trek
-version: 5.3.0
+version: 5.3.0.1
 name: TREK
-# command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21.
-requires: {youeye: ">=0.6.21"}
+# command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21; api.auth (keys
+# people use themselves) needs 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Plan trips together, from the first idea to the packing list
   description: Travel planner for the household
@@ -27,6 +28,10 @@ listing:
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    YouEye can now make your own TREK key for you when you, a connection or your AI agent needs one. The key only reads:
+    with it your agent can look up your trips, places, bookings and bucket list.
+
+    From 5.3.0:
     TREK 5.3.0 closes 19 security gaps: a sign-in kept with a browser cookie can no longer be used by another site to
     change your trips, a passkey-only second factor can no longer be skipped with a password reset, single sign-on
     links an existing account only when the email matches exactly, trip photo originals go only to trip members,
@@ -98,6 +103,41 @@ smtp:
     SMTP_FROM: ${smtp.from}
 credentials:
   - {label: Recovery admin (password sign-in is off; YouEye ID admins are TREK admins), username: _youeye@youeye.invalid, password: admin_password}
+# A person's own TREK API key, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint). These keys open TREK's public API (/api/v1),
+# which only reads. TREK's MCP server takes other tokens, so the tools are listed here.
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In TREK, open Settings → Integrations and, under API Keys, click Create key. Give it a name, keep everything
+        ticked under "What this key may read" and click Create. Copy the key: TREK shows it only once. It can only
+        read, and it doesn't expire.
+      check: /api/v1/trips
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_trips
+      description: List the trips the person owns or takes part in, with their ids, titles and dates.
+      access: read
+      method: GET
+      path: /api/v1/trips
+    - name: get_trip
+      description: One trip with its days, places, notes, bookings and places to stay, by its id from list_trips.
+      access: read
+      method: GET
+      path: /api/v1/trips/{id}
+      query: {include: 'days,places,notes,reservations,accommodations'}
+      input:
+        id: {type: integer, in: path, description: The trip's id}
+    - name: list_bucket_list
+      description: List the places on the person's bucket list.
+      access: read
+      method: GET
+      path: /api/v1/bucket-list
 # Admin: OIDC_ADMIN_CLAIM/VALUE promote and demote at every sign-in (oidc.service.ts, 5.3.0). TREK makes the first
 # account on a fresh instance admin whatever its claims, so setup/install.yaml creates a recovery admin before the
 # route exists, with upstream's reset-admin.js (from 5.3.0 OIDC_ONLY refuses even the first password registration).

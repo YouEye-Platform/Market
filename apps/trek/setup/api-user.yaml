@@ -1,0 +1,94 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own TREK API key, when that person (or a connection or an agent acting for them) needs one.
+# TREK makes keys only for the person who is signed in; an admin can list and delete other people's keys, but not make
+# one. So the key is made in TREK's own database, the way TREK makes one (server/src/nest/tokens/token.service.ts
+# createToken at v5.3.0): "trek_" and 48 random hex characters, stored in mcp_tokens as its SHA-256 (hex) with its
+# first 13 characters, kind "api" and scope_mode "all". Such a key opens TREK's public API (/api/v1), which only
+# reads. The step uses the image's own better-sqlite3, as user node like the server (setup/install.yaml does the
+# same), and waits up to 5 seconds for the running server's lock. Written from TREK 5.3.0's source; every update
+# re-checks it (MAINTAINING.md).
+# The person is found by their YouEye ID subject, which TREK keeps as the user's oidc_sub from their first YouEye ID
+# sign-in. Someone who never signed in to TREK has no account yet: the step fails with that reason. Any failure keeps
+# nothing, and YouEye offers "Add key" with the hint in api.auth.
+# The key is called "YouEye": the person sees it in TREK under Settings → Integrations → API Keys and can delete it
+# there. Running this again (Make a new one) replaces the previous "YouEye" key, so a person has one; keys the person
+# made themself stay.
+steps:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - setpriv
+        - --reuid=node
+        - --regid=node
+        - --init-groups
+        - --
+        - node
+        - -e
+        - |
+          const { createHash, randomBytes } = require('node:crypto');
+          const Database = require('node:module').createRequire('/app/server/reset-admin.js')('better-sqlite3');
+          const sub = process.argv[1];
+          try {
+            const db = new Database('/app/server/data/travel.db', { fileMustExist: true });
+            db.pragma('busy_timeout = 5000');
+            const key = 'trek_' + randomBytes(24).toString('hex');
+            const hash = createHash('sha256').update(key).digest('hex');
+            const made = db.transaction(() => {
+              const users = db.prepare('SELECT id FROM users WHERE oidc_sub = ?').all(sub);
+              if (users.length !== 1) {
+                throw new Error('This person has no TREK account yet: they open TREK once and sign in with YouEye ID, then YouEye can make their key');
+              }
+              db.prepare("DELETE FROM mcp_tokens WHERE name = 'YouEye' AND kind = 'api' AND user_id = ?").run(users[0].id);
+              db.prepare("INSERT INTO mcp_tokens (user_id, name, token_hash, token_prefix, kind, scope_mode, api_scopes) VALUES (?, 'YouEye', ?, ?, 'api', 'all', NULL)")
+                .run(users[0].id, hash, key.slice(0, 13));
+              // Whose key TREK will take it for: read back the way its token check finds the user.
+              return db.prepare('SELECT u.oidc_sub AS owner FROM mcp_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?').get(hash);
+            }).immediate();
+            db.close();
+            console.log(JSON.stringify({ key, owner: made.owner }));
+          } catch (e) {
+            console.error(e.message);
+            process.exit(1);
+          }
+        - ${person.sub}
+      save: {made: key, owner: owner}
+  # The running server must take the new key before YouEye keeps it (401 otherwise, and the run fails). TREK's public
+  # API has no "who am I", so whose key it is comes from the row above.
+  - http:
+      method: GET
+      path: /api/v1/trips
+      headers:
+        Authorization: Bearer ${vars.made}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.sub}']}
+# Removing the person's key in YouEye (or the person) deletes the key YouEye made in TREK; keys the person made themself
+# stay.
+remove:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - setpriv
+        - --reuid=node
+        - --regid=node
+        - --init-groups
+        - --
+        - node
+        - -e
+        - |
+          const Database = require('node:module').createRequire('/app/server/reset-admin.js')('better-sqlite3');
+          try {
+            const db = new Database('/app/server/data/travel.db', { fileMustExist: true });
+            db.pragma('busy_timeout = 5000');
+            db.prepare("DELETE FROM mcp_tokens WHERE name = 'YouEye' AND kind = 'api' AND user_id IN (SELECT id FROM users WHERE oidc_sub = ?)").run(process.argv[1]);
+            db.close();
+          } catch (e) {
+            console.error(e.message);
+            process.exit(1);
+          }
+        - ${person.sub}
