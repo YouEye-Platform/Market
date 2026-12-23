@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: opengym
-version: 1.4.7
+version: 1.4.7.1
 name: openGym
 listing:
   # Tagline and description from upstream's README and image labels (v1.4.7).
@@ -23,6 +23,10 @@ listing:
     public access, which the phone apps need. To keep it to people with a YouEye account, turn public access
     off in the install dialog or later in the app's access settings (the phone apps then can't connect).
   release_notes: |
+    You can now add your own openGym key in YouEye (Settings → Keys and access), so your AI agent can look at your workouts
+    and plans. You choose in openGym what the key may see. The steps are shown beside "Add key".
+
+    From 1.4.7:
     First Market release. openGym 1.4.7 adds training-max plans like 5/3/1, routine updates from completed workouts,
     full-workout share images, and fixes for watches and sync.
   category: home
@@ -48,6 +52,8 @@ listing:
 # Official opengym-web 1.4.7 index (linux/amd64, linux/arm64); revision label matches tag v1.4.7 (30ae44c5).
 image: ghcr.io/duartesantos8/opengym-web@sha256:082c6734871eed56d9f870cc6184d7bbf40e0e790cf2d151912bf0139f6ea681
 # The image runs nginx as uid 101 (nginx-unprivileged), which can't bind port 80 in a YouEye container.
+# Per-person app keys and agents' tools: YouEye 0.11.0.
+requires: {youeye: '>=0.11.0'}
 port: 8080
 # Proxied to the API: 200 {"ok":true,…} once both containers answer and /data is writable (server.js), so the check
 # covers the whole app. No sign-in needed.
@@ -75,6 +81,27 @@ public_access: true
 sso:
   callback: /api/oidc/callback
   admin_group: admin
+# A person's own openGym key: an API token they make in openGym and paste in YouEye. openGym makes one only for the
+# person who is signed in, and its API keeps everything in memory and rewrites its file, so YouEye can't add one from
+# outside. Each token carries what its person let it see; the tool below only reads.
+api:
+  base: /api/token
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In openGym, open Settings → Integrations → API tokens and press New token. Name it YouEye. Under It can, leave
+        Workouts and Plans & routines on See, and switch on what else your agent may see. Under Ends choose When you
+        revoke it, then Make token. Copy it: it is shown only once.
+      check: /api/token/me
+  tools:
+    - name: get_training_data
+      description: The person's training data that their key may see, such as workouts, plans and routines, as one document. A long history may be cut off.
+      access: read
+      method: GET
+      path: /api/token/data
 sidecars:
   - name: api
     # Official opengym-api 1.4.7 index (linux/amd64, linux/arm64); revision label matches tag v1.4.7 (30ae44c5).

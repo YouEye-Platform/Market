@@ -59,3 +59,7 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
   (the image's own `LOCALAI_GENERATED_CONTENT_PATH=/data/generated` lies inside its data path): upstream's image
   default, only the new reclaim of generated files (off by default) is affected. The bot's box ran 0.6.23, below
   `requires`, so it could not test: until its box is 0.10.0 or newer, LocalAI updates come here.
+- 2026-12-24, 5.3.0.1: people paste their own LocalAI key (`api.auth`, `provision: manual`). On updates re-check
+  `core/http/routes/auth.go` (`POST /api/auth/api-keys` still only for the signed-in person; an admin route for
+  someone else would make `setup/api-user.yaml` possible: users keep the YouEye ID subject), `/api/auth/me` (401 for a
+  bad key), the default key expiry, and the words on Account, API keys.

@@ -15,3 +15,4 @@
 
 ## Gotchas and past incidents
 - 2026-12-15: the unprivileged nginx front needs the app network resolver, not Docker's. Wait for the DHCP resolver before running the upstream entrypoint. Incus drops empty image env defaults; restore `BASE_PATH`, `CF_CONNECTING_IP` and `REAL_IP_FROM` before nginx renders its config. Keep backslashes out of the command passed to `sh -c`.
+- 2026-12-24 (1.4.7.1): people paste their own API token (`api.auth`, `provision: manual`, YouEye 0.11.0). On updates re-check `api/tokens.js` (`/api/token/me`, `/api/token/data`, header `Authorization: Bearer`; tokens are on unless `API_TOKENS` is off), the words in the hint (`docs/API_TOKENS.md`, `frontend/src/views/ApiTokens.jsx`), and whether `/api/token/data` learned to answer in parts: YouEye cuts an answer at 100 KiB. The optional MCP container is still not packaged.

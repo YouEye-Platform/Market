@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: localai
-version: 5.3.0
+version: 5.3.0.1
 name: LocalAI
-# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
-requires: {youeye: ">=0.10.0"}
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Runs AI models on your box, chosen from its own page
   description: LocalAI runs open AI models for chat, images, speech and embeddings on your box, with its own page to pick them
@@ -26,6 +26,10 @@ listing:
     LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
     and shows a plain icon, not LocalAI's logo.
   release_notes: |
+    You can now add your own LocalAI key in YouEye (Settings > Keys and access), so your AI agent can use the models on
+    this box as you. The steps are shown beside "Add key".
+
+    From 5.3.0:
     LocalAI now builds its own llama.cpp, which drafts replies from the text already written, so code, edits and
     quotes come faster once an admin updates the installed llama.cpp backend, which LocalAI now offers as an update.
     Storage settings can limit the disk used by models and generated files (off until you turn them on), the
@@ -85,6 +89,28 @@ env:
   LOCALAI_ADMIN_EMAIL: ${input.admin_email}
   # The OIDC callback, links in mail and to generated files.
   LOCALAI_BASE_URL: ${app.url}
+# A person's own LocalAI API key, made by them in LocalAI and pasted into YouEye. YouEye can't make it: LocalAI makes a
+# key only for the person who is signed in (core/http/routes/auth.go, POST /api/auth/api-keys), its command line has
+# no command for it, and its image has no tool to write one to the database. The app's own key (api_key above) is an
+# admin's and stays with YouEye AI.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In LocalAI, click your name at the bottom of the menu to open your account settings, then the API keys tab.
+        Type a name, leave Expires on Server default (it then doesn't expire) and click New API key. Copy the key:
+        LocalAI shows it only once.
+      check: /api/auth/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_models
+      description: List the AI models installed on this box that the person can use.
+      access: read
+      method: GET
+      path: /v1/models
 sso:
   callback: /api/auth/oidc/callback
   env:
