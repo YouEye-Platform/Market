@@ -1808,6 +1808,34 @@
       "source": "https://www.drawio.com/img/home/editor-classic-aws.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from draw.io's home page (2026-12-24; the repository has no screenshots): a cloud network diagram in the classic editor with the AWS shape library. Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no people, passwords, private addresses or personal data, and no draw.io logo."
+    },
+    {
+      "path": "apps/pdfcraft/icon.png",
+      "sha256": "sha256:47094c09fb77eb35d465eee46445626a4d78c7ef50629cc7d04a602de3e144e9",
+      "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.23.2/assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png",
+      "evidence": "exact-source",
+      "notes": "PdfCraft's own icon at v0.23.2, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/pdfcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/pdfcraft/screenshots/viewer.png",
+      "sha256": "sha256:ecd261028d8837f7f7c013dd796d81ca7e89643bcfcbad3ab9fbfbe87ded04e3",
+      "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.23.2/docs/images/pdfcraft-viewer.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PdfCraft repository at v0.23.2: the project's showcase PDF with comments. Licence: MIT OR Apache-2.0 (storytold/pdfcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/pdfcraft/screenshots/organize.png",
+      "sha256": "sha256:0a309ba73bcfccbe0106824b55fc347cc0b32293d1db68149d5eccec9c087ba1",
+      "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.23.2/docs/images/pdfcraft-organize.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PdfCraft repository at v0.23.2: the pages view with three pages selected. Licence: MIT OR Apache-2.0 (storytold/pdfcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/pdfcraft/screenshots/forms.png",
+      "sha256": "sha256:f8eb7705056d32e9c8e4d3b8b197c3e500faae08672e4622d6327d2799b536e7",
+      "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.23.2/docs/images/pdfcraft-forms.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PdfCraft repository at v0.23.2: a form with made-up data. Licence: MIT OR Apache-2.0 (storytold/pdfcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
