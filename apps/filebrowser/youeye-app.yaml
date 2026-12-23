@@ -1,8 +1,10 @@
 schema: youeye.app.v1
 # FileBrowser Quantum (gtsteffaniak/filebrowser), not the original filebrowser/filebrowser, which is a different project.
 id: filebrowser
-version: 2.0.2.1
+version: 2.0.2.2
 name: FileBrowser Quantum
+# api.auth (keys people use themselves) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: A modern web file manager for your household's files
   description: Web file manager with search, previews, sharing and WebDAV
@@ -37,6 +39,10 @@ listing:
     To keep it to people with a YouEye account instead, turn public access off in the install dialog or later in
     the app's access settings (share links and WebDAV then stop working for anyone without a YouEye sign-in).
   release_notes: |
+    You can now add your own FileBrowser token in YouEye (Settings > Keys and access), so your AI agent can find files and
+    look through folders for you. The steps are shown beside "Add key"; an admin has to allow you to make tokens first.
+
+    From 2.0.2.1:
     FileBrowser can now open Word, Excel and PowerPoint files in ONLYOFFICE Docs: install ONLYOFFICE Docs and
     connect it on FileBrowser's page. Until you do, nothing changes; your files and settings stay as they are.
     Same FileBrowser Quantum 2.0.2.
@@ -148,6 +154,41 @@ files:
 public_access: true
 credentials:
   - {label: Admin Account (set again from YouEye at every start), username: admin, password: admin_password}
+# A person's own FileBrowser API token, made by them in FileBrowser and pasted into YouEye. YouEye can't make it: a
+# token is made only for the person who is signed in (backend/internal/web/api.go createApiTokenHandler), the command
+# line has no command for it, and the running server keeps in memory whose token is whose. Making tokens is a
+# permission that is off for new people (upstream's default).
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In FileBrowser, open Settings → API Tokens and click New. Type a name, set how long it lasts (it stops working
+        after that), leave Customize Token off and click Create. Copy it from the list. No API Tokens there? An admin
+        turns on "Create and manage long-live API Tokens" for you in User management.
+      # Without username=self an admin gets the list of everyone.
+      check: /api/users?username=self
+  # The tools an AI agent may call with the person's token.
+  tools:
+    - name: search_files
+      description: Find files and folders by name in the household's files and the shared media folder.
+      access: read
+      method: GET
+      path: /api/tools/search
+      query: {sources: 'household,media'}
+      input:
+        query: {type: string, required: true, in: query, description: "Part of the name, at least 3 letters"}
+    - name: list_folder
+      description: List the files and folders in one folder.
+      access: read
+      method: GET
+      path: /api/resources/items
+      input:
+        source: {type: string, required: true, in: query, description: "household (the household's files) or media (the shared media folder)"}
+        path: {type: string, required: true, in: query, description: "The folder, such as / or /Documents/"}
 # No setup/sso.yaml: sign-in is always on (FileBrowser refuses to start with OIDC configured but unreachable).
 sso:
   callback: /api/auth/oidc/callback

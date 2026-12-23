@@ -16,3 +16,4 @@
 ## Gotchas and past incidents
 - Two OpenID sign-ins within about a minute give a 429 on the callback (upstream rate limit); wait a minute. Matters for the sign-in suite.
 - `public_access: true` because the app has its own sign-in and sync clients on every device need to reach it.
+- 2026-12-24, 26.12.0.1: people paste their own Actual API key (`api.auth`, `provision: manual`). On updates re-check `packages/sync-server/src/app-api-keys.ts` (still only for the signed-in person), the `X-ACTUAL-TOKEN` header and `/sync/list-user-files` in `util/validate-budget-session.ts`, and the menu words in the hint (`desktop-client/src/components/settings/ApiKeys.tsx`). Turning OpenID off and on again deletes every key.

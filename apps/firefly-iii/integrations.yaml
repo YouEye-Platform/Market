@@ -27,7 +27,7 @@ uses:
     reason: LDAP is no longer supported upstream
 offers:
   - protocol: api
-    how: REST API (/api/v1) with OAuth clients and personal access tokens (Options → Profile → OAuth)
+    how: REST API (/api/v1) with OAuth clients and personal access tokens (person menu → Remote access and tokens)
   - name: Firefly III Data Importer
     how: Upstream's separate importer (CSV, CAMT, GoCardless, SimpleFIN, Salt Edge) writes through the API
   - name: Waterfly III

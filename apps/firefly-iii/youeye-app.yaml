@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.23
+version: 6.7.23.1
 name: Firefly III
 # ${app.network_cidr} (TRUSTED_PROXIES) needs YouEye 0.6.15.
-requires: { youeye: ">=0.6.15" }
+requires: { youeye: ">=0.11.0" }   # per-person app keys and agents' tools
 listing:
   tagline: A free and open source personal finance manager
   description: Personal finances with budgets, bills, rules and reports
@@ -28,6 +28,10 @@ listing:
     bank needs the separate Firefly III Data Importer and a bank-data service of your choice (GoCardless, SimpleFIN,
     Salt Edge); neither is part of this app. Firefly III doesn't send email in YouEye (messages go to its log).
   release_notes: |
+    You can now add your own Firefly III key in YouEye (Settings → Keys and access), so your AI agent can look up your
+    accounts and transactions. The steps are shown beside "Add key".
+
+    From 6.7.23:
     Firefly III 6.7.17 fixes registration: invites work again, and so does sign-up when the owner turns it on in
     Administration (6.7.16 answered "Registration is currently not available"). Also: the sign-in page loads again
     on setups where it failed with "Route [debug] not defined", the link edit form is fully translated, the account
@@ -98,3 +102,47 @@ secrets:
 public_access: true
 credentials:
   - {label: Firefly III owner account (administrator; invites others in Administration), username: admin@youeye.local, password: admin_password}
+# A person's own Firefly III key: a personal access token they make in Firefly III and paste in YouEye. Firefly III
+# has only its own accounts, with no YouEye ID subject to find a person by, so YouEye can't make one. A token does
+# everything its person can (Firefly III has no scopes); the tools below only read.
+# The check answers 200 for a good key. A wrong one gets a redirect to the sign-in page instead of a 401 unless the
+# request asks for JSON (app/Exceptions/Handler.php), so YouEye may keep a mistyped key as "not checked"; the tools
+# ask for JSON and do get the 401.
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Firefly III, click the person icon at the top right, then Remote access and tokens. Under Personal Access
+        Tokens click Create new token, type the name YouEye and click Create. Copy the whole long token: it is shown
+        only once. It can do everything you can in Firefly III and works for a year, then make a new one.
+      check: /api/v1/about/user
+  tools:
+    - name: search_transactions
+      description: Search the person's transactions by words or Firefly III search operators (such as category:Groceries date_after:2026-01-01 amount_more:50); returns 25 at a time.
+      access: read
+      method: GET
+      path: /api/v1/search/transactions
+      query: {limit: '25'}
+      input:
+        query: {type: string, required: true, in: query, description: Words or search operators}
+        page: {type: integer, in: query, description: Page number (default 1)}
+    - name: list_accounts
+      description: The person's own accounts (bank, savings, cash) with their current balance.
+      access: read
+      method: GET
+      path: /api/v1/accounts
+      query: {type: asset, limit: '50'}
+    - name: list_transactions
+      description: The person's transactions between two dates, 25 at a time.
+      access: read
+      method: GET
+      path: /api/v1/transactions
+      query: {limit: '25'}
+      input:
+        start: {type: string, required: true, in: query, description: 'First day, YYYY-MM-DD'}
+        end: {type: string, required: true, in: query, description: 'Last day, YYYY-MM-DD'}
+        page: {type: integer, in: query, description: Page number (default 1)}

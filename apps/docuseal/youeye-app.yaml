@@ -1,8 +1,9 @@
 schema: youeye.app.v1
 id: docuseal
-version: 3.4.4
+version: 3.4.4.1
 # 0.6.20: an update generates a secret the new release declares, so installed copies get admin_password.
-requires: {youeye: ">=0.6.20"}
+# 0.11.0: api.auth (keys people use themselves).
+requires: {youeye: ">=0.11.0"}
 name: DocuSeal
 listing:
   tagline: Create, fill, and sign documents on your own server
@@ -13,6 +14,10 @@ listing:
     form builder, multiple signature types, email notifications, API access, and audit
     trails.
   release_notes: |
+    You can now add your DocuSeal key in YouEye (Settings > Keys and access), so your AI agent can look up templates and
+    see which documents are still waiting for a signature. The steps are shown beside "Add key".
+
+    From 3.4.4:
     DocuSeal 3.4.4 fixes document signing in the mobile app and keeps names, titles and
     form answers that contain formatting characters as plain text in custom emails.
     The update adds one database index and keeps your documents and accounts.
@@ -125,3 +130,45 @@ smtp:
     SMTP_FROM: ${smtp.from}
     SMTP_AUTHENTICATION: plain
     SMTP_ENABLE_STARTTLS: 'true'
+# A person's own DocuSeal API key, copied from DocuSeal and pasted into YouEye. YouEye can't fetch it: DocuSeal has its
+# own accounts (single sign-on is a paid feature) and nothing that ties one to a YouEye person. Every DocuSeal user has
+# one key (app/models/access_token.rb), and every user of this edition is an administrator, so a key sees all
+# documents. DocuSeal's MCP server (/mcp) takes other tokens, so the tools are listed here.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Auth-Token
+      provision: manual
+      hint: >-
+        In DocuSeal, open Settings → API, click Copy beside X-Auth-Token, enter your DocuSeal password and copy the
+        key. You can copy the same key again later, and it doesn't expire. It works for all documents in this
+        DocuSeal. Rotate makes a new key and stops the old one.
+      check: /api/user
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_templates
+      description: List the document templates, with their ids, names and folders.
+      access: read
+      method: GET
+      path: /api/templates
+      query: {limit: '20'}
+      input:
+        q: {type: string, in: query, description: Words in the template's name}
+    - name: list_submissions
+      description: List documents sent for signing, newest first, with who has signed and who hasn't.
+      access: read
+      method: GET
+      path: /api/submissions
+      query: {limit: '20'}
+      input:
+        q: {type: string, in: query, description: "A signer's name or email, or words in the template's name"}
+        status: {type: string, in: query, description: "pending, completed, declined or expired"}
+    - name: get_submission
+      description: One document sent for signing, with its signers, their answers and when they signed, by its id from list_submissions.
+      access: read
+      method: GET
+      path: /api/submissions/{id}
+      input:
+        id: {type: integer, in: path, description: The submission's id}

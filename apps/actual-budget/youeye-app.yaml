@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: actual-budget
-version: 26.12.0
+version: 26.12.0.1
 name: Actual Budget
 listing:
   tagline: A private, local-first envelope budget for every device
@@ -21,6 +21,10 @@ listing:
     keep it to people with a YouEye account instead, turn public access off in the install dialog or later in
     the app's access settings.
   release_notes: |
+    You can now add your own Actual key in YouEye (Settings → Keys and access). A key opens one budget, the one you make
+    it in; the steps are shown beside "Add key".
+
+    From 26.12.0:
     Actual 26.12.0 makes Enable Banking (European banks) and Akahu (New Zealand banks) bank sync available to
     everyone, adds API keys for single budgets (created and revoked under Security settings, so a script can use a
     key you can revoke on its own), and lets you budget up to five years ahead. Also new: an "is between" filter
@@ -45,6 +49,7 @@ listing:
   docs: https://actualbudget.org/docs/
 # 26.12.0, multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/actualbudget/actual-server@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+requires: {youeye: '>=0.11.0'}
 port: 5006
 health: /
 internet: true
@@ -68,3 +73,21 @@ sso:
     ACTUAL_OPENID_CLIENT_SECRET: ${sso.client_secret}
     ACTUAL_OPENID_SERVER_HOSTNAME: ${app.url}
     ACTUAL_OPENID_AUTH_METHOD: openid
+# A person's own Actual API key, made by them in Actual and pasted into YouEye. YouEye can't make it: Actual makes a
+# key only for the person who is signed in (POST /api-keys, packages/sync-server/src/app-api-keys.ts), and it stores
+# no YouEye ID subject to find a person by. A key belongs to the budgets it was made for, so there is no key for a
+# person without a budget. Actual takes it as the X-ACTUAL-TOKEN header.
+# No tools: Actual's server only passes on the budget file and its sync messages; the budget is worked out in the
+# browser, so there is nothing an agent could read with a plain call.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-ACTUAL-TOKEN
+      provision: manual
+      hint: >-
+        In Actual, open your budget, then Settings → General → Security. Under API keys, click Add key, give it a
+        name, leave bank sync off and click Create key. Copy the key: Actual shows it only once. It works for this
+        budget only and doesn't expire.
+      # 401 also when the key's budget was deleted.
+      check: /sync/list-user-files
