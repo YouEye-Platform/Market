@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: donetick
-version: 0.1.89
+version: 0.1.89.1
 name: Donetick
 listing:
   tagline: Simplify tasks and chores, together
@@ -22,6 +22,10 @@ listing:
     public access off in the install dialog or later in the app's access settings (the mobile apps then can't
     connect).
   release_notes: |
+    You can now add your own Donetick key in YouEye (Settings → Keys and access), so your AI agent can look up your
+    chores and, if you allow changes, add one. The steps are shown beside "Add key".
+
+    From 0.1.89:
     Donetick 0.1.89, new in the YouEye Market.
   category: productivity
   tags: [chores, tasks, family, household, todo]
@@ -38,6 +42,7 @@ listing:
   docs: https://docs.donetick.com
 # v0.1.89, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
 image: docker.io/donetick/donetick@sha256:cfe1875c9d04ea89b2e6a60f1a36b28c32661ff2d48c5b8e26dca265bb69d984
+requires: {youeye: '>=0.11.0'}
 port: 2021
 # Registered on the router, which listens only after the database migrations ran (main.go OnStart), so a 2xx means
 # the database is up and migrated. PID 1 is the Go binary (no entrypoint script); it stops on SIGTERM.
@@ -98,3 +103,47 @@ smtp:
     DT_EMAIL_KEY: ${smtp.password}
     DT_EMAIL_EMAIL: ${smtp.from}
     DT_EMAIL_APP_HOST: ${app.url}
+# A person's own Donetick API token, made by them in Donetick and pasted into YouEye. YouEye can't make it: Donetick
+# makes a token only for the person who is signed in (internal/user/handler.go CreateLongLivedToken), has no admin and
+# no command for it, and its image has no database client. Donetick takes it as the secretkey header.
+# Donetick's own MCP server (/mcp) is off by default (DT_MCP_ENABLED), so agents get the calls below instead.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:secretkey
+      provision: manual
+      hint: >-
+        In Donetick, open Settings → API Tokens and click Generate New Token. Give it a name, click Generate Token,
+        then Show Token on the new token and copy it right away: after you leave the page Donetick no longer shows it.
+        It doesn't expire.
+      check: /api/v1/users/profile
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_chores
+      description: List the person's open chores and tasks, with their ids, names, due dates and who they are assigned to.
+      access: read
+      method: GET
+      path: /eapi/v1/chore
+    - name: get_chore
+      description: One chore's details (description, schedule, last completion), by its id from list_chores.
+      access: read
+      method: GET
+      path: /api/v1/chores/{id}/details
+      input:
+        id: {type: integer, in: path, description: The chore's id}
+    - name: list_members
+      description: List the people in the person's circle, with the user ids chores are assigned to.
+      access: read
+      method: GET
+      path: /api/v1/circles/members
+    - name: add_chore
+      description: Add a one-time chore for the person.
+      access: change
+      method: POST
+      path: /eapi/v1/chore
+      # Donetick calls it dueDate; it reads JSON names in any case, and an input's name has no capitals.
+      input:
+        name: {type: string, required: true, in: body, description: What to do}
+        description: {type: string, in: body, description: More about it}
+        duedate: {type: string, in: body, description: "Due date, such as 2027-01-31 or 2027-01-31T18:00:00Z"}

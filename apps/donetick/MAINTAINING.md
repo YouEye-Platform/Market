@@ -19,3 +19,4 @@
 - Every account gets its own circle and is its admin; sign-up is open (upstream). There is no instance admin. Do not set `DT_OAUTH2_ADMIN_GROUPS`: it would demote every non-admin YouEye user to member of their own circle at each sign-in.
 - Sign-in is plain OAuth2 (no discovery); the mobile apps use the extra callback `donetick://auth/oauth2`.
 - Mail (password reset) was never verified on a test box (no SMTP there).
+- 2026-12-24, 0.1.89.1: people paste their own Donetick API token (`api.auth`, `provision: manual`). On updates re-check the `secretkey` header (`internal/auth/multiauthmiddleware.go`, `api_middleware.go`), the `/eapi/v1/chore` calls (`internal/chore/api.go`; upstream plans to drop them), and the menu words in the hint. If upstream turns its MCP server (`/mcp`) on by default, use `api.mcp` instead of `api.tools`.

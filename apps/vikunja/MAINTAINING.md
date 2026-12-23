@@ -22,3 +22,4 @@
 - Vikunja limits unauthenticated requests (the OpenID callback included) to 10 a minute per client address, and it
   sees every request coming from the box's front proxy, so the whole household shares that budget. A test run that
   signs in many times in a minute gets "Too Many Requests"; wait a minute and run again.
+- 2026-12-24, 2.9.1.1: people paste their own Vikunja API token (`api.auth`, `provision: manual`), and agents get three read calls plus Vikunja's MCP server (`/api/v2/mcp`). On updates re-check `/api/v1/token/test`, the token form's words (`apiTokens` in `frontend/src/i18n/lang/en.json`), and `pkg/modules/mcp`: once its tools carry `readOnlyHint`, drop `api.tools`.

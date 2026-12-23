@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: vikunja
-version: 2.9.1
+version: 2.9.1.1
 name: Vikunja
 listing:
   tagline: The flexible task manager you control
@@ -19,6 +19,10 @@ listing:
     it, and calendar apps (CalDAV) and Vikunja's apps with a token work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    You can now add your own Vikunja key in YouEye (Settings → Keys and access), so your AI agent can look up your
+    projects and tasks and, if you allow changes, add and update them. The steps are shown beside "Add key".
+
+    From 2.9.1:
     Vikunja 2.9 fixes 26 security issues and adds bulk editing of tasks in the list and
     table views, links from tasks to other systems (task references), an always-visible
     task sidebar, and CalDAV tokens made in the CalDAV settings. Subprojects' tasks can
@@ -48,6 +52,7 @@ listing:
   docs: https://vikunja.io/docs/
 # 2.9.1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
 image: docker.io/vikunja/vikunja@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
+requires: {youeye: '>=0.11.0'}
 port: 3456
 health: /api/v1/info
 internet: true
@@ -85,3 +90,47 @@ smtp:
     VIKUNJA_MAILER_USERNAME: ${smtp.user}
     VIKUNJA_MAILER_PASSWORD: ${smtp.password}
     VIKUNJA_MAILER_FROMEMAIL: ${smtp.from}
+# A person's own Vikunja API token, made by them in Vikunja and pasted into YouEye. YouEye can't make it: Vikunja makes
+# a token only for the person who is signed in (pkg/models/api_tokens.go), has no command for it (pkg/cmd/user.go), and
+# its image holds nothing but the vikunja binary, so there is no tool to write one to the database with.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Vikunja, open Settings → API Tokens → Create a token. Give it a title, set Expires at to a custom date far
+        away, choose Full access under Quick presets, and click Create token. Copy the token: Vikunja shows it only
+        once. When it expires, make a new one.
+      # Answers any valid token, whatever its permissions; 401 for a wrong or expired one.
+      check: /api/v1/token/test
+  # The tools an AI agent may call with the person's key. Vikunja's own MCP server (below) doesn't say which of its
+  # tools only read, so YouEye counts them all as changes; these reads work without "Also make changes".
+  tools:
+    - name: search_tasks
+      description: Search the person's tasks in all their projects by words in the title or description.
+      access: read
+      method: GET
+      path: /api/v1/tasks
+      query: {per_page: '25'}
+      input:
+        s: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_projects
+      description: List the person's projects, with their ids and titles.
+      access: read
+      method: GET
+      path: /api/v1/projects
+      query: {per_page: '50'}
+      input:
+        s: {type: string, in: query, description: Only projects with these words in the title}
+    - name: get_task
+      description: One task's details (description, due date, labels, assignees), by its id from search_tasks.
+      access: read
+      method: GET
+      path: /api/v1/tasks/{id}
+      input:
+        id: {type: integer, in: path, description: The task's id}
+  # Vikunja's MCP server (Streamable HTTP, on by default; the token needs its MCP permission, part of Full access).
+  mcp:
+    path: /api/v2/mcp
