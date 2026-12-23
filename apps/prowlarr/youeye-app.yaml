@@ -1,12 +1,12 @@
 schema: youeye.app.v1
 id: prowlarr
-version: 3.1.0.5799.6
+version: 3.1.0.5799.7
 name: Prowlarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
-# ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: {youeye: ">=0.9.0"}
+# ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: One place to manage every indexer
   description: Indexer manager and proxy for the *arr media stack
@@ -36,6 +36,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent check Prowlarr for you: how your indexers do and which problems Prowlarr
+    has found. YouEye shows you where to find Prowlarr's API key.
+
+    From 3.1.0.5799.6:
     Prowlarr now signs in with YouEye only: its own login is turned off and YouEye's sign-in takes its
     place, so there is one login instead of two. The people already chosen in its Access settings keep
     it; if nobody was ever chosen, only you can open it until you add others (everyone you add gets full
@@ -208,5 +212,35 @@ connects:
     description: Send releases grabbed in Prowlarr's search to SABnzbd
     scope: service
     setup: setup/connect-sabnzbd.yaml
+# Prowlarr has one API key for the whole app, with full control, so YouEye never hands it out by itself: a person who may
+# use it copies it from Prowlarr's settings (the hint). Prowlarr takes it as the X-Api-Key header.
+# No search tool: the download links in a search answer contain this key (DownloadMappingService.ConvertToProxyLink),
+# and an agent must never read it.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: manual
+      hint: >-
+        In Prowlarr, open Settings → General and copy the API Key under Security. It is the app's one key:
+        everybody who uses Prowlarr shares it, it gives full control of Prowlarr and it doesn't expire.
+        Don't reset it: connected apps would stop working.
+      check: /api/v1/system/status
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: get_indexer_stats
+      description: "Show how each indexer does: searches, grabs, failures and answer times."
+      access: read
+      method: GET
+      path: /api/v1/indexerstats
+      input:
+        startdate: {type: string, in: query, description: "Count from this day, as YYYY-MM-DD; without it, from the beginning"}
+        enddate: {type: string, in: query, description: "Count up to this day, as YYYY-MM-DD"}
+    - name: list_problems
+      description: List the problems Prowlarr has found, such as indexers that keep failing.
+      access: read
+      method: GET
+      path: /api/v1/health
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

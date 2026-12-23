@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.8
+version: 4.0.20.3014.6.9
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -29,6 +29,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent look things up in Sonarr for you: find a series, see what airs soon, what
+    is downloading and which episodes are missing. YouEye shows you where to find Sonarr's API key.
+
+    From 4.0.20.3014.6.8:
     YouEye now knows which of your household's folders Sonarr works in: TV shows and Downloads. They show
     under those names in Drive and on the app's page in Settings. Nothing moves, and nothing changes in
     Sonarr itself. Needs YouEye 0.11.0.
@@ -193,5 +197,51 @@ connects:
     description: Let Cleanuparr clear stuck and failed TV downloads
     scope: service
     setup: setup/connect-cleanuparr.yaml
+# Sonarr has one API key for the whole app, with full control, so YouEye never hands it out by itself: a person who may
+# use it copies it from Sonarr's settings (the hint). Sonarr takes it as the X-Api-Key header.
+# No tool lists the whole library: it has no pages, and a big one would be cut.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: manual
+      hint: >-
+        In Sonarr, open Settings → General and copy the API Key under Security. It is the app's one key:
+        everybody who uses Sonarr shares it, it gives full control of Sonarr and it doesn't expire. Don't
+        reset it: connected apps would stop working.
+      check: /api/v3/system/status
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: find_series
+      description: Find a TV series by its title, online and in Sonarr. A result with an id above 0 is already in the library.
+      access: read
+      method: GET
+      path: /api/v3/series/lookup
+      input:
+        term: {type: string, required: true, in: query, description: "The title to look for, or tvdb:<number>"}
+    - name: list_calendar
+      description: List the monitored episodes that air between two days, with their series and whether the file is there.
+      access: read
+      method: GET
+      path: /api/v3/calendar
+      query: {includeSeries: 'true'}
+      input:
+        start: {type: string, required: true, in: query, description: "First day, as YYYY-MM-DD"}
+        end: {type: string, required: true, in: query, description: "Day after the last one, as YYYY-MM-DD; keep it to a few days, long answers are cut"}
+    - name: list_queue
+      description: List the downloads Sonarr is waiting for (the first 25), with their progress and problems.
+      access: read
+      method: GET
+      path: /api/v3/queue
+      query: {pageSize: '25'}
+    - name: list_missing
+      description: List monitored episodes that have aired but are missing (10 at a time), newest first.
+      access: read
+      method: GET
+      path: /api/v3/wanted/missing
+      query: {pageSize: '10', includeSeries: 'true', sortKey: episodes.airDateUtc, sortDirection: descending}
+      input:
+        page: {type: integer, in: query, description: "Page number, from 1"}
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

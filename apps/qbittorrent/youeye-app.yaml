@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: qbittorrent
-version: 5.3.1.1002
+version: 5.3.1.1003
 name: qBittorrent
 listing:
   tagline: A fast, lightweight BitTorrent client
@@ -24,6 +24,11 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent check qBittorrent for you: how your downloads are doing and how fast they
+    run (torrents from private trackers are left out). YouEye shows you where to find qBittorrent's API
+    key.
+
+    From 5.3.1.1002:
     YouEye now knows that qBittorrent works in your household's Downloads folder, which shows under that name in
     Drive and on the app's page in Settings. Nothing moves, and nothing changes in qBittorrent itself. Needs
     YouEye 0.11.0.
@@ -255,5 +260,37 @@ connects:
     description: Receive audiobook and ebook downloads from Chaptarr
     scope: service
     setup: setup/connect-chaptarr.yaml
+# qBittorrent has one WebUI API key, with full control, made only when somebody asks for it, so YouEye never hands it out
+# by itself: a person who may use it copies it from the options (the hint). It is not api_key below, the WebUI password.
+# qBittorrent takes it as a bearer token and answers 403 to a wrong one.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In qBittorrent, open Tools → Options → WebUI and find API Key. If there is a key, copy it; if not,
+        press the round arrow to generate one, then copy it. It is the app's one key: everybody who uses
+        qBittorrent shares it and it gives full control. Pressing the arrow again replaces it and stops the
+        old one.
+      check: /api/v2/app/version
+  # The tools an AI agent may call with the key (they only read).
+  # private=false: an answer holds each torrent's magnet link and tracker address, which on a private tracker contain
+  # the person's secret passkey.
+  tools:
+    - name: list_torrents
+      description: List the 40 newest torrents with their progress, speed and state. Torrents from private trackers are left out.
+      access: read
+      method: GET
+      path: /api/v2/torrents/info
+      query: {limit: '40', sort: added_on, reverse: 'true', private: 'false'}
+      input:
+        filter: {type: string, in: query, description: "Only these: downloading, seeding, completed, stopped, active, inactive, stalled or errored"}
+    - name: get_transfer_info
+      description: Show the current download and upload speed, the totals of this session and the connection state.
+      access: read
+      method: GET
+      path: /api/v2/transfer/info
 # Connected apps (Sonarr, Radarr) sign in to the WebUI with this (${peer.api_key} in their connect setup).
 api_key: {secret: admin_password}

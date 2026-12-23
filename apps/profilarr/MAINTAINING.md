@@ -15,5 +15,6 @@
 - `ORIGIN` (`${app.url}`) and `PROFILARR_API_KEY` (at least 32 characters) are set in the environment.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the steps to make a key are Settings → Security → API Keys → New Key, with the area System at Read (`src/lib/server/utils/auth/`); `/api/v1/status` needs that area, answers 401 to a wrong key and 403 to a key without it, and is also the only tool.
 - 2026-12-07: SvelteKit form actions answer JSON (`{"type":"redirect"}` or `failure`) to a client that accepts JSON, and refuse a post whose `Origin` differs from `ORIGIN` with 403; the script sends `Origin`.
 - 2026-12-07: every path redirects (303) to `/auth/setup` until an account exists; wait on that page, or on `/api/v1/health` with the key. The first start clones the Dictionarry database from GitHub, so the first answer can be slow (health timeout 300 s).

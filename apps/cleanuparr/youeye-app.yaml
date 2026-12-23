@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.4.1
+version: 2.11.4.2
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -25,6 +25,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent check Cleanuparr for you: what it cleaned up lately and which downloads it
+    marked as stuck. YouEye shows you where to find Cleanuparr's API key.
+
+    From 2.11.4.1:
     YouEye now knows that Cleanuparr works in your household's Downloads folder, which shows under that name in
     Drive and on the app's page in Settings. Nothing moves, and nothing changes in Cleanuparr itself. Needs
     YouEye 0.11.0.
@@ -86,5 +90,41 @@ credentials:
   - {label: Admin Account, username: admin, password: admin_password}
 provides:
   - {type: queue-cleaner, description: Cleans stalled and failed downloads, port: 11011, scope: service}
+# Cleanuparr has one account and one API key, with full control, so YouEye never hands it out by itself: a person who may
+# use it copies it from Cleanuparr's account page (the hint). Cleanuparr takes it as the X-Api-Key header.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: manual
+      hint: >-
+        In Cleanuparr, open Account in the side menu, find the API Key card, choose Reveal and then Copy. It
+        is the app's one key: everybody who uses Cleanuparr shares it, it gives full control of Cleanuparr
+        and it doesn't expire. Don't regenerate it: connected apps would stop working.
+      check: /api/account
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: get_stats
+      description: Sum up what Cleanuparr did in the last 7 days.
+      access: read
+      method: GET
+      path: /api/v2/stats
+      query: {hours: '168'}
+    - name: list_events
+      description: List the last things Cleanuparr did or noticed (25 at a time), such as removed downloads.
+      access: read
+      method: GET
+      path: /api/events
+      query: {pageSize: '25'}
+      input:
+        page: {type: integer, in: query, description: "Page number, from 1"}
+        search: {type: string, in: query, description: Only events with this text}
+    - name: list_recent_strikes
+      description: "List the last 25 strikes: downloads marked as stalled, slow or failed, and why."
+      access: read
+      method: GET
+      path: /api/strikes/recent
+      query: {count: '25'}
 # How connected apps read this app's API key (${peer.api_key} in their connect-cleanuparr.yaml).
 api_key: {secret: api_key}

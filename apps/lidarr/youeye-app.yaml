@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: lidarr
-version: 3.1.6.5079.6
+version: 3.1.6.5079.7
 name: Lidarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
@@ -28,6 +28,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent look things up in Lidarr for you: find an artist, see which albums come
+    out soon, what is downloading and what is missing. YouEye shows you where to find Lidarr's API key.
+
+    From 3.1.6.5079.6:
     YouEye now knows which of your household's folders Lidarr works in: Music and Downloads. They show
     under those names in Drive and on the app's page in Settings. Nothing moves, and nothing changes in
     Lidarr itself. Needs YouEye 0.11.0.
@@ -191,5 +195,51 @@ connects:
     description: Let Cleanuparr clear stuck and failed music downloads
     scope: service
     setup: setup/connect-cleanuparr.yaml
+# Lidarr has one API key for the whole app, with full control, so YouEye never hands it out by itself: a person who may
+# use it copies it from Lidarr's settings (the hint). Lidarr takes it as the X-Api-Key header.
+# No tool lists the whole library: it has no pages, and a big one would be cut.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: manual
+      hint: >-
+        In Lidarr, open Settings → General and copy the API Key under Security. It is the app's one key:
+        everybody who uses Lidarr shares it, it gives full control of Lidarr and it doesn't expire. Don't
+        reset it: connected apps would stop working.
+      check: /api/v1/system/status
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: find_artist
+      description: Find a music artist by name, online and in Lidarr. A result with an id above 0 is already in the library.
+      access: read
+      method: GET
+      path: /api/v1/artist/lookup
+      input:
+        term: {type: string, required: true, in: query, description: The artist to look for}
+    - name: list_calendar
+      description: List the monitored albums released between two days, with their artist.
+      access: read
+      method: GET
+      path: /api/v1/calendar
+      query: {includeArtist: 'true'}
+      input:
+        start: {type: string, required: true, in: query, description: "First day, as YYYY-MM-DD"}
+        end: {type: string, required: true, in: query, description: "Day after the last one, as YYYY-MM-DD; keep it to a few days, long answers are cut"}
+    - name: list_queue
+      description: List the downloads Lidarr is waiting for (the first 25), with their progress and problems.
+      access: read
+      method: GET
+      path: /api/v1/queue
+      query: {pageSize: '25'}
+    - name: list_missing
+      description: List monitored albums with missing tracks (10 at a time).
+      access: read
+      method: GET
+      path: /api/v1/wanted/missing
+      query: {pageSize: '10', includeArtist: 'true'}
+      input:
+        page: {type: integer, in: query, description: "Page number, from 1"}
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

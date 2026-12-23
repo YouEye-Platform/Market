@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: profilarr
-version: 2.3.1
+version: 2.3.1.1
 name: Profilarr
 listing:
   tagline: Quality profiles for Sonarr and Radarr, kept up to date
@@ -22,6 +22,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    You can now let an AI agent check Profilarr for you: its databases, and how the syncs to Sonarr and
+    Radarr went. YouEye shows you how to make an API key for this in Profilarr.
+
+    From 2.3.1:
     Profilarr 2.3.1 in the Market.
   category: media
   tags: [media, arr, quality, automation]
@@ -39,6 +43,8 @@ listing:
   support: https://github.com/Dictionarry-Hub/profilarr/issues
   docs: https://dictionarry.dev
 # 2.3.1, OCI index (linux/amd64, linux/arm64)
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 image: ghcr.io/dictionarry-hub/profilarr@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d
 port: 6868
 # Every request waits for Profilarr's start-up, which on the first start clones the Dictionarry database from
@@ -63,6 +69,27 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# Profilarr has one account, so YouEye can't tell whose key it would make: a person who may use it makes one in
+# Profilarr (the hint), limited to reading. Profilarr takes it as the X-Api-Key header. The check is /api/v1/status, which
+# needs System: Read; /api/v1/health answers without a key.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: manual
+      hint: >-
+        In Profilarr, open Settings → Security, choose New Key under API Keys and confirm with the password.
+        Give it a name, choose when it expires, set System to Read and leave the rest at No access, then
+        choose Create. Copy the key: Profilarr shows it only once.
+      check: /api/v1/status
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: get_status
+      description: "Show Profilarr's state: its databases with their number of profiles and formats, how the syncs to Sonarr and Radarr went, jobs and backups."
+      access: read
+      method: GET
+      path: /api/v1/status
 api_key: {secret: api_key}
 connects:
   - app: sonarr

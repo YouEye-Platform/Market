@@ -16,6 +16,7 @@
 - The admin is made at install by `setup/install.yaml` (PUT of the host settings, admin password generated); OIDC needs an https issuer, so no YouEye ID sign-in.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v1/system/status` answers 401 to a wrong one; the tools use `/api/v1` calendar, queue and wanted/missing.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-07: the image has no DHCP client (no `udhcpc`, `dhclient` or `ip`), so it cannot bring up a connection's network card: it had no `connects:` of its own. Prowlarr, qBittorrent and SABnzbd connect to it. Re-check each image on a bump.
 - 2026-12-09 (0.9.1000.2): Chaptarr connects to Cleanuparr (`requires >=0.6.24`: the Control Panel restarts a consumer without a DHCP client once to bring the card up). Cleanuparr's instance type is `chaptarr`, version `0.9` (frontend `arr-app-meta.ts`).

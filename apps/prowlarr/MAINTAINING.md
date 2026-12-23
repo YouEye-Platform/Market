@@ -16,5 +16,6 @@
 - Connect files (Byparr as FlareSolverr proxy, Chaptarr, and qBittorrent and SABnzbd as download clients for Prowlarr's own search, category `prowlarr`; the SABnzbd file creates that category in SABnzbd first) are in `setup/`; Sonarr, Radarr and Lidarr register themselves in Prowlarr.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v1/system/status` answers 401 to a wrong one; the tools use `/api/v1` indexerstats and health. Never add a search tool while its download links contain the app's key (`DownloadMappingService.ConvertToProxyLink`).
 - 2026-11-24: base64 API keys with `+` read as a space in `?apikey=` and every call from Sonarr, Radarr and Lidarr got 401; new installs get a hex key, installed copies keep their key.
 - Prowlarr's application-registration test asks the app to call back into a Prowlarr indexer: with no indexer yet it could answer 400. The connect files of Sonarr, Radarr and Lidarr no longer allow failure (2026-11-30); if a connection "succeeds" but lists no apps, add an indexer and re-run it.

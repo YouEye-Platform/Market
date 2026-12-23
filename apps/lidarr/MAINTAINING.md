@@ -17,6 +17,7 @@
 - `setup/install.yaml` makes the Music root folder, metadata profile 1 (Standard) and quality profile 1 (Any).
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v1/system/status` answers 401 to a wrong one; the tools use `/api/v1` artist lookup, calendar, queue and wanted/missing.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-26: the own-login update on test boxes briefly left the default route on Prowlarr's bridge; the engine's guard restored it at `instance-started` (a 0.6.20-alpha issue). Check the route if an update test shows no internet.
 - 2026-11-30: `connect-prowlarr` runs without `allow_failure`: Prowlarr's save test needs no indexer, so a failure there is a real broken link.

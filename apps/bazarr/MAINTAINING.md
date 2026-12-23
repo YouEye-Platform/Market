@@ -17,6 +17,7 @@
 - An updated copy keeps its access setting; `lan_access` needs YouEye 0.6.22.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/pages/Settings/General/index.tsx`), is read from `X-API-KEY` (`bazarr/api/utils.py authenticate`) and a wrong one gets 401; the tools use `/api/episodes/wanted`, `/api/movies/wanted` (always with `length`) and `/api/system/health`.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-26: the per-start script needs PyYAML, which is vendored in `/app/bazarr/bin/libs`, not in the image's Python: run it with `PYTHONPATH=/app/bazarr/bin/libs` (`No module named 'yaml'` otherwise).
 - 2026-11-26: on test boxes running 0.6.20-alpha.3, an updated, connected app's default route could end on a connection network card (no internet) until the engine fix; if an update test shows it, suspect the box's version first.

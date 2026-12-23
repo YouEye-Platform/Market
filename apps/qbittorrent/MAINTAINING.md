@@ -19,6 +19,7 @@
 - No subnet whitelist bypass: the WebUI keeps its own password.
 
 ## Gotchas and past incidents
+- 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Tools → Options → WebUI → API Key (`src/webui/www/private/views/preferences.html`), is read as a bearer token (`src/webui/webapplication.cpp`) and a wrong one gets 403; `list_torrents` keeps `private=false`, because `magnet_uri` and `tracker` hold the passkey of private trackers.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-09 (5.3.1.1001): moved from linuxserver.io's image to the official one (rule 27). The profile layout differs (`config/` and `data/` under `/config/qBittorrent`); the start script copies the old layout once, so torrents and settings carry over. The owner accepted a fresh start if that had failed.
 - qBittorrent 5 moved `WebUI\ServerDomains` from `[Preferences]` into a `[WebUI]` section and reads only that: write both forms and read the real config file after the first start of a new major.

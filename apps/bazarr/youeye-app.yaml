@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: bazarr
-version: 1.6.3.378
+version: 1.6.3.378.1
 name: Bazarr
 # Its connect files post form data (form:), which YouEye reads from 0.6.9. 0.6.20: an update writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
@@ -24,6 +24,10 @@ listing:
     it or later in the app's Access settings, to use Bazarr's own login instead: user admin, with the password
     shown under Credentials on the app's page.
   release_notes: |
+    You can now let an AI agent check Bazarr for you: which episodes and movies still miss subtitles, and
+    which problems Bazarr has found. YouEye shows you where to find Bazarr's API key.
+
+    From 1.6.3.378:
     YouEye now knows which of your household's folders Bazarr works in: Movies and TV shows. They show
     under those names in Drive and on the app's page in Settings. Nothing moves, and nothing changes in
     Bazarr itself. Needs YouEye 0.11.0.
@@ -173,4 +177,41 @@ connects:
     description: Fetch subtitles for your movies
     scope: service
     setup: setup/connect-radarr.yaml
+# Bazarr has one API key for the whole app, with full control, so YouEye never hands it out by itself: a person who may
+# use it copies it from Bazarr's settings (the hint). Bazarr takes it as the X-API-KEY header. The lists always send a
+# length: without one Bazarr answers with everything.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-API-KEY
+      provision: manual
+      hint: >-
+        In Bazarr, open Settings → General and copy the API Key under Security. It is the app's one key:
+        everybody who uses Bazarr shares it, it gives full control of Bazarr and it doesn't expire. Don't
+        press Regenerate: apps that use the key would stop working.
+      check: /api/system/status
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: list_episodes_without_subtitles
+      description: List TV episodes that still miss subtitles (25 at a time), with the missing languages.
+      access: read
+      method: GET
+      path: /api/episodes/wanted
+      query: {length: '25'}
+      input:
+        start: {type: integer, in: query, description: "How many to skip, from 0"}
+    - name: list_movies_without_subtitles
+      description: List movies that still miss subtitles (25 at a time), with the missing languages.
+      access: read
+      method: GET
+      path: /api/movies/wanted
+      query: {length: '25'}
+      input:
+        start: {type: integer, in: query, description: "How many to skip, from 0"}
+    - name: list_problems
+      description: List the problems Bazarr has found, such as folders it cannot reach.
+      access: read
+      method: GET
+      path: /api/system/health
 api_key: {secret: api_key}

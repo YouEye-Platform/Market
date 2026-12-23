@@ -1,10 +1,10 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.4
+version: 0.71.4.1
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
-# and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: { youeye: ">=0.9.0" }
+# and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
+requires: { youeye: ">=0.11.0" }
 listing:
   tagline: Website change detection, monitoring and notifications
   description: Get alerts when web pages, prices or stock change
@@ -32,6 +32,10 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
+    You can now let an AI agent look things up in changedetection.io for you: which pages you watch and
+    what changed on them. YouEye shows you where to find its API key.
+
+    From 0.71.4:
     changedetection.io 0.71.4 fixes security issues in screenshot and preview lookups, HTML
     rendering, template resource limits and notification secret masking. Notification activity
     has a Failed tab, notifications refused because of configuration are retried on restart,
@@ -97,6 +101,47 @@ secrets:
 public_access: true
 credentials:
   - {label: Password (changedetection.io has no user name), username: not needed, password: admin_password}
+# changedetection.io has one API key for the whole app, with full control, so YouEye never hands it out by itself: a
+# person who may use it copies it from the settings (the hint). It takes the key as the x-api-key header and answers 403
+# to a wrong one. Its own MCP server is off by default and takes other tokens, so the tools use the API.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:x-api-key
+      provision: manual
+      hint: >-
+        In changedetection.io, open Settings → API and click the API Key to copy it. It is the app's one
+        key: everybody who uses changedetection.io shares it, it gives full control and it doesn't expire.
+        Don't regenerate it: apps that use the key would stop working.
+      check: /api/v1/systeminfo
+  # The tools an AI agent may call with the key (they only read).
+  tools:
+    - name: search_watches
+      description: Find watched pages by words in their title or address.
+      access: read
+      method: GET
+      path: /api/v1/search
+      query: {partial: 'true'}
+      input:
+        q: {type: string, required: true, in: query, description: Words to look for}
+    - name: list_watches
+      description: "List the watched pages: address, title, last check, last change and last error."
+      access: read
+      method: GET
+      path: /api/v1/watch
+      input:
+        tag: {type: string, in: query, description: Only watches in the group with this name}
+    - name: list_changes
+      description: Show what changed on the watched pages between two days, as text differences (20 pages at most).
+      access: read
+      method: GET
+      path: /api/v1/changes
+      query: {limit: '20', max_lines_per_watch: '50'}
+      input:
+        from: {type: string, required: true, in: query, description: "First day, as YYYY-MM-DD"}
+        to: {type: string, in: query, description: "Day after the last one, as YYYY-MM-DD; without it, up to now"}
+        tag: {type: string, in: query, description: Only watches in the group with this name}
 # Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.4) except the OpenAPI spec
 # (/api/v1/full-spec, no secrets). Settings can switch that check off, as upstream allows; the API is then open with
 # or without this switch, as it was with the app's own login. Every /rss route checks rss_access_token, which the app
