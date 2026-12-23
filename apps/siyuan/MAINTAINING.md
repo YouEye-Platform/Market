@@ -15,7 +15,8 @@
 - The entrypoint chowns and `exec su-exec`s the kernel as PID 1, which stops in about 1.5 s.
 
 ## Gotchas and past incidents
-- 2026-12-01: YouEye ID sign-in is not possible yet. SiYuan's OIDC needs an https issuer equal to the discovery document's issuer, while YouEye ID names every client's issuer as an internal http address. An update cannot add `sso:` to an installed copy, so this needs the platform change first; re-check on each bump.
+- 2026-12-01: YouEye ID sign-in was not possible: SiYuan's OIDC (go-oidc) needs an https issuer equal to the discovery document's issuer, and YouEye ID named every app client's issuer as an internal http address.
+- 3.9.0.1: YouEye ID sign-in through `SIYUAN_OIDC_*` with `sso.public_issuer` (YouEye 0.11.0+, hence `requires`): the client gets the box's https issuer, which the app reaches through the box's names on its network and trusts through the box's CA (`SSL_CERT_FILE`). The callback must be https and end in `/api/system/oidc/callback`. The lock screen shows "Sign in with OIDC" next to the access code; `ALLOW_ALL` because SiYuan has no roles (the app's access settings decide who gets in). Check: `POST /api/system/getConf` answers code 0 only when signed in. An update from 3.9.0 adds the client (env sign-in, no setup file).
 - Right after the first boot the API can answer `indexUnavailable` for a few seconds; scripts retry.
 - Health is `/api/system/version` (no auth); browsers are redirected to `/check-auth`.
 - The paid cloud sync is disclosed in the listing.

@@ -25,9 +25,7 @@ uses:
   - protocol: mcp
     how: The AI agent uses tools of MCP servers, local commands or over HTTP (Settings → AI → MCP)
   - protocol: oidc
-    how: OIDC sign-in (SIYUAN_OIDC_*, custom provider with claim rules)
-    decision: waiting
-    on: YouEye ID naming the app's https issuer in its discovery document
+    how: OIDC sign-in (SIYUAN_OIDC_*, custom provider with claim rules); wired to YouEye ID with its https issuer
   - protocol: s3
     how: Data repository sync and cloud snapshots to S3 (Settings → Cloud)
     decision: declined

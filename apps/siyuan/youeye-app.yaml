@@ -1,6 +1,7 @@
 schema: youeye.app.v1
 id: siyuan
-version: 3.9.0
+version: 3.9.0.1
+requires: { youeye: ">=0.11.0" }
 name: SiYuan
 listing:
   # Tagline and the first sentence of the description are upstream's README copy (v3.8.12).
@@ -20,23 +21,23 @@ listing:
     AI: with AI Settings on at install, SiYuan's AI writing and chat use YouEye's AI. SiYuan reads these
     settings only the first time it starts; later you change the AI provider in SiYuan's own settings.
 
-    Sign-in: SiYuan's own access code, generated at install and shown under the app's credentials. A code you
-    change in SiYuan's settings lasts until the app restarts; YouEye then sets the generated code again.
-    SiYuan has no accounts or roles: everyone with the code has full use of the workspace and its settings.
+    Sign-in: with YouEye ID, the household signs in with their YouEye account from SiYuan's lock screen. SiYuan's
+    own access code, generated at install and shown under the app's credentials, works too (a code you change in
+    SiYuan's settings lasts until the app restarts; YouEye then sets the generated code again). SiYuan has no accounts
+    or roles: everyone who signs in has full use of the workspace and its settings, so give the app to the people
+    you want to share it with in its access settings.
 
     SiYuan has its own sign-in, so it installs with public access: anyone on your network can reach its sign-in
-    page, and only people with the code get in. To keep it to people with a YouEye account as well, turn public
-    access off in the install dialog or later in the app's access settings.
+    page, and only people with the code or a YouEye account that may use the app get in. To keep it to people with
+    a YouEye account only, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    SiYuan 3.9.0, with fixes for three high-severity security advisories. Flashcards are rebuilt: one block can
-    give several cards (grouped cloze, forward and reverse), cards get tags, colour flags and suspension, a card in
-    several decks shares one review schedule, and review statistics show what is coming up. Encrypted notebooks
-    (opt-in, with a master password in Settings - Authentication), changes from the previous version in document
-    history, and Zig highlighting in code blocks.
+    Sign in with YouEye ID: SiYuan's lock screen gets a "Sign in with OIDC" button, so the household signs in with
+    their YouEye account. The access code still works. An installed SiYuan gets the button with this update. The app itself
+    is SiYuan 3.9.0, as before. Needs YouEye 0.11.0 or newer.
 
-    The update converts your flashcards to the new format the first time SiYuan starts, keeping each card's review
-    progress and history; the old flashcard files are left as they were. If you sync flashcards with SiYuan on
-    other devices, update those to 3.9.0 too before you review there.
+    Coming from 3.8 or older: 3.9.0 converts your flashcards to its new format the first time it starts, keeping
+    each card's review progress; if you sync flashcards with SiYuan on other devices, update those to 3.9.0 too
+    before you review there.
   category: productivity
   tags: [notes, knowledge-base, markdown, wiki, outliner, database]
   icon: notebook-pen
@@ -81,12 +82,23 @@ credentials:
 # can reach it, protected by the app (YouEye's rule, "YouEye lives on the
 # LAN; apps behave like upstream").
 public_access: true
-# No YouEye ID sign-in yet. SiYuan's OIDC (SIYUAN_OIDC_*, free) needs an https issuer (model/oidc.go:
-# "OIDC issuer URL must use HTTPS unless it is a loopback address") and go-oidc wants the discovery document's
-# issuer to equal it exactly, while YouEye ID 0.6.20 names every client's issuer http://id.youeye:3002/… in
-# both its app-network and its public discovery (clone test 2026-12-01: "issuer URL provided to client
-# (https://id.<box>/application/o/youeye-app-siyuan/) did not match the issuer URL returned by provider
-# (http://id.youeye:3002/…)"). Engine request filed; an update cannot add `sso:` to an installed copy.
+# YouEye ID sign-in: SiYuan's OIDC (SIYUAN_OIDC_*, model/conf.go applyOIDCEnvironment, read on every start). Its
+# validation (model/oidc.go) wants an https issuer, and go-oidc wants the discovery document's issuer to equal it
+# exactly: the client asks for YouEye ID's public https issuer (public_issuer), and the app reaches it through the
+# box's names on its network with the box's CA in its trust (SSL_CERT_FILE). The access code stays: the lock screen
+# offers both. SiYuan has no roles, so everyone YouEye ID lets in (the app's access settings) may sign in (ALLOW_ALL).
+sso:
+  callback: /api/system/oidc/callback
+  public_issuer: true
+  env:
+    SIYUAN_OIDC_ENABLED: 'true'
+    SIYUAN_OIDC_PROVIDER: custom
+    SIYUAN_OIDC_ISSUER_URL: ${sso.issuer}
+    SIYUAN_OIDC_CLIENT_ID: ${sso.client_id}
+    SIYUAN_OIDC_CLIENT_SECRET: ${sso.client_secret}
+    SIYUAN_OIDC_SCOPES: openid profile email
+    SIYUAN_OIDC_REDIRECT_URL: ${sso.callback_url}
+    SIYUAN_OIDC_ALLOW_ALL: 'true'
 ai:
   # Applied only when the workspace's conf.json has no `ai` section, i.e. on the first start (model/conf.go,
   # conf.ApplyAIEnvironment); afterwards SiYuan's own AI settings win. A provider is made only when both the
