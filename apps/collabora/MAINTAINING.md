@@ -10,10 +10,10 @@
 - Checks: none beyond the generic checks (there is no data store to read)
 
 ## Updating
-- The manifest requires YouEye 0.6.21 or later; do not lower it.
+- The manifest requires YouEye 0.11.0 or later (`opens:`); do not lower it.
 - Everything is environment variables (`coolwsd --use-env-vars`): `aliasgroup1` (the WOPI host allow-list, a pattern for 10.x hosts; never unset, or upstream trusts the first host that connects), `server_name`, the framing policy, `extra_params` for TLS termination. Re-check that the names still exist after a bump (`initializeEnvOptions` in `wsd/COOLWSD.cpp`).
 - The plain `password` variable is deprecated for `secure_password` (a PBKDF2 hash, `coolconfig generate-admin-password`) and leaves in 27.x (an `#error` at `COOLWSD_VERSION_MAJOR >= 27`): before the first 27 update, generate the hash at install (or move the console account another way) and test it as an update.
-- There is no shell in the image, so no `command:` and no setup files; Nextcloud's `connect-collabora.yaml` does the wiring. After an update, open and save a document from a connected Nextcloud.
+- There is no shell in the image, so no `command:` and no setup files; Nextcloud's `connect-collabora.yaml` does the wiring. After an update, open and save a document from Drive and from a connected Nextcloud.
 
 ## Gotchas and past incidents
 - 2026-11-30: on YouEye 0.6.20 a connected Nextcloud lost its Valkey name after some starts (the suite's network DNS listed first in its resolv.conf); fixed in 0.6.21, hence the requirement.

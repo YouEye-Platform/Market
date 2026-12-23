@@ -27,7 +27,7 @@ offers:
   - protocol: onlyoffice-docs
     how: Document Server API with a JWT secret (editors, callbacks, /converter, /command, /docbuilder)
   - protocol: wopi
-    how: WOPI client, off by default (WOPI_ENABLED; discovery at /hosting/discovery)
+    how: WOPI client, off by default upstream and on in YouEye (WOPI_ENABLED; discovery at /hosting/discovery)
   - protocol: api
     how: Conversion, command and Document Builder APIs (signed with the JWT secret)
   - protocol: page
@@ -44,8 +44,7 @@ offers:
   - name: Redmine
     how: ONLYOFFICE plugin for Redmine
 notes: |
-  The YouEye listing says the AI plugin can use your own AI provider's key. Upstream's 10.0 docs say the Community
-  Edition does not include AI Tools, while the plugin store still lists the AI plugin: check on a box before
-  relying on either.
+  The Community Edition does not include AI Tools: the image's plugins (read on a box, 2026-12-23) hold no AI plugin,
+  though the plugin store lists one. The YouEye listing no longer mentions it.
   Metrics: StatsD only (METRICS_ENABLED, METRICS_HOST), pushed to a StatsD server; no Prometheus endpoint.
   The AI Admin Panel of the paid editions also connects MCP servers.

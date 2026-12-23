@@ -85,6 +85,8 @@ const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key|name|public_url)$/, /^pe
 const ACCESS_VARIABLES = [/^access\.youeye_sign_in$/];
 // Only in runtime fields of an app that declares remote_access: (0.10.0).
 const REMOTE_ACCESS_VARIABLES = [/^remote_access\.(routes|exit_node)$/];
+// Only in runtime fields of an app that declares opens: with wopi: (0.11.0): Drive's address on the app's network.
+const OPENS_VARIABLES = [/^opens\.wopi_host$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
 
@@ -98,6 +100,7 @@ function variableProblems(where, text, allowed, declared) {
     const input = name.match(/^input\.(.+)$/)?.[1];
     if (input && !declared.inputs.includes(input)) problems.push(`${where}: \${${name}} names no declared input`);
     if (name.startsWith('remote_access.') && !declared.remote_access) problems.push(`${where}: \${${name}} without remote_access:`);
+    if (name.startsWith('opens.') && !declared.opens) problems.push(`${where}: \${${name}} without opens: wopi:`);
     if (name.startsWith('access.') && !declared.gate_bypass) problems.push(`${where}: \${${name}} without gate_bypass:`);
     for (const feature of ['sso', 'smtp', 'ai', 'database', 'gpu']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
@@ -115,8 +118,9 @@ test('every ${…} variable is in the registry and its feature is declared', () 
       inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
       sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
       gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text), remote_access: /^remote_access:/m.test(text),
+      opens: /^  wopi:/m.test(block(text, 'opens')),
     };
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES], declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text, [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
         ...(name === 'gpu.yaml' ? GPU_VARIABLES : [])];

@@ -18,7 +18,7 @@ test('every app has a valid integrations.yaml', { skip }, () => {
 });
 
 test('the matching script answers for an app, a feature and the missing list', { skip }, () => {
-  for (const args of [['sonarr', '--json'], ['--feature', 'sso', '--json'], ['--missing', '--json']]) {
+  for (const args of [['sonarr', '--json'], ['--feature', 'sso', '--json'], ['--feature', 'drive', '--json'], ['--missing', '--json']]) {
     const result = run(...args);
     assert.equal(result.status, 0, result.stderr);
     JSON.parse(result.stdout);

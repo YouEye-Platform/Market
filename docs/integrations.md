@@ -52,7 +52,7 @@ notes: |                         # optional: anything a later reader needs
 | Command | What |
 |---|---|
 | `node scripts/integrations.mjs <id>` | what the app can use (YouEye features, Market apps, others) and which apps can use it, each `wired`, `possible`, `waiting`, `declined` or `not-in-market` |
-| `--feature <name>` | the apps that could adopt a YouEye feature (`sso`, `smtp`, `ai`, `notifications`, `s3`, `pages`, …; the list comes from the YouEye checkout's integration points when it has one) |
+| `--feature <name>` | the apps that could adopt a YouEye feature (`sso`, `smtp`, `ai`, `notifications`, `s3`, `pages`, `drive`, …; the list comes from the YouEye checkout's integration points when it has one) |
 | `--missing` | every match that is possible but not wired: the work list |
 | `--check [--strict] [id…]` | validate the files (`--strict`: every app must have one; the catalog test runs it) |
 | `--protocols` | the protocol words |

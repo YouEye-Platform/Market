@@ -1,19 +1,24 @@
 schema: youeye.app.v1
 id: collabora
-version: 26.04.7.1.1
+version: 26.04.7.1.1.1
 # 0.6.20: the image's /etc/hosts and /etc/resolv.conf are symlinks, which older YouEye could not mount over.
 # 0.6.21: a connected app gets no DNS server from this app's network; on 0.6.20 Nextcloud's resolv.conf often listed
 # it first after a start, its Valkey name stopped resolving and every page answered 500.
-requires: { youeye: ">=0.6.21" }
+# 0.11.0: opens: (Drive opens documents here).
+requires: { youeye: ">=0.11.0" }
 name: Collabora Office for Web
 listing:
   tagline: Edit documents, spreadsheets and presentations together
-  description: LibreOffice-based online office suite that opens documents from your other apps
+  description: LibreOffice-based online office suite that opens documents from Drive and your other apps
   long_description: |
     Collabora Office for Web (formerly Collabora Online) is an online office suite built on LibreOffice: editors
     for text documents, spreadsheets, presentations and drawings, with real-time co-editing, comments and track
     changes, for OpenDocument (.odt, .ods, .odp) and Microsoft Office files (.docx, .xlsx, .pptx). It has no file
-    storage of its own: in YouEye it is the editor that your other apps open documents in.
+    storage of its own: in YouEye it is the editor that Drive and your other apps open documents in.
+
+    Drive: once this app is installed, documents in Drive open here (a file's menu, Open with) and your changes are
+    saved back to the same file; the version from before you edited it stays in Drive's trash. People with access to
+    a shared folder can edit a document in it together. An admin can turn this off in Settings, Drive.
 
     Nextcloud: install both, then approve the connection "Nextcloud → Collabora Office for Web" (Nextcloud's page,
     or the suggestion YouEye shows). YouEye installs and configures Nextcloud Office (Nextcloud's Collabora app),
@@ -28,7 +33,7 @@ listing:
 
     Collabora Office for Web installs with public access: anyone on your home network or VPN can reach it, as
     Nextcloud's phone and desktop apps and share-link guests need. No document opens without an access token from
-    the connected app, and the suite only talks to apps connected to it. Its admin console
+    Drive or a connected app, and the suite only talks to those. Its admin console
     (/browser/dist/admin/admin.html) signs in as admin with the password under the app's credentials.
 
     This is CODE, the Collabora Office Development Edition: free, for home use and testing, without support; it
@@ -39,7 +44,11 @@ listing:
     Collabora Office, Collabora Online and CODE are trademarks of Collabora Productivity Ltd. YouEye installs the
     unmodified official image.
   release_notes: |
-    CODE 26.04.7.1. The product is now named Collabora Office for Web (formerly Collabora Online). Presentations
+    Drive can now open documents in Collabora Office for Web: choose Open with in a file's menu, edit, and your
+    changes are saved back to the file. It works as soon as you update; an admin can turn it off in Settings, Drive.
+    Your connection with Nextcloud stays as it is. Same Collabora version as before; needs YouEye 0.11.
+
+    From 26.04.7.1.1: CODE 26.04.7.1. The product is now named Collabora Office for Web (formerly Collabora Online). Presentations
     and spreadsheets are drawn in the browser as vector shapes, so zoom stays sharp and shapes move at once; 3D
     objects, linked slides, master documents, in-place editing of embedded spreadsheets, side-by-side document
     compare, new Calc functions (GROUPBY, PIVOTBY and more) and slide transitions (Morph, Curtains, Drape).
@@ -76,7 +85,9 @@ internet: false
 env:
   # The WOPI hosts the suite may load documents from. A connected app calls it from its address on this app's own
   # network (a 10.x address known only when the connection is approved), so the allow-list is a pattern for 10.x
-  # hosts. Without internet the suite reaches only its own network: the apps connected to it and the gateway.
+  # hosts. Drive (opens: below) is one too: the suite reaches it on its own network's gateway, http://10.x.x.x:3004;
+  # ${opens.wopi_host} alone would shut the connected apps out.
+  # Without internet the suite reaches only its own network: the apps connected to it and the gateway.
   # Never unset: upstream then trusts the first host that connects after each start.
   aliasgroup1: 'http://10\.[0-9]+\.[0-9]+\.[0-9]+'
   # The public name: discovery advertises https://<this app>/browser/… to the connected apps (Nextcloud takes its
@@ -94,13 +105,18 @@ secrets:
   admin_password: {kind: hex, length: 24}
 credentials:
   - {label: Admin console, username: admin, password: admin_password}
+# Drive opens documents here (WOPI). It reads the file types and the editor's addresses from discovery and hands the
+# suite a token for the one file a person opened.
+opens:
+  wopi:
+    discovery: /hosting/discovery
 provides:
   # Matched by type once connections by type can carry a setup file; until then Nextcloud connects to the app id
   # collabora (its setup/connect-collabora.yaml).
   - {type: office-wopi, description: Collabora Office for Web editors (WOPI), port: 9980, scope: service}
-# Access: the browser loads the editor from this address (Nextcloud's page, its phone and desktop apps, share-link
-# guests), and none of those can pass the YouEye gate. Every document needs a WOPI access token that the connected
-# app issues per user and file and checks on every call; without one only the status page, discovery, capabilities,
+# Access: the browser loads the editor from this address (Drive's page, Nextcloud's page, its phone and desktop apps, share-link
+# guests), and none of those can pass the YouEye gate. Every document needs a WOPI access token that Drive or the
+# connected app issues per user and file and checks on every call; without one only the status page, discovery, capabilities,
 # the static editor files, the converter (private networks only, upstream's default) and the admin console's
 # sign-in answer. Public, as upstream runs it (as for ONLYOFFICE Docs).
 public_access: true

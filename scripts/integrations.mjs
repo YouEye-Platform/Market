@@ -65,7 +65,10 @@ export const PROTOCOLS = {
 /** The `${ai.*}` variable that shows an app's `ai:` section uses one AI protocol. */
 const AI_VARIABLE = { openai: 'ai.openai_base_url', anthropic: 'ai.anthropic_base_url', 'google-ai': 'ai.google_base_url' };
 
-/** YouEye features an app can adopt: the protocol that leads to them and how a manifest shows it is wired. */
+/**
+ * YouEye features an app can adopt: the protocol that leads to them (`protocols`: one it uses; `offered`: one it
+ * offers, which the box itself uses) and how a manifest shows it is wired.
+ */
 const FEATURES = {
   sso: { title: 'YouEye ID sign-in', protocols: ['oidc'], wired: (m) => Boolean(m.sso) },
   smtp: { title: 'The box\'s mail', protocols: ['smtp'], wired: (m) => Boolean(m.smtp) },
@@ -79,8 +82,10 @@ const FEATURES = {
   pages: {
     title: 'Pages inside other apps',
     protocols: ['page'],
+    offered: ['page'],
     wired: (m) => (m.provides ?? []).some((p) => p?.type === 'page') || (m.connects ?? []).some((c) => c?.link === true),
   },
+  drive: { title: 'Drive opens documents in the app (Open with)', protocols: [], offered: ['wopi'], wired: (m) => Boolean(m.opens) },
   forward_auth: { title: 'The YouEye gate\'s login header', protocols: [], wired: (m) => m.forward_auth === true },
 };
 
@@ -253,6 +258,10 @@ export function matches(apps) {
         }
       }
     }
+    // Drive uses what the app offers (a WOPI editor): one row for the pair.
+    const opened = entries(app, 'offers').find((e) => FEATURES.drive.offered.includes(e.protocol));
+    const drive = FEATURES.drive.wired(app.manifest);
+    if (opened || drive) out.push({ user: app.id, provider: 'youeye:drive', via: opened?.protocol ?? 'app', how: opened?.how, reason: opened?.reason, on: opened?.on, state: drive ? 'wired' : opened.decision ?? 'possible', wired: drive ? 'opens:' : undefined });
     // used_by-style knowledge: an app that offers a protocol is matched with every app that uses it (above).
   }
   // Connections the manifests make that no file names yet.
@@ -329,7 +338,7 @@ function main(argv) {
     const rows = [];
     for (const app of apps.values()) {
       const wired = feature ? feature.wired(app.manifest) : false;
-      const entry = entries(app, 'uses').find((e) => feature?.protocols.includes(e.protocol)) ?? entries(app, 'offers').find((e) => name === 'pages' && e.protocol === 'page');
+      const entry = entries(app, 'uses').find((e) => feature?.protocols.includes(e.protocol)) ?? entries(app, 'offers').find((e) => feature?.offered?.includes(e.protocol));
       const state = wired ? 'wired' : entry ? (entry.decision ?? 'possible') : app.file ? null : 'not-researched';
       if (state) rows.push({ app: app.id, state, via: entry?.protocol, how: entry?.how, reason: entry?.reason, on: entry?.on });
     }
