@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: searxng
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.20
+version: 2026.12.23
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -11,9 +11,9 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    SearXNG 2026.12.20 fixes result parsing for Yahoo and Keenable, adds a browser
-    impersonation option for XPath engines, and includes an optional Parallel Search API
-    engine that is inactive by default and requires an API key.
+    SearXNG 2026.12.23 fixes the Seznam search and the weather answers from DuckDuckGo and
+    wttr.in, and adds the "lite" search type for Exa. SearXNG also removed its command
+    engine, which could run programs on the server; it was never turned on here.
     Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
@@ -33,8 +33,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.20-7338ddb46, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:2b47da01dfc34514f5ccd2f1e20e0577393ab357647e1aeeef3154b8b34275e7
+# 2026.12.23-83df62b08, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:12a3ae4fb007c08a874606c05d9ba6d1a54e071c7dd1774c7929b3a4e53c8464
 port: 8080
 health: /
 internet: true

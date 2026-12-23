@@ -601,7 +601,7 @@
     {
       "path": "apps/searxng/icon.svg",
       "sha256": "sha256:c852f912d69550e4ba16a2c87eb7cc081d63bcf9a6d9d25aa3b5223561de428d",
-      "source": "https://raw.githubusercontent.com/searxng/searxng/7338ddb4683a620c534c4803b7c29dc091949131/searx/static/themes/simple/img/favicon.svg",
+      "source": "https://raw.githubusercontent.com/searxng/searxng/83df62b08fba75f8bc54de31e44a105291cbd125/searx/static/themes/simple/img/favicon.svg",
       "evidence": "exact-source",
       "notes": "Unmodified upstream SearXNG favicon at the pinned revision (AGPL-3.0-or-later). See apps/searxng/ASSET-NOTICES.md. Used only to identify SearXNG; no trademark endorsement claimed."
     },

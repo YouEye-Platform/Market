@@ -1,12 +1,12 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.20-7338ddb46"
-checked: 2026-12-22
+upstream: "2026.12.23-83df62b08"
+checked: 2026-12-23
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
   - https://docs.searxng.org/admin/settings/settings_search.html
   - https://docs.searxng.org/dev/engines/index.html
-  - https://github.com/searxng/searxng/blob/7338ddb4683a620c534c4803b7c29dc091949131/searx/settings.yml
-  - https://github.com/searxng/searxng/tree/7338ddb4683a620c534c4803b7c29dc091949131/searx/engines
+  - https://github.com/searxng/searxng/blob/83df62b08fba75f8bc54de31e44a105291cbd125/searx/settings.yml
+  - https://github.com/searxng/searxng/tree/83df62b08fba75f8bc54de31e44a105291cbd125/searx/engines
 uses:
   - app: forgejo
     how: Gitea engine searches repositories of a Gitea or Forgejo server (base_url)
