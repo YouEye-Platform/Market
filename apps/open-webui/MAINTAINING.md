@@ -45,3 +45,7 @@
   install-step failure as above); a clone installed 0.14.3 at once, and a test box updated in place with identical
   readings. A failed fresh install on a lab clone that says `EAI_AGAIN pkg-containers.githubusercontent.com` in the
   Control Panel's console log (`/var/log/incus/youeye-control/console.log`) is the lab's DNS: try again.
+- 2026-12-24, app keys: none yet (`api.auth`). 0.14.3 makes a key only within 5 minutes of a sign-in whose ID token carries `auth_time`
+  (`utils/auth.py`, `require_recent_auth`), and YouEye ID sends none: with keys switched on, two people on a fresh install got
+  403 `reauthentication_required`. Don't set `ENABLE_REAUTHENTICATION=false` for it. Once YouEye ID sends `auth_time`: `provision: manual`,
+  with `ENABLE_API_KEYS` and `USER_PERMISSIONS_FEATURES_API_KEYS` on (upstream's default is off).

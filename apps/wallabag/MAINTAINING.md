@@ -17,3 +17,4 @@
 ## Gotchas and past incidents
 - Always: the image's first start creates the admin `wallabag` with the password `wallabag`. `setup/install.yaml` replaces it with the generated secret before the app has a route; if upstream changes the console command, the install fails rather than leaving the default.
 - 2026-11-24: 2.6.19 moved the image to Alpine with PHP 8.3, no new migrations; the update was tested in place on a test box, but that box held no articles, so article data was not exercised. Test an update with real articles when one is available.
+- 2026-12-24, app keys: none (`api.auth`). In the source at this version, the API takes only short sign-in tokens, no lasting key. Check again when an update changes the API.

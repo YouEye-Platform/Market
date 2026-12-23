@@ -72,3 +72,4 @@ The update bot can't bump this app (no image digest moves). By hand, for version
   after 12 hours. `dashboardTrustedProxy` would need Caddy's address as the container sees it, which changes on a
   reinstall: not set.
 - The page's "restart" exits the server with 0: the container stops and YouEye starts it again within about 10 s.
+- 2026-12-24, app keys: none (`api.auth`). In the source at this version, its keys name programs, not people. Check again when an update changes the API.

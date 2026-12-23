@@ -20,3 +20,4 @@
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-24: Sonarr's own test made SABnzbd create its default categories after `tv` was set, wiping `tv`'s folder; the connect files now read the list first.
 - 2026-11-24: on test boxes a consumer with a connection network card often got its default route via the peer's bridge after a restart (no internet), and uninstalling SABnzbd left its client in Sonarr/Radarr; both are engine matters, check the engine version before blaming the app.
+- 2026-12-24, app keys: none (`api.auth`). In the source at this version, SABnzbd reads its API key only from the address or the form, and YouEye sends keys only in a header. Check again when an update changes the API.

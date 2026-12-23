@@ -19,3 +19,4 @@
 - 2026-12-03: tested with placeholder Spotify values only; a real Spotify sign-in, a listening import, backup and restore and arm64 were not verified.
 - Upstream's `/api/version` answers 500 when GitHub rate-limits the network's address; harmless.
 - 2026-12-09: MongoDB 8.3.17 → 8.3.18 tested as an update with seeded listening history (500 listens, tracks, albums, artists without an account) on the lived-in box: counts, ids and `dbHash` identical. Still no real Spotify sign-in.
+- 2026-12-24, app keys: none (`api.auth`). In the source at this version, a person's public token works only in the address (`?token=`), and everything else needs the browser's session cookie. Check again when an update changes the API.
