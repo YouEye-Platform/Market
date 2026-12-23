@@ -1,0 +1,66 @@
+schema: youeye.setup.v1
+for: api-user
+# Gives one person their own key for FreshRSS's Google Reader API, when that person (or a connection or an agent acting
+# for them) needs one. FreshRSS has no API keys: each person has one API password, and the API's sign-in value is
+# <user>/<SHA-1 of FreshRSS's salt, the user name and the stored hash of that password> (p/api/greader.php
+# authorizationToUser at 1.31.0). FreshRSS's own PHP code, run in the app's container as www-data, can build that
+# value without knowing the password.
+# So a person who already set an API password keeps it and their phone apps keep working: YouEye gets the same value
+# those apps use. A person without one gets a long random API password first (FreshRSS_api_Controller::updatePassword,
+# what the profile page calls); setting their own later is fine: the old value stops working, YouEye sees the 401 and
+# runs this again.
+# The person is found by their YouEye ID subject. FreshRSS doesn't keep it, so config-user.custom.php (youeye-app.yaml)
+# stores it as youeye_sub in the settings of every account a YouEye ID sign-in makes. An account made before version
+# 1.31.0.1 has none, and nothing safe to find it by: the step fails with that reason and the person adds a key with the
+# hint in api.auth. The subject is passed as an argument, never as PHP text.
+# Any failure, or a value that doesn't answer as this person, keeps nothing.
+# Written from the source of FreshRSS 1.31.0; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - runuser
+        - -u
+        - www-data
+        - --
+        - php
+        - -r
+        - |
+          require '/var/www/FreshRSS/cli/_cli.php';
+          $found = [];
+          foreach (FreshRSS_user_Controller::listUsers() as $name) {
+              $settings = FreshRSS_UserConfiguration::getForUser($name)?->toArray() ?? [];
+              if (($settings['youeye_sub'] ?? '') === $argv[1] && ($settings['enabled'] ?? true)) {
+                  $found[] = $name;
+              }
+          }
+          if ($argv[1] === '' || count($found) !== 1) {
+              fail('YouEye can only make a key for a FreshRSS account that YouEye ID opened for the first time with this version. Open FreshRSS once with YouEye ID, or add your own key.');
+          }
+          $user = cliInitUser($found[0]);
+          if (FreshRSS_Context::userConf()->apiPasswordHash === '' && FreshRSS_api_Controller::updatePassword(bin2hex(random_bytes(24))) !== false) {
+              fail('FreshRSS could not set an API password.');
+          }
+          $code = sha1(FreshRSS_Context::systemConf()->salt . $user . FreshRSS_Context::userConf()->apiPasswordHash);
+          echo json_encode(['key' => 'GoogleLogin auth=' . $user . '/' . $code, 'user' => $user]), "\n";
+        - --
+        - ${person.sub}
+      timeout: 60
+      # The code prints {"key": "GoogleLogin auth=<user>/<code>", "user": "<FreshRSS user name>"}.
+      save: {made: key, user: user}
+  # Apache's PHP may keep the account's settings file in its cache for up to 2 seconds after it changed.
+  - sleep: 3
+  # The value must answer as this person before YouEye keeps it: FreshRSS refuses a wrong one (401, the run fails), and
+  # it is kept only when it answers as the account found above (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/greader.php/reader/api/0/user-info
+      headers:
+        Authorization: ${vars.made}
+      save: {owner: userName}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# No remove: the value belongs to the person's one API password, which their own reading apps may use too. Removing it
+# in YouEye only forgets it; a new API password in FreshRSS (Account → Profile) ends it.

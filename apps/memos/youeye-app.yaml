@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: memos
-version: 26.11.3
+version: 26.11.3.1
 name: Memos
 listing:
   # Tagline, description and the first three paragraphs are upstream's copy, used as written
@@ -28,6 +28,10 @@ listing:
     memos open for others. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    You can now add your own Memos key in YouEye (Settings → Keys and access), so your AI agent can search and read your
+    memos and, if you allow changes, write new ones. The steps are shown beside "Add key".
+
+    From 26.11.3:
     Memos 26.11.3: each Space has one shared timeline, right-click a memo for its actions, the calendar
     lists every memo of a day, longer snippets of linked memos, Bengali, and many fixes for the editor,
     attachments and imports. AI tag suggestions and a new Settings > AI arrive for admins who add an AI
@@ -54,6 +58,7 @@ listing:
   docs: https://www.usememos.com/docs
 # 26.11.3, multi-arch index (linux/amd64, linux/arm, linux/arm64)
 image: docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
+requires: {youeye: '>=0.11.0'}
 port: 5230
 health: /healthz
 internet: true
@@ -74,3 +79,20 @@ credentials:
   - {label: Admin Account, username: admin, password: admin_password}
 sso:
   callback: /auth/callback
+# A person's own Memos access token, made by them in Memos and pasted into YouEye. YouEye can't make it: Memos makes a
+# token only for the person who is signed in, not even for its admin (server/api/user_service_access_tokens.go,
+# authorizeUserResourceAccess with allowAdmin false), stores only its hash, and its image has no database client.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Memos, open Settings → Access Tokens and click Create. Type a description, such as YouEye, set Expiration
+        to Never and click Create. The token is copied for you; paste it here right away, because Memos shows it only
+        once.
+      check: /api/auth/me
+  # Memos's own MCP server (Streamable HTTP, always on), called with the same token. Its tools say which only read.
+  mcp:
+    path: /mcp

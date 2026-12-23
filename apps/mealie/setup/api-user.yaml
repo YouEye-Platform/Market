@@ -1,0 +1,110 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Mealie API token, when that person (or a connection or an agent acting for them) needs one.
+# Mealie makes a token only for the person who is signed in (POST /api/users/api-tokens), and the administrator it
+# starts with has no usable password. So Mealie's own code in the app's container signs two sign-ins that last five
+# minutes and are never kept (mealie.core.security.create_access_token, what Mealie's sign-in uses): one as a Mealie
+# administrator, to look the person up, and one as the person, who then makes the token through Mealie's API.
+# Mealie keeps no YouEye ID subject, so the person is found the way Mealie's own YouEye ID sign-in finds them
+# (mealie/core/security/providers/auth_provider.py try_get_user): by user name, else by email. That search runs over
+# Mealie's API, because a name or email never goes on a command line; only Mealie's own user id does.
+# The token is called "YouEye": the person sees it in Mealie under Profile → Manage Your API Tokens and can delete it
+# there; tokens they made themself stay. It lasts five years (Mealie's fixed length). Someone who never signed in to
+# Mealie has no account yet: the step fails with that reason. Any failure, or a token that doesn't answer as this
+# person, keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# Written against Mealie 3.33.0; every Mealie update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - gosu
+        - abc
+        - /opt/mealie/bin/python3
+        - -c
+        - |
+          import json, sys
+          from datetime import timedelta
+          # All of Mealie's tables: the User table refers to the others by name.
+          import mealie.db.models._all_models
+          from mealie.core.security import create_access_token
+          from mealie.db.db_setup import session_context
+          from mealie.db.models.users.users import User
+          with session_context() as session:
+              admin = session.query(User).filter(User.admin.is_(True)).first()
+              if not admin:
+                  sys.exit('Mealie has no administrator to look the person up with')
+              token, _ = create_access_token({'sub': str(admin.id)}, timedelta(minutes=5))
+          print(json.dumps({'token': token, 'uid': 'none'}), flush=True)
+      timeout: 120
+      # uid stays "none" when neither search below finds the person.
+      save: {admin: token, uid: uid}
+  # By email first and by user name second, so the user name wins, as in Mealie's own sign-in.
+  - http:
+      for_each:
+        path: /api/admin/users?perPage=-1
+        items: items
+      if: {equals: ['${item.email}', '${person.email}']}
+      method: GET
+      path: /api/admin/users/${item.id}
+      headers:
+        Authorization: Bearer ${vars.admin}
+      save: {uid: id}
+  - http:
+      for_each:
+        path: /api/admin/users?perPage=-1
+        items: items
+      if: {equals: ['${item.username}', '${person.username}']}
+      method: GET
+      path: /api/admin/users/${item.id}
+      headers:
+        Authorization: Bearer ${vars.admin}
+      save: {uid: id}
+  - exec:
+      run:
+        - gosu
+        - abc
+        - /opt/mealie/bin/python3
+        - -c
+        - |
+          import json, sys
+          from datetime import timedelta
+          if sys.argv[1] == 'none':
+              sys.exit('This person has no Mealie account yet: they sign in to Mealie once with YouEye ID, then YouEye can make their key')
+          from mealie.core.security import create_access_token
+          token, _ = create_access_token({'sub': sys.argv[1]}, timedelta(minutes=5))
+          print(json.dumps({'token': token}), flush=True)
+        - ${vars.uid}
+      timeout: 120
+      save: {session: token}
+  - http:
+      method: POST
+      path: /api/users/api-tokens
+      headers:
+        Authorization: Bearer ${vars.session}
+      body: {name: YouEye}
+      save: {made: token, key_id: id}
+  # The new token must answer as this person before YouEye keeps it: Mealie refuses an unknown one (401, the run
+  # fails), and it is kept only when it answers as the user found above (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/users/self
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.uid}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+# Removing the person's key in YouEye (or the person), or making a new one, deletes this token in Mealie and no other.
+# 401: the person already deleted it there.
+remove:
+  - http:
+      method: DELETE
+      path: /api/users/api-tokens/${vault.key_id}
+      headers:
+        Authorization: Bearer ${vault.key}
+      ok: [200, 401]

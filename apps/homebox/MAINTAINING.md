@@ -18,3 +18,4 @@
 - `HBOX_OPTIONS_HOSTNAME` plus `HBOX_OPTIONS_TRUST_PROXY` are needed so the OIDC redirect is `https://`; without them YouEye ID refuses it.
 - `HBOX_OIDC_ISSUER_URL` must be the issuer itself (go-oidc `NewProvider()`).
 - Sharing between people was not tested.
+- 2026-12-24, 0.27.1.1: people paste their own Homebox API key (`api.auth`, `provision: manual`). On updates re-check `v1_ctrl_api_keys.go` (still only for the signed-in person), the 30-day default life (`defaultAPIKeyTTL` in `service_user.go`), the Bearer header (`app/api/middleware.go` `mwAuthToken`), `/api/v1/entities`, and the words in the hint (`profile.api_key_*` in `frontend/locales/en.json`).

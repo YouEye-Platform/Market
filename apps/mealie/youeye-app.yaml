@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: mealie
-version: 3.33.0
+version: 3.33.0.1
 name: Mealie
 listing:
   tagline: Recipes, meal plans, and shopping lists in one place
@@ -16,6 +16,10 @@ listing:
     it to people with a YouEye account instead, turn public access off in the install dialog or later in the
     app's access settings.
   release_notes: |
+    YouEye can now make your own Mealie key for you when you, a connection or your AI agent needs one. With it your agent
+    can search your recipes, read your meal plan and shopping lists and, if you allow changes, add to a shopping list.
+
+    From 3.33.0:
     Mealie 3.33.0 is a security update: it replaces the JSON library orjson, which has published
     critical vulnerabilities, with a patched fork, and updates several other libraries with security
     fixes. It also uses the foods you have on hand in the Recipe Finder when you pick no food or tool,
@@ -43,6 +47,7 @@ listing:
   docs: https://mealie.io/documentation/getting-started/introduction/
 # v3.33.0, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/mealie-recipes/mealie@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
+requires: {youeye: '>=0.11.0'}
 port: 9000
 health: /api/app/about
 internet: true
@@ -118,3 +123,57 @@ smtp:
     SMTP_USER: ${smtp.user}
     SMTP_PASSWORD: ${smtp.password}
     SMTP_AUTH_STRATEGY: TLS
+# A person's own Mealie API token, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint).
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Mealie, click your name, then Edit (User Settings), and turn on "Show advanced features". Back on your
+        profile, open Manage Your API Tokens, type a Token Name and click Generate. Copy the token: Mealie shows it
+        only once. It lasts five years.
+      check: /api/users/self
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: search_recipes
+      description: Search the recipes of the person's group; returns names, slugs, ratings, times and tags.
+      access: read
+      method: GET
+      path: /api/recipes
+      query: {perPage: '25'}
+      input:
+        search: {type: string, required: true, in: query, description: Words to search for}
+    - name: get_recipe
+      description: One recipe with its ingredients and steps, by its slug from search_recipes.
+      access: read
+      method: GET
+      path: /api/recipes/{slug}
+      input:
+        slug: {type: string, in: path, description: The recipe's slug}
+    - name: get_meal_plan
+      description: The household's meal plan between two dates.
+      access: read
+      method: GET
+      path: /api/households/mealplans
+      query: {perPage: '50'}
+      input:
+        start_date: {type: string, required: true, in: query, description: "First day, such as 2027-01-04"}
+        end_date: {type: string, required: true, in: query, description: "Last day, such as 2027-01-10"}
+    - name: list_shopping_lists
+      description: List the household's shopping lists, with their ids and names.
+      access: read
+      method: GET
+      path: /api/households/shopping/lists
+      query: {perPage: '25'}
+    - name: add_shopping_item
+      description: Add an item to a shopping list, by the list's id from list_shopping_lists.
+      access: change
+      method: POST
+      path: /api/households/shopping/items
+      input:
+        shopping_list_id: {type: string, required: true, in: body, description: The shopping list's id}
+        note: {type: string, required: true, in: body, description: "What to buy, such as oat milk"}
+        quantity: {type: number, in: body, description: How many (default 1)}

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: freshrss
-version: 1.31.0
+version: 1.31.0.1
 name: FreshRSS
 listing:
   tagline: A fast, private feed reader for every device
@@ -15,6 +15,10 @@ listing:
     and Fever API) work. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    You can now let an AI agent read your feeds: what is new, what you starred and what you follow. For people who open
+    FreshRSS for the first time from now on, YouEye makes the key; if you already use FreshRSS, YouEye shows you how to add yours.
+
+    From 1.31.0:
     FreshRSS 1.31.0 is a security release with about twenty fixes (feed fetching, cached
     data, HTML filtering, safer sign-in) plus faster mark-as-read. Feeds read from local
     files are no longer supported; web feeds work as before. Feeds on private network
@@ -39,6 +43,8 @@ listing:
   docs: https://freshrss.github.io/FreshRSS/
 # 1.31.0, multi-arch index (linux/amd64, linux/arm, linux/arm64)
 image: docker.io/freshrss/freshrss@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 port: 80
 health: /i/
 internet: true
@@ -73,15 +79,66 @@ files:
       FreshRSS Apache runtime directory
   # FreshRSS's entrypoint makes data/ group-writable (0664) on every start; the CP rewrites this file on each
   # update and refuses when the mode on disk differs from the manifest's, so say 0664 (default would be 0644).
+  # FreshRSS reads this file each time it makes an account and starts the account's settings with what it returns
+  # (FreshRSS_user_Controller::createUser, where $new_user_name is the new account). YouEye adds two: whether the
+  # person is an admin, and youeye_sub, their YouEye ID subject, which FreshRSS itself doesn't keep and
+  # setup/api-user.yaml finds them by. The subject only when the account is the one signing in: an admin who makes an
+  # account for somebody else must not leave their own subject in it.
   - path: /var/www/FreshRSS/data/config-user.custom.php
     mode: '0664'
     dir_mode: '0770'
     template: |
       <?php
       $youeye_role = $_SERVER['OIDC_CLAIM_freshrss_role'] ?? $_SERVER['REDIRECT_OIDC_CLAIM_freshrss_role'] ?? getenv('OIDC_CLAIM_freshrss_role');
-      return [
+      $youeye_settings = [
         'is_admin' => $youeye_role === 'admin',
       ];
+      $youeye_sub = $_SERVER['OIDC_CLAIM_sub'] ?? $_SERVER['REDIRECT_OIDC_CLAIM_sub'] ?? '';
+      $youeye_user = $_SERVER['REMOTE_USER'] ?? $_SERVER['REDIRECT_REMOTE_USER'] ?? '';
+      if ($youeye_sub !== '' && $youeye_user !== '' && strcasecmp($youeye_user, $new_user_name ?? '') === 0) {
+        $youeye_settings['youeye_sub'] = $youeye_sub;
+      }
+      return $youeye_settings;
+# Each person's own key for FreshRSS's Google Reader API: YouEye makes it (setup/api-user.yaml), or the person adds one
+# (the hint). FreshRSS takes a whole header, Authorization: GoogleLogin auth=<user>/<code>, so that value is the key.
+api:
+  base: /api/greader.php
+  auth:
+    - id: own
+      principal: user
+      scheme: header:Authorization
+      provision: setup
+      hint: >-
+        In FreshRSS, open Account → Profile, set an API password and press Submit. Then open your FreshRSS address with
+        /api/greader.php/accounts/ClientLogin?Email=NAME&Passwd=PASSWORD (your FreshRSS name, that password). The key is
+        GoogleLogin auth= and then the text after Auth= on that page. A new API password ends it.
+      check: /api/greader.php/reader/api/0/user-info
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_unread_articles
+      description: List the newest unread articles from the person's feeds, with titles, links and summaries.
+      access: read
+      method: GET
+      path: /api/greader.php/reader/api/0/stream/contents/user/-/state/com.google/reading-list
+      query: {n: '15', xt: user/-/state/com.google/read, output: json}
+    - name: list_starred_articles
+      description: List the articles the person starred, newest first.
+      access: read
+      method: GET
+      path: /api/greader.php/reader/api/0/stream/contents/user/-/state/com.google/starred
+      query: {n: '15', output: json}
+    - name: list_feeds
+      description: List the feeds the person follows, with their categories.
+      access: read
+      method: GET
+      path: /api/greader.php/reader/api/0/subscription/list
+      query: {output: json}
+    - name: count_unread
+      description: Count the unread articles in each feed and category.
+      access: read
+      method: GET
+      path: /api/greader.php/reader/api/0/unread-count
+      query: {output: json}
 sso:
   callback: /i/oidc/
   role_claim: {claim: freshrss_role, admin_value: admin, default_value: user}

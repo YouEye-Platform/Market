@@ -20,3 +20,4 @@
 - The identity provider has a fixed id (`youeye`): Memos links each user to the provider id, and a generated id on every re-run orphaned users as new accounts.
 - Login goes straight to YouEye ID (password login off), so the sign-in test must treat the button click as optional. Memos keeps password login for its admin. It has no embed page, so no notification surface.
 - Upstream has no admin mapping from groups; checked again at 26.11.3.
+- 2026-12-24, 26.11.3.1: people paste their own Memos access token (`api.auth`, `provision: manual`), and agents use Memos's MCP server (`/mcp`). On updates re-check `server/api/user_service_access_tokens.go` (if the admin may ever make a token for someone else, `setup/api-user.yaml` becomes possible: linked identities carry the person's user name), `/api/auth/me`, `server/mcp` (path, `readOnlyHint`) and the words in the hint.

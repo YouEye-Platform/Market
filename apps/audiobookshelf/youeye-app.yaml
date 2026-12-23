@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: audiobookshelf
-version: 2.39.0.1
+version: 2.39.0.2
 name: Audiobookshelf
 listing:
   tagline: Your audiobooks and podcasts, on your server
@@ -18,6 +18,10 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
+    YouEye can now make your own Audiobookshelf key, so an AI agent you allow can look through your books and podcasts
+    for you and see where you stopped listening. It sees only what you can see in Audiobookshelf.
+
+    From 2.39.0.1:
     Audiobookshelf can now play your household's Audiobooks folder, where Chaptarr saves its books. It can't change
     that folder: uploads and metadata embedding work only in its own folder. A new Audiobookshelf starts with an
     Audiobooks library on both. On a copy you already have, an admin adds the folder once: Settings, Libraries,
@@ -74,6 +78,49 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
+# Each person's own key for Audiobookshelf's API: YouEye makes it (setup/api-user.yaml), or an Audiobookshelf admin
+# makes one for them by hand (the hint). Audiobookshelf takes it as a Bearer token.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Audiobookshelf, only an admin can make keys: open Settings → API Keys → Add API Key, name it YouEye,
+        choose yourself under Act on behalf of user, leave Expires in empty, and copy the key. Audiobookshelf shows
+        it only once.
+      check: /api/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_libraries
+      description: List the person's audiobook and podcast libraries, with the ids search_library needs.
+      access: read
+      method: GET
+      path: /api/libraries
+    - name: search_library
+      description: Search one library by title, author, narrator, series or podcast name.
+      access: read
+      method: GET
+      path: /api/libraries/{library_id}/search
+      query: {limit: '12'}
+      input:
+        library_id: {type: string, required: true, in: path, description: The library's id from list_libraries}
+        q: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_in_progress
+      description: List the books and podcast episodes the person has started and not finished.
+      access: read
+      method: GET
+      path: /api/me/items-in-progress
+      query: {limit: '25'}
+    - name: get_item
+      description: One book's or podcast's details, by its id from search_library or list_in_progress.
+      access: read
+      method: GET
+      path: /api/items/{item_id}
+      input:
+        item_id: {type: string, required: true, in: path, description: The item's id}
 sso:
   callback: /auth/openid/callback
   extra_callbacks: ['audiobookshelf://oauth']

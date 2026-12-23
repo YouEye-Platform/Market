@@ -1,0 +1,86 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Audiobookshelf API key, when that person (or a connection or an agent acting for them) needs
+# one. An Audiobookshelf admin can make a key that acts as another user (POST /api/api-keys with userId;
+# server/controllers/ApiKeyController.js at v2.39.0), so the root account the install created makes it, with its
+# generated password: password sign-in stays on beside YouEye ID (setup/sso.yaml). The key can do what the person can
+# do in Audiobookshelf, never more.
+# The person is found by their YouEye ID subject. Audiobookshelf keeps it from their first YouEye ID sign-in as
+# authOpenIDSub in the user's extraData (server/models/User.js getUserByOpenIDSub), but its API never shows it. So the
+# first step reads the user's id from Audiobookshelf's database, read-only, with the app's own node and sqlite3
+# module. The subject is passed as an argument, never as SQL or JavaScript text.
+# The key is called "YouEye": admins see it under Settings → API Keys and can delete it there. Someone who never
+# signed in to Audiobookshelf has no account yet: the step fails with that reason. Any failure (also a root password
+# the household changed in Audiobookshelf), or a key that doesn't answer as this person, keeps nothing, and YouEye
+# offers "Add key" with the hint in api.auth.
+# Written from the source of Audiobookshelf 2.39.0; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - node
+        - -e
+        - >-
+          const sqlite3 = require('/app/node_modules/sqlite3');
+          const stop = (why) => { console.error(why); process.exit(1); };
+          const db = new sqlite3.Database('/config/absdatabase.sqlite', sqlite3.OPEN_READONLY, (error) => { if (error) stop('YouEye could not read the Audiobookshelf database'); });
+          db.all("SELECT id FROM users WHERE isActive = 1 AND extraData->>'authOpenIDSub' = ?", [process.argv[1]], (error, rows) => {
+            if (error) stop('YouEye could not read the Audiobookshelf accounts');
+            if (rows.length !== 1) stop('This person has no Audiobookshelf account yet: they sign in to Audiobookshelf once with YouEye ID, then YouEye can make their key');
+            console.log(rows[0].id);
+          });
+        - --
+        - ${person.sub}
+      timeout: 60
+      # The one line it prints is the Audiobookshelf user id.
+      save: {user: $}
+  - http:
+      method: POST
+      path: /login
+      body:
+        username: admin
+        password: ${secret.admin_password}
+      save: {admin: user.token}
+  - http:
+      method: POST
+      path: /api/api-keys
+      headers:
+        Authorization: Bearer ${vars.admin}
+      body:
+        name: YouEye
+        userId: ${vars.user}
+        isActive: true
+      save: {made: apiKey.apiKey, key_id: apiKey.id}
+  # The new key must answer as this person before YouEye keeps it: Audiobookshelf refuses an unknown key (401, the
+  # run fails), and the key is kept only when its owner is this person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# Removing or replacing the person's key in YouEye (or removing the person) deletes the exact key YouEye made; keys
+# an admin made stay.
+remove:
+  - http:
+      method: POST
+      path: /login
+      body:
+        username: admin
+        password: ${secret.admin_password}
+      save: {admin: user.token}
+  - http:
+      method: DELETE
+      path: /api/api-keys/${vault.key_id}
+      headers:
+        Authorization: Bearer ${vars.admin}
+      allow_failure: true

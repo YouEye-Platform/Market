@@ -15,6 +15,7 @@
 - Keep `config-user.custom.php` at `mode: '0664'`: see the first gotcha.
 
 ## Gotchas and past incidents
+- 2026-12-24: per-person keys (`setup/api-user.yaml`) hand out the person's own sign-in value of the Google Reader API, built from their API password's hash as `p/api/greader.php` builds it. FreshRSS keeps no YouEye ID subject, so `config-user.custom.php` now stores it as `youeye_sub` in the settings of each account made by a YouEye ID sign-in; accounts older than 1.31.0.1 have none and add a key by hand. Re-check on updates: `authorizationToUser` (salt + user + `apiPasswordHash`), that `createUser` still includes `config-user.custom.php` with `$new_user_name` in reach, that an unknown setting survives a save, and that `user-info` answers 401 to a wrong value.
 - Always: FreshRSS's entrypoint makes `data/` group-writable (0664) on every start. The engine rewrites the manifest's `files:` entry on each update and refuses when the mode on disk differs from the manifest's, so every update was refused until `mode: '0664'` was set.
 - Always: `/run/apache2/.keep` is a manifest file because Incus mounts an empty tmpfs on `/run` and Apache needs its directory there.
 - 2026-12: 1.31.0 stopped supporting feeds read from local files; feeds on private network addresses need an admin to allow them in the system settings (said in the release notes).

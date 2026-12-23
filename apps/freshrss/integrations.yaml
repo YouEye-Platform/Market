@@ -37,7 +37,7 @@ uses:
     reason: FreshRSS sends no push notifications; the Webhook extension is the only way out and the webhooks entry covers it
 offers:
   - protocol: api
-    how: Google Reader and Fever compatible APIs (per-user API password), for mobile and desktop apps
+    how: Google Reader and Fever compatible APIs (per-user API password), for mobile and desktop apps; YouEye makes each person their key (setup/api-user.yaml) for AI agents (api.tools)
   - protocol: rss
     how: Shared user queries as RSS, HTML or OPML
   - name: NetNewsWire
