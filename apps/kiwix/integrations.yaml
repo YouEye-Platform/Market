@@ -1,16 +1,16 @@
 # What upstream Kiwix (kiwix-serve) can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.8.2"
-checked: 2026-12-07
+upstream: "4.0.0"
+checked: 2026-12-23
 sources:
   - https://kiwix-tools.readthedocs.io/en/latest/kiwix-serve.html
-  - https://github.com/kiwix/kiwix-tools/blob/3.8.2/src/server/kiwix-serve.cpp
+  - https://github.com/kiwix/kiwix-tools/blob/4.0.0/src/server/kiwix-serve.cpp
 uses:
   - protocol: oidc
     decision: declined
     reason: kiwix-serve has no sign-in at all; it stays behind the YouEye gate
 offers:
   - protocol: opds
-    how: OPDS catalog of the served ZIM files (/catalog/v2)
+    how: OPDS catalog of the served ZIM files (/catalog/v2, /catalog/v3)
   - protocol: api
     how: Full-text search and suggestions per ZIM file (/search, /suggest, OpenSearch description)
   - name: Kiwix apps

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: kiwix
-version: 3.8.2
+version: 4.0.0
 name: Kiwix
 listing:
   tagline: Wikipedia and other knowledge, offline
@@ -24,7 +24,14 @@ listing:
     Kiwix has no sign-in of its own, so it stays behind YouEye's sign-in: only people you give access to can open
     it.
   release_notes: |
-    First release in the YouEye Market: kiwix-serve 3.8.2, serving the ZIM files of the shared Media folder.
+    - Library page: it remembers your language filter, text on the cards can be selected, and right-to-left languages
+      are laid out properly.
+    - Reader: the browser tab shows the page you are on.
+    - Book details are shown safely, whatever a ZIM file's title or description contains.
+    - Content beyond the first 2 GB of a large file is served correctly.
+    - Kiwix's new library format: YouEye rebuilds the list from your ZIM files, so there is nothing to do and your
+      files stay as they are.
+    - Very old Kiwix reader apps that browse this library over the network may need an update.
   category: search
   tags: [wikipedia, offline, reference, education]
   icon: book-open
@@ -40,9 +47,9 @@ listing:
   source_code: https://github.com/kiwix/kiwix-tools
   support: https://github.com/kiwix/kiwix-tools/issues
   docs: https://kiwix-tools.readthedocs.io/
-# 3.8.2, multi-arch index (linux/386, linux/amd64, linux/arm64, linux/arm/v6, linux/arm/v7); the tag is rebuilt
-# (2026-09-11), so the digest is the pin. Runs as "user" (uid 1001).
-image: ghcr.io/kiwix/kiwix-serve@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+# 4.0.0, multi-arch index (linux/386, linux/amd64, linux/arm64, linux/arm/v6, linux/arm/v7); upstream rebuilds tags,
+# so the digest (2026-12-22) is the pin. Runs as "user" (uid 1001).
+image: ghcr.io/kiwix/kiwix-serve@sha256:7fb50a2b81e5806c63393c51d5777c71f18611b099ce90695e5cb973447a4ee3
 port: 8080
 # The welcome page (the library; 200 with an empty library too).
 health: /
@@ -54,10 +61,10 @@ data:
 shared:
   # The household Media folder; qBittorrent saves torrents to /data/torrents/ (incomplete ones in incomplete/).
   media: /data
-# kiwix-serve reads ZIM paths given as arguments once (and won't start without one), but follows a library.xml
-# with --monitorLibrary (src/server/kiwix-serve.cpp); the script keeps /tmp/library.xml equal to the complete ZIM
-# files under /data. dumb-init stays PID 1 (forwards SIGTERM to the whole group, reaps the scan loop), as in
-# upstream's ENTRYPOINT.
+# kiwix-serve reads ZIM files and folders given as arguments once, at start, but follows a library file with
+# --monitorLibrary (src/server/kiwix-serve.cpp); the script keeps /tmp/library.opds equal to the complete ZIM files
+# under /data. From 4.0.0 the library is an OPDS feed; library.xml is refused. dumb-init stays PID 1 (forwards
+# SIGTERM to the whole group, reaps the scan loop), as in upstream's ENTRYPOINT.
 command: [/usr/bin/dumb-init, --, /bin/sh, /kiwix/youeye-start.sh]
 files:
   - path: /kiwix/youeye-start.sh
@@ -66,18 +73,18 @@ files:
     template: |
       #!/bin/sh
       # Serve every complete ZIM file in the shared Media folder; look for new, changed or removed ones every 60 s.
-      LIB=/tmp/library.xml
+      LIB=/tmp/library.opds
       zims() { find /data -type f -name '*.zim' ! -path '/data/torrents/incomplete/*' 2>/dev/null | sort; }
       # Name, size and time: a file still being copied changes, so it is tried again once it is complete.
       sig() { zims | while IFS= read -r f; do stat -c '%s %Y %n' "$f" 2>/dev/null; done; }
       build() {
-        tmp=/tmp/library.new.xml
-        printf '<library version="20110515">\n</library>\n' > "$tmp"
+        tmp=/tmp/library.new.opds
+        printf '<feed xmlns="http://www.w3.org/2005/Atom">\n</feed>\n' > "$tmp"
         zims | while IFS= read -r zim; do
           kiwix-manage "$tmp" add "$zim" >/dev/null 2>&1 || echo "kiwix: skipping $zim (not a complete ZIM file)"
         done
         mv -f "$tmp" "$LIB"
-        echo "kiwix: the library has $(grep -c '<book ' "$LIB") ZIM file(s)"
+        echo "kiwix: the library has $(grep -c '<entry>' "$LIB") ZIM file(s)"
       }
       seen=$(sig)
       build
