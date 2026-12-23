@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wiki
-version: 0.8.0
+version: 0.10.0
 requires: {youeye: '>=0.8.0'}
 name: Wiki
 listing:
@@ -15,11 +15,11 @@ listing:
   icon: book-open
   website: https://github.com/YouEye-Platform/Wiki
 platform: native
-image: ghcr.io/youeye-platform/wiki@sha256:dcb6982b7d14689cdd703375adc0380b8bb83534f587b67b57f9cfde509ce453
+image: ghcr.io/youeye-platform/wiki@sha256:55d67fa299e9216fda879ee3db1ba29201ce6d8e68f82db94efa8fa34663d3e6
 image_file:
-  url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.8.0/image.tar
-  sha256: 3d89be7d06a6d92983b4a7e889b885e7bbd4f124fb0552b4bcae9f479b61eac9
-  size: 212152320
+  url: https://github.com/YouEye-Platform/Wiki/releases/download/v0.10.0/image.tar
+  sha256: 3b28920731bed90b001b391a542f7fa9ae7a6dd0b01e738c29a093c5f1cf5441
+  size: 212910080
 port: 3000
 health: /api/health
 env:

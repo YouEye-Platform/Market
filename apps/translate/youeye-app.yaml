@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: translate
-version: 0.8.0
+version: 0.10.0
 requires: {youeye: '>=0.8.0'}
 name: Translate
 listing:
@@ -14,11 +14,11 @@ listing:
   icon: languages
   website: https://github.com/YouEye-Platform/Translate
 platform: native
-image: ghcr.io/youeye-platform/translate@sha256:7bc7709aa098b2fadb1d4fdbd60df50bbb7dfb00416ef2fc18ceefb277e96235
+image: ghcr.io/youeye-platform/translate@sha256:765d3404e78a32b4c316abdc845f0c6163ad10b6b31e7a1acabdf1a8ba2899e7
 image_file:
-  url: https://github.com/YouEye-Platform/Translate/releases/download/v0.8.0/image.tar
-  sha256: 85c5fa689b12d845a0367f366df4a2a40b5ccc42f357e576a37d7c73f79a8c19
-  size: 212684800
+  url: https://github.com/YouEye-Platform/Translate/releases/download/v0.10.0/image.tar
+  sha256: 9ee87bd42510bc0713e8af16c3675da60b09433146aa9c844ad118015ef81ba0
+  size: 213452800
 port: 3000
 health: /api/health
 database:

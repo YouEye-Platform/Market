@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: notes
-version: 0.8.0
+version: 0.10.0
 requires: {youeye: '>=0.8.0'}
 name: Notes
 listing:
@@ -14,11 +14,11 @@ listing:
   icon: sticky-note
   website: https://github.com/YouEye-Platform/Notes
 platform: native
-image: ghcr.io/youeye-platform/notes@sha256:e30420f19e6ad918a6d4c03dd539608b97e74522c7bed9b6e910cd1901fd4e0a
+image: ghcr.io/youeye-platform/notes@sha256:a5676c077d4de91c44ac33e96000f2f36e25a5dc2f0726d7b0dd002a4128b1f7
 image_file:
-  url: https://github.com/YouEye-Platform/Notes/releases/download/v0.8.0/image.tar
-  sha256: ba6ccbed01d40d3ad4e0d760da09faa0935ff6f24a1aae979cc5eef388b0e8b9
-  size: 212633600
+  url: https://github.com/YouEye-Platform/Notes/releases/download/v0.10.0/image.tar
+  sha256: d825f7b3df338b5cb0cde930bbdae4fbfc3dbd58b18de21604d34d737da7e02c
+  size: 213442560
 port: 3000
 health: /api/health
 database:

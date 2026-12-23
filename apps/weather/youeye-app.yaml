@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: weather
-version: 0.8.0
+version: 0.10.0
 requires: {youeye: '>=0.8.0'}
 name: Weather
 listing:
@@ -14,11 +14,11 @@ listing:
   icon: cloud-sun
   website: https://github.com/YouEye-Platform/Weather
 platform: native
-image: ghcr.io/youeye-platform/weather@sha256:dcbec03c39d0d25866d94f7e6b5adcf75904d29744b37310f35510aebbfa8ee3
+image: ghcr.io/youeye-platform/weather@sha256:b394cffecee50eb447f159e72591386afd53aff86f056f99d88292ce02b98971
 image_file:
-  url: https://github.com/YouEye-Platform/Weather/releases/download/v0.8.0/image.tar
-  sha256: 8158e7f75207f6c03ed4052f51a2e84a5dcd2335848ef2f1b5de0904861260d8
-  size: 212520960
+  url: https://github.com/YouEye-Platform/Weather/releases/download/v0.10.0/image.tar
+  sha256: 50a90e86362ea3cc7cad7ba66d8fbe7f7528ac1162732725ff0c75251b9f651d
+  size: 213309440
 port: 3000
 health: /api/health
 database:
