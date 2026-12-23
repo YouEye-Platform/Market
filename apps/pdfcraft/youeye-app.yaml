@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pdfcraft
-version: 0.23.2
+version: 0.23.2.1
 # opens: (Drive opens files here) and backup: false are 0.11.0.
 requires: { youeye: ">=0.11.0" }
 name: PdfCraft
@@ -20,7 +20,9 @@ listing:
     menu, or make it the app for that file type. Your changes are saved back to the same file as you work, and the
     version from before you edited it stays in Drive's trash. A file you may only view opens without saving. An admin
     can turn this off in Settings, Drive. Two people should not edit one file at the same time: there is no live
-    co-editing, and Drive stops saving when the file was changed elsewhere, so nobody's work is overwritten.
+    co-editing, and Drive stops saving when the file was changed elsewhere, so nobody's work is overwritten. On a slow
+    computer, wait a few seconds after your last change before you go back to Drive: a change made just before can be
+    lost.
 
     **Not there yet.** The browser version cannot print: save the PDF and print it with another program. Changing
     existing text in a PDF works for simple cases only.
@@ -38,8 +40,8 @@ listing:
     PdfCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made or
     endorsed by the ArtCraft team.
   release_notes: |
-    First release in the YouEye Market: PdfCraft 0.23.2, an alpha version. PDF files in Drive can open in PdfCraft and
-    are saved back as you work. Needs YouEye 0.11.
+    A PDF changed just before you go back to Drive is saved more reliably. PdfCraft itself is still 0.23.2, an alpha
+    version. Needs YouEye 0.11.
   category: productivity
   tags: [pdf, forms, annotate, sign, ocr, merge, documents, alpha]
   icon: file-text
@@ -158,23 +160,19 @@ files:
       };
       var text = TEXTS[(navigator.language || 'en').slice(0, 2)] || TEXTS.en;
       var frame = document.createElement('iframe'), note = document.getElementById('note');
-      var drive = '', file = null, queue = Promise.resolve();
-      var dirty = false, dirtyAt = 0, inputAt = 0, held = false, copy = false, saving = 0;
+      var drive = '', file = null;
+      var dirty = false, dirtyAt = 0, inputAt = 0, editedAt = 0, askedAt = 0, again = false, held = false, copy = false, saving = 0;
 
       function say(words) { note.firstChild.textContent = words; note.lastChild.textContent = text.ok; note.hidden = false; }
       note.lastChild.onclick = function () { note.hidden = true; };
       function app() { return frame.contentWindow && frame.contentWindow[APP]; }
       function clean(name) { return String(name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 255); }
 
+      // Handed over in one go: Drive's Back waits for a save it has, so nothing may come between the app's save and this message.
       function toDrive(bytes) {
-        queue = queue.then(function () {
-          return new Promise(function (done) {
-            var reader = new FileReader();
-            reader.onload = function () { parent.postMessage({ event: 'save', data: reader.result }, drive); done(); };
-            reader.onerror = done;
-            reader.readAsDataURL(new Blob([bytes], { type: 'application/octet-stream' }));
-          });
-        });
+        var all = new Uint8Array(bytes), parts = [];
+        for (var at = 0; at < all.length; at += 24576) parts.push(btoa(String.fromCharCode.apply(null, all.subarray(at, at + 24576))));
+        parent.postMessage({ event: 'save', data: 'data:application/octet-stream;base64,' + parts.join('') }, drive);
       }
       function toDevice(name, bytes) {
         var link = document.createElement('a');
@@ -193,15 +191,20 @@ files:
       }
 
       // Runs the app's Save while the file in Drive is behind what is on the screen. Saving would end a cell that is being
-      // typed (BUSY says so), so that waits, unless the person is leaving.
+      // typed (BUSY says so), so that waits, unless the person is leaving. Then the app is asked first: it may not have said
+      // yet that the last keys or clicks changed the file. A save already under way is followed by another one.
       function save(leaving) {
         var api = app();
-        if (!dirty && !(leaving && BUSY)) return;
-        if (copy || held || !file || file.readonly || Date.now() < saving || !api || typeof api.execute !== 'function') return;
-        saving = Date.now() + 4000;
-        var ready = BUSY && !leaving ? run(api).then(function (state) { return !state[BUSY]; }) : Promise.resolve(true);
-        ready.then(function (now) { return now && run(api, 'file.save'); })
-          .then(function () { saving = Math.min(saving, Date.now() + 1000); }, function (error) { console.warn(APP + ' save: ' + error); });
+        if (!dirty && !(leaving && editedAt > askedAt)) return;
+        if (copy || held || !file || file.readonly || !api || typeof api.execute !== 'function') return;
+        if (Date.now() < saving) { again = again || leaving; return; }
+        saving = Date.now() + 4000; askedAt = Date.now();
+        var state = leaving && dirty ? Promise.resolve({}) : BUSY || leaving ? run(api) : Promise.resolve({});
+        // (What the app says about the file arrives just after its answer.)
+        state.then(function (now) { return leaving && !dirty ? new Promise(function (go) { setTimeout(go, 20, now); }) : now; })
+          .then(function (now) { return (leaving ? dirty || (BUSY && now[BUSY]) : !(BUSY && now[BUSY])) && run(api, 'file.save'); })
+          .then(function () { saving = Math.min(saving, Date.now() + 1000); }, function (error) { console.warn(APP + ' save: ' + error); })
+          .then(function () { if (again) { again = false; saving = 0; save(true); } });
       }
       setInterval(function () {
         var now = Date.now();
@@ -209,10 +212,11 @@ files:
       }, 400);
 
       function watch(page) {
-        var input = function () { inputAt = Date.now(); }, leave = function () { save(true); };
-        ['keydown', 'keyup', 'pointermove', 'wheel'].forEach(function (kind) { page.addEventListener(kind, input, { capture: true, passive: true }); });
-        page.addEventListener('pointerdown', function () { held = true; input(); }, true);
-        ['pointerup', 'pointercancel'].forEach(function (kind) { page.addEventListener(kind, function () { held = false; input(); }, true); });
+        var input = function () { inputAt = Date.now(); }, edit = function () { editedAt = inputAt = Date.now(); }, leave = function () { save(true); };
+        page.addEventListener('keydown', edit, true);
+        ['keyup', 'pointermove', 'wheel'].forEach(function (kind) { page.addEventListener(kind, input, { capture: true, passive: true }); });
+        page.addEventListener('pointerdown', function () { held = true; edit(); }, true);
+        ['pointerup', 'pointercancel'].forEach(function (kind) { page.addEventListener(kind, function () { held = false; edit(); }, true); });
         // On the way to Drive's Back button, or to another window.
         page.document.documentElement.addEventListener('pointerleave', leave);
         page.addEventListener('blur', leave);

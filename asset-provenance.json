@@ -1836,6 +1836,34 @@
       "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.23.2/docs/images/pdfcraft-forms.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the PdfCraft repository at v0.23.2: a form with made-up data. Licence: MIT OR Apache-2.0 (storytold/pdfcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/vectorcraft/icon.png",
+      "sha256": "sha256:440a9a0d31ea3e098a6bd2806046ea936005a008742e4cc97c0adba2574a0825",
+      "source": "https://raw.githubusercontent.com/storytold/vectorcraft/v0.27.0/assets/app-icon/hicolor/256x256/apps/ai.storyteller.vectorcraft.png",
+      "evidence": "exact-source",
+      "notes": "VectorCraft's own icon at v0.27.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/vectorcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/vectorcraft/screenshots/poster.png",
+      "sha256": "sha256:5fb81bab520bdd20584ec8a7a107a1fc2cb5deadac52e65041e867f43acd2173",
+      "source": "https://raw.githubusercontent.com/storytold/vectorcraft/v0.27.0/docs/images/shot-1-neon.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the VectorCraft repository at v0.27.0: a neon poster from the project's examples. Licence: MIT OR Apache-2.0 (storytold/vectorcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/vectorcraft/screenshots/perspective.png",
+      "sha256": "sha256:b13d203da3d557a6145a27090df8173a180c18c1326f1b7104be94a66d2966e9",
+      "source": "https://raw.githubusercontent.com/storytold/vectorcraft/v0.27.0/docs/images/shot-5-perspective.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the VectorCraft repository at v0.27.0: the perspective example. Licence: MIT OR Apache-2.0 (storytold/vectorcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/vectorcraft/screenshots/dimensions.png",
+      "sha256": "sha256:942fc28e78538246a86afe5f6b03302d59072dfbd1d09fdc1d85a61d88a33880",
+      "source": "https://raw.githubusercontent.com/storytold/vectorcraft/v0.27.0/docs/images/shot-7-dimensions.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the VectorCraft repository at v0.27.0: the bracket drawing example. Licence: MIT OR Apache-2.0 (storytold/vectorcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
