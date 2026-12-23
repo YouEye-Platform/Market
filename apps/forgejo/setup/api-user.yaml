@@ -1,0 +1,89 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Forgejo access token, when that person (or a connection or an agent acting for them) needs one.
+# Forgejo's admin API makes tokens for any user (POST /api/v1/admin/users/{username}/tokens, routers/api/v1/api.go at
+# v17.0.2). The admin is the install's own youeye-admin with its generated password (setup/install.yaml), as basic
+# auth, which Forgejo's API takes by default. Written from Forgejo 17.0.2's source; every update re-checks it
+# (MAINTAINING.md).
+# The person is found by their YouEye ID subject, which Forgejo keeps as the login_name of an account it made at a
+# YouEye ID sign-in (routers/web/auth/oauth.go). Someone who never signed in, or who linked an older account to
+# YouEye ID by hand, isn't found: the first step fails with that reason. Any failure, or a token that doesn't answer
+# as this person, keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# The token is called "YouEye": the person sees it in Forgejo under Settings → Applications and can delete it there.
+# Running this again (Make a new one) replaces the previous "YouEye" token, so a person has one; tokens the person made
+# themself stay. Its scopes cover what the person does with their repositories, issues, packages and organizations,
+# never site administration, also for an admin.
+steps:
+  # The image has a shell, curl and busybox's base64. The password and the subject are arguments, never shell text, and
+  # curl reads the header from stdin, so it is on no command line of its own. Prints the header's value and the found
+  # accounts as JSON for the steps below.
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - /bin/sh
+        - -c
+        - |
+          set -e
+          admin=$(printf 'youeye-admin:%s' "$1" | base64 | tr -d '\n')
+          users=$(printf 'header = "Authorization: Basic %s"\n' "$admin" | curl -fsS -K - "http://127.0.0.1:3000/api/v1/admin/users?login_name=$2&limit=2")
+          if [ "$users" = "[]" ]; then
+            echo "This person has no Forgejo account made with YouEye ID yet: they open Forgejo once and sign in with YouEye ID, then YouEye can make their token" >&2
+            exit 1
+          fi
+          printf '{"admin":"%s","users":%s}\n' "$admin" "$users"
+        - sh
+        - ${secret.admin_password}
+        - ${person.sub}
+      save: {admin: admin, login: 'users[0].login'}
+  # A token's name is unique per person: the previous one goes first (404: there was none).
+  - http:
+      method: DELETE
+      path: /api/v1/admin/users/${vars.login}/tokens/YouEye
+      headers:
+        Authorization: Basic ${vars.admin}
+      ok: [204, 404]
+  - http:
+      method: POST
+      path: /api/v1/admin/users/${vars.login}/tokens
+      headers:
+        Authorization: Basic ${vars.admin}
+      body:
+        name: YouEye
+        scopes: ['write:repository', 'write:issue', 'write:notification', 'write:organization', 'write:package', 'write:user', 'write:misc']
+      save: {made: sha1, made_id: id}
+  # The new token must answer as this person before YouEye keeps it: Forgejo refuses an unknown token (401, the run
+  # fails), and the token is kept only when its owner is this person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/v1/user
+      headers:
+        Authorization: token ${vars.made}
+      save: {owner: login_name}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.sub}']}
+# Removing the person's key in YouEye (or the person) deletes the token YouEye made in Forgejo; tokens the person made
+# themself stay. An account that is gone took its tokens with it.
+remove:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - /bin/sh
+        - -c
+        - |
+          set -e
+          admin=$(printf 'youeye-admin:%s' "$1" | base64 | tr -d '\n')
+          auth() { printf 'header = "Authorization: Basic %s"\n' "$admin"; }
+          users=$(auth | curl -fsS -K - "http://127.0.0.1:3000/api/v1/admin/users?login_name=$2&limit=2")
+          [ "$users" != "[]" ] || exit 0
+          login=$(printf '%s' "$users" | sed -n 's/^\[{"id":[0-9]*,"login":"\([^"]*\)".*/\1/p')
+          [ -n "$login" ] || { echo "Forgejo's list of users has a new shape" >&2; exit 1; }
+          code=$(auth | curl -sS -K - -o /dev/null -w '%{http_code}' -X DELETE "http://127.0.0.1:3000/api/v1/admin/users/$login/tokens/YouEye")
+          case "$code" in 204|404) ;; *) echo "Forgejo answered $code when deleting the token" >&2; exit 1 ;; esac
+        - sh
+        - ${secret.admin_password}
+        - ${person.sub}

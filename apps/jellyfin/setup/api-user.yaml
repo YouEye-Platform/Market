@@ -1,0 +1,91 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Jellyfin access token, when that person (or a connection or an agent acting for them) needs
+# one. Jellyfin's API keys act as an administrator, so they can't be a person's key. An access token is what every
+# Jellyfin app gets when the person signs in; it can do what the person can do in Jellyfin, never more.
+# Someone who uses YouEye ID has no Jellyfin password to sign in with, so the token is made with Quick Connect,
+# Jellyfin's own way to sign in a new device: YouEye starts a request as a device called "YouEye", YouEye Admin
+# approves it for this person (QuickConnectController.AuthorizeQuickConnect takes the user's id from an admin;
+# Jellyfin 12.4), and the approved request gives that person's token.
+# The person is found by their YouEye ID subject: the SSO-Auth plugin keeps it with the Jellyfin user's id
+# (CanonicalLinks in its settings file, SSOController.CreateCanonicalLinkAndUserIfNotExist) from their first YouEye ID
+# sign-in. The first step reads the id from that file; the subject is an argument, matched as plain text (grep -F).
+# The token shows as the device "YouEye" in Jellyfin's Dashboard → Devices. Running this again replaces it: Jellyfin
+# ends the earlier token of the same device and user. Someone who never signed in with YouEye ID has no link yet: the
+# step fails with that reason. It also fails when an admin turned Quick Connect off or changed YouEye Admin's
+# password. Any failure, or a token that doesn't answer as this person, keeps nothing.
+# Written from the source of Jellyfin 12.4 and the SSO-Auth plugin; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - sh
+        - -c
+        # One line per <item>, the line with this subject, then the id in it, written as Jellyfin's API writes ids
+        # (32 hexadecimal characters, no dashes).
+        - |
+          id=$(tr -d '\r\n' < /config/plugins/configurations/SSO-Auth.xml | sed 's|<item>|\n<item>|g' | grep -F "<string>$1</string>" | sed -n 's|.*<guid[^>]*>\([0-9a-fA-F-]*\)</guid>.*|\1|p' | tail -n 1 | tr -d - | tr A-F a-f)
+          if [ -z "$id" ]; then
+            echo 'YouEye finds no Jellyfin account for this person: they sign in to Jellyfin once with YouEye ID, then YouEye can make their key' >&2
+            exit 1
+          fi
+          echo "$id"
+        - sh
+        - ${person.sub}
+      timeout: 30
+      # The one line it prints is the Jellyfin user id.
+      save: {user: $}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-keys", Version="1.0.0"
+      body:
+        Username: YouEye Admin
+        Pw: ${secret.admin_password}
+      save: {admin: AccessToken}
+  - http:
+      method: POST
+      path: /QuickConnect/Initiate
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="YouEye", DeviceId="youeye-key-${person.sub}", Version="1.0.0"
+      save: {request: Secret, code: Code}
+  - http:
+      method: POST
+      path: /QuickConnect/Authorize?code=${vars.code}&userId=${vars.user}
+      headers:
+        Authorization: MediaBrowser Token="${vars.admin}"
+  - http:
+      method: POST
+      path: /Users/AuthenticateWithQuickConnect
+      body:
+        Secret: ${vars.request}
+      save: {token: AccessToken}
+  # YouEye Admin's own session was only for the approval.
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers:
+        Authorization: MediaBrowser Token="${vars.admin}"
+      allow_failure: true
+  # The new token must answer as this person before YouEye keeps it: Jellyfin refuses an unknown token (401, the run
+  # fails), and it is kept only when its owner is this person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /Users/Me
+      headers:
+        Authorization: MediaBrowser Token="${vars.token}"
+      save: {owner: Id}
+  - keep:
+      into: vault
+      name: key
+      value: MediaBrowser Token="${vars.token}"
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# Removing or replacing the person's key in YouEye (or removing the person) signs this one token out; the person's
+# other devices stay signed in.
+remove:
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers:
+        Authorization: ${vault.key}
+      allow_failure: true

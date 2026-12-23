@@ -1,0 +1,67 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own RomM client token, when that person (or a connection or an agent acting for them) needs one.
+# RomM makes client tokens only for the person who is signed in (POST /api/client-tokens); its admin can't make one
+# for someone else. So the token comes from RomM's own Python code, run in the app's container, the way that endpoint
+# makes one (endpoints/client_tokens.py create_token at 5.5.2): a random token, stored as its SHA-256.
+# It may read what the person can see in RomM, and change their collections and their own notes and play status of a
+# game. RomM checks these permissions against the person's own role at every call, so it never does more than they can.
+# The person is found by their YouEye ID subject, which RomM keeps as the user's oidc_sub from their first YouEye ID
+# sign-in. The subject is passed as an argument (sys.argv[1]), never as Python text.
+# The token is called "YouEye": the person sees it in RomM under Client API Tokens and can delete it there. Someone who
+# never signed in to RomM has no account yet: the step fails with that reason. Any failure, or a token that doesn't
+# answer as this person, keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# Written from the source of RomM 5.5.2; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run:
+        - /src/.venv/bin/python3
+        - -c
+        - >-
+          import json, os, sys;
+          sys.path.insert(0, '/backend'); os.chdir('/backend');
+          from sqlalchemy import select;
+          from handler.auth.base_handler import auth_handler;
+          from handler.database import db_client_token_handler;
+          from handler.database.base_handler import sync_session;
+          from models.client_token import ClientToken;
+          from models.user import User;
+          session = sync_session();
+          ids = session.scalars(select(User.id).where(User.oidc_sub == sys.argv[1], User.enabled.is_(True))).all();
+          session.close();
+          len(ids) == 1 or sys.exit('This person has no RomM account yet: they sign in to RomM once with YouEye ID, then YouEye can make their key');
+          scopes = 'me.read roms.read platforms.read assets.read devices.read firmware.read roms.user.read collections.read playlists.read roms.user.write collections.write';
+          raw = auth_handler.generate_client_token();
+          token = db_client_token_handler.add_token(ClientToken(user_id=ids[0], name='YouEye', hashed_token=auth_handler.hash_client_token(raw), scopes=scopes, expires_at=None));
+          print(json.dumps({'key': raw, 'key_id': str(token.id), 'user': str(ids[0])}))
+        - ${person.sub}
+      timeout: 120
+      # The code prints {"key": …, "key_id": "<token id>", "user": "<RomM user id>"} as its last line.
+      save: {made: key, key_id: key_id, user: user}
+  # The new token must answer as this person before YouEye keeps it: RomM refuses an unknown one (401, the run fails),
+  # and it is kept only when its owner is this person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/users/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# Removing or replacing the person's key in YouEye (or removing the person) deletes the exact token YouEye made, with
+# the token itself (RomM lets a token delete itself); tokens the person made stay.
+remove:
+  - http:
+      method: DELETE
+      path: /api/client-tokens/${vault.key_id}
+      headers:
+        Authorization: Bearer ${vault.key}
+      allow_failure: true

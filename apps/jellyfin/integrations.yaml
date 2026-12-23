@@ -39,7 +39,7 @@ uses:
     how: TVHeadend plugin for Live TV and recordings
 offers:
   - protocol: api
-    how: REST API with API keys
+    how: REST API with admin-wide API keys, or a person's own access token; YouEye makes each person their token (setup/api-user.yaml) for AI agents (api.tools)
   - protocol: metrics
     how: Prometheus endpoint (/metrics) once EnableMetrics is set in system.xml
   - protocol: opds

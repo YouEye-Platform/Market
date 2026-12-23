@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.15
+version: 12.4.0.16
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -17,6 +17,10 @@ listing:
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    YouEye can now sign in to Jellyfin for you, so an AI agent you allow can find films, shows and music in your
+    libraries and tell you what to watch next. It sees only what you can see in Jellyfin.
+
+    From 12.4.0.15:
     Jellyfin gets a Music library, on your household's Music folder where Lidarr saves its albums. It now sees only
     the household folders it plays (Movies, TV shows, Music, Books and Audiobooks) instead of the whole media
     folder, and can't change them. Your libraries on those folders, watched marks and settings stay as they are.
@@ -197,6 +201,49 @@ api_key: {secret: admin_password}
 public_access: true
 credentials:
   - {label: Admin Account, username: YouEye Admin, password: admin_password}
+# Each person's own access to Jellyfin's API: YouEye makes a Jellyfin access token for them (setup/api-user.yaml).
+# Jellyfin's API keys (Dashboard → API Keys) are no use here: they act as an administrator, not as a person. Jellyfin
+# 12 reads the token only from its own header form, so the kept key is the whole value of the Authorization header:
+# MediaBrowser Token="<token>".
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:Authorization
+      provision: setup
+      hint: >-
+        In Jellyfin, there is no personal key to copy: open Jellyfin once with YouEye ID, then let YouEye make the
+        key. If that fails, a Jellyfin admin checks that Quick Connect is on under Dashboard → General.
+      check: /Users/Me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: search_library
+      description: Search the person's Jellyfin libraries for films, shows, episodes, music and books by name.
+      access: read
+      method: GET
+      path: /Items
+      query: {recursive: 'true', limit: '20', fields: 'Overview,Genres'}
+      input:
+        searchterm: {type: string, required: true, in: query, description: Words from the title}
+    - name: list_continue_watching
+      description: List the films and episodes the person has started and not finished.
+      access: read
+      method: GET
+      path: /UserItems/Resume
+      query: {limit: '20', mediaTypes: Video}
+    - name: list_next_up
+      description: List the next unwatched episode of each show the person is following.
+      access: read
+      method: GET
+      path: /Shows/NextUp
+      query: {limit: '20'}
+    - name: get_item
+      description: One film's, show's, episode's or album's details, by its id from the other tools.
+      access: read
+      method: GET
+      path: /Items/{item_id}
+      input:
+        item_id: {type: string, required: true, in: path, description: The item's Id}
 sso:
   callback: /sso/OID/redirect/${sso.slug}
   entry: /sso/OID/start/${sso.slug}

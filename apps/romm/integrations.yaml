@@ -32,7 +32,7 @@ uses:
     how: Achievements per game from the Steam Web API (STEAM_API_KEY, since 5.5.2)
 offers:
   - protocol: api
-    how: REST API with client API tokens (pairing codes for devices)
+    how: REST API with client API tokens (pairing codes for devices); YouEye makes each person their own (setup/api-user.yaml) for AI agents (api.tools)
   - protocol: webdav
     how: RetroArch cloud sync of saves and states over WebDAV
   - name: Playnite

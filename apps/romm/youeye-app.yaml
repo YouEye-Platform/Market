@@ -1,8 +1,9 @@
 schema: youeye.app.v1
 id: romm
-version: 5.5.2
+version: 5.5.2.1
 name: RomM
-requires: {youeye: ">=0.6.24"}
+# api: (keys and tools for AI agents) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Scan, enrich, browse and play your ROM collection
   description: Self-hosted ROM manager and player for 400+ platforms
@@ -28,6 +29,10 @@ listing:
     page, and RomM's companion apps can connect. To keep it to people with a YouEye account instead, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
+    YouEye can now make your own RomM key, so an AI agent you allow can search your games and look at your
+    collections. It sees only what you can see in RomM.
+
+    From 5.5.2:
     RomM 5.5.2, a patch release: a game with no player count from its metadata provider now shows none instead of
     "1" (the update recomputes that column once; nothing else in your library changes), a folder game's quick
     refresh uses far less memory, firmware of a bound platform is read from its folder again, missing provider ids
@@ -116,6 +121,46 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account (recovery; sign in with YouEye ID normally), username: _youeye_admin, password: admin_password}
+# Each person's own key for RomM's API, a RomM client token: YouEye makes it (setup/api-user.yaml), or the person makes
+# one in RomM (the hint). RomM takes it as a Bearer token.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In RomM, open your user menu, then Client API Tokens, and press Create new API token. Name it YouEye, tick the
+        View permissions, set Expiration to Never, press Create, then Copy token. RomM shows it only once.
+      check: /api/users/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: search_games
+      description: Search the games in RomM by name; returns names, platforms and ids.
+      access: read
+      method: GET
+      path: /api/roms
+      query: {limit: '20', with_char_index: 'false', with_rom_id_index: 'false', with_provider_metadata: 'false'}
+      input:
+        search_term: {type: string, required: true, in: query, description: Words from the game's name}
+    - name: get_game
+      description: One game's details, such as its story, genres, players and files, by its id from search_games.
+      access: read
+      method: GET
+      path: /api/roms/{rom_id}
+      input:
+        rom_id: {type: integer, required: true, in: path, description: The game's id}
+    - name: list_platforms
+      description: List the consoles and systems in RomM, with how many games each has.
+      access: read
+      method: GET
+      path: /api/platforms
+    - name: list_collections
+      description: List the person's game collections and the public ones.
+      access: read
+      method: GET
+      path: /api/collections
 sso:
   # GET /api/oauth/openid (endpoints/auth.py); the button starts at /api/login/openid with OIDC_REDIRECT_URI.
   callback: /api/oauth/openid

@@ -1,7 +1,9 @@
 schema: youeye.app.v1
 id: forgejo
-version: 17.0.2
+version: 17.0.2.1
 name: Forgejo
+# api.auth (keys people use themselves) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: "Beyond coding. We forge."
   description: Git hosting with issues, pull requests, wikis and packages
@@ -25,6 +27,10 @@ listing:
     access off in the install dialog or later in the app's access settings (git over HTTPS then stops working).
     Make repositories private to keep them to their owners and collaborators.
   release_notes: |
+    YouEye can now make your own Forgejo access token for you when you, a connection or your AI agent needs one. With it
+    your agent can look through your repositories and issues and, if you allow changes, open an issue.
+
+    From 17.0.2:
     First release in the YouEye Market: Forgejo 17.0.2, with YouEye ID sign-in, site admins from YouEye ID's
     admin group, git over HTTPS and the box's PostgreSQL.
   category: productivity
@@ -91,6 +97,59 @@ secrets:
 public_access: true
 credentials:
   - {label: Admin Account (recovery), username: youeye-admin, password: admin_password}
+# A person's own Forgejo access token, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint).
+api:
+  base: /api/v1
+  spec: /swagger.v1.json
+  auth:
+    - id: own
+      principal: user
+      scheme: token
+      provision: setup
+      hint: >-
+        In Forgejo, open Settings → Applications and click New access token. Type a Token name, choose "All (public,
+        private, and limited)", and under Select permissions give repository, issue and user "Read and write". Click
+        Generate token and copy it: Forgejo shows it only once. It doesn't expire.
+      check: /api/v1/user
+  # The tools an AI agent may call with the person's token.
+  tools:
+    - name: search_repositories
+      description: Find repositories the person can see, by name; returns their owner, name, description and address.
+      access: read
+      method: GET
+      path: /api/v1/repos/search
+      query: {limit: '20'}
+      input:
+        q: {type: string, in: query, description: "Words in the repository's name; leave out to list all"}
+    - name: search_issues
+      description: Search issues and pull requests in all repositories the person can see.
+      access: read
+      method: GET
+      path: /api/v1/repos/issues/search
+      query: {limit: '20'}
+      input:
+        q: {type: string, in: query, description: Words to search for}
+        state: {type: string, in: query, description: "open (default), closed or all"}
+    - name: get_issue
+      description: One issue or pull request with its text, by repository and number.
+      access: read
+      method: GET
+      path: /api/v1/repos/{owner}/{repo}/issues/{number}
+      input:
+        owner: {type: string, in: path, description: The repository's owner}
+        repo: {type: string, in: path, description: The repository's name}
+        number: {type: integer, in: path, description: The issue's number}
+    - name: create_issue
+      description: Open a new issue in a repository.
+      access: change
+      method: POST
+      path: /api/v1/repos/{owner}/{repo}/issues
+      input:
+        owner: {type: string, in: path, description: The repository's owner}
+        repo: {type: string, in: path, description: The repository's name}
+        title: {type: string, required: true, in: body, description: The issue's title}
+        body: {type: string, in: body, description: The issue's text in Markdown}
 sso:
   # /user/oauth2/<source name>/callback (routers/web/web.go:883): the source is named YouEye in setup/sso.yaml.
   callback: /user/oauth2/YouEye/callback
