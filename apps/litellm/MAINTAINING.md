@@ -75,3 +75,8 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   migration change, the same image config. Upstream now keeps spend reconciliation and prompt cache alerts off unless
   `LITELLM_ENABLE_EXPERIMENTAL_SPEND_RECONCILIATION` / `…_PROMPT_CACHE_ALERTS` is set; we keep upstream's default.
   The update bot again could not test it (its box below `requires` 0.10.0).
+- 2026-12-24, 1.114.2.1: per-person virtual keys (`setup/api-user.yaml`, YouEye 0.11.0), made with the master key. On
+  updates re-check in `proxy/management_endpoints/`: `/user/list` (`users[].user_id`), `/key/generate` (`key`,
+  `token_id`; an alias must be unique; it still doesn't check that the user exists), `/key/delete` (`key_aliases`,
+  `keys`), `/v2/user/info` for every role, and in `ui_sso.py` that an SSO account's `user_id` is still
+  `preferred_username` (LiteLLM keeps no YouEye ID subject). Also the words in the hint.

@@ -1,0 +1,91 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own AirTrail API key, when that person (or a connection or an agent acting for them) needs one.
+# AirTrail makes keys only for the person who is signed in (tRPC user.createApiKey); an administrator can't make one
+# for someone else. So the key is made in AirTrail's own database, the way AirTrail makes one (createApiKey in
+# src/lib/server/utils/auth.ts at v3.15.1): a random key, stored as the base64 of its SHA-256 (utils/hash.ts
+# hashSha256), owned by the person's AirTrail user, with a list of scopes. The step uses the image's own `pg` module
+# and DB_URL, like setup/install.yaml. Written from AirTrail 3.15.1's source; every update re-checks it
+# (MAINTAINING.md).
+# The person is found by their YouEye ID subject, which AirTrail keeps as the user's oauth_id from their first YouEye
+# ID sign-in. Someone who never signed in to AirTrail has no account yet: the step fails with that reason. Any failure,
+# or a key that doesn't answer as this person, keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# The key is called "YouEye": the person sees it in AirTrail under Settings → Security → API Keys and can delete it
+# there. Running this again (Make a new one) replaces the previous "YouEye" key, so a person has one; keys the person
+# made themself stay.
+# Scopes: everything about the person's own flights and profile. Not the ".any" scopes (other people's flights), the
+# list of users or the roles. AirTrail also checks the person's role at every call, so a key never does more than they
+# may.
+steps:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - node
+        - -e
+        - |
+          const { createHash, randomBytes } = require('node:crypto');
+          const pg = require('node:module').createRequire('/app/package.json')('pg');
+          const scopes = ['profile.read', 'preferences.write', 'flight.read.own', 'flight.create.own', 'flight.update.own',
+            'flight.delete.own', 'flight.export.own', 'flight.passengers.manage.own', 'reference_data.read',
+            'custom_fields.read', 'stats.read', 'tracks.read', 'tracks.write', 'visited_countries.read',
+            'visited_countries.write', 'shares.read', 'shares.write'];
+          (async () => {
+            const c = new pg.Client({ connectionString: process.env.DB_URL });
+            await c.connect();
+            try {
+              await c.query('BEGIN');
+              const users = await c.query('SELECT id FROM "user" WHERE oauth_id = $1', [process.argv[1]]);
+              if (users.rowCount !== 1) {
+                throw new Error('This person has no AirTrail account yet: they open AirTrail once and sign in with YouEye ID, then YouEye can make their key');
+              }
+              const user = users.rows[0].id;
+              const key = randomBytes(24).toString('hex');
+              const hash = createHash('sha256').update(key).digest('base64');
+              await c.query("DELETE FROM api_key WHERE name = 'YouEye' AND user_id = $1", [user]);
+              await c.query("INSERT INTO api_key (name, key, user_id, scopes) VALUES ('YouEye', $1, $2, $3)", [hash, user, scopes]);
+              await c.query('COMMIT');
+              console.log(JSON.stringify({ key, user }));
+            } catch (e) {
+              await c.query('ROLLBACK');
+              throw e;
+            } finally {
+              await c.end();
+            }
+          })().catch((e) => { console.error(e.message); process.exit(1); });
+        - ${person.sub}
+      save: {made: key, user: user}
+  # The new key must answer as this person before YouEye keeps it: AirTrail refuses an unknown key (401, the run
+  # fails), and the key is kept only when it belongs to the account found above (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /api/v1/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: data.id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# Removing the person's key in YouEye (or the person) deletes the key YouEye made in AirTrail; keys the person made
+# themself stay.
+remove:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - node
+        - -e
+        - |
+          const pg = require('node:module').createRequire('/app/package.json')('pg');
+          (async () => {
+            const c = new pg.Client({ connectionString: process.env.DB_URL });
+            await c.connect();
+            try {
+              await c.query("DELETE FROM api_key WHERE name = 'YouEye' AND user_id IN (SELECT id FROM \"user\" WHERE oauth_id = $1)", [process.argv[1]]);
+            } finally {
+              await c.end();
+            }
+          })().catch((e) => { console.error(e.message); process.exit(1); });
+        - ${person.sub}

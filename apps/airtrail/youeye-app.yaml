@@ -1,7 +1,9 @@
 schema: youeye.app.v1
 id: airtrail
-version: 3.15.1
+version: 3.15.1.1
 name: AirTrail
+# api.auth (keys people use themselves) needs YouEye 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: Your flights on a world map, with statistics
   description: A personal flight log that draws every flight you have taken on a world map, with statistics and sharing
@@ -33,6 +35,10 @@ listing:
     to people with a YouEye account, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    YouEye can now make your own AirTrail key for you when you, a connection or your AI agent needs one. With it your
+    agent can look up your flights and your flight statistics.
+
+    From 3.15.1:
     Click a track on the map to open that flight directly. The map loads faster when you return to it, and the
     flight editor keeps unsaved changes when the list refreshes. This release also fixes the Miles & More import
     and the timetable for flights that arrive two days after departure. The API and MCP can report which fields a
@@ -98,6 +104,44 @@ secrets:
 public_access: true
 credentials:
   - {label: AirTrail owner, username: airtrail-owner, password: owner_password}
+# A person's own AirTrail API key, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint). AirTrail's own MCP server (/api/mcp) takes
+# the same key, but doesn't mark which of its tools only read, so the reading tools are listed here.
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In AirTrail, open Settings → Security → API Keys and click Create. Give the key a name, keep the permissions
+        that are already chosen (they only read) and click Create key. Copy the key: AirTrail shows it only once. It
+        doesn't expire.
+      check: /api/v1/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_flights
+      description: List the person's flights, newest first, with dates, airports, airline, aircraft, seat and notes.
+      access: read
+      method: GET
+      path: /api/v1/flights
+      query: {scope: mine, limit: '50'}
+      input:
+        cursor: {type: string, in: query, description: "page.nextCursor of the previous answer, for older flights"}
+    - name: get_flight
+      description: One flight with all its details, by its id from list_flights.
+      access: read
+      method: GET
+      path: /api/v1/flights/{id}
+      input:
+        id: {type: integer, in: path, description: The flight's id}
+    - name: get_flight_stats
+      description: The person's flight statistics, such as number of flights, distance and time in the air.
+      access: read
+      method: GET
+      path: /api/v1/stats
+      query: {scope: mine}
 sso:
   callback: /login
   env:

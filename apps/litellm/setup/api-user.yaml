@@ -1,0 +1,85 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own LiteLLM virtual key, when that person (or a connection or an agent acting for them) needs one.
+# LiteLLM's management API makes keys for any user (POST /key/generate with user_id,
+# proxy/management_endpoints/key_management_endpoints.py at v1.114.2); the master key, which the app already has, is
+# its admin. Written from LiteLLM 1.114.2's source; every update re-checks it (MAINTAINING.md).
+# LiteLLM keeps no YouEye ID subject: an account made at a YouEye ID sign-in has the person's YouEye user name as its
+# user_id (ui_sso.py, generic_user_id_attribute = preferred_username), and LiteLLM's own sign-in finds the account by
+# it. So this file does the same. The user name is only sent as JSON and compared in `if:`. (A person whose user name
+# changes gets a new account in LiteLLM too, with or without this file.)
+# /key/generate doesn't check that the user exists, so the key is made only while going through LiteLLM's list of
+# users. The free edition lets 5 people sign in, so one page of 100 holds them all. Someone who never opened LiteLLM
+# isn't in it: the run fails with that reason. Any failure, or a key that doesn't answer as this person, keeps
+# nothing, and YouEye offers "Add key" with the hint in api.auth.
+# The key is called "YouEye (<user name>)", because a key's name must be unique in the whole of LiteLLM: the person sees
+# it under Virtual Keys. Running this again (Make a new one) replaces the previous one; other keys stay. It has no
+# limits of its own; the person's role, budget and allowed models in LiteLLM count. An admin's key is an admin's.
+steps:
+  # "I'm alive!": stands in for the key's id until a key is made, so the check below can tell.
+  - http:
+      method: GET
+      path: /health/liveliness
+      save: {made_id: $}
+  # The previous key (404: there was none).
+  - http:
+      method: POST
+      path: /key/delete
+      headers:
+        Authorization: Bearer ${secret.master_key}
+      body:
+        key_aliases: ['YouEye (${person.username})']
+      ok: [200, 404]
+  - http:
+      method: POST
+      path: /key/generate
+      headers:
+        Authorization: Bearer ${secret.master_key}
+      for_each: {path: '/user/list?page=1&page_size=100', items: users}
+      if: {equals: ['${item.user_id}', '${person.username}']}
+      body:
+        user_id: ${person.username}
+        key_alias: YouEye (${person.username})
+      save: {made: key, made_id: token_id}
+  # A key's id is its SHA-256 (64 hex characters).
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - /app/.venv/bin/python
+        - -c
+        - |
+          import re, sys
+          if not re.fullmatch(r"[0-9a-f]{64}", sys.argv[1]):
+              sys.exit("This person has no LiteLLM account yet: they open LiteLLM once and sign in with YouEye ID, then YouEye can make their key")
+        - ${vars.made_id}
+  # The new key must answer as this person before YouEye keeps it: LiteLLM refuses an unknown key (401, the run
+  # fails), and the key is kept only when its owner is this person (a run that keeps no key fails).
+  - http:
+      method: GET
+      path: /v2/user/info
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: user_id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.username}']}
+  # Its id, to delete it later (for a removed person YouEye no longer knows the user name).
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.made_id}
+      if: {equals: ['${vars.owner}', '${person.username}']}
+# Removing the person's key in YouEye (or the person) deletes the key YouEye made in LiteLLM (404: already gone); keys
+# the person made themself stay.
+remove:
+  - http:
+      method: POST
+      path: /key/delete
+      headers:
+        Authorization: Bearer ${secret.master_key}
+      body:
+        keys: ['${vault.key_id}']
+      ok: [200, 404]

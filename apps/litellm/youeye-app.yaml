@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.114.2
+version: 1.114.2.1
 name: LiteLLM
-# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0.
-requires: {youeye: ">=0.10.0"}
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
+requires: {youeye: ">=0.11.0"}
 listing:
   tagline: One key for every AI model service, shared through YouEye AI
   description: An AI gateway that puts paid model services and AI servers on your network behind one OpenAI-style API for YouEye AI
@@ -25,6 +25,10 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
+    YouEye can now make your own LiteLLM key for you when you, a connection or your AI agent needs one. What it costs is
+    counted on your own LiteLLM account. Open LiteLLM once first, so that you have an account there.
+
+    From 1.114.2:
     LiteLLM 1.114.2 is a small fix release. Adding a customer with per-model request or token limits works again
     (1.114.1 refused it), Gemini and Vertex AI models take their behaviour from the model list instead of the model
     name, and Entra ID user sync (SCIM) can map user names to LiteLLM user IDs. Your models, keys and spend data stay
@@ -91,6 +95,32 @@ env:
   UI_USERNAME: admin
   UI_PASSWORD: ${secret.ui_password}
   PROXY_BASE_URL: ${app.url}
+# A person's own LiteLLM virtual key, made by YouEye when they, a connection or an AI agent acting for them needs one
+# (setup/api-user.yaml); a person can also paste one they made (the hint). The app's own key (api_key above, the
+# master key) stays with YouEye AI.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In LiteLLM, open Virtual Keys and click + Create New Key. Keep Owned By on You, type a Key Name, choose the
+        models and click Create Key. Copy the key: LiteLLM shows it only once. No such button? Then an admin of
+        LiteLLM makes the key for you (Owned By: Another User).
+      check: /v2/user/info
+  # The tools an AI agent may call with the person's key.
+  tools:
+    - name: list_models
+      description: List the AI models the person can use through LiteLLM.
+      access: read
+      method: GET
+      path: /v1/models
+    - name: get_my_spend
+      description: The person's LiteLLM account, with what they have spent and their budget.
+      access: read
+      method: GET
+      path: /v2/user/info
 sso:
   callback: /sso/callback
   env:
