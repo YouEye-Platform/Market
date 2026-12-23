@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: linkwarden
-version: 2.17.0
+version: 2.17.0.1
 name: Linkwarden
 listing:
   tagline: Bookmarks evolved, preserved, and shared
@@ -18,6 +18,10 @@ listing:
     reach it, and the Linkwarden phone app and browser extension work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    YouEye can now make your own Linkwarden key for you when you, a connection or your AI agent needs one. With it your
+    agent can look through your saved links and, if you allow changes, save a new one.
+
+    From 2.17.0:
     Linkwarden 2.17.0 improves sign-in with YouEye ID, link previews and archiving, and
     can run its container without root.
 
@@ -40,6 +44,7 @@ listing:
   docs: https://docs.linkwarden.app/
 # v2.17.0, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/linkwarden/linkwarden@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+requires: {youeye: '>=0.11.0'}
 port: 3000
 health: {path: /, timeout: 180}
 internet: true
@@ -69,3 +74,42 @@ sso:
     AUTHENTIK_ISSUER: ${identity.internal_url}/application/o/youeye-app-${app.id}
     AUTHENTIK_CLIENT_ID: ${sso.client_id}
     AUTHENTIK_CLIENT_SECRET: ${sso.client_secret}
+# A person's own Linkwarden access token, made by YouEye when they, a connection or an AI agent acting for them needs
+# one (setup/api-user.yaml); a person can also paste one they made (the hint).
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Linkwarden, open Settings → Access Tokens → New Access Token. Give it a name, choose No Expiration under
+        Expires in, and click Create Access Token. Copy the token: Linkwarden shows it only once.
+      check: /api/v1/users/me
+  # The tools an AI agent may call with the person's key.
+  tools:
+    # A list, not a search: Linkwarden's search word is the query field searchQueryString, and an input's name has no
+    # capitals. sort 0 is the newest first.
+    - name: list_links
+      description: List the person's saved links and those in collections shared with them, newest first, with their names, addresses, tags and collections. Up to 50 at a time; nextCursor gives the next ones.
+      access: read
+      method: GET
+      path: /api/v1/search
+      query: {sort: '0'}
+      input:
+        cursor: {type: integer, in: query, description: The nextCursor of the previous answer}
+    - name: list_collections
+      description: List the person's collections and those shared with them, with their ids and names.
+      access: read
+      method: GET
+      path: /api/v1/collections
+    - name: add_link
+      description: Save a web page to the person's Linkwarden, in their Unorganized collection.
+      access: change
+      method: POST
+      path: /api/v1/links
+      input:
+        url: {type: string, required: true, in: body, description: The page's address}
+        name: {type: string, in: body, description: A name for it (default the page's title)}
+        description: {type: string, in: body, description: A note to keep with it}
