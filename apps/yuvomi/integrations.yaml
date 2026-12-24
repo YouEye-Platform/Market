@@ -1,13 +1,13 @@
 # What upstream Yuvomi can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.99.0"
-checked: 2026-12-10
+upstream: "2.101.1"
+checked: 2026-12-24
 sources:
-  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/README.md
-  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/.env.example
-  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/docs/notification-webhooks.md
-  - https://github.com/ulsklyc/yuvomi/tree/v2.99.0/server/auth
-  - https://github.com/ulsklyc/yuvomi/tree/v2.99.0/server/mcp
-  - https://github.com/ulsklyc/yuvomi/blob/v2.99.0/server/services/email.js
+  - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/README.md
+  - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/.env.example
+  - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/docs/notification-webhooks.md
+  - https://github.com/ulsklyc/yuvomi/tree/v2.101.1/server/auth
+  - https://github.com/ulsklyc/yuvomi/tree/v2.101.1/server/mcp
+  - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/server/services/email.js
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in by discovery with PKCE (OIDC_* variables); new accounts are members, no role claim
@@ -59,7 +59,8 @@ offers:
 notes: |
   Calendar feeds, notification channels, recipe providers, waste sources and WebDAV storage refuse private
   addresses unless the matching *_ALLOW_PRIVATE_NETWORK variable is true (all false upstream); Paperless-ngx and
-  Papra are allowed on private addresses by default (DMS_ALLOW_PRIVATE_NETWORK). Wiring another Market app at the
-  box's address therefore needs that variable for everything except the document servers. Weather comes from
+  Papra (DMS_ALLOW_PRIVATE_NETWORK), Immich (IMMICH_ALLOW_PRIVATE_NETWORK) and the WebDAV backup target
+  (WEBDAV_BACKUP_ALLOW_PRIVATE_NETWORK) are allowed on private addresses by default. Wiring another Market app at the
+  box's address therefore needs that variable for everything except those. Weather comes from
   Open-Meteo (or OpenWeatherMap with a key), holidays from openholidaysapi.org, currency rates from fixer.io.
   Yuvomi has no AI provider and no MQTT.

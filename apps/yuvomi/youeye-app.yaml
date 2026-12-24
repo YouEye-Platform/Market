@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.100.0.1
+version: 2.101.1
 name: Yuvomi
 # lan_access (0.6.22), per-person app keys and agents' tools (0.11.0).
 requires: {youeye: ">=0.11.0"}
@@ -30,12 +30,18 @@ listing:
     app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    YouEye can now make your own Yuvomi key for you when you, a connection or your AI agent needs one (Settings → Keys and
-    access). With it your agent can look at your tasks, upcoming events and shopping lists and, if you allow changes, add a
-    task.
+    Yuvomi 2.101.1 gives recipes their own field for the preparation, takes a cooked recipe's ingredients out of the
+    pantry in one step, estimates what your shopping will cost, and lets a repeating budget entry end on a date. Your
+    account page lists recent changes to how you sign in, and admins are told when a nightly backup fails.
 
-    From 2.100.0:
-    Yuvomi 2.99.0, new in the YouEye Market.
+    It also fixes repeating budget payments that were doubled or lost, and tightens what limited API tokens can reach.
+    After 25 wrong passwords in 15 minutes an account's password sign-in pauses for up to 15 minutes; YouEye ID still works.
+
+    The update converts your data once: a pantry item you linked to a recipe ingredient now counts for that ingredient in
+    every recipe. Where two recipes linked the same ingredient to different items, the link made last is kept. Clearing a
+    task's due date now also removes its reminders.
+
+    New in 2.100.0.1: YouEye can make your own Yuvomi key when you, a connection or your AI agent needs one.
   category: productivity
   tags: [family, planner, calendar, tasks, budget, meals, shopping]
   icon: house-heart
@@ -50,8 +56,8 @@ listing:
   source_code: https://github.com/ulsklyc/yuvomi
   support: https://github.com/ulsklyc/yuvomi/issues
   docs: https://github.com/ulsklyc/yuvomi/tree/main/docs
-# 2.100.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
-image: ghcr.io/ulsklyc/yuvomi@sha256:6a0a1b955d500bccce132d89c4ba7f8e8e4c59b43cca5892b737fefb4f5caf42
+# 2.101.1, multi-arch index (linux/amd64, linux/arm64), built by upstream
+image: ghcr.io/ulsklyc/yuvomi@sha256:9dd5d4a54eecacbfc528b03034e29d5ce080450a661b8fcd419d3eb70881268e
 port: 3000
 # /readyz answers 200 only once the database is open, migrated and /data writable (503 with a reason otherwise); the
 # server listens only after the migrations ran. /health would answer the SPA's HTML to a browser Accept header.

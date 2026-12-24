@@ -3,7 +3,7 @@ for: api-user
 # Makes one person's own Yuvomi API token, when that person (or a connection or an agent acting for them) needs one.
 # In Yuvomi an admin makes tokens for people (POST /api/v1/auth/api-tokens with subject_user_id), but only from a
 # signed-in browser session with its CSRF cookie. So the token is made in Yuvomi's database the way that route makes
-# one (server/auth/routes/api-tokens.ts and server/auth/tokens.ts at v2.100.0): "yuvomi_" and 32 random bytes, kept
+# one (server/auth/routes/api-tokens.ts and server/auth/tokens.ts at v2.101.1): "yuvomi_" and 32 random bytes, kept
 # as its SHA-256, with no end date and no scope limit (what the person can do in Yuvomi, never more).
 # The database is encrypted (SQLCipher), so the code runs in Yuvomi's own container as its node user, with Yuvomi's
 # own driver and key: DB_ENCRYPTION_KEY, or the file Yuvomi made beside the database at its first start. The key and
