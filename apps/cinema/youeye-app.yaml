@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cinema
-version: 0.10.0
+version: 0.11.0
 requires: {youeye: '>=0.8.0'}
 name: Cinema
 listing:
@@ -13,11 +13,11 @@ listing:
   icon: film
   website: https://github.com/YouEye-Platform/Cinema
 platform: native
-image: ghcr.io/youeye-platform/cinema@sha256:3a466df97724f18ebc851481e920769b4a79a71e23da27de52b775844711ecb3
+image: ghcr.io/youeye-platform/cinema@sha256:cce7ccf80fa66b321f28911e0f2bed8baf832cf003192619ff8880bace1173d8
 image_file:
-  url: https://github.com/YouEye-Platform/Cinema/releases/download/v0.10.0/image.tar
-  sha256: cbfaa76069ea75eec500885a0474fb53be78c639dd53373a135bcad698db175f
-  size: 214169600
+  url: https://github.com/YouEye-Platform/Cinema/releases/download/v0.11.0/image.tar
+  sha256: 5faabfc5002e581ec7b89f69d99830364fac1bf30a84f1b36bb8111c15f33d96
+  size: 214159360
 port: 3000
 health: /api/health
 database:
