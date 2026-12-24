@@ -1983,6 +1983,34 @@
       "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.22.1/docs/images/ui-bracket.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the CADCraft repository at v0.22.1: a made-up mounting bracket. Licence: MIT OR Apache-2.0 (storytold/cadcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/figcraft/icon.svg",
+      "sha256": "sha256:ab4dd8cc88a78a6be0fcfcb0cd5d5914798bbe630cedb007f7106526eb8fd1be",
+      "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.21.0/assets/app-icon/hicolor/scalable/apps/ai.storyteller.figcraft.svg",
+      "evidence": "exact-source",
+      "notes": "FigCraft's own icon at v0.21.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/figcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/figcraft/screenshots/screens.png",
+      "sha256": "sha256:74d0342af9805153dcb6594e16cf119f9984753dc8feb44777d74bbce9120f11",
+      "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.21.0/docs/images/shot-1-hero.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the FigCraft repository at v0.21.0: the project's Ridgeline example. Licence: MIT OR Apache-2.0 (storytold/figcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/figcraft/screenshots/prototype.png",
+      "sha256": "sha256:e9d0bbbacedd00b42399024b56b8496e6c36c87562578413cccdc1fc87fb1264",
+      "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.21.0/docs/images/shot-3-prototype.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the FigCraft repository at v0.21.0: the Ridgeline onboarding example. Licence: MIT OR Apache-2.0 (storytold/figcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/figcraft/screenshots/board.png",
+      "sha256": "sha256:cfa993d02fff8cbfdfc59bd3461d48e6761de2a6e2d1c546aaf2320edae5f7db",
+      "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.21.0/docs/images/shot-8-board.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the FigCraft repository at v0.21.0: a made-up retrospective board. Licence: MIT OR Apache-2.0 (storytold/figcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }

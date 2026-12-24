@@ -1,0 +1,374 @@
+schema: youeye.app.v1
+id: figcraft
+version: 0.21.0
+# opens: (Drive opens files here) and backup: false are 0.11.0.
+requires: { youeye: ">=0.11.0" }
+name: FigCraft
+listing:
+  tagline: Design app screens, websites and boards, with files in Drive (alpha)
+  description: A design app for screens, prototypes and boards with sticky notes that keeps its files in Drive. Alpha version
+  long_description: |
+    **This is an alpha version.** Its makers estimate it is about half ready to replace the design tools professionals
+    use. Keep a copy of important designs.
+
+    FigCraft is for designing how apps and websites look. Draw screens with frames that arrange themselves, reuse
+    buttons and other parts as components, set colours once for a light and a dark look, and link screens into a
+    prototype you can click through. A board gives you sticky notes, shapes with arrows, mind maps, voting and a timer.
+    Export pictures, SVG and PDF.
+
+    **With Drive.** Once this app is installed, FigCraft files in Drive (.figcraft) can open here: choose Open with in
+    the file's menu, or make it the app for that file type. Your changes are saved back to the same file as you work,
+    and the version from before you edited it stays in Drive's trash. A file you may only view opens without saving. An
+    admin can turn this off in Settings, Drive. Two people should not edit one file at the same time: there is no live
+    co-editing, and Drive stops saving when the file was changed elsewhere, so nobody's work is overwritten. On a slow
+    computer, wait a few seconds after your last change before you go back to Drive: a change made just before can be
+    lost.
+
+    **Your first file.** Drive cannot make an empty FigCraft file. Open FigCraft from your dashboard, start a design or
+    a board, save it to your device and upload it to Drive. From then on, open it there. FigCraft also reads .fig files
+    from your device, as well as it can, and saves them as .figcraft.
+
+    **Several files at once.** You can open more files in tabs. Only the one you opened from Drive is saved there: save
+    the others to your device yourself.
+
+    **What Share does.** Your work stays in your browser and in Drive until you use Share. Share, Online sends the whole
+    file to a server of FigCraft's makers on the internet (collab.craftapps.dev). It is stored there in a form they can
+    read, and anyone with the code or link can open it. It stays after you stop sharing, until you choose Share,
+    Advanced, Remove from server, or nobody has opened it for 14 days. Do not share private designs this way: share the
+    file in Drive instead.
+
+    **On its own.** Open FigCraft from your dashboard to start a design or a board, or open one from your device, and
+    save it as a file on your device. To keep it in Drive, upload it there and open it from Drive. FigCraft stores
+    nothing on your YouEye itself.
+
+    **What it needs.** It is made for a computer with a mouse and keyboard, in a current browser; on a phone it is hard
+    to use. The first opening loads about 15 MB from your YouEye; later ones start from the browser's cache. It draws
+    everything with the graphics chip, so a computer without graphics acceleration is slow.
+
+    **Signing in.** FigCraft has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
+    access to can open it. Nothing is sent to its makers unless you use Share.
+
+    FigCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made or
+    endorsed by the ArtCraft team.
+  release_notes: |
+    First release in the YouEye Market: FigCraft 0.21.0, an alpha version. FigCraft files in Drive can open in FigCraft
+    and are saved back as you work. Needs YouEye 0.11.
+  category: productivity
+  tags: [design, ui, prototype, whiteboard, sticky notes, wireframe, alpha]
+  icon: frame
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/screens.png, caption: "Three screens of a hiking app in a light and a dark look"}
+    - {path: screenshots/prototype.png, caption: "Linking screens into a prototype you can click through"}
+    - {path: screenshots/board.png, caption: "A board with sticky notes, votes and a flow chart"}
+  website: https://getartcraft.com/apps/figcraft
+  developer: ArtCraft team
+  license: MIT OR Apache-2.0
+  source_code: https://github.com/storytold/figcraft
+  support: https://github.com/storytold/figcraft/issues
+  docs: https://github.com/storytold/figcraft#readme
+# Caddy 2.11.9 (= 2 and latest, 2026-12-24), Docker index: linux/amd64, linux/arm64 and more. FigCraft publishes no image,
+# only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
+image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+port: 8080
+# Answers only once the build is downloaded, checked and served; the time is for the download (about 15 MB).
+health: {path: /index.html, timeout: 900}
+# The download from the project's GitHub release, at the first start of each version.
+internet: true
+command: [/bin/sh, /srv/boot/start.sh]
+data:
+  # The unpacked web build. It can be downloaded again, so it stays out of backups.
+  - {path: /srv/app, backup: false}
+  - /srv/boot
+files:
+  - path: /srv/boot/start.sh
+    mode: '0755'
+    template: |
+      #!/bin/sh
+      # Downloads the official web build once, checks it against the SHA-256 of the release, then serves it. A start that finds
+      # the build already there needs no internet.
+      set -u
+      name=figcraft-web-0.21.0
+      sum=d67f3efca648206a0c986edb2a23f1fecb8cab4ec7539682abadf1acdad20be9
+      url=https://github.com/storytold/figcraft/releases/download/v0.21.0/$name.zip
+      trap 'exit 143' TERM INT
+      cd /srv/app || exit 1
+      if [ -f "$sum/.complete" ]; then
+        # The build before an update stays until the next start, for a rollback.
+        for old in *; do [ "$old" = "$sum" ] || rm -rf "$old"; done
+      else
+        for pause in 0 5 15 30 60; do
+          sleep "$pause" & wait $!
+          rm -rf tmp && mkdir tmp || exit 1
+          echo "Downloading $url"
+          wget -q -T 30 -O tmp/web.zip "$url" & wait $!
+          echo "$sum  tmp/web.zip" | sha256sum -c -s && break
+          echo "The download failed or is not the released file"
+        done
+        echo "$sum  tmp/web.zip" | sha256sum -c -s || exit 1
+        unzip -q tmp/web.zip -d tmp & wait $! || exit 1
+        touch "tmp/$name/.complete" && rm -rf "$sum" && mv "tmp/$name" "$sum" && rm -rf tmp || exit 1
+        echo "$name is ready"
+      fi
+      export WEB_ROOT="/srv/app/$sum"
+      exec caddy run --config /srv/boot/Caddyfile --adapter caddyfile
+  - path: /srv/boot/Caddyfile
+    template: |
+      {
+        admin off
+        auto_https off
+        persist_config off
+      }
+      :8080 {
+        root * {$WEB_ROOT}
+        @drive path /drive.html
+        root @drive /srv/boot
+        header X-Content-Type-Options nosniff
+        @hashed path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico)$`
+        @other not path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico)$`
+        header @other Cache-Control no-cache
+        header @hashed Cache-Control "public, max-age=31536000, immutable"
+        encode zstd gzip
+        file_server
+      }
+  - path: /srv/boot/drive.html
+    template: |
+      <!doctype html>
+      <html lang="en">
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>FigCraft</title>
+      <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #f1f1f3; }
+        iframe { display: block; width: 100%; height: 100%; border: 0; }
+        #note { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+          box-sizing: border-box; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 10px; background: #222; color: #fff;
+          font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0, 0, 0, .3); }
+        #note[hidden] { display: none; }
+        #note button { flex: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
+        @media (prefers-color-scheme: dark) { html, body { background: #19191c; } }
+      </style>
+      <div id="note" role="status" hidden><span></span><button type="button"></button></div>
+      <script>
+      // Drive opens a file here (opens.files in the manifest, by: message). The app itself takes files only from a page on its
+      // own address (?host=parent), so this page stands between the two: Drive's file goes to the app, what the app saves goes
+      // back to Drive. Changes are saved as the person works, with the app's own Save command, because Drive's Back button
+      // closes the app without asking it. Copies (Save As, exports) become downloads.
+      'use strict';
+      var APP = 'figcraft', FLAGS = '&control', SETTINGS = null, BUSY = '', SAVE = 'file.save', TABS = 'doc.list';
+      var TEXTS = {
+        en: { ok: 'OK', copy: 'Saved as a separate copy on this device. New changes go to that copy, not to the file in Drive.',
+          view: 'You can only view this file. Changes you make here are not saved.', failed: 'The app reported a problem: ' },
+        de: { ok: 'OK', copy: 'Als eigene Kopie auf diesem Gerät gespeichert. Neue Änderungen gehen in diese Kopie, nicht in die Datei in Drive.',
+          view: 'Du kannst diese Datei nur ansehen. Änderungen werden hier nicht gespeichert.', failed: 'Die App meldet ein Problem: ' },
+        es: { ok: 'Aceptar', copy: 'Se guardó una copia aparte en este dispositivo. Los cambios nuevos van a esa copia, no al archivo de Drive.',
+          view: 'Solo puedes ver este archivo. Los cambios que hagas aquí no se guardan.', failed: 'La aplicación informa de un problema: ' },
+        fr: { ok: 'OK', copy: 'Une copie séparée a été enregistrée sur cet appareil. Les nouvelles modifications vont dans cette copie, pas dans le fichier de Drive.',
+          view: 'Vous pouvez seulement consulter ce fichier. Vos modifications ne sont pas enregistrées.', failed: 'L’application signale un problème : ' },
+        ru: { ok: 'ОК', copy: 'Отдельная копия сохранена на этом устройстве. Новые изменения попадут в неё, а не в файл в Drive.',
+          view: 'Этот файл доступен только для просмотра. Изменения здесь не сохраняются.', failed: 'Приложение сообщило о проблеме: ' }
+      };
+      var text = TEXTS[(navigator.language || 'en').slice(0, 2)] || TEXTS.en;
+      var frame = document.createElement('iframe'), note = document.getElementById('note');
+      var drive = '', file = null;
+      var dirty = false, dirtyAt = 0, inputAt = 0, editedAt = 0, askedAt = 0, again = false, held = false, copy = false, saving = 0;
+      var binary = false, tab = null, known = [], savedAs = 0, ours = false, told = '', first = null;
+
+      function say(words) { note.firstChild.textContent = words; note.lastChild.textContent = text.ok; note.hidden = false; }
+      note.lastChild.onclick = function () { note.hidden = true; };
+      function app() { return frame.contentWindow && frame.contentWindow[APP]; }
+      function clean(name) { return String(name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 255); }
+
+      // Handed over in one go: Drive's Back waits for a save it has, so nothing may come between the app's save and this message.
+      function toDrive(bytes) {
+        var all = new Uint8Array(bytes), parts = [];
+        for (var at = 0; at < all.length; at += 24576) parts.push(btoa(String.fromCharCode.apply(null, all.subarray(at, at + 24576))));
+        parent.postMessage({ event: 'save', data: 'data:application/octet-stream;base64,' + parts.join('') }, drive);
+      }
+      function toDevice(name, bytes) {
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([bytes])); link.download = name; link.click();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+      }
+
+      // Runs a command of the app. PdfCraft reads commands only while it draws, and it draws nothing while idle: a popstate
+      // event makes it draw, so it gets one until it has answered.
+      function run(api, command, values) {
+        var wake = function () { frame.contentWindow.dispatchEvent(new Event('popstate')); };
+        var timer = setInterval(wake, 100), stop = function () { clearInterval(timer); };
+        var answer = command ? api.execute(command, values || {}) : api.request('ui.inspect', {});
+        setTimeout(wake, 0); answer.then(stop, stop);
+        return answer;
+      }
+
+      // Some apps hold several files in tabs, and their commands work on the tab in front. TABS names the command that lists the
+      // tabs: only the one that came from Drive may be saved there, whatever else is open.
+      function tabs(api) {
+        return (TABS === 'ui.inspect' ? run(api).then(function (now) { return now.session.documents; }) : run(api, TABS)).then(function (all) {
+          // By id where the app has one. CADCraft has none: the first one with the file's name (a Save As renames its tab).
+          var of = function (test) { return all.filter(test)[0]; };
+          if (tab === null) tab = (of(function (one) { return one.id !== undefined && known.indexOf(one.id) < 0; }) || { id: null }).id;
+          return { drive: of(function (one) { return one.id !== undefined ? one.id === tab : one.title === file.name; }),
+            front: of(function (one) { return one.active; }) };
+        });
+      }
+      function saveCommand(api) {
+        ours = true;
+        // (The file itself can arrive a moment after the answer.)
+        var done = function () { setTimeout(function () { ours = false; }, 500); };
+        // SAVEAS: CADCraft's Save has no file name before the first save. The file stays text or binary, as it was.
+        var answer = SAVE === 'saveas' ? run(api, SAVE, { path: file.name, overwrite: true, binary: binary }) : run(api, SAVE);
+        answer.then(done, done);
+        return answer;
+      }
+      // CADCraft's own Save would ask for a name and turn an old drawing into a 2018 one. Once saved under its name, the drawing
+      // keeps its version, so that is done at the start. Drive gets that save only if the person has already changed something.
+      function nameTab(api) {
+        tabs(api).then(function (open) {
+          var one = open.drive;
+          if (!one) { setTimeout(nameTab, 300, api); return; }
+          if (one.dirty || !one.active || Date.now() < saving) return;
+          first = {}; saving = Date.now() + 4000;
+          var done = function () { saving = 0; first = null; };
+          return saveCommand(api).then(function () { return tabs(api); }).then(function (now) {
+            if (first.bytes && now.drive && now.drive.revision !== one.revision) toDrive(first.bytes);
+          }).then(done, done);
+        });
+      }
+      function saveTab(api, leaving) {
+        return tabs(api).then(function (open) {
+          var one = open.drive, front = open.front, go = function (to) { return run(api, TABS === 'ui.inspect' ? 'document.switch' : 'doc.switch', { index: to.index }); };
+          // (An open block editor keeps a drawing "changed" after a save: the revision tells whether there is something new.)
+          if (!one || !one.dirty || (one.revision !== undefined && one.revision === savedAs)) return;
+          var save = function () { return saveCommand(api).then(function () { savedAs = one.revision; }); };
+          if (one.active) return save();
+          // Another tab is in front: that can wait until the person comes back to this one, or leaves.
+          if (leaving) return go(one).then(save).then(function () { return front && go(front); });
+        }).then(null, function (error) {
+          askedAt = 0;
+          if (told !== String(error)) { told = String(error); say(text.failed + (error.message || error)); }
+          throw error;
+        });
+      }
+
+      // Runs the app's Save while the file in Drive is behind what is on the screen. Saving would end a cell that is being
+      // typed (BUSY says so), so that waits, unless the person is leaving. Then the app is asked first: it may not have said
+      // yet that the last keys or clicks changed the file. A save already under way is followed by another one.
+      function save(leaving) {
+        var api = app();
+        if (!dirty && !(leaving && editedAt > askedAt)) return;
+        if (copy || held || !file || file.readonly || !api || typeof api.execute !== 'function') return;
+        if (Date.now() < saving) { again = again || leaving; return; }
+        saving = Date.now() + 4000; askedAt = Date.now();
+        var state = TABS || (leaving && dirty) ? Promise.resolve({}) : BUSY || leaving ? run(api) : Promise.resolve({});
+        // (What the app says about the file arrives just after its answer.)
+        (TABS ? saveTab(api, leaving) : state.then(function (now) { return leaving && !dirty ? new Promise(function (go) { setTimeout(go, 20, now); }) : now; })
+          .then(function (now) { return (leaving ? dirty || (BUSY && now[BUSY]) : !(BUSY && now[BUSY])) && saveCommand(api); }))
+          .then(function () { saving = Math.min(saving, Date.now() + 1000); }, function (error) { console.warn(APP + ' save: ' + error); })
+          .then(function () { if (again) { again = false; saving = 0; save(true); } });
+      }
+      setInterval(function () {
+        var now = Date.now(), since = TABS ? Math.max(dirtyAt, askedAt) : dirtyAt;
+        // (With tabs, "changed" can be about another tab for as long as it is open: ask again only after new input.)
+        if (TABS && askedAt > Math.max(inputAt, dirtyAt)) return;
+        if (dirty && (now - Math.max(inputAt, dirtyAt) > 1200 || now - since > 15000)) save();
+      }, 400);
+
+      function watch(page) {
+        var input = function () { inputAt = Date.now(); }, edit = function () { editedAt = inputAt = Date.now(); }, leave = function () { save(true); };
+        page.addEventListener('keydown', edit, true);
+        ['keyup', 'pointermove', 'wheel'].forEach(function (kind) { page.addEventListener(kind, input, { capture: true, passive: true }); });
+        page.addEventListener('pointerdown', function () { held = true; edit(); }, true);
+        ['pointerup', 'pointercancel'].forEach(function (kind) { page.addEventListener(kind, function () { held = false; edit(); }, true); });
+        // On the way to Drive's Back button, or to another window.
+        page.document.documentElement.addEventListener('pointerleave', leave);
+        page.addEventListener('blur', leave);
+      }
+
+      // The app's page functions come a moment after it says it is ready.
+      function prepare() {
+        var api = app();
+        if (!api || typeof api.execute !== 'function') { setTimeout(prepare, 50); return; }
+        watch(frame.contentWindow);
+        var go = function () { parent.postMessage({ event: 'ready' }, '*'); };
+        if (SETTINGS) run(api, 'prefs.set', { values: SETTINGS }).then(go, go);
+        // Tabs that are there before Drive's file (FigCraft opens what a crash left unsaved) are not Drive's.
+        else if (TABS && TABS !== 'ui.inspect') run(api, TABS).then(function (all) { known = all.map(function (one) { return one.id; }); go(); }, go);
+        else go();
+      }
+
+      function fromApp(data) {
+        var kind = String(data.type).slice(APP.length + 1);
+        if (kind === 'ready') prepare();
+        if (kind === 'failed') say(text.failed + data.error);
+        if (kind === 'dirty') {
+          if (data.dirty && !dirty) dirtyAt = Date.now();
+          dirty = !!data.dirty;
+          if (dirty && file && file.readonly) say(text.view);
+        }
+        if (kind === 'save' && file) {
+          var own = !data.export && data.name === file.name, auto = Date.now() < saving;
+          if (TABS && !ours) { saveFromTab(data, own); return; }
+          ours = false;
+          if (first) { first.bytes = data.bytes; return; }
+          if (own && !file.readonly) { copy = false; toDrive(data.bytes); return; }
+          if (own) { say(text.view); return; }
+          toDevice(data.name, data.bytes);
+          // The app now works on that copy (Save As), or on another file opened in it.
+          if (!data.export && (data.saveAs || auto)) { copy = true; say(text.copy); }
+        }
+      }
+      // The person saved (with tabs): from which one? The same name in another tab is another file.
+      function saveFromTab(data, own) {
+        tabs(app()).then(function (open) {
+          var here = !!open.drive && open.drive === open.front;
+          if (own && here && !data.saveAs) {
+            if (file.readonly) say(text.view); else { copy = false; toDrive(data.bytes); }
+            return;
+          }
+          toDevice(data.name, data.bytes);
+          // Its tab now works on that copy (Save As).
+          if (!copy && (TABS === 'ui.inspect' ? !open.drive && !own : here && data.saveAs)) { copy = true; say(text.copy); }
+        });
+      }
+      function fromDrive(data) {
+        if (data.event !== 'open' || file) return;
+        file = { name: clean(data.name), readonly: !!data.readonly };
+        fetch(data.data).then(function (answer) { return answer.arrayBuffer(); }).then(function (bytes) {
+          binary = String.fromCharCode.apply(null, new Uint8Array(bytes, 0, Math.min(18, bytes.byteLength))) === 'AutoCAD Binary DXF';
+          frame.contentWindow.postMessage({ type: APP + ':open', name: file.name, bytes: bytes }, location.origin, [bytes]);
+          frame.contentWindow.focus();
+          if (SAVE === 'saveas' && !file.readonly) nameTab(app());
+          if (TABS !== '' && TABS !== 'ui.inspect') (function first() { tabs(app()).then(function (open) { if (tab === null) setTimeout(first, 300); }); })();
+        });
+      }
+      addEventListener('message', function (event) {
+        if (!event.data || typeof event.data !== 'object') return;
+        if (event.source === frame.contentWindow && event.origin === location.origin) fromApp(event.data);
+        else if (event.source === parent && parent !== window && (!drive || event.origin === drive)) { drive = event.origin; fromDrive(event.data); }
+      });
+      addEventListener('beforeunload', function (event) { if (dirty && !copy && file && !file.readonly) { save(true); event.preventDefault(); } });
+
+      if (parent === window) location.replace('./');
+      else {
+        frame.title = 'FigCraft'; frame.allow = 'fullscreen; clipboard-read; clipboard-write';
+        frame.src = './index.html?host=parent' + FLAGS;
+        document.body.appendChild(frame);
+      }
+      </script>
+      </html>
+# Drive opens FigCraft files here through drive.html, which turns Drive's messages into the app's own ?host=parent
+# ones (HOSTING.md in the web build) and saves with the app's file.save command while the person works.
+opens:
+  files:
+    - types: [figcraft]
+      by: message
+      write: true
+      url: /drive.html
+      message:
+        ready: {event: ready}
+        load: {event: open, name: '${open.name}', data: '${open.dataurl}', readonly: '${open.readonly}'}
+        save:
+          - {match: {event: save}, field: data}
+        encoding: object
+# Access: no accounts and no sign-in of its own, so it stays behind the YouEye gate (no public_access).
