@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: freshrss
-version: 1.31.0.1
+version: 1.31.1
 name: FreshRSS
 listing:
   tagline: A fast, private feed reader for every device
@@ -15,17 +15,15 @@ listing:
     and Fever API) work. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
-    You can now let an AI agent read your feeds: what is new, what you starred and what you follow. For people who open
-    FreshRSS for the first time from now on, YouEye makes the key; if you already use FreshRSS, YouEye shows you how to add yours.
+    A security release, with more than twenty fixes: a password saved for a feed is sent only to that feed's own site and no
+    longer ends up in feed names or OPML exports, feeds are kept away from more internal addresses, and harmful content
+    in articles is filtered better.
 
-    From 1.31.0:
-    FreshRSS 1.31.0 is a security release with about twenty fixes (feed fetching, cached
-    data, HTML filtering, safer sign-in) plus faster mark-as-read. Feeds read from local
-    files are no longer supported; web feeds work as before. Feeds on private network
-    addresses still need an admin to allow them in the system settings.
+    New: follow a plain text file on the web and see what changed, mute all feeds of a category at once, and move through an
+    article with the keyboard. FreshRSS now also speaks Hindi, Romanian and Swedish. Many searches, filters and the
+    connection for phone reader apps work more reliably.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    Your feeds, articles and settings stay as they are.
   category: productivity
   tags: [rss, news, feeds, reader]
   icon: rss
@@ -41,8 +39,8 @@ listing:
   source_code: https://github.com/FreshRSS/FreshRSS
   support: https://github.com/FreshRSS/FreshRSS/issues
   docs: https://freshrss.github.io/FreshRSS/
-# 1.31.0, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/freshrss/freshrss@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066
+# 1.31.1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/freshrss/freshrss@sha256:53369190b19f3df7a1eff4fbc950b32fb4adf38562869161ce4d6311c9d00c43
 # api: (keys and tools for AI agents) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 port: 80
@@ -68,7 +66,7 @@ env:
 secrets:
   oidc_crypto_key: {kind: key}
 # Access: FreshRSS has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -109,9 +107,9 @@ api:
       scheme: header:Authorization
       provision: setup
       hint: >-
-        In FreshRSS, open Account → Profile, set an API password and press Submit. Then open your FreshRSS address with
-        /api/greader.php/accounts/ClientLogin?Email=NAME&Passwd=PASSWORD (your FreshRSS name, that password). The key is
-        GoogleLogin auth= and then the text after Auth= on that page. A new API password ends it.
+        In FreshRSS, open Account → Profile, set an API password (at least 7 characters) and press Submit. Then open your
+        FreshRSS address with /api/greader.php/accounts/ClientLogin?Email=NAME&Passwd=PASSWORD (your FreshRSS name, that
+        password). The key is GoogleLogin auth= and then the text after Auth= on that page. A new API password ends it.
       check: /api/greader.php/reader/api/0/user-info
   # The tools an AI agent may call with the person's key.
   tools:

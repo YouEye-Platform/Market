@@ -3,7 +3,7 @@ for: api-user
 # Gives one person their own key for FreshRSS's Google Reader API, when that person (or a connection or an agent acting
 # for them) needs one. FreshRSS has no API keys: each person has one API password, and the API's sign-in value is
 # <user>/<SHA-1 of FreshRSS's salt, the user name and the stored hash of that password> (p/api/greader.php
-# authorizationToUser at 1.31.0). FreshRSS's own PHP code, run in the app's container as www-data, can build that
+# authorizationToUser at 1.31.1). FreshRSS's own PHP code, run in the app's container as www-data, can build that
 # value without knowing the password.
 # So a person who already set an API password keeps it and their phone apps keep working: YouEye gets the same value
 # those apps use. A person without one gets a long random API password first (FreshRSS_api_Controller::updatePassword,
@@ -14,7 +14,7 @@ for: api-user
 # 1.31.0.1 has none, and nothing safe to find it by: the step fails with that reason and the person adds a key with the
 # hint in api.auth. The subject is passed as an argument, never as PHP text.
 # Any failure, or a value that doesn't answer as this person, keeps nothing.
-# Written from the source of FreshRSS 1.31.0; every update re-checks it (MAINTAINING.md).
+# Written from the source of FreshRSS 1.31.0, checked again at 1.31.1; every update re-checks it (MAINTAINING.md).
 steps:
   - exec:
       run:
