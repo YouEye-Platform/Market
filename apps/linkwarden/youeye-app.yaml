@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: linkwarden
-version: 2.17.0.1
+version: 2.18.0
 name: Linkwarden
 listing:
   tagline: Bookmarks evolved, preserved, and shared
@@ -18,15 +18,14 @@ listing:
     reach it, and the Linkwarden phone app and browser extension work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    YouEye can now make your own Linkwarden key for you when you, a connection or your AI agent needs one. With it your
-    agent can look through your saved links and, if you allow changes, save a new one.
+    Linkwarden 2.18.0 hides cookie banners and ads before it saves a copy of a page, lets you upload web pages saved as
+    HTML files, and shows a tinted placeholder for links without a preview picture. To keep banners and ads in your
+    copies, turn the option off in Linkwarden under Settings → Preference.
 
-    From 2.17.0:
-    Linkwarden 2.17.0 improves sign-in with YouEye ID, link previews and archiving, and
-    can run its container without root.
+    Its sign-in was rebuilt and now limits how often one device can try to sign in. You stay signed in, and your links,
+    saved copies and keys stay as they are.
 
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    New in 2.17.0.1: YouEye can make your own Linkwarden key when you, a connection or your AI agent needs one.
   category: productivity
   tags: [bookmarks, links, archive, collections]
   icon: link
@@ -42,8 +41,8 @@ listing:
   source_code: https://github.com/linkwarden/linkwarden
   support: https://github.com/linkwarden/linkwarden/issues
   docs: https://docs.linkwarden.app/
-# v2.17.0, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/linkwarden/linkwarden@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+# v2.18.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/linkwarden/linkwarden@sha256:10136c166f73e45e7db677bec1a8051353fff44dbef45875621719464f52da0d
 requires: {youeye: '>=0.11.0'}
 port: 3000
 health: {path: /, timeout: 180}
@@ -60,7 +59,7 @@ env:
 secrets:
   secret_key: {kind: key}
 # Access: Linkwarden has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true

@@ -3,8 +3,9 @@ for: api-user
 # Makes one person's own Linkwarden access token, when that person (or a connection or an agent acting for them) needs
 # one. Linkwarden makes a token only for the person who is signed in in the browser (POST /api/v1/tokens); its admin
 # can't make one for someone else. So the token is made in the app's container the way Linkwarden makes one
-# (apps/web/lib/api/controllers/tokens/postToken.ts), with the image's own next-auth and Prisma: a token signed with
-# the app's NEXTAUTH_SECRET, and its id (jti) in the AccessToken table, where Linkwarden looks for revoked ones.
+# (apps/web/lib/api/controllers/tokens/postToken.ts and lib/api/auth/legacyToken.ts), with the image's own jose and
+# Prisma: a token encrypted with a key derived from the app's NEXTAUTH_SECRET, and its id (jti) in the AccessToken
+# table, where Linkwarden looks for revoked ones.
 # The person is found by their YouEye ID subject, which Linkwarden keeps as the providerAccountId of the person's
 # account (provider "authentik", the name Linkwarden's YouEye ID sign-in uses) from their first YouEye ID sign-in. The
 # subject is passed as an argument (process.argv[1]), never as code.
@@ -12,7 +13,7 @@ for: api-user
 # there; tokens they made themself stay. It lasts 200 years, Linkwarden's own "No Expiration". Someone who never
 # signed in to Linkwarden has no account yet: the step fails with that reason. Any failure, or a token that doesn't
 # answer as this person, keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
-# Written against Linkwarden 2.17.0; every Linkwarden update re-checks it (MAINTAINING.md).
+# Written against Linkwarden 2.18.0; every Linkwarden update re-checks it (MAINTAINING.md).
 steps:
   - exec:
       run:
@@ -20,7 +21,7 @@ steps:
         - -e
         - |
           const { createRequire } = require('module');
-          const { encode, decode } = createRequire('/data/apps/web/package.json')('next-auth/jwt');
+          const { hkdfSync, randomUUID } = require('crypto');
           const { PrismaClient } = createRequire('/data/packages/prisma/package.json')('@prisma/client');
           const prisma = new PrismaClient();
           const DAY = 86400;
@@ -29,9 +30,16 @@ steps:
               where: { provider_providerAccountId: { provider: 'authentik', providerAccountId: process.argv[1] } },
             });
             if (!account) throw new Error('This person has no Linkwarden account yet: they sign in to Linkwarden once with YouEye ID, then YouEye can make their key');
-            const secret = process.env.NEXTAUTH_SECRET;
-            const token = await encode({ token: { id: account.userId }, maxAge: 73050 * DAY, secret });
-            const { jti } = await decode({ token, secret });
+            const { EncryptJWT } = await import(createRequire('/data/apps/web/package.json').resolve('jose'));
+            const secret = new Uint8Array(hkdfSync('sha256', process.env.NEXTAUTH_SECRET, '', 'NextAuth.js Generated Encryption Key', 32));
+            const jti = randomUUID();
+            const now = Math.floor(Date.now() / 1000);
+            const token = await new EncryptJWT({ id: account.userId })
+              .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
+              .setIssuedAt(now)
+              .setExpirationTime(now + 73050 * DAY)
+              .setJti(jti)
+              .encrypt(secret);
             const row = await prisma.accessToken.create({
               data: { name: 'YouEye', userId: account.userId, token: jti, expires: new Date(Date.now() + 73000 * DAY * 1000) },
             });

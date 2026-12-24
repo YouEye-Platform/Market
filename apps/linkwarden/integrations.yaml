@@ -1,14 +1,14 @@
 # What upstream Linkwarden can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.17.0"
-checked: 2026-12-07
+upstream: "2.18.0"
+checked: 2026-12-24
 sources:
   - https://docs.linkwarden.app/self-hosting/environment-variables
-  - https://github.com/linkwarden/linkwarden/blob/v2.17.0/.env.sample
-  - https://github.com/linkwarden/linkwarden/blob/v2.17.0/apps/worker/lib/autoTagLink.ts
-  - https://github.com/linkwarden/linkwarden/tree/v2.17.0/apps/web/lib/api/controllers/migration
+  - https://github.com/linkwarden/linkwarden/blob/v2.18.0/.env.sample
+  - https://github.com/linkwarden/linkwarden/blob/v2.18.0/apps/worker/lib/autoTagLink.ts
+  - https://github.com/linkwarden/linkwarden/tree/v2.18.0/apps/web/lib/api/controllers/migration
 uses:
   - protocol: oidc
-    how: NextAuth SSO providers (Authentik provider with a custom issuer, Keycloak, Authelia and others)
+    how: Better Auth SSO providers (Authentik provider with a custom issuer, Keycloak, Authelia and others)
   - protocol: openai
     how: AI tagging with OPENAI_API_KEY, OPENAI_MODEL and CUSTOM_OPENAI_BASE_URL (any OpenAI-compatible server)
   - protocol: ollama

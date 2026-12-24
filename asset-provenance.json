@@ -307,16 +307,16 @@
     {
       "path": "apps/linkwarden/screenshots/app-screenshot-2.png",
       "sha256": "sha256:1ca98685df21761dcc8d30ba645fc6e44a2c146d0e6030b73bdf9ca0bd9ced43",
-      "source": "https://raw.githubusercontent.com/linkwarden/linkwarden/v2.17.0/apps/web/public/screenshots/screenshot2.png",
+      "source": "https://raw.githubusercontent.com/linkwarden/linkwarden/v2.18.0/apps/web/public/screenshots/screenshot2.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/linkwarden/linkwarden/tree/v2.17.0/apps/web/public/screenshots. Licence: AGPL-3.0 (linkwarden/linkwarden). PWA screenshot shipped in the web app at tag (not in README); caption from path, content not verified. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/linkwarden/linkwarden/tree/v2.18.0/apps/web/public/screenshots. Licence: AGPL-3.0 (linkwarden/linkwarden). PWA screenshot shipped in the web app at tag (not in README); caption from path, content not verified. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/linkwarden/screenshots/hero-dashboard.png",
       "sha256": "sha256:f24c640821d9fc69676062caf52a3a66250afda94516b035749cef21927b1413",
-      "source": "https://raw.githubusercontent.com/linkwarden/linkwarden/v2.17.0/assets/linkwarden-hero.png",
+      "source": "https://raw.githubusercontent.com/linkwarden/linkwarden/v2.18.0/assets/linkwarden-hero.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/linkwarden/linkwarden/blob/v2.17.0/README.md. Licence: AGPL-3.0 (linkwarden/linkwarden). README image at tag. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from https://github.com/linkwarden/linkwarden/blob/v2.18.0/README.md. Licence: AGPL-3.0 (linkwarden/linkwarden). README image at tag. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
       "path": "apps/mealie/icon.svg",
