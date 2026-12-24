@@ -1,10 +1,10 @@
 # What upstream LocalAI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "5.2.0"
-checked: 2026-12-13
+upstream: "5.3.1"
+checked: 2026-12-24
 sources:
-  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/cli/run.go
-  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/http/auth/oauth.go
-  - https://github.com/mudler/LocalAI/blob/v5.2.0/core/http/auth/public_routes.go
+  - https://github.com/mudler/LocalAI/blob/v5.3.1/core/cli/run.go
+  - https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/auth/oauth.go
+  - https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/auth/public_routes.go
   - https://localai.io/docs/
 uses:
   - protocol: oidc

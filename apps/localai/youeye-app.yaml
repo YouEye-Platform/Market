@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: localai
-version: 5.3.0.1
+version: 5.3.1
 name: LocalAI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
 requires: {youeye: ">=0.11.0"}
@@ -26,16 +26,22 @@ listing:
     LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
     and shows a plain icon, not LocalAI's logo.
   release_notes: |
-    You can now add your own LocalAI key in YouEye (Settings > Keys and access), so your AI agent can use the models on
-    this box as you. The steps are shown beside "Add key".
+    Security fixes: the models and limits an admin sets for a person now always apply to the model that answers, and
+    an SVG picture attached to a chat can no longer run scripts as LocalAI when it is opened in a new tab.
 
-    From 5.3.0:
-    LocalAI now builds its own llama.cpp, which drafts replies from the text already written, so code, edits and
-    quotes come faster once an admin updates the installed llama.cpp backend, which LocalAI now offers as an update.
-    Storage settings can limit the disk used by models and generated files (off until you turn them on), the
-    installed models show when each was last used, and chats show when each message was written. Images can be
-    edited through the API. Many old models left the gallery (the Llama 2 and Llama 3 generations among them):
-    models you installed stay.
+    Some large models will need less memory with LocalAI's next llama.cpp backend. Updating the app leaves the
+    backends as they are: an admin updates it on the Backends page once LocalAI offers the update there.
+
+    Many fixes for apps that use LocalAI's API (OpenAI, Ollama and Anthropic style), among them pictures, answers in
+    a set format and error messages, and for subtitles of recordings longer than an hour. Some settings that were
+    ignored now apply, so answers can differ a little.
+
+    If you limit people to certain models: a request that names no model is now refused when the default model is not
+    on that person's list, and a router model also needs the models it picks from on the list.
+
+    From 5.3.0.1:
+    You can add your own LocalAI key in YouEye (Settings > Keys and access), so your AI agent can use the models on
+    this box as you. The steps are shown beside "Add key".
   category: ai
   tags: [ai, llm, models, local-ai, images, speech]
   icon: cpu
@@ -49,9 +55,9 @@ listing:
   source_code: https://github.com/mudler/LocalAI
   support: https://github.com/mudler/LocalAI/issues
   docs: https://localai.io/docs/
-# v5.3.0, OCI index (linux/amd64, linux/arm64): the plain CPU image (no backend inside: the first model install
+# v5.3.1, OCI index (linux/amd64, linux/arm64): the plain CPU image (no backend inside: the first model install
 # downloads the CPU llama.cpp backend into /backends).
-image: docker.io/localai/localai@sha256:251caca25f7544de6d276c6d0786aa5330a86cac471645899784218af3ffd862
+image: docker.io/localai/localai@sha256:f0f8ec6b36a5987277f6c063210f9d52dc08bc8896f124254b8fff00b7885c42
 port: 8080
 # Public without a session (auth/public_routes.go); answers once the server is up.
 health: {path: /readyz, timeout: 300}

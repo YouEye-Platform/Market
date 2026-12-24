@@ -63,3 +63,13 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
   `core/http/routes/auth.go` (`POST /api/auth/api-keys` still only for the signed-in person; an admin route for
   someone else would make `setup/api-user.yaml` possible: users keep the YouEye ID subject), `/api/auth/me` (401 for a
   bad key), the default key expiry, and the words on Account, API keys.
+- 2026-12-24, 5.3.1: fixes only, no migration, sign-in and image config unchanged. The update bot's sign-in check needs the
+  "Admin email" install question answered (`--set admin_email=…`): without it nobody but the recovery admin is LocalAI's
+  admin and the check for an admin fails on any version. A person's model list (Users page, `PUT
+  /api/auth/admin/users/<id>/models`) now applies to the model that answers: a request that names an allowed model in the
+  address and another in the body gets 403, and so does one that names no model when the default isn't on the list. Chat
+  completions with `n: 2` answer one choice (text completions two): upstream's.
+  Tested as an update from 5.3.0.1 with data: 5 minutes with the queue, models, backends, people, keys and chats identical.
+  Backends are published apart from the app: on 2026-12-24 `latest-cpu-llama-cpp` was still 5.3.0's build and there was no
+  `v5.3.1-cpu-llama-cpp`, so `POST /backends/upgrade/cpu-llama-cpp` answered `no_update`. Look at the backend's tag on
+  quay.io before the release notes promise a backend fix.
