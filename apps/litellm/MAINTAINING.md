@@ -80,3 +80,11 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   `token_id`; an alias must be unique; it still doesn't check that the user exists), `/key/delete` (`key_aliases`,
   `keys`), `/v2/user/info` for every role, and in `ui_sso.py` that an SSO account's `user_id` is still
   `preferred_username` (LiteLLM keeps no YouEye ID subject). Also the words in the hint.
+- 2026-12-24: v1.115.0 `sha256:985c86ad…` passed keyless verification (cosign). 534 changes since 1.114, eight additive
+  migrations (278 → 286: tables for artifacts, chat conversations and organization budget emails; new columns on keys,
+  MCP servers and guardrails; an index on the key alias built `CONCURRENTLY`), no new grant to PUBLIC, same entrypoint
+  and image config. `checks/snapshot.sh` then differs by the new empty tables and by `LiteLLM_DeletedVerificationToken`
+  (its rows gain an empty `allowed_ips`); without that column the rows were identical. The dashboard's menu entry
+  Models + Endpoints became Model Management (the listing says so); upstream has no newer picture of the Add Model form,
+  whose fields are the same, so the screenshot stays. The per-person key recipe is unchanged.
+  1.114.2's `scim_settings.attribute_mapping.userName` is missing from 1.115.0 and returns in 1.116.0.

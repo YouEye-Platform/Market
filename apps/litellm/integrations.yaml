@@ -1,9 +1,9 @@
 # What upstream LiteLLM (the proxy) can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.113.4"
-checked: 2026-12-13
+upstream: "1.115.0"
+checked: 2026-12-24
 sources:
-  - https://github.com/BerriAI/litellm/blob/v1.113.4/litellm/proxy/management_endpoints/ui_sso.py
-  - https://github.com/BerriAI/litellm/blob/v1.113.4/litellm/proxy/proxy_server.py
+  - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/proxy/management_endpoints/ui_sso.py
+  - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/proxy/proxy_server.py
   - https://docs.litellm.ai/docs/proxy/admin_ui_sso
   - https://docs.litellm.ai/docs/proxy/email
   - https://docs.litellm.ai/docs/proxy/prometheus

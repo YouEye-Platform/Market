@@ -2,8 +2,8 @@ schema: youeye.setup.v1
 for: api-user
 # Makes one person's own LiteLLM virtual key, when that person (or a connection or an agent acting for them) needs one.
 # LiteLLM's management API makes keys for any user (POST /key/generate with user_id,
-# proxy/management_endpoints/key_management_endpoints.py at v1.114.2); the master key, which the app already has, is
-# its admin. Written from LiteLLM 1.114.2's source; every update re-checks it (MAINTAINING.md).
+# proxy/management_endpoints/key_management_endpoints.py at v1.115.0); the master key, which the app already has, is
+# its admin. Written from LiteLLM 1.114.2's source, checked again at 1.115.0; every update re-checks it (MAINTAINING.md).
 # LiteLLM keeps no YouEye ID subject: an account made at a YouEye ID sign-in has the person's YouEye user name as its
 # user_id (ui_sso.py, generic_user_id_attribute = preferred_username), and LiteLLM's own sign-in finds the account by
 # it. So this file does the same. The user name is only sent as JSON and compared in `if:`. (A person whose user name
