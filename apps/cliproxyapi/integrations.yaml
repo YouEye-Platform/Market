@@ -1,0 +1,46 @@
+# What upstream CLIProxyAPI can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "8.1.37"
+checked: 2026-12-25
+sources:
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/README.md
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/config.example.yaml
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/internal/api/server_routes.go
+offers:
+  - protocol: openai
+    how: OpenAI-compatible API at /v1 (chat completions, responses, models) with a client key; YouEye AI uses it
+  - protocol: anthropic
+    how: Anthropic-compatible /v1/messages for the same models, for clients such as Claude Code
+  - protocol: api
+    how: Management API at /v0/management and /v8/management with the management key
+uses:
+  - protocol: openai
+    how: Any OpenAI-compatible service or server as a provider (an API key, or a model server on the home network), added on its page
+    decision: declined
+    reason: added by the owner on its page; YouEye AI itself uses CLIProxyAPI's models, so giving it back as a provider would send requests in a circle
+  - protocol: anthropic
+    how: Anthropic's API as a provider
+    decision: declined
+    reason: YouEye AI already uses CLIProxyAPI's models; giving it YouEye AI as a provider would send requests in a circle
+  - app: ollama
+    how: Ollama's OpenAI-compatible API as a provider
+    decision: declined
+    reason: the Market's Ollama serves YouEye AI itself, so routing it through CLIProxyAPI adds nothing; an Ollama on another computer is added on CLIProxyAPI's page
+  - app: litellm
+    how: LiteLLM's OpenAI-compatible API as a provider
+    decision: declined
+    reason: both are gateways that YouEye AI uses directly; chaining them adds nothing
+  - app: localai
+    how: LocalAI's OpenAI-compatible API as a provider
+    decision: declined
+    reason: the Market's LocalAI serves YouEye AI itself
+  - app: opencodex
+    how: OpenCodex's OpenAI-compatible API as a provider
+    decision: declined
+    reason: both are gateways that YouEye AI uses directly; chaining them adds nothing
+  - protocol: oidc
+    decision: declined
+    reason: CLIProxyAPI has no accounts and no OIDC sign-in; its page has one management key, so it stays behind the YouEye sign-in
+notes: |
+  Other Market apps reach CLIProxyAPI's models through YouEye AI, which lists them for the people the app is open to,
+  so no app is wired to CLIProxyAPI directly. Its page also offers sign-ins to AI subscriptions: the household's
+  choice, which may break those services' terms; the listing says so.

@@ -2011,6 +2011,27 @@
       "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.21.0/docs/images/shot-8-board.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the FigCraft repository at v0.21.0: a made-up retrospective board. Licence: MIT OR Apache-2.0 (storytold/figcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/cliproxyapi/icon.svg",
+      "sha256": "sha256:5e488ce0db46ce44c59f0c7e826cc7b1a89c9ffc048dee8bfdc55c81dfae08bd",
+      "source": "https://unpkg.com/lucide-static@1.91.0/icons/waypoints.svg",
+      "evidence": "project-reference",
+      "notes": "Not a project logo: CLIProxyAPI publishes none of its own (the one in its management page's repository contains another company's mark). The Lucide icon waypoints from lucide-static 1.91.0 (ISC), only stroke=\"currentColor\" set to #0d9488 so it shows on light and dark tiles; ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/cliproxyapi/screenshots/dashboard.png",
+      "sha256": "sha256:f39210ebe7350f49d9d2601053843d1abbf4629d279c769e229ddf1d9d222936",
+      "source": "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9",
+      "evidence": "local-capture",
+      "notes": "The dashboard with its totals. Own capture: upstream's pictures show AI companies' logos and sponsors. CLIProxyAPI 8.1.37 with its management page 1.29.9, captured 2026-12-25 at 1440x900 on a test installation, the content to the right of the menu (the menu holds a logo with another company's mark). Two made-up model servers with a test program behind them; no AI service, sign-in, key, password, address or personal data. UI MIT (router-for-me/Cli-Proxy-API-Management-Center)."
+    },
+    {
+      "path": "apps/cliproxyapi/screenshots/providers.png",
+      "sha256": "sha256:8f56d1ce2bfb04c4cc6a8f964cf80b8a311c4d281cbd56c8f54e404e1a6f124c",
+      "source": "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9",
+      "evidence": "local-capture",
+      "notes": "The dashboard's list of providers. Own capture: upstream's pictures show AI companies' logos and sponsors. CLIProxyAPI 8.1.37 with its management page 1.29.9, captured 2026-12-25 at 1440x900 on a test installation, the content to the right of the menu (the menu holds a logo with another company's mark). Two made-up model servers with a test program behind them; no AI service, sign-in, key, password, address or personal data. UI MIT (router-for-me/Cli-Proxy-API-Management-Center)."
     }
   ]
 }

@@ -1,0 +1,323 @@
+schema: youeye.app.v1
+id: cliproxyapi
+version: 8.1.37
+name: CLIProxyAPI
+# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; jobs is 0.6.24, default_access and lan_access 0.6.22.
+requires: {youeye: ">=0.10.0"}
+listing:
+  tagline: Your AI services and model servers behind one API, for YouEye AI
+  description: A gateway that puts AI services, model servers and your own sign-ins behind one API for YouEye AI
+  long_description: |
+    CLIProxyAPI is a gateway in front of AI services: API keys for OpenAI, Anthropic, Google and others, model servers on
+    your network such as Ollama or LM Studio, and sign-ins to some AI subscriptions. You add a service on its page, and
+    its models show up in YouEye AI for everyone the app is open to. It installs as "Only me": your keys and sign-ins
+    answer only your own requests.
+
+    **Opening its page.** The page is behind your YouEye sign-in and asks for CLIProxyAPI's own management key: copy it
+    from the app's credentials in YouEye. Five wrong tries lock the page for 30 minutes, for everyone; restarting the app
+    unlocks it. The offers under "Quick Start" and "Quick connect" are advertising by CLIProxyAPI's sponsors; YouEye has
+    not checked them.
+
+    **Keep the key named in its settings.** Under the client keys on its page there is one that YouEye made. YouEye AI
+    uses it, and with no client key left CLIProxyAPI answers any app that can reach it without asking for one. YouEye
+    puts its key back each time the app starts.
+
+    **Read this before you sign in with a subscription.** An API key is made for this; a subscription is not. OpenAI's
+    terms for Sign in with ChatGPT forbid general API access for other tools and sharing your plan. Anthropic does not
+    allow other software to send requests through a Claude subscription. Google forbids using an Antigravity sign-in in
+    other tools and may suspend it. For Copilot, Grok, Kimi, Meta, Devin and Google AI Ultra, check the service's terms
+    first. The risk is yours and your account's. API keys and model servers on your network are fine. Sharing the app
+    with other people shares your subscriptions and keys with them.
+
+    **Failed requests are kept.** CLIProxyAPI saves the full text of the last 10 requests that failed, with keys hidden.
+    Anyone with the management key can read them on its page.
+
+    **How the sign-ins work.** Kimi, Grok, GitHub Copilot and Muse (Meta) show a code that you enter on the service's
+    own site. Claude, ChatGPT (Codex), Antigravity and Devin open a sign-in page that ends on an address starting with
+    "localhost" or "127.0.0.1", which doesn't open: copy that whole address and paste it into CLIProxyAPI's page.
+
+    CLIProxyAPI is free, open source software. YouEye is not made or endorsed by its makers or by any AI service named
+    here.
+  release_notes: |
+    New in the Market: CLIProxyAPI 8.1.37. Its models appear in YouEye AI for the people the app is open to.
+  category: ai
+  tags: [ai, llm, gateway, openai, api-keys]
+  icon: waypoints
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/dashboard.png, caption: "The dashboard: requests handled, how many failed, and how many models are ready"}
+    - {path: screenshots/providers.png, caption: "Two model servers at home side by side, with the requests each one answered"}
+  website: https://github.com/router-for-me/CLIProxyAPI
+  developer: CLIProxyAPI contributors
+  license: MIT
+  source_code: https://github.com/router-for-me/CLIProxyAPI
+  support: https://github.com/router-for-me/CLIProxyAPI/issues
+  docs: https://help.router-for.me/
+# The app's own container is a small Caddy front: CLIProxyAPI answers its address with JSON and would download its
+# management page from GitHub every few hours, so the front opens that page at the app's address and serves a fixed,
+# checked copy of it. Everything else goes to CLIProxyAPI.
+# Caddy 2.11.9 (= 2 and latest, 2026-12-24), Docker index: linux/amd64, linux/arm64 and more.
+image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+port: 8317
+# CLIProxyAPI's own route, through the front.
+health: {path: /healthz, timeout: 180}
+# AI services and sign-ins, the model lists CLIProxyAPI reads every 3 hours, and the page's download.
+internet: true
+lan_access:
+  reason: Reaches AI model servers on your home network, such as Ollama or LM Studio on a computer.
+# It answers with one person's keys and sign-ins, so it starts as "Only me".
+default_access: owner
+data:
+  # The management page, downloaded by the job below.
+  - /srv/page
+  - {path: /etc/caddy, kind: config}
+env:
+  YOUEYE_GATEWAY: ${sidecar.gateway.host}
+secrets:
+  # The client key YouEye AI sends (api_key below); it goes into a YAML file, so only letters, digits, - and _.
+  client_key: {length: 48}
+  # Opens the management page and its API: full control of CLIProxyAPI.
+  management_key: {length: 32}
+api_key: {secret: client_key}
+credentials:
+  - {label: Management key, username: management key, password: management_key}
+provides:
+  # An OpenAI-compatible API at http://cliproxyapi:8317/v1 for YouEye AI, with the client key.
+  - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8317, scope: service}
+sidecars:
+  - name: gateway
+    # eceasy/cli-proxy-api v8.1.37 upstream's own image: linux/amd64, linux/arm64.
+    image: docker.io/eceasy/cli-proxy-api@sha256:d071d69cdb0d59431d70557c028dafd67880b8749c033f3a95d999af8108975f
+    port: 8317
+    health: {path: /healthz, timeout: 120}
+    command: [/bin/sh, /youeye/start.sh]
+    data:
+      # config.yaml (services and their API keys, client keys, settings), auths/ (sign-ins and kv.db), plugins, logs.
+      - /data
+      # Only the start files (files: must live on a declared volume).
+      - {path: /youeye, kind: config}
+    env:
+      # With it the management API answers from other containers too, without a key in config.yaml.
+      MANAGEMENT_PASSWORD: ${secret.management_key}
+      YOUEYE_CLIENT_KEY: ${secret.client_key}
+      # The image says Asia/Shanghai.
+      TZ: ${platform.timezone}
+jobs:
+  # The management page (its own repository, MIT) at a fixed version, checked against its SHA-256. A page that is there
+  # already is kept, so a restore needs no internet. One line: YouEye runs it as it stands.
+  - name: page-download
+    image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    data: [{path: /srv/page, from: main}]
+    timeout: 600
+    command:
+      - /bin/sh
+      - -c
+      - 'f=/srv/page/management.html; ok() { echo 63930daf9177d0796772922d5192db6db75cada7b6415b529a4a21c0fb5e675a " $1" | sha256sum -c -s 2>/dev/null; }; ok $f && { echo The management page is already here; exit 0; }; for pause in 0 5 15 30; do sleep $pause; wget -q -T 30 -O $f.new https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/download/v1.29.9/management.html && ok $f.new && mv $f.new $f && { echo The management page is downloaded and checked; exit 0; }; rm -f $f.new; done; echo The management page could not be downloaded from GitHub, or it is not the released file; exit 1'
+files:
+  - path: /etc/caddy/Caddyfile
+    template: |
+      {
+        admin off
+        auto_https off
+        persist_config off
+      }
+      :8317 {
+        redir / /management.html 302
+        handle /management.html {
+          root * /srv/page
+          header Cache-Control no-cache
+          header X-Content-Type-Options nosniff
+          encode zstd gzip
+          file_server
+        }
+        handle {
+          reverse_proxy {$YOUEYE_GATEWAY}:8317 {
+            flush_interval -1
+          }
+        }
+      }
+  # First start: a small config.yaml. Every start: YouEye's own settings are put back (config.pl), the file is checked,
+  # then CLIProxyAPI runs with exec, so a stop reaches it directly.
+  - container: gateway
+    path: /youeye/start.sh
+    mode: '0755'
+    template: |
+      #!/bin/sh
+      umask 077
+      cd /data && mkdir -p auths || exit 1
+      if [ ! -s config.yaml ]; then
+        cat > config.yaml <<'END' || exit 1
+      # CLIProxyAPI's settings. All of them, with explanations:
+      # https://github.com/router-for-me/CLIProxyAPI/blob/main/config.example.yaml
+      # YouEye puts its own back at every start: the client key YouEye AI uses, port, auth-dir, disable-control-panel.
+      config-version: 8
+      server:
+        port: 8317
+        # Requests of up to 100 MB (pictures and files in a chat).
+        max-request-body-bytes: 104857600
+      management:
+        # YouEye serves the management page itself, at a fixed version.
+        disable-control-panel: true
+      # Who may use the API. Keep at least one key here: without any, CLIProxyAPI answers everyone.
+      access:
+        api-keys:
+      oauth:
+        auth-dir: "/data/auths"
+      END
+      fi
+      perl /youeye/config.pl /data/config.yaml || exit 1
+      if ! /CLIProxyAPI/CLIProxyAPI -config /data/config.yaml -check-config; then
+        echo "CLIProxyAPI can't use /data/config.yaml: see the errors above"
+        exit 1
+      fi
+      exec /CLIProxyAPI/CLIProxyAPI -config /data/config.yaml
+  - container: gateway
+    path: /youeye/config.pl
+    template: |
+      # Keeps the settings YouEye needs in CLIProxyAPI's config.yaml and leaves everything else in it alone, comments
+      # included: YouEye AI's client key (with no client key at all, CLIProxyAPI answers everyone), where it listens, where
+      # sign-ins are kept, and that it doesn't download its own management page. Runs before every start.
+      use strict;
+      use warnings;
+      my $file = shift;
+      my $key = $ENV{YOUEYE_CLIENT_KEY} || '';
+      die "The client key is missing or has unexpected characters\n" unless $key =~ /^[A-Za-z0-9_-]{32,}$/;
+
+      open(my $in, '<', $file) or die "Can't read $file\n";
+      my @lines = <$in>;
+      close $in;
+      my $before = join '', @lines;
+      s/\r?\n?$/\n/ for @lines;
+
+      # The line of `name:` among the entries that begin at column $col between two lines, and the line after its value.
+      sub entry {
+        my ($from, $to, $col, $name) = @_;
+        my $pad = ' ' x $col;
+        for my $i ($from .. $to - 1) {
+          next unless $lines[$i] =~ /^$pad(["']?)\Q$name\E\1\s*:(?=\s)/;
+          my $end = $i + 1;
+          # A value ends at the next entry of the same column or less; comments, blank lines and "- " items don't end it.
+          $end++ while $end < $to && $lines[$end] !~ /^ {0,$col}[^\s#-]/;
+          return ($i, $end);
+        }
+        return;
+      }
+      # What stands behind the colon, without a comment.
+      sub value {
+        my $text = $lines[$_[0]];
+        $text =~ s/^\s*(["']?)[\w-]+\1\s*:\s*//;
+        $text =~ s/(^|\s)#.*//s;
+        $text =~ s/\s+$//;
+        return $text;
+      }
+      # The column of the entries inside the value that begins below line $at.
+      sub column {
+        my ($at, $end, $col) = @_;
+        for my $i ($at + 1 .. $end - 1) { return length $1 if $lines[$i] =~ /^( *)[^\s#]/ && length $1 > $col }
+        return $col + 2;
+      }
+
+      # Opens the sections on the way to a setting, making those that are missing; gives the range and column inside.
+      sub inside {
+        my ($make, @path) = @_;
+        my ($from, $to, $col) = (0, scalar @lines, 0);
+        for my $name (@path) {
+          my ($at, $end) = entry($from, $to, $col, $name);
+          if (!defined $at) {
+            return unless $make;
+            # At the end of the file for a new section, else right below its parent.
+            my $new = $col ? $from : scalar @lines;
+            splice @lines, $new, 0, ' ' x $col . "$name:\n";
+            ($at, $end) = ($new, $new + 1);
+          }
+          my $now = value($at);
+          if ($now ne '') {
+            # {…}, null: written as a section of its own. What a person put in braces is saved in a file next to this one.
+            return unless $make;
+            if ($now !~ /^(\{\s*\}|~|null)$/) {
+              open(my $out, '>>', "$file.replaced") or die "Can't write $file.replaced\n";
+              print $out @lines[$at .. $end - 1];
+              close $out;
+              print "The section $name was written in a way YouEye can't change; the old text is in $file.replaced\n";
+            }
+            splice @lines, $at, $end - $at, ' ' x $col . "$name:\n";
+            $end = $at + 1;
+          }
+          my $deeper = column($at, $end, $col);
+          ($from, $to, $col) = ($at + 1, $end, $deeper);
+        }
+        return ($from, $to, $col);
+      }
+
+      # One plain value. With $make 0 it is only corrected where it is already there.
+      sub set {
+        my ($make, $want, @path) = @_;
+        my $name = pop @path;
+        my ($from, $to, $col) = inside($make, @path) or return 0;
+        my ($at, $end) = entry($from, $to, $col, $name);
+        my $line = ' ' x $col . "$name: $want\n";
+        if (defined $at) {
+          splice @lines, $at, $end - $at, $line, grep { /^\s*(#|$)/ } @lines[$at + 1 .. $end - 1] if value($at) ne $want;
+          return 1;
+        }
+        return 0 unless $make;
+        splice @lines, $from, 0, $line;
+        return 1;
+      }
+
+      # YouEye AI's key in a list of client keys.
+      sub client_key {
+        my ($make, $legacy, @path) = @_;
+        my $name = pop @path;
+        my ($from, $to, $col) = inside($make, @path) or return 0;
+        my ($at, $end) = entry($from, $to, $col, $name);
+        if (!defined $at) {
+          return 0 unless $make;
+          splice @lines, $from, 0, ' ' x $col . "$name:\n", ' ' x ($col + 2) . "- \"$key\"\n";
+          return 1;
+        }
+        my $now = value($at);
+        my ($first) = grep { $lines[$_] =~ /^\s*[^\s#]/ } $at + 1 .. $end - 1;
+        my $items = defined $first && $lines[$first] =~ /^( *)-(\s|$)/ ? $1 : undef;
+        # In the current layout `api-keys:` at the top is something else: groups of provider keys, not a list.
+        return 0 if $legacy && $now !~ /^\[/ && !defined $items;
+        for my $i ($at .. $end - 1) {
+          my $text = $lines[$i];
+          $text =~ s/(^|\s)#.*//s;
+          return 1 if $text =~ /(^|[^A-Za-z0-9_-])\Q$key\E([^A-Za-z0-9_-]|$)/;
+        }
+        if ($now eq '' && defined $items) {
+          splice @lines, $first, 0, "$items- \"$key\"\n";
+        } elsif ($now =~ /^\[/) {
+          my $empty = join('', @lines[$at .. $end - 1]) =~ /\[\s*\]/;
+          $lines[$at] =~ s/\[/$empty ? "[\"$key\"" : "[\"$key\", "/e;
+        } else {
+          splice @lines, $at, $end - $at, ' ' x $col . "$name:\n", ' ' x ($col + 2) . "- \"$key\"\n";
+        }
+        return 1;
+      }
+
+      # Settings of the current layout; a file in the older layout (still read by CLIProxyAPI) is corrected in its own terms.
+      my $old = !defined((entry(0, scalar @lines, 0, 'access'))[0]);
+      ($old && client_key(0, 1, 'api-keys')) || client_key(1, 0, 'access', 'api-keys');
+      set(0, '8317', 'port');
+      set(1, '8317', 'server', 'port');
+      set(0, '""', 'host');
+      set(0, '""', 'server', 'host');
+      set(0, 'false', 'tls', 'enable');
+      set(0, 'false', 'server', 'tls', 'enable');
+      set(0, '"/data/auths"', 'auth-dir');
+      set(1, '"/data/auths"', 'oauth', 'auth-dir');
+      set(0, 'true', 'remote-management', 'disable-control-panel');
+      set(1, 'true', 'management', 'disable-control-panel');
+
+      my $after = join '', @lines;
+      if ($after ne $before) {
+        open(my $out, '>', "$file.new") or die "Can't write $file.new\n";
+        print $out $after;
+        close $out or die "Can't write $file.new\n";
+        rename "$file.new", $file or die "Can't replace $file\n";
+        print "YouEye's settings are back in $file\n";
+      }
+# Access: CLIProxyAPI has no accounts and no sign-in of its own, only the shared management key, so it stays behind the
+# YouEye sign-in (no public_access, no gate_bypass).
