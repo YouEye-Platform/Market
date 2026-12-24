@@ -1,15 +1,15 @@
 # What upstream Ryot can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "10.6.1"
-checked: 2026-12-07
+upstream: "10.7.0"
+checked: 2026-12-24
 sources:
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/integrations/overview.md
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/importing/overview.md
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/guides/authentication.md
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/docs/src/guides/file-storage.md
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/crates/config/definition/src/lib.rs
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/crates/services/notification/src/lib.rs
-  - https://github.com/IgnisDa/ryot/tree/v10.6.1/crates/services/integration/src
-  - https://github.com/IgnisDa/ryot/blob/v10.6.1/apps/website/app/routes/features.tsx
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/integrations/overview.md
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/importing/overview.md
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/guides/authentication.md
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/guides/file-storage.md
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/crates/config/definition/src/lib.rs
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/crates/services/notification/src/lib.rs
+  - https://github.com/IgnisDa/ryot/tree/v10.7.0/crates/services/integration/src
+  - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/website/app/routes/features.tsx
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (SERVER_OIDC_* variables)

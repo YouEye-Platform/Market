@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ryot
-version: 10.6.1.1
+version: 10.7.0
 name: Ryot
 listing:
   tagline: Track the books, shows, games and workouts in your life
@@ -37,11 +37,22 @@ listing:
     Not set up on this box: exporting your data from Ryot's settings and uploading your own pictures need S3 file
     storage, which Ryot's standard install doesn't include. YouEye's backups keep all of Ryot's data.
   release_notes: |
-    You can now add your own Ryot token in YouEye, so an AI agent you allow can look at your collections and your body
-    measurements. YouEye shows you where to make the token; it works for 90 days.
+    Privacy and security fixes, so update soon if several people use Ryot:
+    - In shared collections, private reviews are visible only to the person who wrote them, and other people appear as
+      an ID instead of their login name. Administrators still see all names.
+    - Workout details show only what the workout's owner watched or listened to.
+    - Nobody can change another person's workout or open another person's custom items.
+    - A disabled account is signed out everywhere at once, and the two-factor step can't be reached without the password.
 
-    From 10.6.1:
-    Ryot 10.6.1, new in the YouEye Market.
+    Also fixed: an item goes to the collection you picked, even when somebody else has one with the same name.
+
+    Ryot's pages no longer send usage statistics to its makers.
+
+    The first start merges genres that were stored twice. Your entries, reviews, workouts and measurements stay as
+    they are, and tokens you added to YouEye keep working.
+
+    From 10.6.1.1: you can add your own Ryot token in YouEye, so an AI agent you allow can look at your collections and
+    body measurements.
   category: media
   tags: [tracker, books, movies, tv, games, anime, fitness, workouts]
   icon: list-checks
@@ -56,7 +67,7 @@ listing:
   source_code: https://github.com/IgnisDa/ryot
   support: https://github.com/IgnisDa/ryot/issues
   docs: https://docs.ryot.io
-# Research 2026-12-01, Ryot v10.6.1 (tag commit d345b97, 2026-11-30):
+# Research 2026-12-01 at v10.6.1, checked again 2026-12-24 at v10.7.0 (tag commit 3fce6f899, 2026-12-23):
 # - One image runs three processes under `concurrently --kill-others` (ci/run-container.sh, exec'd, node is PID 1 and
 #   passes SIGTERM on): Caddy on :8000 (ci/Caddyfile) in front of the Rust backend (:5000) and the Remix frontend
 #   (127.0.0.1:3000). User ryot (uid 1001). All state is in PostgreSQL (>= 15; migrations on every start, extensions
@@ -68,15 +79,15 @@ listing:
 #   first sign-in, named after the email). OIDC sign-up needs registration on, so upstream's default stays.
 # - Admin: the very first account becomes Admin (user_management_operations.rs, total_users == 0), whoever makes it;
 #   there is no claim or group mapping. So setup/install.yaml creates the first account, "admin", with a generated
-#   password before the app has a route (owner rule 2026-11-24: the install creates the admin).
+#   password before the app has a route (YouEye's rule: the install creates the admin).
 # - Files: picture uploads and exports exist only with S3 storage, used by the browser through presigned URLs
 #   (crates/services/file-storage), so an S3 sidecar on the app network would not work; upstream's own compose has
 #   none either. Not configured.
 # - Metadata keys (TMDB, IGDB, ...) are env only and optional; no defaults since v9.
-# - Upstream defaults kept: the web pages load Ryot's Umami analytics script (DISABLE_TELEMETRY unset), and the
-#   GraphQL playground at /backend/graphql is on.
-# v10.6.1, multi-arch OCI index (linux/amd64, linux/arm64)
-image: docker.io/ignisda/ryot@sha256:2556d076a03960d2b09d339065479e6ef1e8d9e04c8aa6977370a682ca6870d3
+# - Analytics off (DISABLE_TELEMETRY): the image sets an Umami script that every page would load from the maker's
+#   server. Upstream default kept: the GraphQL playground at /backend/graphql is on.
+# v10.7.0, multi-arch OCI index (linux/amd64, linux/arm64)
+image: docker.io/ignisda/ryot@sha256:699b104dc2dce7d84e17920c086935e4052c21c0592751eee08d16a0e6d3231e
 # api: (keys and tools for AI agents) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 port: 8000
@@ -92,12 +103,14 @@ env:
   # The frontend signs its toast and two-factor cookies with SESSION_SECRET; upstream's fallback is the literal "secret".
   SESSION_SECRET: ${secret.session_secret}
   TZ: ${platform.timezone}
+  # Usage analytics off where the app has a switch.
+  DISABLE_TELEMETRY: 'true'
 secrets:
   admin_access_token: {kind: hex, length: 32}
   session_secret: {kind: hex, length: 32}
   admin_password: {length: 24}
 # Access: Ryot has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN) can
-# reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives on the LAN; apps
+# reach it, protected by the app (YouEye's rule, "YouEye lives on the LAN; apps
 # behave like upstream"). Registration stays open as upstream. YouEye ID still refuses tokens to people without
 # access to the app.
 public_access: true
