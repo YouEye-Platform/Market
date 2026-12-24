@@ -2032,6 +2032,27 @@
       "source": "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9",
       "evidence": "local-capture",
       "notes": "The dashboard's list of providers. Own capture: upstream's pictures show AI companies' logos and sponsors. CLIProxyAPI 8.1.37 with its management page 1.29.9, captured 2026-12-25 at 1440x900 on a test installation, the content to the right of the menu (the menu holds a logo with another company's mark). Two made-up model servers with a test program behind them; no AI service, sign-in, key, password, address or personal data. UI MIT (router-for-me/Cli-Proxy-API-Management-Center)."
+    },
+    {
+      "path": "apps/stremio-jellyfin/icon.svg",
+      "sha256": "sha256:9aea1e676cbd21d0bd04554c884504c1e5ffb16f0135448199f400c16c664faf",
+      "source": "https://unpkg.com/lucide-static@1.91.0/icons/tv.svg",
+      "evidence": "project-reference",
+      "notes": "Not a project logo: the project publishes none. The Lucide icon tv from lucide-static 1.91.0 (ISC), only stroke=\"currentColor\" set to #7c3aed so it shows on light and dark tiles; ASSET-NOTICES.md."
+    },
+    {
+      "path": "apps/stremio-jellyfin/screenshots/configure.png",
+      "sha256": "sha256:623d12df34b207d6f5b90ae819a62cc2f4d07eb40652a94e054d77f9fbccf273",
+      "source": "https://github.com/hcdbp24c3/stremio-jellyfin",
+      "evidence": "local-capture",
+      "notes": "The page for making a link, filled in with a test account; no link is shown yet. Own capture: upstream has no pictures. Commit 714049d, captured 2026-12-25 at 1440x900 on a test installation with a test account. Free content only: the Blender Studio open movies Big Buck Bunny and Sintel (CC BY). No passwords, tokens, private links, private addresses or personal data. UI MIT (hcdbp24c3/stremio-jellyfin)."
+    },
+    {
+      "path": "apps/stremio-jellyfin/screenshots/library.png",
+      "sha256": "sha256:69fec17d455de21b7ba2f08164d1a117f60ad6e5490971f8b894ce59a8b54637",
+      "source": "https://github.com/hcdbp24c3/stremio-jellyfin",
+      "evidence": "local-capture",
+      "notes": "The add-on's film list in Stremio's web player, with the details of Sintel; posters and texts from TheMovieDB through Jellyfin. Own capture: upstream has no pictures. Commit 714049d, captured 2026-12-25 at 1440x900 on a test installation with a test account. Free content only: the Blender Studio open movies Big Buck Bunny and Sintel (CC BY). No passwords, tokens, private links, private addresses or personal data. UI: Stremio web (Stremio/stremio-web)."
     }
   ]
 }

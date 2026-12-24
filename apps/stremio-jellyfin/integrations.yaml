@@ -1,0 +1,21 @@
+# What upstream Stremio Jellyfin can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.9.15"
+checked: 2026-12-25
+sources:
+  - https://github.com/hcdbp24c3/stremio-jellyfin/tree/714049d20864b4d0be6a9aaf9c1838606269fbc1
+uses:
+  - app: jellyfin
+    how: Each person's Jellyfin account; its films, shows, subtitles and playback
+  - app: jellyseerr
+    how: Request integration for titles missing from the library (per setup, typed on its page)
+    decision: waiting
+    on: an upstream fix (its title look-up asks a host that doesn't exist, so every request fails)
+  - protocol: oidc
+    decision: declined
+    reason: no accounts or sign-in upstream; YouEye's gate is in front of its page
+offers:
+  - protocol: api
+    how: Stremio add-on protocol (manifest.json, catalog, meta, stream) for Stremio and compatible players
+notes: |
+  Stremio and AIOStreams use it as an add-on: each person adds their own private link in their player or account, so
+  there is no connection to wire.

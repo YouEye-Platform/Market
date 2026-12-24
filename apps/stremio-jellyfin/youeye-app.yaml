@@ -1,0 +1,193 @@
+schema: youeye.app.v1
+id: stremio-jellyfin
+version: 2026.9.15
+name: Stremio Jellyfin
+# gate_bypass and ${access.youeye_sign_in} need YouEye 0.9.0 (${peer.public_url} in the connect file: 0.6.24).
+requires: {youeye: ">=0.9.0"}
+listing:
+  tagline: Your own Jellyfin library inside Stremio
+  description: A Stremio add-on that shows and plays the films and shows of your own Jellyfin library
+  long_description: |
+    Stremio Jellyfin is an add-on for Stremio. It shows the films and shows of your own Jellyfin library in Stremio,
+    with search, episodes and subtitles, and plays them from your box. You need Jellyfin, also in the Market. It adds
+    no other source.
+
+    **Make your link.** Connect this app to Jellyfin when you install it. Then open it, enter Jellyfin's address
+    (https://jellyfin. followed by your box's address), choose "Username / Password" and sign in with your Jellyfin
+    account. Choose a "Status page password" too: you need it later to change or delete the link. Copy the link you get
+    and paste it into the search field of Stremio's add-ons page, on each device or once in your Stremio account. In
+    Stremio the add-on is called JellyFlow.
+
+    **If you open Jellyfin with YouEye ID,** Jellyfin doesn't take a password from you until a Jellyfin administrator
+    has given you one: in Jellyfin's Dashboard, under Users, they open your name, check that Authentication Provider
+    says Default and press Save (also when it already says so), and then set your password under Password. Use it here
+    with your Jellyfin user name. Opening Jellyfin with YouEye ID keeps working.
+
+    **If Stremio suddenly shows an empty library,** your Jellyfin password was probably changed: that ends every
+    Jellyfin sign-in, also this one. Press Configure on the add-on in Stremio, enter the "Status page password" and
+    sign in to Jellyfin again. The link stays the same.
+
+    **Keep your link to yourself.** Whoever has it and is on your home network can browse and play everything your
+    Jellyfin account can see. Making a link needs a YouEye sign-in; the links themselves don't, because Stremio's apps
+    can't sign in to YouEye. The app starts as "Only me": to let others make their own link, let them in under the
+    app's access settings. Leave "Sign in with YouEye" on there: with it off, links work only once you also open the app
+    to everyone on your network, and the page then asks for the app's own password.
+
+    **Outside contacts.** To match titles that come from other add-ons, it asks Stremio's Cinemeta, and for anime
+    Kitsu, MyAnimeList (through Jikan) and AniList, sending the title's id. Asking for missing films through Seerr,
+    which its page offers, doesn't work in this version.
+
+    This is a small community project, not made by Jellyfin or Stremio.
+  release_notes: |
+    New in the Market: your own Jellyfin library inside Stremio.
+  category: media
+  tags: [media, streaming, stremio, jellyfin, addon]
+  icon: tv
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/library.png
+      caption: "Films from a Jellyfin library in Stremio's web player"
+    - path: screenshots/configure.png
+      caption: "The page where you make your private link"
+  website: https://github.com/hcdbp24c3/stremio-jellyfin
+  developer: hcdbp24c3
+  license: MIT
+  source_code: https://github.com/hcdbp24c3/stremio-jellyfin
+  support: https://github.com/hcdbp24c3/stremio-jellyfin/issues
+  docs: https://github.com/hcdbp24c3/stremio-jellyfin#readme
+# Commit 714049d (2026-09-15; tag main-714049d = latest), multi-arch index (linux/amd64, linux/arm64), built by the
+# project. Upstream has no versions: ours is the commit's date. Node 22, user node (1000).
+image: ghcr.io/hcdbp24c3/stremio-jellyfin@sha256:920d60b2154acc87b124eb4c9e2b3766ebfe239c2a6a9a9101239f9362a5f716
+# The image's own command with guard.cjs (below) loaded first.
+command: [node, --experimental-sqlite, -r, /app/config/youeye/guard.cjs, index.js]
+port: 7000
+# The process only; upstream's /health lists every person's link, so the guard never answers it.
+health: {path: /healthz, timeout: 120}
+# Title look-ups: Cinemeta, Kitsu, Jikan, AniList.
+internet: true
+data:
+  # setups.db (SQLite): each stored setup with its Jellyfin address and token.
+  - /app/config
+env:
+  # Every video and subtitle goes through the add-on; without it players are sent to Jellyfin with the person's token in
+  # the address.
+  PROXY_STREAMS: '1'
+  ADDON_BASE_URL: ${app.url}
+  # Stored passwords and API keys are encrypted with a key made from this: it must never change. The /manage page it
+  # opens upstream is closed by the guard.
+  MANAGE_KEY: ${secret.manage_key}
+  # For the guard: whether YouEye's gate is in front, and the page's own password for when it isn't.
+  YOUEYE_SIGN_IN: ${access.youeye_sign_in}
+  CONFIGURE_PASSWORD: ${secret.configure_password}
+secrets:
+  manage_key: {kind: hex, length: 32}
+  configure_password: {length: 24}
+credentials:
+  - {label: Page for making links, username: admin, password: configure_password}
+# Access: the page has no login upstream, so YouEye's gate is in front ("Sign in with YouEye", on at install). With the
+# switch off, the guard asks for the credentials above. Private links pass without a sign-in either way: Stremio's apps
+# can't sign in, and the 12 random characters in a link are its key.
+public_access: true
+gate_bypass:
+  - paths: [/s/*, /img/*, /p/*]
+    methods: [GET, HEAD, OPTIONS]
+    why: Stremio opens each person's private link without a YouEye sign-in. Only the exact links it uses answer.
+connects:
+  - app: jellyfin
+    name: Jellyfin
+    description: Reach your box's Jellyfin directly, so links made with its normal address work on every box
+    scope: service
+    port: 8096
+    setup: setup/connect-jellyfin.yaml
+files:
+  - path: /app/config/youeye/guard.cjs
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      // Loaded before the add-on (node -r). It fails closed.
+      // 1. Without a sign-in only a stored setup's own links answer: /s, /img and /p with its 12-character id, in the
+      //    exact shapes Stremio uses. Everything else is behind YouEye's gate, or behind this app's own password when the
+      //    gate is off. Links that carry a Jellyfin token, the lists of everyone's setups, the direct /d/ redirect (it
+      //    shows the token) and /r/ (requests, which can't work: upstream asks a host that doesn't exist) never answer.
+      // 2. A new setup needs a page password: it is then stored behind an id, and the person can edit or delete it later.
+      //    Without one upstream makes a link with the person's Jellyfin token in it.
+      // 3. Calls to the box's Jellyfin at its public address go over the app connection (setup/connect-jellyfin.yaml).
+      // 4. Each sign-in to Jellyfin is a device of its own: Jellyfin keeps one session per device and person, so with
+      //    upstream's fixed device a person's second link would stop their first.
+      // 5. Private links stay out of the log, and SIGTERM stops the process (node is PID 1 here).
+      // No template literals or dollar-brace: a manifest file template would substitute them.
+      const http = require('http'), crypto = require('crypto'), fs = require('fs');
+      const { createRequire } = require('module');
+      const express = createRequire(process.cwd() + '/index.js')('express');
+      const ID = '[a-z0-9]{12}', GUID = '[0-9a-fA-F-]{32,36}', REF = '(?:[A-Za-z0-9_.:-]|%3A)+';
+      const LINKS = [
+        '/s/' + ID + '/manifest\\.json',
+        '/s/' + ID + '/catalog/(movie|series)/jf(movies|shows)(/[^/]+)?\\.json',
+        '/s/' + ID + '/(meta|stream|subtitles)/(movie|series)/' + REF + '(/[^/]+)?\\.json',
+        '/img/' + ID + '/' + GUID + '/[A-Za-z]+',
+        '/p/' + ID + '/' + GUID + '(/sub/[0-9]+\\.[A-Za-z0-9]+)?',
+        '/p/' + ID + '/' + GUID + '/((master|main)\\.m3u8(&[A-Za-z0-9_.,=&-]*)?|hls[0-9]+/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)?\\.[A-Za-z0-9]+)',
+      ].map((p) => new RegExp('^' + p + '$'));
+      const PAGES = [/^\/$/, /^\/configure$/, /^\/s\/[a-z0-9]{12}\/configure\/?$/, /^\/favicon\.ico$/,
+        /^\/api\/(check|check-request|setups)$/, /^\/api\/(status|unlock)\/[a-z0-9]{12}$/, /^\/api\/configs\/[a-z0-9]{12}(\/(access|refresh))?$/];
+      const gated = process.env.YOUEYE_SIGN_IN === 'true', password = process.env.CONFIGURE_PASSWORD || '';
+      const digest = (s) => crypto.createHash('sha256').update(s).digest();
+      const signedIn = (req) => {
+        if (gated) return true;
+        const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
+        return !!m && password.length >= 16 && crypto.timingSafeEqual(digest(Buffer.from(m[1], 'base64').toString()), digest('admin:' + password));
+      };
+      const allow = (req) => {
+        const path = req.url.split('?')[0];
+        // Also encoded twice: the add-on decodes once and puts the result into Jellyfin's address.
+        if (/%(25)*(2f|5c|2e)|\\|\/\/|\/\.\.?(\/|$)/i.test(path)) return 404;
+        if (path === '/healthz') return 0;
+        if (LINKS.some((r) => r.test(path))) return /^(GET|HEAD|OPTIONS)$/.test(req.method) ? 0 : 405;
+        if (!PAGES.some((r) => r.test(path))) return 404;
+        return signedIn(req) ? 0 : 401;
+      };
+      const create = http.createServer;
+      http.createServer = function (...args) {
+        const app = args.pop();
+        return create.call(http, ...args, (req, res) => {
+          const no = allow(req);
+          if (!no) return app(req, res);
+          if (no === 401) res.setHeader('WWW-Authenticate', 'Basic realm="Stremio Jellyfin"');
+          res.statusCode = no;
+          res.end();
+        });
+      };
+      const json = express.json;
+      express.json = function (...args) {
+        const parse = json.apply(express, args);
+        return (req, res, next) => parse(req, res, (err) => {
+          if (!err && req.method === 'POST' && /^\/api\/setups\/?$/i.test(req.path) && !(req.body && String(req.body.accessPassword || ''))) {
+            return res.status(400).json({ ok: false, error: 'Fill in "Status page password" first (any password you choose). You need it later to change or delete this link.' });
+          }
+          next(err);
+        });
+      };
+      // {"public": ["https://jellyfin.<box>", ...], "internal": "http://...:8096"}, written by the connection.
+      const PEER = '/app/config/youeye-jellyfin.json';
+      const fetchAny = globalThis.fetch;
+      globalThis.fetch = function (url, options) {
+        try {
+          const peer = JSON.parse(fs.readFileSync(PEER, 'utf8')), at = String(url);
+          const base = peer.public.find((p) => at.startsWith(p + '/'));
+          if (base) url = peer.internal + at.slice(base.length);
+        } catch {}
+        // Upstream asks for a new random list for every page, so scrolling repeats films and misses others: newest first.
+        if (typeof url === 'string') url = url.replace('SortBy=Random&SortOrder=Ascending', 'SortBy=DateCreated%2CSortName&SortOrder=Descending');
+        if (/\/Users\/AuthenticateByName$/.test(String(url)) && options && options.headers) {
+          const own = 'DeviceId="stremio-jellyfin-' + crypto.randomBytes(6).toString('hex') + '"', headers = {};
+          for (const [k, v] of Object.entries(options.headers)) headers[k] = String(v).replace('DeviceId="stremio-jellyfin"', own);
+          options = { ...options, headers };
+        }
+        return fetchAny(url, options);
+      };
+      const hide = (v) => (typeof v === 'string' ? v.replace(/\/(s|img|p|status|unlock|configs)\/[a-z0-9]{12}(?![a-z0-9])/g, '/$1/<private>').replace(/\(token: [^)]*\)/g, '') : v);
+      for (const name of ['log', 'error', 'warn']) {
+        const write = console[name].bind(console);
+        console[name] = (...args) => write(...args.map(hide));
+      }
+      for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));

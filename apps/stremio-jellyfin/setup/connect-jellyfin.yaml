@@ -1,0 +1,23 @@
+# Tells the guard (youeye-app.yaml, files:) where the box's Jellyfin is on the app network. People type Jellyfin's
+# normal address on the page; calls to it then go over this connection, so they also work on a box whose certificate the
+# container doesn't trust. No key is passed on: each person signs in with their own Jellyfin account.
+# The guard reads the file at every call, so nothing restarts. Addresses from before a change of the box's address stay
+# in the list: setups made with them keep working. Safe to repeat.
+schema: youeye.setup.v1
+for: connect:jellyfin
+steps:
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const fs = require('fs'), file = '/app/config/youeye-jellyfin.json';
+          const [url, internal] = process.argv.slice(1).map((a) => a.replace(/[/]+$/, ''));
+          let old = [];
+          try { old = JSON.parse(fs.readFileSync(file, 'utf8')).public; } catch {}
+          fs.writeFileSync(file + '.new', JSON.stringify({ public: [url, ...old.filter((a) => a !== url)].slice(0, 5), internal }), { mode: 0o644 });
+          fs.renameSync(file + '.new', file);
+        - ${peer.public_url}
+        - ${peer.url}
+remove:
+  - exec: {run: [rm, -f, /app/config/youeye-jellyfin.json]}
