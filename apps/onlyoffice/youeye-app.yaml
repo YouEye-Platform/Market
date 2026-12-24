@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: onlyoffice
-version: 10.0.0.1
+version: 10.0.0.2
 # 0.11.0: opens: (Drive opens documents here) and ${opens.wopi_host}.
 requires: { youeye: ">=0.11.0" }
 name: ONLYOFFICE Docs
@@ -35,18 +35,19 @@ listing:
     web editors are in the paid editions). It needs about 2 GB of memory, 4 GB recommended. It uses the internet to
     update its plugins and to add more from its Plugin Manager.
 
-    After every start or update it prepares its fonts and then restarts its editor once: wait about five minutes
-    before you edit, or your last changes may not be saved. If a document stays on a grey outline while it opens,
-    reload the page.
+    Installing or updating it takes several minutes, because it prepares its fonts before it starts; later starts take
+    seconds. If a document stays on a grey outline while it opens, reload the page.
 
     ONLYOFFICE is a trademark of Ascensio System SIA. YouEye installs the unmodified official image.
   release_notes: |
-    Drive can now open documents in ONLYOFFICE Docs: choose Open with in a file's menu, edit, and your changes are
-    saved back to the file. Wait about five minutes after the update before you edit (it prepares its fonts and
-    restarts its editor once). An admin can turn this off in Settings, Drive. Your connections with Nextcloud and
-    FileBrowser stay as they are. Same ONLYOFFICE version as before; needs YouEye 0.11.
+    You can edit as soon as ONLYOFFICE Docs is ready. Before, it restarted its editor once in the first minutes after
+    every start, and changes made in that time could be lost. It now prepares its fonts first and starts the editor
+    once. This update takes several minutes for that reason; later starts take seconds instead of minutes. Your
+    settings and your connections with Drive, Nextcloud and FileBrowser stay as they are. Same ONLYOFFICE version as
+    before.
 
-    From 10.0.0: ONLYOFFICE Docs 10.0.0, new in the YouEye Market. Nextcloud 35.0.3.4 and later connect to it.
+    From 10.0.0.1: Drive can open documents in ONLYOFFICE Docs: choose Open with in a file's menu, edit, and your
+    changes are saved back to the file. An admin can turn this off in Settings, Drive.
   category: productivity
   tags: [office, documents, spreadsheets, presentations, collaboration]
   icon: file-text
@@ -63,11 +64,51 @@ listing:
 # 10.0.0 (Docker tags 10.0.0 = 10.0.0.1 = latest, package 10.0.0-169), OCI index: linux/amd64, linux/arm64
 image: docker.io/onlyoffice/documentserver@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
 port: 80
-# No command: PID 1 (/app/ds/run-document-server.sh) traps SIGTERM, saves open documents (documentserver-prepare4shutdown)
-# and exits. The Community Edition has no database, Redis or RabbitMQ (only PRODUCT_EDITION turns them on).
-# /healthcheck is the endpoint Nextcloud's connector checks too. The first start regenerates fonts and updates
-# plugins: a few minutes.
-health: {path: /healthcheck, timeout: 300}
+# The image starts its editor first, makes its fonts for some minutes, then restarts the editor (documentserver-
+# generate-allfonts ends with supervisorctl restart): edits made in between could be lost. Our start script makes the
+# fonts first and then hands over to the image's own entrypoint, which starts the editor once. That entrypoint
+# (/app/ds/run-document-server.sh, PID 1 after the exec) traps SIGTERM, saves open documents
+# (documentserver-prepare4shutdown) and exits. The Community Edition has no database, Redis or RabbitMQ (only
+# PRODUCT_EDITION turns them on).
+command: [/bin/bash, /var/www/onlyoffice/Data/youeye/start.sh]
+files:
+  # dir_mode 0755: the suite's own user (ds) works in Data.
+  - path: /var/www/onlyoffice/Data/youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/bash
+      # The marks live in the container, not in a data folder: a new image makes its fonts and compressed files again.
+      ds=/var/www/onlyoffice/documentserver
+      fonts_mark=/var/lib/youeye-fonts-ready
+      gzip_mark=/var/lib/youeye-gzip-ready
+      child=
+      trap 'kill $child 2>/dev/null; exit 143' TERM INT QUIT
+      run() { "$@" & child=$!; wait $child; }
+      # Fonts a person added (Data/custom-fonts): made again when one is added, changed or removed.
+      want=$(find /var/www/onlyoffice/Data/custom-fonts -type f -printf '%P %s %T@;' 2>/dev/null | tr ';' '\n' | sort | sha256sum)
+      if [ ! -s "$ds/sdkjs/common/AllFonts.js" ] || [ "$(cat $fonts_mark 2>/dev/null)" != "$want" ]; then
+        rm -f $fonts_mark $gzip_mark
+        echo 'YouEye: preparing the fonts, this takes a few minutes'
+        # "true" makes the files and restarts nothing.
+        run documentserver-generate-allfonts true
+        # Without its result there is no mark: the entrypoint then makes the fonts itself, as upstream does.
+        [ -s "$ds/sdkjs/common/AllFonts.js" ] && echo "$want" > $fonts_mark
+      fi
+      if [ -e $fonts_mark ] && [ ! -e $gzip_mark ]; then
+        echo 'YouEye: compressing the editor files'
+        # Ends with an nginx reload, which fails here because nginx has not started yet.
+        run documentserver-static-gzip
+        # The plugin manager updates plugins at every start, and nginx would keep serving their old compressed files.
+        find "$ds/sdkjs-plugins" -name '*.gz' -delete
+        touch $gzip_mark
+      fi
+      trap - TERM INT QUIT
+      export GENERATE_FONTS=false
+      exec /app/ds/run-document-server.sh
+# /healthcheck is the endpoint Nextcloud's connector checks too. It answers once the editor runs: after the fonts at
+# the first start of a new container (install, update, restore), else in seconds.
+health: {path: /healthcheck, timeout: 900}
 # Upstream default: the plugin manager updates plugins from the internet at every start, and a plugin a person uses or
 # adds (Translator, OCR, …) calls its own service.
 internet: true
