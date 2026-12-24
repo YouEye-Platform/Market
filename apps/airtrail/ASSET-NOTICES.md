@@ -1,12 +1,12 @@
 # AirTrail presentation and source notices
 
-Applies to AirTrail 3.15.1.
+Applies to AirTrail 3.16.0.
 
-- Application source and UI are GPL-3.0. The Market uses the official container image. `LICENSE.upstream.txt` contains the exact tagged license. https://github.com/johanohly/AirTrail/tree/v3.15.1
-- Official release at commit `f3a671b`. https://github.com/johanohly/AirTrail/releases/tag/v3.15.1
-- Docker Hub `johly/airtrail` v3.15.1 index `sha256:0d81f5f09affe6ece156cdd504a9dc573cac45014ddf73555a5ef1da65c4654b` (linux/amd64, linux/arm64).
-- `icon.svg` is AirTrail's favicon, copied byte for byte from `static/favicon.svg` at v3.15.1. It uses Lucide's `tower-control` icon under the ISC license below.
-- The three screenshots come directly from the v3.15.1 documentation. The UI is GPL-3.0, AirTrail contributors. The map shows OpenFreeMap tiles with OpenMapTiles and OpenStreetMap data attribution, and the statistics show airline names and logos. https://github.com/johanohly/AirTrail/tree/v3.15.1/docs/public/screenshots
+- Application source and UI are GPL-3.0. The Market uses the official container image. `LICENSE.upstream.txt` contains the exact tagged license. https://github.com/johanohly/AirTrail/tree/v3.16.0
+- Official release at commit `aa07782`. https://github.com/johanohly/AirTrail/releases/tag/v3.16.0
+- Docker Hub `johly/airtrail` v3.16.0 index `sha256:f864f8e7d47e2697675cf08196d8792a6a3fdc10a8e2a48fe9d20918766be167` (linux/amd64, linux/arm64).
+- `icon.svg` is AirTrail's favicon, copied byte for byte from `static/favicon.svg` at v3.16.0. It uses Lucide's `tower-control` icon under the ISC license below.
+- The four screenshots come directly from the v3.16.0 documentation. The UI is GPL-3.0, AirTrail contributors. The map and the recap show OpenFreeMap tiles with OpenMapTiles and OpenStreetMap data attribution, and the statistics show airline names and logos. https://github.com/johanohly/AirTrail/tree/v3.16.0/docs/public/screenshots
 - Asset hashes are in asset-provenance.json.
 
 ## Lucide ISC License

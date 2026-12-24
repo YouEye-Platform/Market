@@ -1,15 +1,15 @@
 # What upstream AirTrail can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.15.1"
-checked: 2026-12-17
+upstream: "3.16.0"
+checked: 2026-12-25
 sources:
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/administration/environment-variables.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/oauth.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/add-flight.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/import.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/features/export.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/api/getting-started.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/api/model-context-protocol.mdx
-  - https://github.com/johanohly/AirTrail/blob/v3.15.1/docs/content/docs/administration/basemaps.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/administration/environment-variables.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/features/oauth.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/features/add-flight.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/features/import.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/features/export.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/api/getting-started.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/api/model-context-protocol.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/administration/basemaps.mdx
 uses:
   - protocol: oidc
     how: OAuth sign-in (Settings → OAuth or OAUTH_* variables), role mapping from claims (Settings or OAUTH_ROLE_* variables), profile pictures synced from the provider (optional)

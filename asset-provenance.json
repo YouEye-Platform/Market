@@ -1350,30 +1350,37 @@
     {
       "path": "apps/airtrail/icon.svg",
       "sha256": "sha256:83f0866a5986e9e60b392c4ec3d7f820734139c8ae7df79fe43f2af97d9b1b54",
-      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.15.1/static/favicon.svg",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/static/favicon.svg",
       "evidence": "exact-source",
-      "notes": "AirTrail's own app icon (the blue control-tower mark), copied byte for byte from the repo at tag v3.15.1 (static/favicon.svg, the favicon and the logo in the README and docs). The mark is Lucide's \"tower-control\" icon (ISC licence, Lucide contributors) as AirTrail ships it; GPL-3.0 repository, no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-01 (YouEye Market curator)."
+      "notes": "AirTrail's own app icon (the blue control-tower mark), copied byte for byte from the repo at tag v3.16.0 (static/favicon.svg, the favicon and the logo in the README and docs). The mark is Lucide's \"tower-control\" icon (ISC licence, Lucide contributors) as AirTrail ships it; GPL-3.0 repository, no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2026-12-25 (YouEye Market curator)."
     },
     {
       "path": "apps/airtrail/screenshots/map.webp",
       "sha256": "sha256:9ffe37ecd4d30da183eb037f8e56f6e692dd11814be7955202d2e88c0bb9da28",
-      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.15.1/docs/public/screenshots/map-overview.light.webp",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/docs/public/screenshots/map-overview.light.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v3.15.1 (docs/public/screenshots/map-overview.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The world map with sample flights from Copenhagen; map tiles OpenFreeMap, OpenMapTiles, OpenStreetMap data (attribution visible in the picture). From the official v3.15.1 documentation."
+      "notes": "Copied byte for byte from the repo at tag v3.16.0 (docs/public/screenshots/map-overview.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The world map with sample flights from Copenhagen; map tiles OpenFreeMap, OpenMapTiles, OpenStreetMap data (attribution visible in the picture). From the official v3.16.0 documentation."
     },
     {
       "path": "apps/airtrail/screenshots/statistics.webp",
-      "sha256": "sha256:a21e1826681686d44343b1ea126a6f94f6e208214002710a285d90ac357fc212",
-      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.15.1/docs/public/screenshots/statistics.light.webp",
+      "sha256": "sha256:0564212675ddc826423f24d8f224b07b2c92915517687e599b06b26508740f2a",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/docs/public/screenshots/statistics.light.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v3.15.1 (docs/public/screenshots/statistics.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The statistics page with sample data; shows airline names and small airline logos as AirTrail displays them. From the official v3.15.1 documentation."
+      "notes": "Copied byte for byte from the repo at tag v3.16.0 (docs/public/screenshots/statistics.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The statistics page with sample data; shows airline names and small airline logos as AirTrail displays them. From the official v3.16.0 documentation."
     },
     {
       "path": "apps/airtrail/screenshots/add-flight.webp",
-      "sha256": "sha256:28bb9d27407aa44696ddef20b085e1cc6be58c88c49bf5ab8e39e6a8f8520a1d",
-      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.15.1/docs/public/screenshots/add-flight.light.webp",
+      "sha256": "sha256:9823a20d6730d653ae956b9e45d70a3f20bfdbfeb55e30431deb60dcc716dcbc",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/docs/public/screenshots/add-flight.light.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v3.15.1 (docs/public/screenshots/add-flight.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The new-flight form with a sample passenger (fictional name). From the official v3.15.1 documentation."
+      "notes": "Copied byte for byte from the repo at tag v3.16.0 (docs/public/screenshots/add-flight.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The new-flight form with a sample passenger (fictional name). From the official v3.16.0 documentation."
+    },
+    {
+      "path": "apps/airtrail/screenshots/recap.webp",
+      "sha256": "sha256:d754a374781bf3e53fa477b1174b40fce24ea251c146c8ee6028cd51f70618f4",
+      "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/docs/public/screenshots/recap.light.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.16.0 (docs/public/screenshots/recap.light.webp), a screenshot of the official documentation. Licence: GPL-3.0 (johanohly/AirTrail). The recap of a year with sample flights; map tiles OpenFreeMap, OpenMapTiles, OpenStreetMap data (attribution visible in the picture). From the official v3.16.0 documentation."
     },
     {
       "path": "apps/grimmory/icon.svg",

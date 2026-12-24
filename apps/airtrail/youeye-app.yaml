@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: airtrail
-version: 3.15.1.1
+version: 3.16.0
 name: AirTrail
 # api.auth (keys people use themselves) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
@@ -13,7 +13,8 @@ listing:
     hand (airports, times, airline, aircraft, registration, seat, class and reason, notes and your own custom
     fields), or import your history from myFlightradar24, App in the Air, Flighty, TripIt, OpenFlights, JetLog,
     byAir, JetLovers, LogMyTrip and Miles & More. A statistics page counts flights, distance, time in the air, airports, routes, countries, airlines and
-    aircraft types, per year, month and weekday; a visited-countries map colours the countries you have been to.
+    aircraft types, per year, month and weekday; a visited-countries map colours the countries you have been to. Every
+    year you have flown has a recap on the map and a passport with a stamp for each airport.
     Tabs switch the list, the statistics and the map between all, upcoming and past flights, and filters narrow them
     by country, route, airline, seat, reason and your own fields. Several people can share a flight as passengers,
     and each person can publish a read-only share link of their own flights (all, past, upcoming or a custom date
@@ -35,15 +36,19 @@ listing:
     to people with a YouEye account, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
-    YouEye can now make your own AirTrail key for you when you, a connection or your AI agent needs one. With it your
-    agent can look up your flights and your flight statistics.
+    A recap for every year you have flown: your flights on the map, the highlights and Play the year. Open it from the
+    passport beside Statistics, or from the map between 15 December and 31 January. The passport has a stamp for
+    every airport, and you can save a picture of the year without names, dates or flight numbers.
 
-    From 3.15.1:
-    Click a track on the map to open that flight directly. The map loads faster when you return to it, and the
-    flight editor keeps unsaved changes when the list refreshes. This release also fixes the Miles & More import
-    and the timetable for flights that arrive two days after departure. The API and MCP can report which fields a
-    track upload or flight lookup filled in and let callers choose which fields to overwrite. Cross-origin API,
-    MCP and OAuth token routes ignore browser sign-in cookies. Your existing flights and settings carry over.
+    Public share links sent visitors AirTrail's internal ID of each flight, which gave away roughly how many flights
+    your AirTrail holds. Shares now count only their own flights. Visitors see distances in your unit.
+
+    Flights can have a departure and an arrival runway, a flight can be opened from a link, and Lufthansa trips with a
+    stop are imported as separate flights. Fixes: flights that look alike are no longer lost in an import, an older
+    import no longer replaces your tracks, an edit no longer undoes changes made on another device, and long sessions
+    use less memory. The download is about a third smaller. Your flights and settings carry over.
+
+    From 3.15.1.1: YouEye can make your own AirTrail key for you when you, a connection or your AI agent needs one.
   category: home
   tags: [travel, flights, map, statistics, log]
   icon: plane
@@ -52,6 +57,7 @@ listing:
     - {path: screenshots/map.webp, caption: "Flights from Copenhagen on the world map"}
     - {path: screenshots/statistics.webp, caption: "Flight totals by time, destination and airline"}
     - {path: screenshots/add-flight.webp, caption: "Adding a flight from Copenhagen to New York"}
+    - {path: screenshots/recap.webp, caption: "The recap of a year, with its highlights beside the map"}
   website: https://airtrail.johan.ohly.dk
   developer: Johan Ohly and contributors
   license: GPL-3.0
@@ -82,8 +88,11 @@ listing:
 #   /app/uploads); /api/users/setup still a superforms form (now refused once any user exists); the role-mapping
 #   tables are unchanged, and the new optional OAUTH_ROLE_* env stays unset so the install's database rule and an
 #   administrator's own rules in Settings keep working. OAuth cookies get the __Host- prefix over https.
-# v3.15.1, multi-arch OCI index (linux/amd64, linux/arm64); same entrypoint and schema as v3.15.0.
-image: docker.io/johly/airtrail@sha256:0d81f5f09affe6ece156cdd504a9dc573cac45014ddf73555a5ef1da65c4654b
+# v3.15.1: same entrypoint and schema as v3.15.0.
+# v3.16.0 (2026-12-24), multi-arch OCI index (linux/amd64, linux/arm64): same entrypoint, port, user and data path; three
+#   additive SQL migrations (flight runways, oauth_client.approved, user_recap). The airport map data is now a file of
+#   its own at /airport-overlay.pmtiles, linked from build/client.
+image: docker.io/johly/airtrail@sha256:f864f8e7d47e2697675cf08196d8792a6a3fdc10a8e2a48fe9d20918766be167
 port: 3000
 health: {path: /api/ping, timeout: 300}
 internet: true                    # airport, aircraft and airline data sync; optional flight lookup and photos

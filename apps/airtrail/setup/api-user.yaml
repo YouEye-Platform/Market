@@ -3,9 +3,9 @@ for: api-user
 # Makes one person's own AirTrail API key, when that person (or a connection or an agent acting for them) needs one.
 # AirTrail makes keys only for the person who is signed in (tRPC user.createApiKey); an administrator can't make one
 # for someone else. So the key is made in AirTrail's own database, the way AirTrail makes one (createApiKey in
-# src/lib/server/utils/auth.ts at v3.15.1): a random key, stored as the base64 of its SHA-256 (utils/hash.ts
+# src/lib/server/utils/auth.ts at v3.16.0): a random key, stored as the base64 of its SHA-256 (utils/hash.ts
 # hashSha256), owned by the person's AirTrail user, with a list of scopes. The step uses the image's own `pg` module
-# and DB_URL, like setup/install.yaml. Written from AirTrail 3.15.1's source; every update re-checks it
+# and DB_URL, like setup/install.yaml. Written from AirTrail 3.16.0's source; every update re-checks it
 # (MAINTAINING.md).
 # The person is found by their YouEye ID subject, which AirTrail keeps as the user's oauth_id from their first YouEye
 # ID sign-in. Someone who never signed in to AirTrail has no account yet: the step fails with that reason. Any failure,
