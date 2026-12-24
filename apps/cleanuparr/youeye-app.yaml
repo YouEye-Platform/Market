@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.4.2
+version: 2.11.5
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -25,6 +25,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    Cleanuparr no longer uses a lot of processor time once it has a long history of finished jobs. The first
+    start after the update adds an index to that history; your settings, history and connections stay as they are.
+
+    From 2.11.4.2:
     You can now let an AI agent check Cleanuparr for you: what it cleaned up lately and which downloads it
     marked as stuck. YouEye shows you where to find Cleanuparr's API key.
 
@@ -32,8 +36,6 @@ listing:
     YouEye now knows that Cleanuparr works in your household's Downloads folder, which shows under that name in
     Drive and on the app's page in Settings. Nothing moves, and nothing changes in Cleanuparr itself. Needs
     YouEye 0.11.0.
-
-    From 2.11.4: Cleanuparr 2.11.4, with fixes from upstream.
   category: media
   tags: [media, arr, downloads, automation]
   icon: brush-cleaning
@@ -43,16 +45,16 @@ listing:
       caption: "Queue Cleaner settings: schedule, ignored downloads and strikes for failed imports"
     - path: screenshots/download-clients.webp
       caption: "The download clients Cleanuparr watches"
-  website: https://cleanuparr.github.io/Cleanuparr/
+  website: https://cleanuparr.github.io/
   developer: Cleanuparr
   license: GPL-3.0-only
   source_code: https://github.com/Cleanuparr/Cleanuparr
   support: https://github.com/Cleanuparr/Cleanuparr/issues
-  docs: https://cleanuparr.github.io/Cleanuparr/docs/
+  docs: https://cleanuparr.github.io/docs/
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
 requires: {youeye: ">=0.11.0"}
-# 2.11.4, OCI index (linux/amd64, linux/arm64)
-image: ghcr.io/cleanuparr/cleanuparr@sha256:571d93bcd854912a4be20b399600899947bcbe81bdc92cfa0fefb4b4a12f2c70
+# 2.11.5, OCI index (linux/amd64, linux/arm64)
+image: ghcr.io/cleanuparr/cleanuparr@sha256:0280612b25c544389bd48e9c2ee638f5c64b4ee64d9670c43dc4f83b398c7cb8
 port: 11011
 # Anonymous and answers once the database migrations have run (Program.cs: liveness only). Not /health/ready: that
 # one turns 503 when more than half the download clients are down.

@@ -1,13 +1,13 @@
 # What upstream Cleanuparr can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.11.3"
-checked: 2026-12-07
+upstream: "2.11.5"
+checked: 2026-12-24
 sources:
-  - https://cleanuparr.github.io/Cleanuparr/
-  - https://github.com/Cleanuparr/Cleanuparr/blob/v2.11.3/README.md
-  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.3/code/backend/Cleanuparr.Infrastructure/Features/Arr
-  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.3/code/backend/Cleanuparr.Infrastructure/Features/DownloadClient
-  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.3/code/backend/Cleanuparr.Infrastructure/Features/Notifications
-  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.3/code/backend/Cleanuparr.Infrastructure/Features/Auth
+  - https://cleanuparr.github.io/docs/
+  - https://github.com/Cleanuparr/Cleanuparr/blob/v2.11.5/README.md
+  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.5/code/backend/Cleanuparr.Infrastructure/Features/Arr
+  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.5/code/backend/Cleanuparr.Infrastructure/Features/DownloadClient
+  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.5/code/backend/Cleanuparr.Infrastructure/Features/Notifications
+  - https://github.com/Cleanuparr/Cleanuparr/tree/v2.11.5/code/backend/Cleanuparr.Infrastructure/Features/Auth
 uses:
   - app: qbittorrent
     how: Removes stalled, slow and finished torrents; Blacklist Sync pushes its blacklist to qBittorrent
@@ -19,17 +19,20 @@ uses:
     how: Torrent download client
   - name: LazyLibrarian
     how: Cleans LazyLibrarian's downloads
+  - name: aMule
+    how: Download client, since 2.11.4
   - name: Whisparr
     how: Arr instance type
   - protocol: oidc
     how: OpenID Connect sign-in; the issuer must be https, and one subject should be set
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover, Telegram, Discord and Notifiarr (Settings → Notifications)
+    how: ntfy, Gotify, Apprise, Pushover, Telegram, Discord, Notifiarr, email and a generic webhook (Settings → Notifications)
     decision: waiting
     on: YouEye notifications
   - protocol: smtp
+    how: Email notifications (Settings → Notifications), since 2.11.4
     decision: declined
-    reason: no Email notification of its own; mail only through an Apprise server, which the notifications entry covers
+    reason: Cleanuparr keeps its email settings, with the recipients, in its database; no environment variable
 offers:
   - protocol: api
     how: REST API with an API key

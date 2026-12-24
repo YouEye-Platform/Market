@@ -16,6 +16,9 @@
 - OIDC needs an https issuer and makes any signed-in OIDC user admin unless one subject is set, so no YouEye ID sign-in. Leave "Disable auth for local addresses" off.
 
 ## Gotchas and past incidents
+- 2026-12-24: 2.11.5 has one migration in `events.db` (`AddJobRunTypeStartedAtIndex`: `ix_job_runs_type` becomes `ix_job_runs_type_started_at`); no rows change. The job history is `job_runs` in `events.db`.
+- 2026-12-24: since 2.11.4 upstream has `CLEANUPARR_API_KEY` (64 hex characters; writes the key at every start and turns "regenerate" off). We still write `users.db` at install; moving to it would replace a key somebody made since. A key sent to the API is lowercased first, so the stored one must be lowercase hex (ours is).
+- 2026-12-24: the docs moved to https://cleanuparr.github.io/docs/; the old `/Cleanuparr/docs/` answers 404.
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Account → API Key (`api-key-card.component.html`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/account` answers 401 to a wrong one; the tools use `/api/v2/stats`, `/api/events` and `/api/strikes/recent`.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-07: health is `/health` (liveness, answers once migrations ran), not `/health/ready`, which returns 503 when over half of the download clients are down.
