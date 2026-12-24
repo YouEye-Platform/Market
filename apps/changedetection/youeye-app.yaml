@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.4.1
+version: 0.71.5
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
 # and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
@@ -32,16 +32,17 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
-    You can now let an AI agent look things up in changedetection.io for you: which pages you watch and
-    what changed on them. YouEye shows you where to find its API key.
+    changedetection.io 0.71.5 fixes missed changes: with a limit on the history, a page that went
+    back to an earlier text lost its newest version and sent no notification, and price changes to
+    or from zero were not reported. The history also no longer shows the wrong text for a version
+    where only ignored text had changed.
 
-    From 0.71.4:
-    changedetection.io 0.71.4 fixes security issues in screenshot and preview lookups, HTML
-    rendering, template resource limits and notification secret masking. Notification activity
-    has a Failed tab, notifications refused because of configuration are retried on restart,
-    and Settings can log out all sessions that used the app password. Watch lists and XPath checks are faster. The image
-    now uses Debian 13 and Python 3.13. Watches, histories and settings are kept without a
-    datastore migration.
+    Notifications: the "Notification error" note goes away once a retry has delivered the message,
+    and times are right across a daylight saving change. {{diff_changed_to}} and
+    {{diff_changed_from}} now hold only the value, without the space next to it.
+
+    The watch list fits on phones again, pages show the site's icon next to their name, and
+    Swedish is a new language. Your watches, history and settings stay as they are.
   category: utilities
   tags: [monitoring, website, alerts, price-tracking]
   icon: eye
@@ -57,9 +58,9 @@ listing:
   source_code: https://github.com/dgtlmoon/changedetection.io
   support: https://github.com/dgtlmoon/changedetection.io/issues
   docs: https://github.com/dgtlmoon/changedetection.io/wiki
-# 0.71.4, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
+# 0.71.5, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8). docker-entrypoint.sh execs
 # "python ./changedetection.py -d /datastore", so Python is PID 1 and saves the datastore on SIGTERM.
-image: ghcr.io/dgtlmoon/changedetection.io@sha256:444db9ddda32fbec09b1026d3f9664367209fa1376b7e4f6cb11660fff45eb05
+image: ghcr.io/dgtlmoon/changedetection.io@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be
 port: 5000
 # No readiness route upstream; / is the watch list (200 without a password, 302 to its login with one; both answer
 # without a sign-in, so the check works whether or not the household keeps the password).
@@ -142,7 +143,7 @@ api:
         from: {type: string, required: true, in: query, description: "First day, as YYYY-MM-DD"}
         to: {type: string, in: query, description: "Day after the last one, as YYYY-MM-DD; without it, up to now"}
         tag: {type: string, in: query, description: Only watches in the group with this name}
-# Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.4) except the OpenAPI spec
+# Every /api/v1 resource checks the API key in X-Api-Key (api/auth.py check_token, v0.71.5) except the OpenAPI spec
 # (/api/v1/full-spec, no secrets). Settings can switch that check off, as upstream allows; the API is then open with
 # or without this switch, as it was with the app's own login. Every /rss route checks rss_access_token, which the app
 # makes at every start when it is missing (blueprint/rss/_util.py validate_rss_token, store _after_load); /rss/* also
