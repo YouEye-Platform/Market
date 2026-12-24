@@ -44,8 +44,6 @@ uses:
     reason: the Email messaging platform needs an IMAP mailbox to read as well; the box's mail only sends
   - protocol: oidc
     how: Dashboard sign-in with the self-hosted OIDC provider (HERMES_DASHBOARD_OIDC_ISSUER)
-    decision: waiting
-    on: YouEye ID with an https issuer (Hermes takes only an https issuer, http only on localhost)
   - name: Telegram
     how: Telegram messaging platform
   - name: Matrix

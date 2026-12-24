@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3
+version: 1.0.3.1
 name: Hermes Agent
-# default_access (and the home-network switch it relies on: no lan_access, so it starts off) are 0.6.22.
-requires: {youeye: ">=0.6.22"}
+# sso.public_issuer, and an update that gives an installed copy its sign-in, are 0.11.0 (default_access and the
+# home-network switch it relies on are older).
+requires: {youeye: ">=0.11.0"}
 # An agent that acts for one person: one memory and one set of tools for everyone who signs in, so a new install
 # is "Only me" unless the installer chooses everyone.
 default_access: owner
@@ -30,20 +31,22 @@ listing:
     AI gateway, and your provider keys stay in YouEye. The model must handle tool calls and a context of at
     least 64,000 tokens. You can add other providers in Hermes too.
 
-    **Signing in.** Hermes has its own sign-in: the user `admin` and a password YouEye generates, shown in the
-    app's credentials in YouEye. YouEye ID sign-in isn't possible yet. The app installs with public access, so
-    anyone on your network can reach its sign-in page and only people with the password get in; to keep it to
-    people with a YouEye account as well, turn public access off in the install dialog or later in the app's
-    access settings.
+    **Signing in.** Choose "Sign in with Self-Hosted OIDC" on Hermes's sign-in page: that is your YouEye account.
+    Everyone who has the app in YouEye can sign in this way, and they all use the same agent. Hermes also keeps its
+    own sign-in as a backup: the user `admin` and a password YouEye generates, shown in the app's credentials in
+    YouEye. The app installs with public access, so anyone on your network can reach the sign-in page, but only
+    people who have the app or know that password get in. To hide the page from everyone else too, turn public access
+    off in the install dialog or later in the app's access settings.
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    Hermes Agent 1.0.3, a patch release that rolls up upstream's fixes since 1.0.2: many speedups and fixes in the
-    workspace, new speech-to-text and voice options, and security fixes (comments and tasks made in the signed-in
-    dashboard carry the real sign-in, a spoken refusal can no longer approve a dangerous command, debug reports mask
-    secrets better and now go privately to Nous Research only when you agree). At its first start the update adds one
-    setting to Hermes's settings file (config version 58: voice chat keeps its current, chained mode, so no paid live
-    voice engine starts by itself); your sessions, memories, skills, tokens and files stay as they are.
+    You can now sign in to Hermes with your YouEye account: choose "Sign in with Self-Hosted OIDC" on its sign-in
+    page. The user `admin` and its password keep working.
+
+    Everyone who has Hermes in YouEye can now sign in without that password, and they all use the same agent. Hermes
+    starts as "Only me"; if you opened it to more people, check its access settings.
+
+    Hermes itself stays at version 1.0.3, and your sessions, memories, skills, tokens and files stay as they are.
   category: ai
   tags: [ai, agent, assistant, automation, chat]
   icon: bot
@@ -53,12 +56,12 @@ listing:
       caption: "The Hermes workspace: chats, group chats and your agent, in the browser"
     - path: screenshots/routines.png
       caption: "Routines: jobs Hermes runs on a schedule, with their run history"
-  website: https://hermes-agent.nousresearch.com
+  website: https://hermesagent.com/
   developer: Nous Research and contributors
   license: MIT
   source_code: https://github.com/NousResearch/hermes-agent
   support: https://github.com/NousResearch/hermes-agent/issues
-  docs: https://hermes-agent.nousresearch.com/docs/
+  docs: https://hermesagent.com/docs
 # v1.0.3 (also the tags stable and latest at pinning), multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/nousresearch/hermes-agent@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
 # s6-overlay must be PID 1 (Incus makes an entrypoint PID 1 only when it is /init), and the image's CMD is empty
@@ -97,13 +100,25 @@ env:
 secrets:
   admin_password: {length: 24}
   session_secret: {kind: key, length: 64}
-# Access: Hermes has its own sign-in (a generated password), so it installs with public access: anyone on the
-# household network (LAN/VPN) reaches its sign-in page (YouEye's rule, "YouEye lives on the
-# LAN; apps behave like upstream"). YouEye ID is impossible at 1.0.3: Hermes's own OIDC provider takes only an https
-# issuer (or http on localhost; plugins/dashboard_auth/self_hosted), and YouEye ID's issuer is http.
+# Access: Hermes has its own sign-in page, so it installs with public access: anyone on the household network
+# (LAN/VPN) reaches that page (YouEye's rule, "YouEye lives on the LAN; apps behave like upstream").
 public_access: true
 credentials:
   - {label: Hermes sign-in, username: admin, password: admin_password}
+# YouEye ID sign-in: Hermes's own OIDC provider (plugins/dashboard_auth/self_hosted), from these variables at every
+# start. It takes only an https issuer that equals the one in the discovery document and in the ID token, so the
+# client asks for YouEye ID's public https issuer (public_issuer); Hermes trusts the box's certificate through
+# SSL_CERT_FILE, which YouEye sets. The callback comes from webapp.public_url (/youeye/start.sh). Hermes has no roles
+# or accounts: everyone YouEye ID lets in (the app's access settings) is the same person to it. The password above
+# stays as the recovery sign-in; with two ways to sign in, Hermes shows its sign-in page instead of going straight
+# to YouEye ID.
+sso:
+  callback: /auth/callback
+  public_issuer: true
+  env:
+    HERMES_DASHBOARD_OIDC_ISSUER: ${sso.issuer}
+    HERMES_DASHBOARD_OIDC_CLIENT_ID: ${sso.client_id}
+    HERMES_DASHBOARD_OIDC_CLIENT_SECRET: ${sso.client_secret}
 ai:
   env:
     # Read by /youeye/start.sh into a named provider `youeye`; empty while AI Settings are off. Hermes's own
