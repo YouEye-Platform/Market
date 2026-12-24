@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.1.0
+version: 6.2.0
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -24,14 +24,15 @@ listing:
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
   release_notes: |
-    Wallos 6.1.0. New accounts start with logo backgrounds removed and a logo version for each theme. Fixes: a
-    payment-method icon that can't be saved is reported instead of leaving a missing picture, and when Wallos is set
-    to use an outbound proxy, every request goes through it (notifications, AI, sign-in), not only exchange rates and
-    logos. 6.1.0 changes nothing in your data. Since 6.0: export and import of your data on the profile page, a fuller
-    API, and sign-in from the Wallos mobile app through the browser. Coming from Wallos 5, the update converts the
-    database once at start: subscriptions gain the billing day they renew on, a table for mobile-app sign-in codes is
-    added, "No category" is removed from subscriptions that have another category, and the weekly cost history keeps
-    one record per day (the doubled jobs had written two). Your data stays.
+    Wallos 6.2.0. The columns of the subscription list stay aligned when a subscription has no payment method. Apps
+    that work with Wallos can now offer its sign-up themselves, under the same rules as the sign-up page: it stays
+    closed until the administrator opens it. 6.2.0 changes nothing in your data. Since 6.1: new accounts start with
+    logo backgrounds removed, and a payment-method icon that can't be saved is reported instead of leaving a missing
+    picture. Since 6.0: export and import of your data on the profile page, a fuller API, and sign-in from the Wallos
+    mobile app through the browser. Coming from Wallos 5, the update converts the database once at start:
+    subscriptions gain the billing day they renew on, a table for mobile-app sign-in codes is added, "No category" is
+    removed from subscriptions that have another category, and the weekly cost history keeps one record per day (the
+    doubled jobs had written two). Your data stays.
   category: productivity
   tags: [finance, subscriptions, budget, bills, reminders]
   icon: wallet
@@ -46,8 +47,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 6.1.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:f8094cd32183a16d0578e1312bc7af3226e47f253430bf048ce4d43976389617
+# 6.2.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:2bafb54e0068af7a7841a4d88769c485ae6d155c4b7fcfcf3f1086dfb6621842
 port: 80
 # Static 200 from nginx + php-fpm (upstream's own HEALTHCHECK). /login.php would touch the database but fetches the
 # OIDC discovery document on every load; setup/install.yaml waits on /registration.php, which needs the database.
