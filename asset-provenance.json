@@ -370,23 +370,23 @@
     {
       "path": "apps/miniflux/icon.svg",
       "sha256": "sha256:1d2c12346756bc683f91f134a6570c69c972d1fde5c662e23e15bd6e78c777e0",
-      "source": "https://raw.githubusercontent.com/miniflux/v2/2.3.6/internal/ui/static/bin/icon.svg",
+      "source": "https://raw.githubusercontent.com/miniflux/v2/2.3.7/internal/ui/static/bin/icon.svg",
       "evidence": "exact-source",
       "notes": "Miniflux's logo (the serif m), copied byte for byte from the repo at tag 2.3.5 (internal/ui/static/bin/icon.svg, the app's own icon). Licence: Apache-2.0 (LICENSE.upstream.txt); no trademark or branding policy in the repo. Replaces the CC0 RSS placeholder drawn for the Market (2026-11-24)."
     },
     {
       "path": "apps/miniflux/screenshots/miniflux-feeds.png",
-      "sha256": "sha256:5ffbc61ca486a7527158fce356c80cb8ac69152d5d0d9e4754b250f6fd151b71",
-      "source": "https://github.com/YouEye-Platform/Market",
-      "evidence": "local-capture",
-      "notes": "Captured on a YouEye test box with demo content only, user view, because upstream publishes no usable image of this view."
+      "sha256": "sha256:ed4812fee11149d7a26ff90524d68a8c88b74501a572f167fd790595cf01a6ca",
+      "source": "https://miniflux.app/images/feeds.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte on 2026-12-24 from the project's screenshots page (https://miniflux.app/screenshots.html, website host, not version-pinned). Shows upstream's own demo feeds. Replaces our own capture."
     },
     {
       "path": "apps/miniflux/screenshots/overview-default-theme.png",
-      "sha256": "sha256:582457c08ec6c7d2592bc2b2b53512bb4ab48ca0d89f64f7521d7d434e09aae4",
+      "sha256": "sha256:bdb6a3e18e4117cfa53edaea67838224be40a37b39b3c2a9fd2cc42923b45ea4",
       "source": "https://miniflux.app/images/overview.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/miniflux/v2/blob/v2.3.5/README.md. Licence: Apache-2.0 (miniflux/v2). README at tag v2.3.5 embeds this miniflux.app URL (website host, not version-pinned). Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte on 2026-12-24 from the website address the README at tag 2.3.7 embeds (website host, not version-pinned). Shows the current interface with upstream's own demo feeds. Licence: Apache-2.0 (miniflux/v2)."
     },
     {
       "path": "apps/navidrome/icon.svg",

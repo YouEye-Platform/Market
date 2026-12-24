@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: miniflux
-version: 2.3.6.1
+version: 2.3.7
 name: Miniflux
 listing:
   tagline: A fast, focused feed reader without distractions
@@ -20,16 +20,17 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
-    You can now add your own Miniflux key in YouEye, so an AI agent you allow can read your feeds: what is new, what you
-    follow, and any article you ask about. YouEye shows you where to make the key.
+    Miniflux 2.3.7 is a security and bug-fix release. Administrator rights that were just taken away can no longer
+    come back through a slow account update, another website can't reuse a saved password to change your data, and
+    more private addresses are blocked for feeds. After signing in with YouEye ID you return to the page you asked for.
+    An OPML import skips broken feeds and tells you which, instead of stopping halfway, and feeds that haven't changed
+    are no longer written again.
 
-    From 2.3.6:
-    Miniflux 2.3.6 is a security and bug-fix release. The update converts the stored API keys and the
-    Fever API key to SHA-256 digests, so a copy of the database can no longer call the API; existing
-    keys and feed reader apps keep working. A new API key is shown only once, when you create it.
-    Request bodies are capped at 15 MiB, which also limits the size of an OPML import. It also blocks
-    more private addresses for feeds, keeps passwords and tokens out of the logs, fixes date parsing
-    and many Google Reader and Fever API cases, and adds a Vietnamese translation.
+    Gotify notifications are now set for each feed. If you already use Gotify, the update keeps them on for the feeds
+    you have; turn them on yourself for feeds you add later.
+
+    If you call the Miniflux API from your own scripts, send the header "Content-Type: application/json" with JSON
+    data. Without it Miniflux now refuses the request. Feed reader apps and your existing keys keep working.
 
     New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
     copy, turn on public access in the app's access settings if you want that.
@@ -39,17 +40,17 @@ listing:
   icon_file: icon.svg
   screenshots:
     - path: screenshots/overview-default-theme.png
-      caption: "Unread entries list"
+      caption: "Unread articles from all your feeds"
     - path: screenshots/miniflux-feeds.png
-      caption: "Feed list with unread counts"
+      caption: "Your feeds with their categories and unread counts"
   website: https://miniflux.app
   developer: Frédéric Guillot and contributors
   license: Apache-2.0
   source_code: https://github.com/miniflux/v2
   support: https://github.com/miniflux/v2/issues
   docs: https://miniflux.app/docs/
-# 2.3.6, multi-arch index (linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64, linux/riscv64)
-image: docker.io/miniflux/miniflux@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+# 2.3.7, multi-arch index (linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64, linux/riscv64)
+image: docker.io/miniflux/miniflux@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a
 # api: (keys and tools for AI agents) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 port: 8080
@@ -66,7 +67,7 @@ env:
 secrets:
   admin_password: {length: 24}
 # Access: Miniflux has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true

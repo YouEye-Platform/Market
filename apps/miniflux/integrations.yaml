@@ -1,13 +1,13 @@
 # What upstream Miniflux can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.3.6"
-checked: 2026-12-07
+upstream: "2.3.7"
+checked: 2026-12-24
 sources:
   - https://miniflux.app/docs/integrations.html
   - https://miniflux.app/docs/configuration.html
   - https://miniflux.app/docs/api.html
   - https://miniflux.app/docs/google_reader.html
   - https://miniflux.app/docs/fever.html
-  - https://github.com/miniflux/v2/tree/2.3.6/internal/integration
+  - https://github.com/miniflux/v2/tree/2.3.7/internal/integration
 uses:
   - protocol: oidc
     how: OAUTH2_PROVIDER=oidc, admin from a group claim (OAUTH2_ADMIN_GROUP)
