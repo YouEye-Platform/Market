@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wordcraft
-version: 0.21.0
+version: 0.22.0
 # opens: (Drive opens files here) and backup: false are 0.11.0.
 requires: { youeye: ">=0.11.0" }
 name: WordCraft
@@ -32,7 +32,7 @@ listing:
     your YouEye itself.
 
     **What it needs.** It is made for a computer with a mouse and keyboard, in a current browser; on a phone it is hard
-    to use. The first opening loads about 45 MB from your YouEye; later ones start from the browser's cache. It draws
+    to use. The first opening loads about 46 MB from your YouEye; later ones start from the browser's cache. It draws
     everything with the graphics chip, so a computer without graphics acceleration is slow.
 
     **Signing in.** WordCraft has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
@@ -41,8 +41,9 @@ listing:
     WordCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made
     or endorsed by the ArtCraft team.
   release_notes: |
-    First release in the YouEye Market: WordCraft 0.21.0, an alpha version. Word documents (.docx) in Drive can open in
-    WordCraft and are saved back as you work. Needs YouEye 0.11.
+    WordCraft 0.22.0, still an alpha version. Lines pasted from a web page stay separate lines. Files embedded in a
+    document can be saved to your device. Tables, right-to-left text, comparing two documents and mail merge have many
+    fixes. Saving a PDF or another copy just after a change no longer stops later changes from being saved to Drive.
   category: productivity
   tags: [documents, word processor, docx, office, writing, letters, alpha]
   icon: file-text
@@ -57,11 +58,11 @@ listing:
   source_code: https://github.com/storytold/wordcraft
   support: https://github.com/storytold/wordcraft/issues
   docs: https://github.com/storytold/wordcraft#readme
-# Caddy 2.11.9 (= 2 and latest, 2026-12-24), Docker index: linux/amd64, linux/arm64 and more. WordCraft publishes no image,
+# Caddy 2.11.9 (= 2 and latest, 2026-12-25), Docker index: linux/amd64, linux/arm64 and more. WordCraft publishes no image,
 # only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
 image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 port: 8080
-# Answers only once the build is downloaded, checked and served; the time is for the download (about 44 MB, 120 MB unpacked).
+# Answers only once the build is downloaded, checked and served; the time is for the download (about 46 MB, 128 MB unpacked).
 health: {path: /index.html, timeout: 900}
 # The download from the project's GitHub release, at the first start of each version.
 internet: true
@@ -78,9 +79,9 @@ files:
       # Downloads the official web build once, checks it against the SHA-256 of the release, then serves it. A start that finds
       # the build already there needs no internet.
       set -u
-      name=wordcraft-web-0.21.0
-      sum=56bb1f196094694004d5439115df44375d40f852d810f1506e2b443fa4451b3f
-      url=https://github.com/storytold/wordcraft/releases/download/v0.21.0/$name.zip
+      name=wordcraft-web-0.22.0
+      sum=ea3eeb3b4239964de05b27264e46fe0b2722f68b3bcffb3a2e7425ce5f416b40
+      url=https://github.com/storytold/wordcraft/releases/download/v0.22.0/$name.zip
       trap 'exit 143' TERM INT
       cd /srv/app || exit 1
       if [ -f "$sum/.complete" ]; then
@@ -114,8 +115,8 @@ files:
         @drive path /drive.html
         root @drive /srv/boot
         header X-Content-Type-Options nosniff
-        @hashed path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|ico)$`
-        @other not path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|ico)$`
+        @hashed path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico)$`
+        @other not path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico)$`
         header @other Cache-Control no-cache
         header @hashed Cache-Control "public, max-age=31536000, immutable"
         encode zstd gzip
@@ -145,7 +146,7 @@ files:
       // back to Drive. Changes are saved as the person works, with the app's own Save command, because Drive's Back button
       // closes the app without asking it. Copies (Save As, exports) become downloads.
       'use strict';
-      var APP = 'wordcraft', FLAGS = '', SETTINGS = null, BUSY = '';
+      var APP = 'wordcraft', FLAGS = '', SETTINGS = null, BUSY = '', SAVE = 'file.save', TABS = '';
       var TEXTS = {
         en: { ok: 'OK', copy: 'Saved as a separate copy on this device. New changes go to that copy, not to the file in Drive.',
           view: 'You can only view this file. Changes you make here are not saved.', failed: 'The app reported a problem: ' },
@@ -162,6 +163,7 @@ files:
       var frame = document.createElement('iframe'), note = document.getElementById('note');
       var drive = '', file = null;
       var dirty = false, dirtyAt = 0, inputAt = 0, editedAt = 0, askedAt = 0, again = false, held = false, copy = false, saving = 0;
+      var binary = false, tab = null, known = [], savedAs = 0, ours = false, told = '', first = null;
 
       function say(words) { note.firstChild.textContent = words; note.lastChild.textContent = text.ok; note.hidden = false; }
       note.lastChild.onclick = function () { note.hidden = true; };
@@ -190,6 +192,56 @@ files:
         return answer;
       }
 
+      // Some apps hold several files in tabs, and their commands work on the tab in front. TABS names the command that lists the
+      // tabs: only the one that came from Drive may be saved there, whatever else is open.
+      function tabs(api) {
+        return (TABS === 'ui.inspect' ? run(api).then(function (now) { return now.session.documents; }) : run(api, TABS)).then(function (all) {
+          // By id where the app has one. CADCraft has none: the first one with the file's name (a Save As renames its tab).
+          var of = function (test) { return all.filter(test)[0]; };
+          if (tab === null) tab = (of(function (one) { return one.id !== undefined && known.indexOf(one.id) < 0; }) || { id: null }).id;
+          return { drive: of(function (one) { return one.id !== undefined ? one.id === tab : one.title === file.name; }),
+            front: of(function (one) { return one.active; }) };
+        });
+      }
+      function saveCommand(api) {
+        ours = true;
+        // (The file itself can arrive a moment after the answer.)
+        var done = function () { setTimeout(function () { ours = false; }, 500); };
+        // SAVEAS: CADCraft's Save has no file name before the first save. The file stays text or binary, as it was.
+        var answer = SAVE === 'saveas' ? run(api, SAVE, { path: file.name, overwrite: true, binary: binary }) : run(api, SAVE);
+        answer.then(done, done);
+        return answer;
+      }
+      // CADCraft's own Save would ask for a name and turn an old drawing into a 2018 one. Once saved under its name, the drawing
+      // keeps its version, so that is done at the start. Drive gets that save only if the person has already changed something.
+      function nameTab(api) {
+        tabs(api).then(function (open) {
+          var one = open.drive;
+          if (!one) { setTimeout(nameTab, 300, api); return; }
+          if (one.dirty || !one.active || Date.now() < saving) return;
+          first = {}; saving = Date.now() + 4000;
+          var done = function () { saving = 0; first = null; };
+          return saveCommand(api).then(function () { return tabs(api); }).then(function (now) {
+            if (first.bytes && now.drive && now.drive.revision !== one.revision) toDrive(first.bytes);
+          }).then(done, done);
+        });
+      }
+      function saveTab(api, leaving) {
+        return tabs(api).then(function (open) {
+          var one = open.drive, front = open.front, go = function (to) { return run(api, TABS === 'ui.inspect' ? 'document.switch' : 'doc.switch', { index: to.index }); };
+          // (An open block editor keeps a drawing "changed" after a save: the revision tells whether there is something new.)
+          if (!one || !one.dirty || (one.revision !== undefined && one.revision === savedAs)) return;
+          var save = function () { return saveCommand(api).then(function () { savedAs = one.revision; }); };
+          if (one.active) return save();
+          // Another tab is in front: that can wait until the person comes back to this one, or leaves.
+          if (leaving) return go(one).then(save).then(function () { return front && go(front); });
+        }).then(null, function (error) {
+          askedAt = 0;
+          if (told !== String(error)) { told = String(error); say(text.failed + (error.message || error)); }
+          throw error;
+        });
+      }
+
       // Runs the app's Save while the file in Drive is behind what is on the screen. Saving would end a cell that is being
       // typed (BUSY says so), so that waits, unless the person is leaving. Then the app is asked first: it may not have said
       // yet that the last keys or clicks changed the file. A save already under way is followed by another one.
@@ -199,16 +251,18 @@ files:
         if (copy || held || !file || file.readonly || !api || typeof api.execute !== 'function') return;
         if (Date.now() < saving) { again = again || leaving; return; }
         saving = Date.now() + 4000; askedAt = Date.now();
-        var state = leaving && dirty ? Promise.resolve({}) : BUSY || leaving ? run(api) : Promise.resolve({});
+        var state = TABS || (leaving && dirty) ? Promise.resolve({}) : BUSY || leaving ? run(api) : Promise.resolve({});
         // (What the app says about the file arrives just after its answer.)
-        state.then(function (now) { return leaving && !dirty ? new Promise(function (go) { setTimeout(go, 20, now); }) : now; })
-          .then(function (now) { return (leaving ? dirty || (BUSY && now[BUSY]) : !(BUSY && now[BUSY])) && run(api, 'file.save'); })
+        (TABS ? saveTab(api, leaving) : state.then(function (now) { return leaving && !dirty ? new Promise(function (go) { setTimeout(go, 20, now); }) : now; })
+          .then(function (now) { return (leaving ? dirty || (BUSY && now[BUSY]) : !(BUSY && now[BUSY])) && saveCommand(api); }))
           .then(function () { saving = Math.min(saving, Date.now() + 1000); }, function (error) { console.warn(APP + ' save: ' + error); })
           .then(function () { if (again) { again = false; saving = 0; save(true); } });
       }
       setInterval(function () {
-        var now = Date.now();
-        if (dirty && (now - Math.max(inputAt, dirtyAt) > 1200 || now - dirtyAt > 15000)) save();
+        var now = Date.now(), since = TABS ? Math.max(dirtyAt, askedAt) : dirtyAt;
+        // (With tabs, "changed" can be about another tab for as long as it is open: ask again only after new input.)
+        if (TABS && askedAt > Math.max(inputAt, dirtyAt)) return;
+        if (dirty && (now - Math.max(inputAt, dirtyAt) > 1200 || now - since > 15000)) save();
       }, 400);
 
       function watch(page) {
@@ -228,7 +282,10 @@ files:
         if (!api || typeof api.execute !== 'function') { setTimeout(prepare, 50); return; }
         watch(frame.contentWindow);
         var go = function () { parent.postMessage({ event: 'ready' }, '*'); };
-        if (SETTINGS) run(api, 'prefs.set', { values: SETTINGS }).then(go, go); else go();
+        if (SETTINGS) run(api, 'prefs.set', { values: SETTINGS }).then(go, go);
+        // Tabs that are there before Drive's file (FigCraft opens what a crash left unsaved) are not Drive's.
+        else if (TABS && TABS !== 'ui.inspect') run(api, TABS).then(function (all) { known = all.map(function (one) { return one.id; }); go(); }, go);
+        else go();
       }
 
       function fromApp(data) {
@@ -241,20 +298,40 @@ files:
           if (dirty && file && file.readonly) say(text.view);
         }
         if (kind === 'save' && file) {
-          var own = !data.export && data.name === file.name, auto = Date.now() < saving;
+          var own = !data.export && data.name === file.name, asked = ours;
+          if (TABS && !ours) { saveFromTab(data, own); return; }
+          ours = false;
+          if (first) { first.bytes = data.bytes; return; }
           if (own && !file.readonly) { copy = false; toDrive(data.bytes); return; }
           if (own) { say(text.view); return; }
           toDevice(data.name, data.bytes);
-          // The app now works on that copy (Save As), or on another file opened in it.
-          if (!data.export && (data.saveAs || auto)) { copy = true; say(text.copy); }
+          // The app now works on that copy (Save As), or our own save shows that another file is open in it. Any other file is only
+          // a copy (a PDF, a file taken out of the document): changes still go to Drive.
+          if (!data.export && (data.saveAs || asked)) { copy = true; say(text.copy); }
         }
+      }
+      // The person saved (with tabs): from which one? The same name in another tab is another file.
+      function saveFromTab(data, own) {
+        tabs(app()).then(function (open) {
+          var here = !!open.drive && open.drive === open.front;
+          if (own && here && !data.saveAs) {
+            if (file.readonly) say(text.view); else { copy = false; toDrive(data.bytes); }
+            return;
+          }
+          toDevice(data.name, data.bytes);
+          // Its tab now works on that copy (Save As).
+          if (!copy && (TABS === 'ui.inspect' ? !open.drive && !own : here && data.saveAs)) { copy = true; say(text.copy); }
+        });
       }
       function fromDrive(data) {
         if (data.event !== 'open' || file) return;
         file = { name: clean(data.name), readonly: !!data.readonly };
         fetch(data.data).then(function (answer) { return answer.arrayBuffer(); }).then(function (bytes) {
+          binary = String.fromCharCode.apply(null, new Uint8Array(bytes, 0, Math.min(18, bytes.byteLength))) === 'AutoCAD Binary DXF';
           frame.contentWindow.postMessage({ type: APP + ':open', name: file.name, bytes: bytes }, location.origin, [bytes]);
           frame.contentWindow.focus();
+          if (SAVE === 'saveas' && !file.readonly) nameTab(app());
+          if (TABS !== '' && TABS !== 'ui.inspect') (function first() { tabs(app()).then(function (open) { if (tab === null) setTimeout(first, 300); }); })();
         });
       }
       addEventListener('message', function (event) {

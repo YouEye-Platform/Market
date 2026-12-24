@@ -1880,34 +1880,6 @@
       "notes": "Copied byte for byte from the VectorCraft repository at v0.27.0: the bracket drawing example. Licence: MIT OR Apache-2.0 (storytold/vectorcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     },
     {
-      "path": "apps/wordcraft/icon.svg",
-      "sha256": "sha256:9a68cb7f7d11df7e5001125d3bd7fad2f5cc4dcdb1df66006cbcfae887e61b46",
-      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.21.0/assets/app-icon/wordcraft.svg",
-      "evidence": "exact-source",
-      "notes": "WordCraft's own icon at v0.21.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/wordcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
-    },
-    {
-      "path": "apps/wordcraft/screenshots/document.png",
-      "sha256": "sha256:84b391975787a8ceeea3087cf1c9f03b3af038a3eb8618a22d0fce68a9c7e843",
-      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.21.0/docs/images/hero.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from the WordCraft repository at v0.21.0: the project's sample handbook. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
-    },
-    {
-      "path": "apps/wordcraft/screenshots/review.png",
-      "sha256": "sha256:4dea892f84fc459cd8c304208185eab39c607d5bb33465e54419c1b3daf835dc",
-      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.21.0/docs/images/review.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from the WordCraft repository at v0.21.0: the sample handbook with comments and tracked changes. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
-    },
-    {
-      "path": "apps/wordcraft/screenshots/contents.png",
-      "sha256": "sha256:839c48afeaa83c6b98fa50bbbd92a2e211410f1b2458789cf9ba0bc111bfa14b",
-      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.21.0/docs/images/references.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from the WordCraft repository at v0.21.0: the sample handbook with a table of contents. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
-    },
-    {
       "path": "apps/gridcraft/icon.svg",
       "sha256": "sha256:a4c55f2f52893b319862b610c006af83da9f097a4112b5a982b8ba95f43d2850",
       "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.20.0/assets/app-icon/gridcraft.svg",
@@ -2060,6 +2032,34 @@
       "source": "https://github.com/hcdbp24c3/stremio-jellyfin",
       "evidence": "local-capture",
       "notes": "The add-on's film list in Stremio's web player, with the details of Sintel; posters and texts from TheMovieDB through Jellyfin. Own capture: upstream has no pictures. Commit 714049d, captured 2026-12-25 at 1440x900 on a test installation with a test account. Free content only: the Blender Studio open movies Big Buck Bunny and Sintel (CC BY). No passwords, tokens, private links, private addresses or personal data. UI: Stremio web (Stremio/stremio-web)."
+    },
+    {
+      "path": "apps/wordcraft/icon.svg",
+      "sha256": "sha256:9a68cb7f7d11df7e5001125d3bd7fad2f5cc4dcdb1df66006cbcfae887e61b46",
+      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.22.0/assets/app-icon/wordcraft.svg",
+      "evidence": "exact-source",
+      "notes": "WordCraft's own icon at v0.22.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/wordcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/wordcraft/screenshots/document.png",
+      "sha256": "sha256:84b391975787a8ceeea3087cf1c9f03b3af038a3eb8618a22d0fce68a9c7e843",
+      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.22.0/docs/images/hero.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the WordCraft repository at v0.22.0: the project's sample handbook. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-25 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/wordcraft/screenshots/review.png",
+      "sha256": "sha256:4dea892f84fc459cd8c304208185eab39c607d5bb33465e54419c1b3daf835dc",
+      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.22.0/docs/images/review.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the WordCraft repository at v0.22.0: the sample handbook with comments and tracked changes. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-25 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/wordcraft/screenshots/contents.png",
+      "sha256": "sha256:839c48afeaa83c6b98fa50bbbd92a2e211410f1b2458789cf9ba0bc111bfa14b",
+      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.22.0/docs/images/references.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the WordCraft repository at v0.22.0: the sample handbook with a table of contents. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-25 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
