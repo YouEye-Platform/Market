@@ -1955,6 +1955,34 @@
       "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/format-pane.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the sample presentation with the Format Shape pane. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/cadcraft/icon.png",
+      "sha256": "sha256:59253da46029952ebb3a24f034d8333fc8ef75042933b7f3f25cb109a97079d1",
+      "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.22.1/assets/app-icon/hicolor/256x256/apps/ai.storyteller.cadcraft.png",
+      "evidence": "exact-source",
+      "notes": "CADCraft's own icon at v0.22.1, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/cadcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/cadcraft/screenshots/apartment.png",
+      "sha256": "sha256:f69c3cccb7e7ff5210163e732d06f7af511f0026f1227c16e9b01da902d3e4d9",
+      "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.22.1/docs/images/ui-apartment.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the CADCraft repository at v0.22.1: the project's apartment plan example. Licence: MIT OR Apache-2.0 (storytold/cadcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/cadcraft/screenshots/sheet.png",
+      "sha256": "sha256:5ad14ec8b9c119f17e6ca3480c140684ea498647140452e0c6f1b8955422e989",
+      "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.22.1/docs/images/ui-layout.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the CADCraft repository at v0.22.1: the apartment plan on an A1 sheet. Licence: MIT OR Apache-2.0 (storytold/cadcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/cadcraft/screenshots/bracket.png",
+      "sha256": "sha256:f4e11a680317f30170a1d384c0a91e63ba4a970f1dc92c2caa0d643050b64157",
+      "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.22.1/docs/images/ui-bracket.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the CADCraft repository at v0.22.1: a made-up mounting bracket. Licence: MIT OR Apache-2.0 (storytold/cadcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
