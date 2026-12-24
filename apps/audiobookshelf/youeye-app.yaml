@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: audiobookshelf
-version: 2.39.0.2
+version: 3.0.1
 name: Audiobookshelf
 listing:
   tagline: Your audiobooks and podcasts, on your server
@@ -18,43 +18,39 @@ listing:
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
-    YouEye can now make your own Audiobookshelf key, so an AI agent you allow can look through your books and podcasts
-    for you and see where you stopped listening. It sees only what you can see in Audiobookshelf.
+    Audiobookshelf 3 has a new web app: a new player with a full-screen view, one reader for all e-books, light and
+    black themes, pages that fit phones better, and better keyboard and screen reader support. Your libraries,
+    listening progress, bookmarks, playlists and accounts stay as they are.
 
-    From 2.39.0.1:
-    Audiobookshelf can now play your household's Audiobooks folder, where Chaptarr saves its books. It can't change
-    that folder: uploads and metadata embedding work only in its own folder. A new Audiobookshelf starts with an
-    Audiobooks library on both. On a copy you already have, an admin adds the folder once: Settings, Libraries,
-    edit your audiobook library (or add one), Add folder, /household/audiobooks, then scan. Your libraries and
-    listening progress stay as they are. Same Audiobookshelf 2.39.0. Needs YouEye 0.11.0.
+    Good to know:
+    - The old API token of an account, the one without an end date, no longer works. If a script or another app still
+      uses one, an Audiobookshelf admin makes it a key instead: Settings, API Keys, Add API Key. Keys made there
+      before, and the keys YouEye made, keep working.
+    - If a phone app stops connecting, update it and sign in once more.
+    - Fixed: signing out ended on an error page of YouEye ID. New installs have the fix. For an installed copy, open
+      Audiobookshelf in YouEye's Settings, Apps, and turn YouEye ID sign-in off and on again.
 
-    From 2.39.0:
-    Audiobookshelf 2.39.0 is a security and fix release: listeners can no longer sync another
-    person's playback session or open series in libraries they have no access to, collections
-    and series only show books the listener can see, and playlists only take items from their
-    own library. Failed sign-ins share one server-wide limit. Uploads can add files to an
-    existing book folder and replace a file only when asked. Several server crashes are fixed
-    (quick match, adding a book to a collection twice, shares, cover search). No data changes.
-
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    Security: people are told only about changes in libraries they can open, an admin can no longer delete the main
+    admin's API keys, and matching or scanning many books at once checks who may open their library.
   category: media
   tags: [audiobooks, podcasts, media, streaming]
   icon: headphones
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/demo-library.png
-      caption: "Audiobook library with the player at the bottom"
-    - path: screenshots/add-library.jpg
-      caption: "Settings: adding a library (admin)"
-  website: https://www.audiobookshelf.org
+    - path: screenshots/library.png
+      caption: "The library, with the player at the bottom"
+    - path: screenshots/home.png
+      caption: "Home: carry on listening where you stopped"
+    - path: screenshots/player.png
+      caption: "The full-screen player"
+  website: https://audiobookshelf.org
   developer: Audiobookshelf project and contributors
   license: GPL-3.0
-  source_code: https://github.com/advplyr/audiobookshelf
-  support: https://github.com/advplyr/audiobookshelf/issues
-  docs: https://www.audiobookshelf.org/docs/
-# 2.39.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/advplyr/audiobookshelf@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed
+  source_code: https://github.com/audiobookshelf/audiobookshelf
+  support: https://github.com/audiobookshelf/audiobookshelf/issues
+  docs: https://audiobookshelf.org/docs/documentation/introduction/
+# 3.0.1, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/advplyr/audiobookshelf@sha256:75bb72d40f0bc36791f24c3a1aef95cd4ddab3e1e39ad5eab9ea4fca91a9ef69
 # folders: needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 port: 80
@@ -89,7 +85,7 @@ api:
       provision: setup
       hint: >-
         In Audiobookshelf, only an admin can make keys: open Settings → API Keys → Add API Key, name it YouEye,
-        choose yourself under Act on behalf of user, leave Expires in empty, and copy the key. Audiobookshelf shows
+        choose yourself under Act on behalf of user, leave Expires in (seconds) empty, and copy the key. Audiobookshelf shows
         it only once.
       check: /api/me
   # The tools an AI agent may call with the person's key.

@@ -1,11 +1,12 @@
 # What upstream Audiobookshelf can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.38.0"
-checked: 2026-12-07
+upstream: "3.0.1"
+checked: 2026-12-24
 sources:
   - https://www.audiobookshelf.org/docs/
   - https://www.audiobookshelf.org/guides/oidc_authentication/
   - https://www.audiobookshelf.org/guides/send_to_ereader/
-  - https://github.com/advplyr/audiobookshelf/tree/v2.38.0/server/managers
+  - https://github.com/audiobookshelf/audiobookshelf/tree/v3.0.1/server/managers
+  - https://github.com/audiobookshelf/audiobookshelf-client-react/tree/v1.1.0
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (Settings → Authentication), role from a claim

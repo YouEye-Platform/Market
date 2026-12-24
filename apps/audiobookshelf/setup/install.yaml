@@ -20,7 +20,7 @@ steps:
       body:
         username: admin
         password: ${secret.admin_password}
-      save: {bearerToken: user.token}
+      save: {bearerToken: user.accessToken}
   - http:
       method: POST
       path: /api/libraries

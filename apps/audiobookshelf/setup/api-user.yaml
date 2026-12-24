@@ -2,7 +2,7 @@ schema: youeye.setup.v1
 for: api-user
 # Makes one person's own Audiobookshelf API key, when that person (or a connection or an agent acting for them) needs
 # one. An Audiobookshelf admin can make a key that acts as another user (POST /api/api-keys with userId;
-# server/controllers/ApiKeyController.js at v2.39.0), so the root account the install created makes it, with its
+# server/controllers/ApiKeyController.js at v3.0.1), so the root account the install created makes it, with its
 # generated password: password sign-in stays on beside YouEye ID (setup/sso.yaml). The key can do what the person can
 # do in Audiobookshelf, never more.
 # The person is found by their YouEye ID subject. Audiobookshelf keeps it from their first YouEye ID sign-in as
@@ -13,7 +13,7 @@ for: api-user
 # signed in to Audiobookshelf has no account yet: the step fails with that reason. Any failure (also a root password
 # the household changed in Audiobookshelf), or a key that doesn't answer as this person, keeps nothing, and YouEye
 # offers "Add key" with the hint in api.auth.
-# Written from the source of Audiobookshelf 2.39.0; every update re-checks it (MAINTAINING.md).
+# Written from the source of Audiobookshelf 3.0.1; every update re-checks it (MAINTAINING.md).
 steps:
   - exec:
       run:
@@ -39,7 +39,7 @@ steps:
       body:
         username: admin
         password: ${secret.admin_password}
-      save: {admin: user.token}
+      save: {admin: user.accessToken}
   - http:
       method: POST
       path: /api/api-keys
@@ -77,7 +77,7 @@ remove:
       body:
         username: admin
         password: ${secret.admin_password}
-      save: {admin: user.token}
+      save: {admin: user.accessToken}
   - http:
       method: DELETE
       path: /api/api-keys/${vault.key_id}

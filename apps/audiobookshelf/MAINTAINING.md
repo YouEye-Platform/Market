@@ -1,14 +1,14 @@
 # Maintaining Audiobookshelf (`audiobookshelf`)
 
 ## Upstream
-- Project: https://github.com/advplyr/audiobookshelf; image: `docker.io/advplyr/audiobookshelf` (built by upstream)
+- Project: https://github.com/audiobookshelf/audiobookshelf (moved from `advplyr/`, which redirects); the web app is https://github.com/audiobookshelf/audiobookshelf-client-react, pinned in the server's `package.json` (`clientReactRelease`); image: `docker.io/advplyr/audiobookshelf` (built by upstream)
 - Versions: semver (`2.38.0`); ours is the same, plus `.N` for a YouEye rebuild
-- Release notes: https://github.com/advplyr/audiobookshelf/releases
+- Release notes: https://github.com/audiobookshelf/audiobookshelf/releases
 
 ## Data that matters
 - `/config`: SQLite database (users, libraries, progress), settings, cache, metadata
 - `/audiobooks` and `/podcasts`: the media folders (kind `media`)
-- Checks: none beyond the generic checks (a snapshot would read the SQLite file `/config/absdatabase.sqlite`)
+- Checks: `checks/snapshot.sh` (people, libraries, books, progress, bookmarks, playlists, API keys and sign-in settings from the SQLite file `/config/absdatabase.sqlite`, and the files in the app's own media folders)
 
 ## Updating
 - The root account `admin` is required by Audiobookshelf; `setup/install.yaml` creates it with the generated password. There is no CLI to reset root's password; only root can change it. A recipe that sets one in the database on the box is in the troubleshooting handbook (checked on 2.38.0).
@@ -16,6 +16,10 @@
 - The web app lives under the `/audiobookshelf` path on its address, which the install and SSO files rely on.
 
 ## Gotchas and past incidents
+- 2026-12-24 (3.0.1): no migration, same image config (one new variable, `REACT_CLIENT_PATH`); the web app is a new React client. An update on a box with libraries, progress, a bookmark, a playlist and two people's keys kept all of them, and so did a second one; the old keys still worked. 3.0.0 could end in a restart loop (upstream #5876); 3.0.1 fixes it.
+- 2026-12-24 (3.0.1): `/login` no longer answers `user.token`. The setup files use `user.accessToken` (also there in 2.39.0), and YouEye ID's return address carries `accessToken`, not `setToken`.
+- 2026-12-24: signing out ended on YouEye ID's error `invalid_post_logout_redirect_uri` (2.39.0 too): Audiobookshelf asks to return to `/audiobookshelf/login` (3.0.x: `http://localhost/…`, upstream #5902), YouEye ID accepts only the root addresses. `authOpenIDLogoutURL` is empty now, so signing out ends at Audiobookshelf's own sign-in page. An installed copy gets this when its YouEye ID sign-in is turned off and on. Emptying Settings, Authentication, Logout URL by hand works only after a restart: Audiobookshelf keeps the sign-in client in memory.
+- 2026-12-24: the listing pictures are own captures, because upstream had none of the 3.x web app. Take upstream's when it has them.
 - 2026-12-24: per-person keys (`setup/api-user.yaml`) read the person's id from `/config/absdatabase.sqlite` (`users.extraData.authOpenIDSub`) with the image's own `node` and `/app/node_modules/sqlite3`, then the root account makes the key (`POST /api/api-keys`). Re-check on updates: that column and module, `ApiKeyController.create` (`apiKey.apiKey`, `apiKey.id`), and that `/api/me` answers 401 to a wrong key. It signs in as `admin` with the generated password: where the household changed that password, making a key fails and the person adds one by hand.
 - 2026-12-23: 2.39.0.1 mounts the household Audiobooks read-only at `/household/audiobooks`. Only a new install gets a library on it: on an installed copy it would need the root password, which the household may have changed. "Delete from file system" on such a book removes only the entry; it comes back with the next scan.
 - Audiobookshelf calls `.map` on the claim, so it must be a list (a string claim breaks sign-in).

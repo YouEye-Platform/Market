@@ -8,7 +8,7 @@ steps:
       body:
         username: admin
         password: ${secret.admin_password}
-      save: {bearerToken: user.token}
+      save: {bearerToken: user.accessToken}
   - http:
       method: PATCH
       path: /api/auth-settings
@@ -16,7 +16,7 @@ steps:
         Authorization: Bearer ${vars.bearerToken}
       body:
         authActiveAuthMethods: [local, openid]
-        # Split-channel OIDC. Front-channel (authorize/logout) stays EXTERNAL — the
+        # Split-channel OIDC. Front-channel (authorize) stays EXTERNAL — the
         # user's browser reaches Caddy on the public domain. Back-channel (issuer/
         # token/userinfo/jwks) rides the INTERNAL identity DNAT ${identity.internal_url}
         # = http://<app-gw>:3002 → youeye-control:3001: domain-free, CA-free, survives
@@ -32,7 +32,11 @@ steps:
         authOpenIDTokenURL: ${identity.internal_url}/application/o/token
         authOpenIDUserInfoURL: ${identity.internal_url}/application/o/userinfo
         authOpenIDJwksURL: ${identity.internal_url}/oauth/jwks
-        authOpenIDLogoutURL: ${identity.external_url}/application/o/youeye-app-audiobookshelf/end-session/
+        # Empty: signing out ends the Audiobookshelf session and shows its sign-in page. With YouEye ID's end-session
+        # address here, Audiobookshelf asks it to return to /audiobookshelf/login (its web client since 3.0.0:
+        # http://localhost/…), which YouEye ID refuses (it knows only the app's and the box's root addresses), so every
+        # sign-out ended on an error page.
+        authOpenIDLogoutURL: ''
         # ABS builds the redirect_uri as `${authOpenIDSubfolderForRedirectURLs}/auth/openid/callback`
         # (server/auth/OidcAuthStrategy.js). Unset => literal "undefined" segment => the IdP rejects
         # the redirect_uri. Empty string yields the correct `/auth/openid/callback`.
@@ -53,7 +57,7 @@ remove:
       body:
         username: admin
         password: ${secret.admin_password}
-      save: {bearerToken: user.token}
+      save: {bearerToken: user.accessToken}
   - http:
       method: PATCH
       path: /api/auth-settings

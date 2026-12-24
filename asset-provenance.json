@@ -32,18 +32,25 @@
       "notes": "Exact bytes matched; collection licence and underlying brand rights still require review."
     },
     {
-      "path": "apps/audiobookshelf/screenshots/add-library.jpg",
-      "sha256": "sha256:2df2a64a97d81d60fcff29893c18e61adb4a8741a226ffa63c5d1f54e1f9c7cc",
-      "source": "https://raw.githubusercontent.com/advplyr/audiobookshelf-web/5e6220f72b3d4df8ae18fc027b4109d9d55f865e/static/guides/library_setup/add_library.jpg",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://www.audiobookshelf.org/guides/library_creation. Licence: GPL-3.0 (advplyr/audiobookshelf). Official website repo advplyr/audiobookshelf-web pinned to commit 5e6220f (2026-06-19); guide image, age of the capture unknown. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/audiobookshelf/screenshots/home.png",
+      "sha256": "sha256:a61c3470d9afa6e52706031e56ad7a2c144a14b6682c85489e6a56f1188e6447",
+      "source": "https://github.com/audiobookshelf/audiobookshelf-client-react",
+      "evidence": "local-capture",
+      "notes": "The home page: books to continue, recently added, and the player at the bottom. Own capture: upstream has no picture of the new web app yet (its README at v3.0.1 still shows the 2.x one). Audiobookshelf 3.0.1 (web app audiobookshelf-client-react 1.1.0), captured 2026-12-24 at 1440x900 on a test installation with a test account. Twelve generated audio files under titles of public-domain books, with covers drawn for the picture; no real recording or cover. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (audiobookshelf/audiobookshelf-client-react)."
     },
     {
-      "path": "apps/audiobookshelf/screenshots/demo-library.png",
-      "sha256": "sha256:0a73f604934f1111071e1a31ac8a13830de144d94946619aef5786358e13c68c",
-      "source": "https://raw.githubusercontent.com/advplyr/audiobookshelf/v2.38.0/images/DemoLibrary.png",
-      "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/advplyr/audiobookshelf/blob/v2.38.0/readme.md. Licence: GPL-3.0 (advplyr/audiobookshelf). README at tag links github.com/.../raw/master/images/DemoLibrary.png; fetched same path pinned to tag. Shows covers of real published books (demo library). Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "path": "apps/audiobookshelf/screenshots/library.png",
+      "sha256": "sha256:e0f689d00f2834122f8a31271a3d9fa1a794c79c86ba273bd0922db33879577b",
+      "source": "https://github.com/audiobookshelf/audiobookshelf-client-react",
+      "evidence": "local-capture",
+      "notes": "The library page with twelve books, listening progress on the covers, and the player at the bottom. Own capture: upstream has no picture of the new web app yet (its README at v3.0.1 still shows the 2.x one). Audiobookshelf 3.0.1 (web app audiobookshelf-client-react 1.1.0), captured 2026-12-24 at 1440x900 on a test installation with a test account. Twelve generated audio files under titles of public-domain books, with covers drawn for the picture; no real recording or cover. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (audiobookshelf/audiobookshelf-client-react)."
+    },
+    {
+      "path": "apps/audiobookshelf/screenshots/player.png",
+      "sha256": "sha256:81e72bb740e6c1a5fa15094572f016067be6538a4a2bb9d2459533264e69d6e5",
+      "source": "https://github.com/audiobookshelf/audiobookshelf-client-react",
+      "evidence": "local-capture",
+      "notes": "The full-screen player. Own capture: upstream has no picture of the new web app yet (its README at v3.0.1 still shows the 2.x one). Audiobookshelf 3.0.1 (web app audiobookshelf-client-react 1.1.0), captured 2026-12-24 at 1440x900 on a test installation with a test account. Twelve generated audio files under titles of public-domain books, with covers drawn for the picture; no real recording or cover. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (audiobookshelf/audiobookshelf-client-react)."
     },
     {
       "path": "apps/bazarr/icon.svg",
