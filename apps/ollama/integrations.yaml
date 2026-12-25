@@ -1,11 +1,11 @@
 # What upstream Ollama can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.40.25"
+upstream: "0.40.26"
 checked: 2026-12-25
 sources:
-  - https://github.com/ollama/ollama/blob/v0.40.25/docs/api.md
-  - https://github.com/ollama/ollama/blob/v0.40.25/docs/api/openai-compatibility.mdx
-  - https://github.com/ollama/ollama/blob/v0.40.25/docs/api/anthropic-compatibility.mdx
-  - https://github.com/ollama/ollama/blob/v0.40.25/envconfig/config.go
+  - https://github.com/ollama/ollama/blob/v0.40.26/docs/api.md
+  - https://github.com/ollama/ollama/blob/v0.40.26/docs/api/openai-compatibility.mdx
+  - https://github.com/ollama/ollama/blob/v0.40.26/docs/api/anthropic-compatibility.mdx
+  - https://github.com/ollama/ollama/blob/v0.40.26/envconfig/config.go
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat completions, completions, embeddings, models, responses); YouEye AI uses it

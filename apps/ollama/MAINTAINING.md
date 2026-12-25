@@ -44,3 +44,7 @@
   YouEye 0.10.0 or newer so the existing AI model provider can load.
 - 2026-12-20: 0.40.25 (llama.cpp b13494, new model families; same image config). The update bot's box (YouEye
   0.6.23) can't install it (`requires >=0.10.0`), so Ollama updates keep coming to a person until it runs 0.10.
+- 2026-12-25: 0.40.26 (llama.cpp b13665, tool calling fixes; same image config, no change to `envconfig`, the models
+  folder or `ollama list`). `ollama run -x` is a terminal agent upstream; nothing here uses it.
+  On a 6 GB box with many apps qwen3:4b barely fits: when memory runs out YouEye limits the app to what it uses at
+  that moment and a chat times out (`limits.memory` on `app-ollama`). Compare speed on a clean box, or restart first.
