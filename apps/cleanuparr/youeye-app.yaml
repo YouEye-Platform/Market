@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.5
+version: 2.11.5.1
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -20,11 +20,17 @@ listing:
     a dry-run mode there shows what a cleaner would remove before it removes anything.
 
     Cleanuparr signs you in with its own login: user admin, with the password shown under Credentials on the
-    app's page. It has one account. YouEye's connections use Cleanuparr's API key: if you make a new key in
-    Cleanuparr's account settings, the connected apps can no longer add themselves until you reinstall it.
+    app's page. It has one account and one API key. YouEye sets that key, so the apps you connect can always reach
+    Cleanuparr; that is why "Regenerate API Key" in Cleanuparr's account settings is switched off.
 
     Use it only for content you have the right to download.
   release_notes: |
+    The apps you connect can now always reach Cleanuparr, because YouEye sets its API key. If you had made a new key
+    in Cleanuparr yourself, this update replaces it with YouEye's: give the new key to anything outside YouEye that
+    used yours, and to YouEye if you had entered yours there. You find it in Cleanuparr under Account. "Regenerate API
+    Key" there is now switched off.
+
+    From 2.11.5:
     Cleanuparr no longer uses a lot of processor time once it has a long history of finished jobs. The first
     start after the update adds an index to that history; your settings, history and connections stay as they are.
 
@@ -79,10 +85,14 @@ env:
   PUID: '0'
   PGID: '0'
   TZ: Etc/UTC
+  # The app's one API key (2.11.4 and later): the account gets it when it is made and again at every start
+  # (AuthController.cs, ConfiguredApiKeyApplier.cs), and "Regenerate API Key" is switched off. Anything but 64 hex
+  # characters stops the app at start (ApiKeyConfigProvider.cs).
+  CLEANUPARR_API_KEY: ${secret.api_key}
 secrets:
   admin_password: {length: 24}
-  # 32 bytes = 64 hex characters, the shape of Cleanuparr's own keys. install.yaml writes it into users.db
-  # (Cleanuparr has no setting or API to choose its key); the connected apps call Cleanuparr's API with it.
+  # 32 bytes = 64 hex characters, the only shape Cleanuparr takes (env: CLEANUPARR_API_KEY, above). The connected
+  # apps call Cleanuparr's API with it.
   api_key: {kind: hex, length: 32}
 # Own login (single admin, made at install before the app's address exists). Its OIDC sign-in needs an https issuer
 # (OidcConfig.Validate) and makes any signed-in OIDC user the admin unless one subject is set, so no YouEye ID
@@ -103,7 +113,7 @@ api:
       hint: >-
         In Cleanuparr, open Account in the side menu, find the API Key card, choose Reveal and then Copy. It
         is the app's one key: everybody who uses Cleanuparr shares it, it gives full control of Cleanuparr
-        and it doesn't expire. Don't regenerate it: connected apps would stop working.
+        and it doesn't expire. YouEye sets it, so it can't be changed in Cleanuparr.
       check: /api/account
   # The tools an AI agent may call with the key (they only read).
   tools:

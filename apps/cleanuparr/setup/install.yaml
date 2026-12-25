@@ -2,10 +2,9 @@ schema: youeye.setup.v1
 for: install
 # Creates Cleanuparr's one account before the app's address exists, through the same anonymous setup API its first-run
 # wizard uses (AuthController.cs: the account, then "complete"; 2FA is optional and skipped). Until then
-# SetupGuardMiddleware lets anyone at the setup API, so no visitor ever sees the wizard. Then the account's API key
-# becomes the app's generated api_key: Cleanuparr makes a random key at account creation and has no setting or API
-# to choose one (ApiKeyAuthenticationHandler reads it from users.db on every request, no cache), so the key is
-# written into users.db, which YouEye then knows for the connected apps (${peer.api_key}).
+# SetupGuardMiddleware lets anyone at the setup API, so no visitor ever sees the wizard. The account's API
+# key is the app's generated api_key from the start (env: CLEANUPARR_API_KEY), which YouEye knows for the connected
+# apps (${peer.api_key}); the last step proves it.
 steps:
   - wait: {http: /health, timeout: 300}
   # 201 made; 409 an account exists (a re-run).
@@ -19,9 +18,7 @@ steps:
       method: POST
       path: /api/auth/setup/complete
       ok: [200, 403, 409]
-  - exec:
-      run: [python3, -c, "import sqlite3, sys; db = sqlite3.connect('/config/users.db'); n = db.execute('update users set api_key = ?', (sys.argv[1],)).rowcount; db.commit(); sys.exit(0 if n == 1 else 'youeye: expected one account in users.db, found ' + str(n))", '${secret.api_key}']
-  # The key works at once: an API call with it answers 200 (401 otherwise).
+  # The key works: an API call with it answers 200 (401 otherwise).
   - http:
       method: GET
       path: /api/configuration/sonarr
