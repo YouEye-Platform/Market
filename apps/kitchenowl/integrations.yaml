@@ -14,12 +14,8 @@ uses:
     how: OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET (web and phone apps)
   - protocol: smtp
     how: SMTP_* settings (password reset, email verification); STARTTLS or implicit TLS only, no plain SMTP
-    decision: planned
-    when: in the next KitchenOwl version
   - protocol: openai
     how: LLM_MODEL openai/<model> with LLM_API_URL (LiteLLM) for ingredient parsing and the AI recipe generator
-    decision: planned
-    when: in the next KitchenOwl version
   - protocol: ollama
     how: LLM_MODEL ollama/<model> with LLM_API_URL (LiteLLM)
     decision: declined

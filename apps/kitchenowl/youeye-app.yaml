@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: kitchenowl
-version: 0.9.1.2
+version: 0.9.1.4
 name: KitchenOwl
 listing:
   tagline: Shopping lists, recipes and meal plans for the household
@@ -22,8 +22,19 @@ listing:
     its sign-in page, and the phone apps can connect. To keep it to people with a YouEye account instead, turn
     public access off in the install dialog or later in the app's access settings (the phone apps then can't
     connect).
+
+    AI: with AI Settings on for KitchenOwl (in the install dialog, or later on its page in Settings, Apps), it can make
+    a recipe from your description, read recipes from web pages it otherwise can't, and sort out ingredients in any
+    language. The AI gets the text you give it, or the text of the recipe page.
+
+    Mail: with mail set up in YouEye's settings, KitchenOwl can send "Forgot password" mails to people with a password of
+    its own. It needs a mail server with encryption (STARTTLS).
   release_notes: |
-    YouEye can now make your own KitchenOwl key for you when you, a connection or your AI agent needs one. With it your
+    **KitchenOwl works with YouEye AI and with your YouEye's mail.** Turn AI Settings on for KitchenOwl on its page in
+    Settings, Apps, and it can make recipes from a description and read recipe pages it could not read before. "Forgot
+    password" mails now reach people once mail is set up in YouEye. Same KitchenOwl 0.9.1.
+
+    From 0.9.1.2: YouEye can now make your own KitchenOwl key for you when you, a connection or your AI agent needs one. With it your
     agent can read your shopping lists and recipes and, if you allow changes, put things on a list.
 
     From 0.9.1:
@@ -79,9 +90,34 @@ env:
   DB_NAME: ${database.name}
   DB_USER: ${database.user}
   DB_PASSWORD: ${database.password}
-  # Upstream defaults kept (owner rule 2026-11-24): OPEN_REGISTRATION=false, password login on, onboarding on (the
-  # install closes it by creating the admin). No mail (KitchenOwl has STARTTLS or implicit TLS, no plain SMTP) and no
-  # AI (any LLM_MODEL turns the AI buttons on, also with AI off) in this release.
+  # Upstream defaults kept: OPEN_REGISTRATION=false, password login on, onboarding on (the
+  # install closes it by creating the admin).
+# The image's own entrypoint and arguments, after two settings that must be absent, not empty: any LLM_MODEL turns the
+# AI buttons on (also with AI Settings off), and an empty SMTP_PORT stops the start (int() in app/config.py).
+# --http-timeout: uwsgi's web server drops a request after 60 s, and a model on the box's own processor needs longer for
+# a recipe (the browser then gets a 502).
+command:
+  - /bin/sh
+  - -c
+  - if [ -n "$YOUEYE_AI_URL" ]; then export LLM_MODEL="openai/$YOUEYE_AI_MODEL" LLM_API_URL="$YOUEYE_AI_URL" OPENAI_API_KEY="$YOUEYE_AI_KEY"; fi; unset YOUEYE_AI_KEY; [ -n "$SMTP_HOST" ] || unset SMTP_HOST SMTP_PORT; exec ./entrypoint.sh --ini wsgi.ini:web --http-timeout 600 --gevent 200 --max-fd 1048576
+# YouEye AI (AI Settings), through LiteLLM's OpenAI client (app/service/llm*); the address has /v1. There is no AI setting
+# inside KitchenOwl, so nothing a household set itself is replaced.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+# The box's mail (env only, app/config.py and app/service/mail.py): forgot-password mails; EMAIL_MANDATORY stays off.
+# KitchenOwl speaks only STARTTLS (SMTP_USE_TLS true) or implicit TLS, no plain SMTP, so a box whose mail has no
+# encryption still sends nothing: KitchenOwl's mail check fails at start and mail stays off.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USER: ${smtp.user}
+    SMTP_PASS: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_USE_TLS: 'true'
 secrets:
   jwt_secret: {kind: key, length: 48}
   admin_password: {length: 24}
@@ -89,7 +125,7 @@ credentials:
   - {label: Server admin (KitchenOwl user "admin"), username: admin, password: admin_password}
 # Access: KitchenOwl has its own sign-in (YouEye ID and local accounts; open registration off; the install creates
 # the admin, so there is no first-visitor window), and the phone apps must reach it, so it installs with public
-# access: anyone on the household network (LAN/VPN) can reach it (owner rule 2026-11-24).
+# access: anyone on the household network (LAN/VPN) can reach it.
 public_access: true
 sso:
   # FRONT_URL + /signin/redirect (controller/auth/auth_controller.py).
