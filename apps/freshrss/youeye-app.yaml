@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: freshrss
-version: 1.31.1
+version: 1.31.1.2
 name: FreshRSS
 listing:
   tagline: A fast, private feed reader for every device
@@ -15,6 +15,11 @@ listing:
     and Fever API) work. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    FreshRSS works with wallabag: if you have both, "wallabag" is in the share menu under every article, and saves it
+    to your own wallabag to read later. It is there without setting anything up. If you already have a wallabag entry, it
+    stays as it is, and you can remove or change the entry under Settings, Sharing.
+
+    From 1.31.1:
     A security release, with more than twenty fixes: a password saved for a feed is sent only to that feed's own site and no
     longer ends up in feed names or OPML exports, feeds are kept away from more internal addresses, and harmful content
     in articles is filtered better.
@@ -81,7 +86,8 @@ files:
   # (FreshRSS_user_Controller::createUser, where $new_user_name is the new account). YouEye adds two: whether the
   # person is an admin, and youeye_sub, their YouEye ID subject, which FreshRSS itself doesn't keep and
   # setup/api-user.yaml finds them by. The subject only when the account is the one signing in: an admin who makes an
-  # account for somebody else must not leave their own subject in it.
+  # account for somebody else must not leave their own subject in it. With wallabag on the box (setup/connect-wallabag.yaml
+  # keeps its address in youeye-wallabag.txt) the account also starts with wallabag in its share menu.
   - path: /var/www/FreshRSS/data/config-user.custom.php
     mode: '0664'
     dir_mode: '0770'
@@ -91,12 +97,23 @@ files:
       $youeye_settings = [
         'is_admin' => $youeye_role === 'admin',
       ];
+      $youeye_wallabag = trim((string)@file_get_contents(__DIR__ . '/youeye-wallabag.txt'));
+      if ($youeye_wallabag !== '') {
+        $youeye_settings['sharing'] = [['type' => 'wallabagv2', 'name' => 'wallabag', 'url' => $youeye_wallabag, 'method' => 'GET']];
+      }
       $youeye_sub = $_SERVER['OIDC_CLAIM_sub'] ?? $_SERVER['REDIRECT_OIDC_CLAIM_sub'] ?? '';
       $youeye_user = $_SERVER['REMOTE_USER'] ?? $_SERVER['REDIRECT_REMOTE_USER'] ?? '';
       if ($youeye_sub !== '' && $youeye_user !== '' && strcasecmp($youeye_user, $new_user_name ?? '') === 0) {
         $youeye_settings['youeye_sub'] = $youeye_sub;
       }
       return $youeye_settings;
+# A link: no network path, no approval; the entry opens wallabag in the person's browser.
+connects:
+  - app: wallabag
+    name: wallabag
+    description: Save articles from FreshRSS to your wallabag to read later
+    link: true
+    setup: setup/connect-wallabag.yaml
 # Each person's own key for FreshRSS's Google Reader API: YouEye makes it (setup/api-user.yaml), or the person adds one
 # (the hint). FreshRSS takes a whole header, Authorization: GoogleLogin auth=<user>/<code>, so that value is the key.
 api:

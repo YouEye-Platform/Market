@@ -23,8 +23,6 @@ uses:
     how: Subscribes to RSS, Atom and JSON feeds, WebSub pushes, and HTML/XPath scraping
   - app: wallabag
     how: Share service wallabag v2 opens wallabag in the person's browser with the article (sharing menu, per user, no key)
-    decision: planned
-    when: in the next FreshRSS version
   - app: linkwarden
     how: Share to Linkwarden or KumoStash extension, with the person's own access token (third-party)
     decision: waiting

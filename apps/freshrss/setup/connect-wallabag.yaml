@@ -1,0 +1,69 @@
+schema: youeye.setup.v1
+for: connect:wallabag
+# A "wallabag" entry in every person's share menu in FreshRSS (their settings, Sharing). A link (YouEye 0.6.24): it
+# opens wallabag's own "save this page" address in the person's browser (type wallabagv2, app/shares.php), so each
+# person saves to their own wallabag and no key is needed. Somebody who already has a wallabag entry gets no second one.
+# data/youeye-wallabag.txt holds the address: accounts made later start with the entry (config-user.custom.php in the
+# manifest). This file runs again after every update of either app, so it does nothing while the address is the same
+# (an entry a person removed stays removed), and a new address only replaces the old one. FreshRSS's own code changes
+# the settings, as www-data.
+steps:
+  # No wait: FreshRSS's command line needs only its data folder (and /i/ answers 302, which a wait does not take).
+  - exec:
+      run:
+        - runuser
+        - -u
+        - www-data
+        - --
+        - php
+        - -r
+        - |
+          require '/var/www/FreshRSS/cli/_cli.php';
+          $file = DATA_PATH . '/youeye-wallabag.txt';
+          $old = trim((string)@file_get_contents($file));
+          $new = rtrim($argv[1], '/');
+          if ($old === $new) { exit(0); }
+          foreach (FreshRSS_user_Controller::listUsers() as $name) {
+              $conf = FreshRSS_UserConfiguration::getForUser($name);
+              if ($conf === null) { continue; }
+              $sharing = $conf->sharing;
+              $has = false;
+              $changed = false;
+              foreach ($sharing as $i => $s) {
+                  if (($s['type'] ?? '') !== 'wallabagv2') { continue; }
+                  $has = true;
+                  if ($old !== '' && rtrim($s['url'] ?? '', '/') === $old) { $sharing[$i]['url'] = $new; $changed = true; }
+              }
+              if ($old === '' && !$has) { $sharing[] = ['type' => 'wallabagv2', 'name' => 'wallabag', 'url' => $new, 'method' => 'GET']; $changed = true; }
+              if (!$changed) { continue; }
+              $conf->sharing = $sharing;
+              if (!$conf->save()) { fail('FreshRSS could not save the settings of a person.'); }
+          }
+          if (file_put_contents($file, $new . "\n") === false) { fail('FreshRSS could not keep the wallabag address.'); }
+        - --
+        - '${peer.public_url}'
+      timeout: 120
+# FreshRSS only, so it also runs while wallabag is being removed. Takes back the entries with the address set here.
+remove:
+  - exec:
+      run:
+        - runuser
+        - -u
+        - www-data
+        - --
+        - php
+        - -r
+        - |
+          require '/var/www/FreshRSS/cli/_cli.php';
+          $file = DATA_PATH . '/youeye-wallabag.txt';
+          $old = trim((string)@file_get_contents($file));
+          if ($old === '') { exit(0); }
+          foreach (FreshRSS_user_Controller::listUsers() as $name) {
+              $conf = FreshRSS_UserConfiguration::getForUser($name);
+              if ($conf === null) { continue; }
+              $sharing = $conf->sharing;
+              $keep = array_values(array_filter($sharing, fn($s) => ($s['type'] ?? '') !== 'wallabagv2' || rtrim($s['url'] ?? '', '/') !== $old));
+              if (count($keep) !== count($sharing)) { $conf->sharing = $keep; $conf->save(); }
+          }
+          unlink($file);
+      timeout: 120
