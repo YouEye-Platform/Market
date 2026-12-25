@@ -30,8 +30,6 @@ uses:
     reason: it needs a key to everything in the home to show a notification
   - protocol: openai
     how: AI change summaries and alert rules through litellm (LLM_MODEL, LLM_API_BASE, LLM_API_KEY, or Settings → AI)
-    decision: planned
-    when: in the next changedetection.io version
   - protocol: ollama
     how: Ollama as the AI provider (Settings → AI)
     decision: declined

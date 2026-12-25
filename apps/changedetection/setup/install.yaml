@@ -1,0 +1,11 @@
+# One more start before the app has a route: the settings file exists only after the first one, and youeye-start.sh writes
+# YouEye AI's model name and the password's hash into it (never while the app runs, which keeps its settings in memory).
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /static/favicons/favicon.ico, timeout: 300}
+  - exec:
+      run: [sh, -c, 'for i in $(seq 60); do [ -s /datastore/changedetection.json ] && exit 0; sleep 2; done; exit 1']
+      timeout: 150
+  - restart: main
+  - wait: {http: /static/favicons/favicon.ico, timeout: 300}

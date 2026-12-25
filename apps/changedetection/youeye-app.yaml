@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.5
+version: 0.71.5.3
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
 # and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
@@ -22,8 +22,12 @@ listing:
 
     Outside contacts: as upstream ships it, changedetection.io asks changedetection.io's website now and then
     whether a newer version exists, sending its version, a random id of this installation and the number of
-    watches. Updates themselves come through YouEye. The AI summaries need your own key for an AI service
-    (Settings → AI / LLM / MCP).
+    watches. Updates themselves come through YouEye.
+
+    AI: with AI Settings on for changedetection.io (in the install dialog, or later on its page in Settings, Apps), it
+    can sum up what changed on a page and tell you only about changes that match what you asked for in your own words.
+    The text of the watched pages then goes to the AI your YouEye uses. An AI service you set up yourself in
+    changedetection.io (Settings → AI / LLM / MCP) is used instead of it.
 
     changedetection.io signs in with YouEye: "Sign in with YouEye (the app's own login off)" is on when you install
     it, so it opens without its password for the people you let in (only you at first). The browser extension,
@@ -32,7 +36,11 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
-    changedetection.io 0.71.5 fixes missed changes: with a limit on the history, a page that went
+    **changedetection.io can use YouEye AI.** Turn AI Settings on for it on its page in Settings, Apps, and it can sum up
+    what changed on a page, or tell you only about the changes you describe in your own words. An AI service you already
+    set up in changedetection.io stays in use. Same changedetection.io 0.71.5.
+
+    From 0.71.5: it fixes missed changes: with a limit on the history, a page that went
     back to an earlier text lost its newest version and sent no notification, and price changes to
     or from zero were not reported. The history also no longer shows the wrong text for a version
     where only ignored text had changed.
@@ -90,6 +98,20 @@ env:
   YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
   # Sign in with YouEye only (the switch), read by youeye-start.sh like the password.
   YOUEYE_SIGN_IN: ${access.youeye_sign_in}
+# YouEye AI (AI Settings), read by youeye-start.sh, which gives them to changedetection.io as LLM_MODEL, LLM_API_BASE and
+# LLM_API_KEY only while AI Settings are on and no model is set in changedetection.io's own settings: LLM_MODEL wins over
+# those (llm/evaluator.py). An address from LLM_API_BASE may be a private one (llm/client.py). The summary on a page's
+# differences also asks for a model in the settings themselves (blueprint/ui/diff.py), so the script writes the model's
+# name there, never the key or the address; a model with neither is ours. (All of it there would work too, but the AI
+# settings page then refuses every save: its check blocks a private address.) The environment has no provider_kind, so
+# the script adds it to the environment's reader in evaluator.py: without it a model that thinks first gets 400 tokens
+# and the summary stays empty; an OpenAI-compatible server gets five times as many. setup/install.yaml restarts a new install
+# once for that: its settings file does not exist before the first start.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.utility_model}
 secrets:
   # Added by 0.70.4.1; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
@@ -239,6 +261,41 @@ files:
         echo "youeye: first start, password set for this run; it moves into changedetection.json at the next start"
       fi
       unset p s
+      m=
+      if [ -n "$YOUEYE_AI_URL" ]; then m="openai/$YOUEYE_AI_MODEL"; fi
+      if [ -e "$j" ]; then
+        python3 - "$j" "$m" <<'PY'
+      import json, os, sys, tempfile
+      path, model = sys.argv[1:]
+      with open(path, encoding='utf-8') as f:
+          data = json.load(f)
+      application = data.setdefault('settings', {}).setdefault('application', {})
+      llm = application.get('llm') or {}
+      now = llm.get('model') or ''
+      ours = now in ('openai/default', 'openai/utility') and not llm.get('api_key') and not llm.get('api_base')
+      if now and not ours:
+          sys.exit(3)
+      if now != model:
+          llm['model'] = model
+          application['llm'] = llm
+          fd, tmp = tempfile.mkstemp(prefix='json-', suffix='.tmp', dir=os.path.dirname(path))
+          with os.fdopen(fd, 'w', encoding='utf-8') as f:
+              json.dump(data, f, indent=2)
+              f.flush()
+              os.fsync(f.fileno())
+          os.chmod(tmp, os.stat(path).st_mode & 0o7777)
+          os.replace(tmp, path)
+      PY
+        if [ $? = 3 ]; then m=; echo "youeye: changedetection.io has an AI service of its own, YouEye AI is not used"; fi
+      fi
+      if [ -n "$m" ]; then
+        export LLM_MODEL="$m" LLM_API_BASE="$YOUEYE_AI_URL" LLM_API_KEY="$YOUEYE_AI_KEY"
+        e=/app/changedetectionio/llm/evaluator.py
+        grep -q "'provider_kind': 'openai_compatible'," "$e" || sed -i "s/^\( *\)'api_base': os.getenv('LLM_API_BASE', '').strip(),$/&\n\1'provider_kind': 'openai_compatible',/" "$e"
+        grep -q "'provider_kind': 'openai_compatible'," "$e" || echo "youeye: could not tell changedetection.io that YouEye AI is an OpenAI-compatible server, summaries by a model that thinks first may stay empty"
+        echo "youeye: uses YouEye AI"
+      fi
+      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL
       cd /app
       exec /docker-entrypoint.sh python ./changedetection.py -d /datastore
 # No browser sidecar (sockpuppetbrowser/Chrome) in this release: the listing says JavaScript-heavy pages aren't
