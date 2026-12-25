@@ -73,3 +73,4 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
   Backends are published apart from the app: on 2026-12-24 `latest-cpu-llama-cpp` was still 5.3.0's build and there was no
   `v5.3.1-cpu-llama-cpp`, so `POST /backends/upgrade/cpu-llama-cpp` answered `no_update`. Look at the backend's tag on
   quay.io before the release notes promise a backend fix.
+- 2026-12-25, 5.3.1.1 (same image): SearXNG for web search in the chats (`setup/connect-searxng.yaml`): `chats_web_searxng_url` through `POST /api/settings` with the app's key; `/configuration/youeye-searxng` keeps what we set, so an address somebody typed stays. It is read at each question, no restart. On updates re-check the field's name in `core/config/runtime_settings.go`.

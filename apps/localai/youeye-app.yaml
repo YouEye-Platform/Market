@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: localai
-version: 5.3.1
+version: 5.3.1.1
 name: LocalAI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
 requires: {youeye: ">=0.11.0"}
@@ -26,6 +26,10 @@ listing:
     LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
     and shows a plain icon, not LocalAI's logo.
   release_notes: |
+    LocalAI's chat can search the web through SearXNG: connect the two and questions that need fresh facts are looked up
+    with your own search engine instead of public search pages. A search address you set yourself in LocalAI stays.
+
+    From 5.3.1:
     Security fixes: the models and limits an admin sets for a person now always apply to the model that answers, and
     an SVG picture attached to a chat can no longer run scripts as LocalAI when it is opened in a new tab.
 
@@ -135,6 +139,12 @@ smtp:
     LOCALAI_SMTP_PASSWORD: ${smtp.password}
     LOCALAI_SMTP_FROM: ${smtp.from}
     LOCALAI_SMTP_TLS: ${smtp.security}
+connects:
+  - app: searxng
+    name: SearXNG
+    description: Search the web in LocalAI's chats with your own SearXNG
+    scope: service
+    setup: setup/connect-searxng.yaml
 provides:
   # An OpenAI-compatible API at http://localai:8080/v1 for YouEye AI, with the api_key secret.
   - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8080, scope: service}

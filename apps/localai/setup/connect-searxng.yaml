@@ -1,0 +1,37 @@
+schema: youeye.setup.v1
+for: connect:searxng
+# Web search in LocalAI's chats through the household's SearXNG: chats_web_searxng_url in LocalAI's settings
+# (core/config/runtime_settings.go; POST /api/settings changes only the fields it gets, and is read at each question, so
+# no restart). An address somebody set in LocalAI's settings stays: only an empty one, or the one kept in
+# /configuration/youeye-searxng (what this file set last), is replaced or taken back. SearXNG asks for no key.
+steps:
+  - wait: {http: /readyz, timeout: 300}
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          set -e
+          m=/configuration/youeye-searxng
+          for i in $(seq 36); do curl -fsS --max-time 10 "$1/config" >/dev/null 2>&1 && break; [ "$i" = 36 ] && { echo "SearXNG did not answer" >&2; exit 1; }; sleep 5; done
+          now() { curl -fsS -H "Authorization: Bearer $LOCALAI_API_KEY" http://127.0.0.1:8080/api/settings | tr ",{}" "\n\n\n" | sed -n "s/^ *\"chats_web_searxng_url\": *\"\(.*\)\"$/\1/p"; }
+          cur=$(now)
+          if [ -n "$cur" ] && [ "$cur" != "$1" ] && [ "$cur" != "$(cat $m 2>/dev/null)" ]; then echo "LocalAI keeps the search address somebody set"; exit 0; fi
+          curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $LOCALAI_API_KEY" -H "Content-Type: application/json" -d "{\"chats_web_searxng_url\":\"$1\"}" http://127.0.0.1:8080/api/settings
+          [ "$(now)" = "$1" ] || { echo "LocalAI did not keep the search address" >&2; exit 1; }
+          printf "%s\n" "$1" > $m
+        - sh
+        - '${peer.url}'
+      timeout: 420
+# Local steps only, so they also run while SearXNG is being removed.
+remove:
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          m=/configuration/youeye-searxng
+          [ -s $m ] || exit 0
+          cur=$(curl -fsS -H "Authorization: Bearer $LOCALAI_API_KEY" http://127.0.0.1:8080/api/settings | tr ",{}" "\n\n\n" | sed -n "s/^ *\"chats_web_searxng_url\": *\"\(.*\)\"$/\1/p") || exit 1
+          if [ "$cur" = "$(cat $m)" ]; then curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $LOCALAI_API_KEY" -H "Content-Type: application/json" -d "{\"chats_web_searxng_url\":\"\"}" http://127.0.0.1:8080/api/settings || exit 1; fi
+          rm -f $m

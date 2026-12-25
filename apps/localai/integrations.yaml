@@ -22,8 +22,6 @@ uses:
     how: Model downloads from its galleries (index.localai.io, Hugging Face, quay.io for backends)
   - app: searxng
     how: Web search in its chats through a SearXNG server (chats_web_searxng_url in its settings; public search pages without it)
-    decision: planned
-    when: in the next LocalAI version
   - app: home-assistant
     how: Home Assistant add-on for its chats (address and a long-lived token; read only until changes are allowed)
     decision: declined

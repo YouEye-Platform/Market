@@ -14,8 +14,6 @@ uses:
     how: Email sending (PAPERLESS_EMAIL_*), used by e-mail sharing and workflow Email actions
   - protocol: openai
     how: AI features with the openai-like backend and a custom endpoint (PAPERLESS_AI_ENABLED, PAPERLESS_AI_LLM_BACKEND, PAPERLESS_AI_LLM_ENDPOINT, PAPERLESS_AI_LLM_API_KEY, PAPERLESS_AI_LLM_MODEL); suggestions and document chat, embeddings with their own settings (PAPERLESS_AI_LLM_EMBEDDING_*)
-    decision: planned
-    when: in the next Paperless-ngx version
   - protocol: ollama
     how: AI features with the ollama backend (PAPERLESS_AI_LLM_BACKEND=ollama)
     decision: declined

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.6.3.2
+version: 3.6.3.4
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -13,8 +13,18 @@ listing:
     Paperless-ngx has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can
     reach it, and Paperless phone apps (with an API token) and share links work. To keep it to people with a
     YouEye account instead, turn public access off in the install dialog or later in the app's access settings.
+
+    AI: with AI Settings on for Paperless-ngx (in the install dialog, or later on its page in Settings, Apps), it
+    suggests a title, tags, correspondent, type and date for a document. The text of the document goes to the AI your
+    YouEye uses. That also happens by itself when you open a document that still has an inbox tag; each person can turn
+    that off in Paperless-ngx's Settings.
   release_notes: |
-    Paperless-ngx 3.6.3.2: Browse the documents you can see in Paperless-ngx under Apps in Drive. See their
+    **Paperless-ngx can use YouEye AI to file your documents.** Turn AI Settings on for Paperless-ngx on its page in
+    Settings, Apps, and it suggests a title, tags, correspondent and type for a document. The document's text then goes to
+    the AI your YouEye uses, also when you just open a document that still has an inbox tag. It stays off until you turn
+    it on. Same Paperless-ngx 3.6.3.
+
+    From 3.6.3.2: Browse the documents you can see in Paperless-ngx under Apps in Drive. See their
     titles, dates and tags, and download the original files. Needs YouEye 0.11.0 or newer.
 
     From 3.6.3.1: YouEye can give each person their Paperless-ngx API token when an app or an AI agent
@@ -81,6 +91,31 @@ env:
   PAPERLESS_SOCIAL_AUTO_SIGNUP: 'true'
   PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: 'true'
   PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
+  # Which AI client to use (settings/__init__.py); does nothing while AI is off (start.sh below).
+  PAPERLESS_AI_LLM_BACKEND: openai-like
+  # Upstream waits 120 s: a model on the box's own processor needs longer for a page of text.
+  PAPERLESS_AI_LLM_REQUEST_TIMEOUT: '600'
+  # Runs start.sh (files:) before the services start. Not a command: (that starts the container under Incus' own init,
+  # and s6-overlay refuses to run unless it is PID 1). The hook runs without a shell, so it names one script.
+  S6_STAGE2_HOOK: sh /usr/src/paperless/data/youeye/start.sh
+files:
+  # In a folder of its own inside the app's data: an update can add a file only there.
+  - path: /usr/src/paperless/data/youeye/start.sh
+    template: |
+      # Written by YouEye on every install and update; run by s6-overlay before Paperless-ngx starts.
+      # Turns the AI features on while YouEye AI's address is set. With AI Settings off the setting must be absent: an
+      # empty PAPERLESS_AI_ENABLED stops the start (settings/parsers.py), and "true" without an address would send
+      # documents to api.openai.com.
+      env=/run/s6/container_environment
+      if [ -s "$env/PAPERLESS_AI_LLM_ENDPOINT" ]; then printf true > "$env/PAPERLESS_AI_ENABLED"; fi
+      exit 0
+# YouEye AI (AI Settings). What an administrator fills in under Configuration in Paperless-ngx wins over these, field by
+# field (paperless/config.py AIConfig).
+ai:
+  env:
+    PAPERLESS_AI_LLM_ENDPOINT: ${ai.openai_base_url}
+    PAPERLESS_AI_LLM_API_KEY: ${ai.api_key}
+    PAPERLESS_AI_LLM_MODEL: ${ai.default_model}
 secrets:
   secret_key: {kind: key, length: 50}
 # Access: Paperless-ngx has its own sign-in, so it installs with public access: anyone on the household network
