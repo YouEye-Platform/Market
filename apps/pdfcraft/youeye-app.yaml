@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pdfcraft
-version: 0.23.2.2
+version: 0.23.2.3
 # opens: (Drive opens files here) and backup: false are 0.11.0.
 requires: { youeye: ">=0.11.0" }
 name: PdfCraft
@@ -40,10 +40,8 @@ listing:
     PdfCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made or
     endorsed by the ArtCraft team.
   release_notes: |
-    Fixed: exporting a PDF as text or pictures no longer stops your later changes from being saved to the file in Drive.
-    The same goes for extracting pages: when you return to your PDF, it is saved to Drive again. Save As now also gives
-    you a copy on your device. A change made just after an automatic save is also kept when you go straight back to
-    Drive. PdfCraft itself is still 0.23.2, an alpha version. Needs YouEye 0.11.
+    Fixed: a change made just before you go back to Drive, for example an undo, is now kept. PdfCraft itself is still
+    0.23.2, an alpha version. Needs YouEye 0.11.
   category: productivity
   tags: [pdf, forms, annotate, sign, ocr, merge, documents, alpha]
   icon: file-text
@@ -58,7 +56,7 @@ listing:
   source_code: https://github.com/storytold/pdfcraft
   support: https://github.com/storytold/pdfcraft/issues
   docs: https://github.com/storytold/pdfcraft#readme
-# Caddy 2.11.9 (= 2 and latest, 2026-12-25), Docker index: linux/amd64, linux/arm64 and more. PdfCraft publishes no image,
+# Caddy 2.11.9 (= 2 and latest, 2026-12-26), Docker index: linux/amd64, linux/arm64 and more. PdfCraft publishes no image,
 # only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
 image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 port: 8080
@@ -245,11 +243,24 @@ files:
           }).then(done, done);
         });
       }
+      // Asks the app about the file. Its answer can be from just before the last keys or clicks, and what it says about the file
+      // itself arrives a moment later. Someone who leaves can't wait for the next look: if there seems to be nothing new, ask once more.
+      function look(ask, nothing, times) {
+        return ask().then(function (now) {
+          if (!times || !nothing(now)) return now;
+          return new Promise(function (go) { setTimeout(go, 20); }).then(function () {
+            if (times < 2 || !nothing(now)) return now;
+            saving = Date.now() + 4000;
+            return look(ask, nothing, times - 1);
+          });
+        });
+      }
       function saveTab(api, leaving) {
-        return tabs(api).then(function (open) {
+        // (An open block editor keeps a drawing "changed" after a save: the revision tells whether there is something new.)
+        var same = function (one) { return !one || !one.dirty || (one.revision !== undefined && one.revision === savedAs); };
+        return look(function () { return tabs(api); }, function (open) { return open.drive && same(open.drive); }, leaving ? 2 : 0).then(function (open) {
           var one = open.drive, front = open.front;
-          // (An open block editor keeps a drawing "changed" after a save: the revision tells whether there is something new.)
-          if (!one || !one.dirty || (one.revision !== undefined && one.revision === savedAs)) return;
+          if (same(one)) return;
           var save = function () { return saveCommand(api).then(function () { savedAs = one.revision; }); };
           if (one.active) return save();
           // Another tab is in front: that can wait until the person comes back to this one, or leaves.
@@ -273,10 +284,13 @@ files:
         var newer = TABS || Math.max(editedAt, dirtyAt) > askedAt;
         if (Date.now() < saving && (asking || first || !leaving || !newer)) { again = again || (asking && leaving); return; }
         saving = Date.now() + 4000; askedAt = Date.now(); asking = true;
-        var state = TABS || (leaving && dirty) ? Promise.resolve({}) : BUSY || leaving ? run(api, 'ui.inspect') : Promise.resolve({});
-        // (What the app says about the file arrives just after its answer.)
-        (TABS ? saveTab(api, leaving) : state.then(function (now) { return leaving && !dirty ? new Promise(function (go) { setTimeout(go, 20, now); }) : now; })
-          .then(function (now) { return (leaving ? dirty || (BUSY && now[BUSY]) : !(BUSY && now[BUSY])) && saveCommand(api); }))
+        // Is there something to save? (BUSY: a cell is being typed, which is no change yet. It ends with a save, so only when leaving.)
+        var open = function (now) { return !!(BUSY && now[BUSY]); }, ask = function () { return run(api, 'ui.inspect'); };
+        var nothing = function (now) { return !dirty && !open(now); }, sure = leaving ? dirty : !BUSY;
+        (TABS ? saveTab(api, leaving) : (sure ? Promise.resolve({}) : look(ask, nothing, leaving ? 2 : 0))
+          .then(function (now) { return (leaving ? !nothing(now) : !open(now)) && saveCommand(api); })
+          // (A save sent at once can be from just before the last keys, too.)
+          .then(function () { return leaving && sure && look(ask, nothing, 1).then(function (now) { return !nothing(now) && saveCommand(api); }); }))
           .then(function () { saving = Math.min(saving, Date.now() + 1000); }, function (error) { console.warn(APP + ' save: ' + error); })
           .then(function () { asking = false; if (again) { again = false; saving = 0; save(true); } });
       }

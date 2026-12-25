@@ -24,3 +24,6 @@
   `drive.html` asks `ui.state` for the open documents instead and saves only the one from Drive: Extract pages and New open more tabs.
   0.23.2.1 went by the flag, and every export stopped the saving to Drive.
 - A save appends to the PDF and leaves the original bytes as they are.
+- 2026-12-26: the app answers a command first and takes the keys typed before it only after that, in the same drawing step. An answer right after a
+  key does not know the key, and a save sent right after it can lack it. `drive.html` therefore asks twice when someone leaves, and looks
+  again after a save it sent without asking. Changes made just before Back were lost without that.
