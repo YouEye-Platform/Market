@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.16
+version: 12.4.0.17
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -16,7 +16,18 @@ listing:
     access: anyone on your network can reach it, and Jellyfin's TV, phone and desktop apps work (sign in there
     with Quick Connect). To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
+
+    With the Mosquitto app installed, connect it to Jellyfin in YouEye: Jellyfin then publishes new movies,
+    episodes and music and the start and end of playback to your MQTT broker (topics jellyfin/ItemAdded,
+    jellyfin/PlaybackStart, jellyfin/PlaybackStop), for Home Assistant or anything else that listens. YouEye
+    installs Jellyfin's own Webhook plugin for it, from Jellyfin's plugin catalog, and restarts Jellyfin when you
+    connect.
   release_notes: |
+    **Jellyfin can tell your smart home what is playing.** Connect Jellyfin to Mosquitto in YouEye, and it publishes
+    new movies, episodes and music and the start and end of playback to your MQTT broker. YouEye installs Jellyfin's
+    Webhook plugin for it and restarts Jellyfin when you connect. Same Jellyfin 12.4.
+
+    From 12.4.0.16:
     YouEye can now sign in to Jellyfin for you, so an AI agent you allow can find films, shows and music in your
     libraries and tell you what to watch next. It sees only what you can see in Jellyfin.
 
@@ -247,3 +258,10 @@ api:
 sso:
   callback: /sso/OID/redirect/${sso.slug}
   entry: /sso/OID/start/${sso.slug}
+connects:
+  - app: mosquitto
+    name: Mosquitto
+    description: Jellyfin publishes new items and playback to your Mosquitto broker (Webhook plugin)
+    scope: service
+    port: 1883
+    setup: setup/connect-mosquitto.yaml

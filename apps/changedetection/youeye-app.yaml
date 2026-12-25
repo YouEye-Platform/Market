@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.5.3
+version: 0.71.5.4
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
 # and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
@@ -14,6 +14,12 @@ listing:
     JSON filters, ignore text that always changes, set conditions (only when a price falls below a limit), see
     every version and the differences between them, and get notified by mail, Discord, Telegram, ntfy, Matrix and
     many more (Apprise notification URLs, set in Settings). RSS feeds and an API are included.
+
+    With the Mosquitto app installed, connect it to changedetection.io in YouEye: every change is then also published
+    to your MQTT broker on the topic "changedetection", for Home Assistant or anything else that listens, in the
+    notification format chosen in Settings (choose "Text" there for plain text). It is added to the notification
+    URLs in Settings, next to yours; watches and groups with notification URLs of their own keep sending only there.
+    changedetection.io restarts once when you connect it.
 
     No browser on YouEye: changedetection.io checks pages with plain web requests, so it sees the page as the
     server sends it. Pages built in the browser by JavaScript (many shops and web apps) may show little or no
@@ -36,9 +42,14 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
-    **changedetection.io can use YouEye AI.** Turn AI Settings on for it on its page in Settings, Apps, and it can sum up
+    **changedetection.io can send its changes to Mosquitto.** Connect the two apps in YouEye, and every change is
+    also published to your MQTT broker on the topic "changedetection", for Home Assistant or anything else that
+    listens. It restarts once when you connect it, and your own notification settings stay as they are. Same
+    changedetection.io 0.71.5.
+
+    From 0.71.5.3: changedetection.io can use YouEye AI. Turn AI Settings on for it on its page in Settings, Apps, and it can sum up
     what changed on a page, or tell you only about the changes you describe in your own words. An AI service you already
-    set up in changedetection.io stays in use. Same changedetection.io 0.71.5.
+    set up in changedetection.io stays in use.
 
     From 0.71.5: it fixes missed changes: with a limit on the history, a page that went
     back to an earlier text lost its newest version and sent no notification, and price changes to
@@ -300,3 +311,10 @@ files:
       exec /docker-entrypoint.sh python ./changedetection.py -d /datastore
 # No browser sidecar (sockpuppetbrowser/Chrome) in this release: the listing says JavaScript-heavy pages aren't
 # supported. A sidecar can only be added later by a reinstall.
+connects:
+  - app: mosquitto
+    name: Mosquitto
+    description: changedetection.io publishes its change notifications to your Mosquitto broker
+    scope: service
+    port: 1883
+    setup: setup/connect-mosquitto.yaml

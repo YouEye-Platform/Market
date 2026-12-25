@@ -19,8 +19,6 @@ uses:
     reason: Jellyfin sends no mail itself; only the Webhook plugin has an SMTP destination, set in the plugin's page
   - protocol: mqtt
     how: Webhook plugin, MQTT destination
-    decision: planned
-    when: with changedetection.io's connection to Mosquitto
   - protocol: webhooks
     how: Webhook plugin, generic destinations on playback, new items and user events
   - protocol: notifications

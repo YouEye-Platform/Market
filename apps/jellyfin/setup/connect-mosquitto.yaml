@@ -1,0 +1,171 @@
+# Jellyfin → Mosquitto: publishes Jellyfin's events (new items, playback start and stop) to the broker through
+# Jellyfin's own Webhook plugin and its MQTT destination, on topics jellyfin/<event> (jellyfin/ItemAdded,
+# jellyfin/PlaybackStart, jellyfin/PlaybackStop), each message the event's full JSON.
+#
+# Upstream:
+# - Webhook is a first-party plugin (owner "jellyfin", GUID 71552a5a-5c5c-4350-a2ae-ebe451a30173) in Jellyfin's
+#   official repository, which Jellyfin configures by itself (Jellyfin.Server/Migrations/Routines/
+#   20250420170000_UpdateDefaultPluginRepository.cs, v12.4); not bundled. Version 22.0.0.0 targets ABI 12.0.0.0
+#   (jellyfin-plugin-webhook v22 build.yaml; repo.jellyfin.org/files/plugin/manifest.json on 2026-12-08). It is
+#   installed only when it isn't active yet, as the newest release (no pin, as sso.yaml: Jellyfin's daily "Update
+#   Plugins" task moves it on anyway), from the official repository only (PackageController.InstallPackage,
+#   repositoryUrl filter, v12.4). A new plugin loads only after a restart, as in sso.yaml.
+# - Its configuration: GET/POST /Plugins/{id}/Configuration (PluginsController.cs:164/188, v12.4; JSON PascalCase,
+#   enums as strings: Jellyfin.Extensions/Json/JsonDefaults.cs). POST raises ConfigurationChanged, and the plugin
+#   reconnects its MQTT clients at once (WebhookServerEntryPoint.cs:30, MqttClients.UpdateClients; no restart).
+#   MqttOptions (Configuration/PluginConfiguration.cs) holds MqttOption entries (Destinations/Mqtt/MqttOption.cs):
+#   MqttServer, MqttPort, Topic (a base64 Handlebars template), UseCredentials, Username, Password, UseTls,
+#   QosLevel; plus BaseOption (Destinations/BaseOption.cs): WebhookName, NotificationTypes, Enable<ItemType>,
+#   SendAllProperties (the body is the event's JSON, no template), Template (base64), UserFilter.
+#   Topic "amVsbHlmaW4ve3tOb3RpZmljYXRpb25UeXBlfX0=" is base64 of "jellyfin/{{NotificationType}}"
+#   (Helpers/DataObjectHelpers.cs:36 puts the type's name in the data).
+# - The setup engine can't filter an array (set: replaces a whole key), so the connection owns the plugin's MQTT
+#   list: it writes [ours] and keeps every other destination type (Discord, generic webhooks, …) as it is. When the
+#   list holds an MQTT destination the household added by hand (WebhookName not "YouEye: Mosquitto"), the file
+#   stops before writing (the GET of a path Jellyfin doesn't have fails the step), so nothing of theirs is lost;
+#   they add the broker by hand then (its address in Mosquitto's settings, its account in Mosquitto's credentials).
+# Signs in as YouEye Admin, like sso.yaml and Seerr's connect-jellyfin.yaml; if the household changed that
+# account's password, the wiring fails (logged).
+schema: youeye.setup.v1
+for: connect:mosquitto
+steps:
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-mosquitto", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Remembers whether the Webhook plugin is loaded and active (one item or none; the request itself only reads
+  # the server id, a value that is never empty).
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins, where: {Name: Webhook, Status: Active}}
+      save: {webhook: Id}
+  - http:
+      method: POST
+      path: /Packages/Installed/Webhook?assemblyGuid=71552a5a-5c5c-4350-a2ae-ebe451a30173&repositoryUrl=https%3A%2F%2Frepo.jellyfin.org%2Ffiles%2Fplugin%2Fmanifest.json
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      if: {empty: "${vars.webhook}"}
+  - http:
+      method: POST
+      path: /System/Restart
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      if: {empty: "${vars.webhook}"}
+      allow_failure: true
+  # The restart takes a moment to begin; until then the old process still answers (sso.yaml).
+  - sleep: 10
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-mosquitto", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Stops here when the plugin has an MQTT destination that isn't ours (see above). Fails too (404 on the list)
+  # when the plugin didn't load.
+  - http:
+      method: GET
+      path: /YouEye-stopped/Webhook-has-other-MQTT-destinations
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration, items: MqttOptions}
+      if: {not_equals: ["${item.WebhookName}", "YouEye: Mosquitto"]}
+  - http:
+      method: GET
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      save: {config: $}
+  - http:
+      method: POST
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      body_from: config
+      set:
+        MqttOptions:
+          - WebhookName: "YouEye: Mosquitto"
+            EnableWebhook: true
+            MqttServer: "${peer.host}"
+            MqttPort: 1883
+            Topic: amVsbHlmaW4ve3tOb3RpZmljYXRpb25UeXBlfX0=
+            UseCredentials: true
+            Username: youeye
+            Password: "${peer.api_key}"
+            UseTls: false
+            QosLevel: AtMostOnce
+            NotificationTypes: [ItemAdded, PlaybackStart, PlaybackStop]
+            EnableMovies: true
+            EnableEpisodes: true
+            EnableSeries: false
+            EnableSeasons: false
+            EnableAlbums: true
+            EnableSongs: true
+            EnableVideos: true
+            SendAllProperties: true
+            TrimWhitespace: false
+            SkipEmptyMessageBody: false
+            Template: ""
+            UserFilter: []
+  # Starts the plugin's "Webhook Item Added Notifier" (Key WebhookItemAdded, every 30 s;
+  # Notifiers/ItemAddedNotifier/ItemAddedScheduledTask.cs). New items wait in its queue until it runs, and Jellyfin
+  # first runs an interval task that has never run an hour after its start (a task with no last result: now + 1 h,
+  # ScheduledTasks/Triggers/IntervalTrigger.cs:44, v12.4), so a new plugin would publish nothing for an hour. A run
+  # by hand doesn't move that timer; setting the task's triggers does (ScheduledTaskWorker.cs:186-210 reloads them
+  # with the last result: the next run 30 s after it). So: run it once, then set its own trigger again, unchanged.
+  # Seen on test boxes: without it nothing for 20 minutes; with only the run, the queue sent once and then nothing.
+  - http:
+      method: POST
+      path: /ScheduledTasks/Running/${item.Id}
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /ScheduledTasks, where: {Key: WebhookItemAdded}}
+      allow_failure: true
+  - sleep: 3
+  - http:
+      method: POST
+      path: /ScheduledTasks/${item.Id}/Triggers
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /ScheduledTasks, where: {Key: WebhookItemAdded}}
+      body: [{Type: IntervalTrigger, IntervalTicks: 300000000}]
+      allow_failure: true
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true
+remove:
+  # Takes our destination out and leaves the plugin installed (the household may use its other destinations;
+  # uninstalling needs a restart). With an MQTT destination of the household's own in the list, the guard stops
+  # and ours stays (logged): it points at a broker that is gone and only retries in the background.
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-mosquitto", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  - http:
+      method: GET
+      path: /YouEye-stopped/Webhook-has-other-MQTT-destinations
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration, items: MqttOptions}
+      if: {not_equals: ["${item.WebhookName}", "YouEye: Mosquitto"]}
+  - http:
+      method: GET
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      save: {config: $}
+  - http:
+      method: POST
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      body_from: config
+      set: {MqttOptions: []}
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true

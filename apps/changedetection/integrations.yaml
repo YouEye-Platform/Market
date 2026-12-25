@@ -22,8 +22,6 @@ uses:
     how: Apprise json://, form:// and xml:// URLs post the change to any URL
   - protocol: mqtt
     how: Apprise mqtt:// URL publishes the change to a broker
-    decision: planned
-    when: with Jellyfin's connection to Mosquitto
   - app: home-assistant
     how: Apprise hassio:// URL sends a persistent notification to Home Assistant
     decision: declined

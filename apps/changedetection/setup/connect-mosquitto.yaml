@@ -1,0 +1,99 @@
+# changedetection.io → Mosquitto: adds one Apprise MQTT URL to the global notification URLs (Settings →
+# Notifications), so every change of a watch that has no notification URLs of its own (or of its group) is also
+# published to the broker, on the topic "changedetection", with the broker's address on the connection and its
+# account. The household's own URLs are kept.
+#
+# Upstream (0.71.5):
+# - The REST API /api/v1/notifications (GET, PUT replaces the list; changedetectionio/api/Notifications.py, routed in
+#   flask_app.py) is the only way to change the list while the app runs (the datastore is in memory and saved
+#   by the app; a file edit would be overwritten). It needs the API key (x-api-key, api/auth.py), which only lives in
+#   the app's own datastore (/datastore/changedetection.json, settings.application.api_access_token, made at start in
+#   store/__init__.py). A setup file can't read a file into a variable, so one exec step does the
+#   read-modify-write inside the container with the image's own Python, on 127.0.0.1:5000 (LISTEN_HOST 0.0.0.0,
+#   PORT 5000; __init__.py).
+# - The URL: Apprise 2.4.0 (requirements.txt) apprise/plugins/mqtt.py, template
+#   {schema}://{user}:{password}@{host}:{port}/{topic}; paho-mqtt is in the image. The message is the notification's
+#   title and body as changedetection.io renders them for the household's notification format (Settings →
+#   Notifications; the default "htmlcolor" marks the diff with HTML spans, "Text" gives plain text): the body is
+#   rendered before the URL is looked at (notification/handler.py process_notification). ?format=text only
+#   stops Apprise converting it once more (the "format=" check in process_notification), so the broker gets
+#   exactly what the format gives. The password is the broker's hex secret (nothing to quote in a URL); PUT
+#   validates the URL with Apprise (forms.py ValidateAppRiseServers).
+# - Global URLs are the fallback of the watch > group > system lookup (notification_service.py
+#   _check_cascading_vars): a watch or group with URLs of its own keeps notifying only there.
+#
+# Ours is any mqtt:// URL with the user "youeye" and the topic "changedetection": a re-run (a new broker address)
+# replaces it, so the list holds one. remove: takes it out again.
+schema: youeye.setup.v1
+for: connect:mosquitto
+steps:
+  # / answers 302 to the login while a password is set; the static favicon answers 200 without a sign-in
+  # (flask_app.py static_content, group "favicons").
+  - wait: {http: /static/favicons/favicon.ico, timeout: 300}
+  - exec:
+      timeout: 120
+      run:
+        - python3
+        - -c
+        - |
+          import json, sys, time, urllib.request
+          from urllib.parse import urlsplit
+          host, password = sys.argv[1], sys.argv[2]
+          new = 'mqtt://youeye:' + password + '@' + host + ':1883/changedetection?format=text'
+          with open('/datastore/changedetection.json', encoding='utf-8') as f:
+              token = json.load(f)['settings']['application']['api_access_token']
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          def call(method, body=None):
+              data = None if body is None else json.dumps(body).encode('utf-8')
+              req = urllib.request.Request('http://127.0.0.1:5000/api/v1/notifications', data=data, method=method,
+                                           headers={'x-api-key': token, 'Content-Type': 'application/json'})
+              with opener.open(req, timeout=30) as response:
+                  return json.load(response)
+          def ours(url):
+              try:
+                  p = urlsplit(url.strip())
+                  return p.scheme == 'mqtt' and p.username == 'youeye' and p.path.strip('/') == 'changedetection'
+              except ValueError:
+                  return False
+          for attempt in range(30):
+              try:
+                  urls = call('GET')['notification_urls']
+                  break
+              except OSError:
+                  time.sleep(2)
+          else:
+              sys.exit('changedetection.io API did not answer')
+          urls = [u for u in urls if not ours(u)] + [new]
+          saved = call('PUT', {'notification_urls': urls})['notification_urls']
+          sys.exit(0 if saved.count(new) == 1 else 'the MQTT URL was not saved')
+        - ${peer.host}
+        - ${peer.api_key}
+remove:
+  - wait: {http: /static/favicons/favicon.ico, timeout: 300}
+  - exec:
+      timeout: 120
+      run:
+        - python3
+        - -c
+        - |
+          import json, sys, urllib.request
+          from urllib.parse import urlsplit
+          with open('/datastore/changedetection.json', encoding='utf-8') as f:
+              token = json.load(f)['settings']['application']['api_access_token']
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          def call(method, body=None):
+              data = None if body is None else json.dumps(body).encode('utf-8')
+              req = urllib.request.Request('http://127.0.0.1:5000/api/v1/notifications', data=data, method=method,
+                                           headers={'x-api-key': token, 'Content-Type': 'application/json'})
+              with opener.open(req, timeout=30) as response:
+                  return json.load(response)
+          def ours(url):
+              try:
+                  p = urlsplit(url.strip())
+                  return p.scheme == 'mqtt' and p.username == 'youeye' and p.path.strip('/') == 'changedetection'
+              except ValueError:
+                  return False
+          urls = call('GET')['notification_urls']
+          kept = [u for u in urls if not ours(u)]
+          if kept != urls:
+              call('PUT', {'notification_urls': kept})
