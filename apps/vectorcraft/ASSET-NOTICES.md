@@ -1,6 +1,6 @@
 # VectorCraft presentation and source notices
 
-Reviewed 2026-12-24 for VectorCraft 0.27.0.
+Reviewed 2026-12-26 for VectorCraft 0.27.0.
 
 - Application source: https://github.com/storytold/vectorcraft/tree/v0.27.0, MIT OR Apache-2.0 (LICENSE.upstream.txt is the MIT
   text). Its bundled fonts and data keep their own licences, listed in the web build's NOTICE and licence files.
