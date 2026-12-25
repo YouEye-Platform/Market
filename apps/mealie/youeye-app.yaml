@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: mealie
-version: 3.33.0.1
+version: 3.33.0.2
 name: Mealie
 listing:
   tagline: Recipes, meal plans, and shopping lists in one place
@@ -15,8 +15,20 @@ listing:
     it, and Mealie's phone apps, shared recipe links and API tokens (for example Home Assistant) work. To keep
     it to people with a YouEye account instead, turn public access off in the install dialog or later in the
     app's access settings.
+
+    AI: with AI Settings on for Mealie (in the install dialog, or later on its page in Settings, Apps), it can read a
+    recipe from a photo or a page it otherwise can't, sort out ingredients and translate a recipe. The AI gets the photo
+    or text you give it. Group administrators see and change the AI service in Mealie's group settings; reading photos
+    needs a model that understands pictures.
   release_notes: |
-    YouEye can now make your own Mealie key for you when you, a connection or your AI agent needs one. With it your agent
+    **Mealie works with YouEye AI.** Turn AI Settings on for Mealie on its page in Settings, Apps, and it can read recipes
+    from photos and from pages it could not read before, sort out ingredients and translate recipes. An AI service you
+    already set up in Mealie stays in use.
+
+    **Recipe sites that block Mealie.** If you have Byparr from the Market, YouEye now offers to connect the two: when a
+    recipe page answers with a "checking your browser" page, Mealie reads it through Byparr. Same Mealie 3.33.0.
+
+    From 3.33.0.1: YouEye can now make your own Mealie key for you when you, a connection or your AI agent needs one. With it your agent
     can search your recipes, read your meal plan and shopping lists and, if you allow changes, add to a shopping list.
 
     From 3.33.0:
@@ -61,7 +73,16 @@ env:
 # hides the form). Confirmed on 3.22.0 (2026-11-17). The script below runs next to Mealie at every start
 # (so updates fix existing installs too): once the user exists and still has the default password, it gets a random
 # password nobody knows. Admins come from YouEye ID's admin group (sso.env).
-command: [/bin/sh, -c, 'cd /app && (python3 /app/data/youeye-lock-seeded-admin.py &) ; exec /app/run.sh']
+# youeye-ai.py also runs next to Mealie at every start (AI Settings, below); Mealie itself never sees its variables. The
+# file is written by setup/connect-byparr.yaml.
+command: [/bin/sh, -c, 'cd /app && (python3 /app/data/youeye-lock-seeded-admin.py &) ; (python3 /app/data/youeye-ai.py &) ; unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL ; if [ -s /app/data/youeye-byparr ]; then export SCRAPER_FLARESOLVERR_URL="$(cat /app/data/youeye-byparr)"; fi; exec /app/run.sh']
+# YouEye AI (AI Settings). Mealie keeps its AI services in its database, one list per group, and has no variable for them
+# (the old OPENAI_* are read only by a migration): youeye-ai.py puts one there.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
 secrets:
   # Unused since 3.31.0 (was DEFAULT_PASSWORD, which Mealie ignores); kept so installed apps keep their secret set.
   admin_password: {length: 24}
@@ -96,6 +117,61 @@ files:
                   db.execute('update users set password = ? where id = ?', (hasher.hash(secrets.token_urlsafe(48)), uid))
                   db.commit()
                   print('youeye: seeded admin changeme@example.com now has a random password', flush=True)
+  - path: /app/data/youeye-ai.py
+    mode: '0600'
+    template: |
+      # YouEye: the AI service "YouEye AI" in every group of Mealie, while AI Settings are on for Mealie; gone when they
+      # are off. It becomes the group's default (and the one for pictures) only when it is added and none is chosen, so
+      # a household's own choice stays, also "none".
+      import os, sqlite3, sys, time
+      url, key, model = (os.environ.pop(n, '') for n in ('YOUEYE_AI_URL', 'YOUEYE_AI_KEY', 'YOUEYE_AI_MODEL'))
+      NAME = 'YouEye AI'
+      DB = '/app/data/mealie.db'
+      ready = False
+      for _ in range(300):
+          try:
+              if os.path.exists(DB) and sqlite3.connect(DB).execute('select 1 from ai_provider_settings').fetchone():
+                  ready = True
+                  break
+          except sqlite3.Error:
+              pass
+          time.sleep(2)
+      if not ready:
+          sys.exit('youeye: Mealie has no groups yet, YouEye AI not set')
+      from mealie.db.db_setup import session_context
+      from mealie.db.models.group.ai_providers import AIProviderSettings
+      from mealie.repos.all_repositories import get_repositories
+      from mealie.schema.group.ai_providers import AIProviderCreate
+      with session_context() as session:
+          for settings in session.query(AIProviderSettings).all():
+              repo = get_repositories(session, group_id=settings.group_id, household_id=None).group_ai_providers
+              ours = [p for p in settings.providers if p.name == NAME]
+              if not url:
+                  for p in ours:
+                      repo.delete(p.id)
+                      print('youeye: removed YouEye AI from a group', flush=True)
+                  continue
+              data = AIProviderCreate(name=NAME, base_url=url, api_key=key, model=model)
+              if ours:
+                  if (ours[0].base_url, ours[0].api_key, ours[0].model) != (url, key, model):
+                      data.timeout = ours[0].timeout
+                      repo.update(ours[0].id, data)
+                      print('youeye: updated YouEye AI in a group', flush=True)
+                  continue
+              new = repo.create(data)
+              session.refresh(settings)
+              if settings.default_provider_id is None:
+                  settings.default_provider_id = new.id
+                  if settings.image_provider_id is None:
+                      settings.image_provider_id = new.id
+              session.commit()
+              print('youeye: added YouEye AI to a group', flush=True)
+connects:
+  - app: byparr
+    name: Byparr
+    description: Mealie reads recipe pages behind a Cloudflare check through Byparr
+    scope: service
+    setup: setup/connect-byparr.yaml
 sso:
   callback: /login
   env:

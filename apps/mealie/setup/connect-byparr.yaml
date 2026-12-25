@@ -1,0 +1,20 @@
+schema: youeye.setup.v1
+for: connect:byparr
+# Recipe pages that answer a direct request with a Cloudflare check are read through Byparr instead (Mealie's
+# SCRAPER_FLARESOLVERR_URL, mealie/core/settings/settings.py, services/scraper/fetch.py; Byparr answers on the same API).
+# Mealie reads it only from its environment: the manifest's command: takes it from this file at every start. The file is
+# in the app's data, so updates and restarts keep it. Idempotent: the file is replaced whole on every run.
+steps:
+  - wait: {http: /api/app/about, timeout: 300}
+  - exec:
+      run: [sh, -c, 'printf "%s\n" "$1" > /app/data/youeye-byparr.new && mv -f /app/data/youeye-byparr.new /app/data/youeye-byparr', sh, '${peer.url}']
+  - restart: main
+  - wait: {http: /api/app/about, timeout: 300}
+  # The server runs with the setting (process 1 is the container's own init, so look at all of them).
+  - exec:
+      run: [sh, -c, 'cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n" | grep -qxF "SCRAPER_FLARESOLVERR_URL=$1" || { echo "Mealie did not load the Byparr address" >&2; exit 1; }', sh, '${peer.url}']
+# Local steps only, so they also run while Byparr is being removed.
+remove:
+  - exec:
+      run: [rm, -f, /app/data/youeye-byparr, /app/data/youeye-byparr.new]
+  - restart: main

@@ -16,8 +16,6 @@ uses:
     how: SMTP_* settings (invitations, password reset)
   - protocol: openai
     how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser); the audio and image tasks can each use another provider
-    decision: planned
-    when: in the next Mealie version
   - protocol: ollama
     decision: declined
     reason: Mealie reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -33,8 +31,6 @@ uses:
     how: Recipe action link adds a recipe's ingredients to a Bring! shopping list
   - protocol: flaresolverr
     how: Recipe pages behind Cloudflare are fetched through a FlareSolverr-compatible solver (SCRAPER_FLARESOLVERR_URL, SCRAPER_FLARESOLVERR_TIMEOUT)
-    decision: planned
-    when: in the next Mealie version
   - protocol: proxy
     how: Recipe pages are fetched through it, always or only after a block (SCRAPER_PROXY_URL, SCRAPER_PROXY_MODE)
 offers:
