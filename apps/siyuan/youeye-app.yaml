@@ -1,16 +1,16 @@
 schema: youeye.app.v1
 id: siyuan
-version: 3.9.0.2
+version: 3.9.1
 requires: { youeye: ">=0.11.0" }
 name: SiYuan
 listing:
-  # Tagline and the first sentence of the description are upstream's README copy (v3.8.12).
+  # Tagline and the first sentence of the description are upstream's README copy (v3.9.1).
   tagline: From thought to insight, with agents
   description: A privacy-first personal knowledge base with block-level references, two-way links, databases and Markdown WYSIWYG editing.
   long_description: |
     SiYuan is a privacy-first personal knowledge management system, supporting fine-grained block-level
     reference and Markdown WYSIWYG. Write in blocks, link and embed any block anywhere, see backlinks and a
-    graph of your notes, and keep tables, kanban and gallery views in databases. It also has flashcards with
+    graph of your notes, and keep databases with table, card and kanban views and charts. It also has flashcards with
     spaced repetition, PDF annotation, templates, web clipping, export to Markdown, PDF, Word and HTML, and a
     community marketplace of themes, plugins and widgets.
 
@@ -31,13 +31,20 @@ listing:
     page, and only people with the code or a YouEye account that may use the app get in. To keep it to people with
     a YouEye account only, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    You can now add SiYuan's API token in YouEye (Settings > Keys and access), so your AI agent can search and read the
+    Security fixes: a prepared note, database or Anki deck that you import or open can no longer run its own code in
+    SiYuan. Update soon if you import notes or decks made by others.
+
+    New: charts made from a database, importing a whole folder of Anki decks, easier flashcards with several lines,
+    callouts that fold, and Swedish. Pasting many blocks and opening long notes are faster. Your notes, databases and
+    flashcards stay as they are.
+
+    From 3.9.0.2:
+    You can add SiYuan's API token in YouEye (Settings > Keys and access), so your AI agent can search and read the
     notes and, if you allow changes, write a new one. The steps are shown beside "Add key".
 
     From 3.9.0.1:
     Sign in with YouEye ID: SiYuan's lock screen gets a "Sign in with OIDC" button, so the household signs in with
-    their YouEye account. The access code still works. An installed SiYuan gets the button with this update. The app itself
-    is SiYuan 3.9.0, as before. Needs YouEye 0.11.0 or newer.
+    their YouEye account. The access code still works. Needs YouEye 0.11.0 or newer.
 
     Coming from 3.8 or older: 3.9.0 converts your flashcards to its new format the first time it starts, keeping
     each card's review progress; if you sync flashcards with SiYuan on other devices, update those to 3.9.0 too
@@ -47,20 +54,20 @@ listing:
   icon: notebook-pen
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/user-guide-desktop-mobile.png
-      caption: "The user guide with the document tree, outline, graph view and backlinks, and the mobile app"
+    - path: screenshots/reading-plan-desktop-mobile.png
+      caption: "A reading plan with the document tree, outline, graph view and backlinks, and the mobile app"
     - path: screenshots/database-cards.png
-      caption: "A database shown as cards, with fields, templates and filters"
+      caption: "Two linked databases: authors in a table, their books as cards"
   website: https://b3log.org/siyuan/en/
   developer: SiYuan contributors (b3log)
   license: AGPL-3.0
   source_code: https://github.com/siyuan-note/siyuan
   support: https://github.com/siyuan-note/siyuan/issues
   docs: https://siyuan-en.b3log.org/
-# 3.9.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8)
-image: docker.io/b3log/siyuan@sha256:2fec11cb76d476a25cec446e5267e0bb39de5fef43a87c893d35ed5fa8ab0589
+# 3.9.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v8)
+image: docker.io/b3log/siyuan@sha256:c72ce56d873b854ccc7af6c5ada08796c8a926a830b0a6dae35a5c4f8bb28f9f
 port: 6806
-# Unauthenticated, 200 {"code":0,"data":"3.9.0"} once the kernel's listener is up (kernel/apicontract
+# Unauthenticated, 200 {"code":0,"data":"3.9.1"} once the kernel's listener is up (kernel/apicontract
 # contracts.go: PublicAccess). Every other API route needs a session (model/session.go CheckAuth).
 health: /api/system/version
 # Version check, announcements, the community marketplace, AI providers, optional cloud sync.

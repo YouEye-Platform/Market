@@ -7,7 +7,7 @@
 
 ## Data that matters
 - `/siyuan/workspace` is the only data path: notes, assets, `conf/conf.json`, the cookie key. `/home/siyuan/.config/siyuan` holds only caches and a copy of the cookie key.
-- No database server. Checks: none beyond the generic checks (a snapshot would hash the workspace's `data` folder)
+- No database server. Checks: `checks/snapshot.sh` (every note, attached file, database and the first flashcard store byte for byte)
 
 ## Updating
 - `SIYUAN_ACCESS_AUTH_CODE` is the generated `access_code`, set on every start; without a code or OIDC the Docker kernel refuses to start.
@@ -22,3 +22,4 @@
 - The paid cloud sync is disclosed in the listing.
 - 2026-12-10, 3.9.0: flashcards move to a new store at every kernel start until done (`data/storage/riff/v2/` event journal plus `temp/flashcards.db`; the legacy `riff/*.deck|*.cards` stay untouched, and from then on only v2 is read). Check `/api/flashcard/getMigrationStatus` (`state` Active) and compare cards by block id (card ids change). `/api/riff/*` still answers (a v2 adapter). conf.json goes to confVersion 8. New optional env `SIYUAN_TRUSTED_PROXY_IPS` (not needed: we read no client IPs).
 - 2026-12-24, 3.9.0.2: people paste SiYuan's one API token (`api.auth`, `provision: manual`). On updates re-check `kernel/model/session.go` (`CheckAuth`, `authByAPIToken`: 401 for a wrong token, 429 after many), that `GET /api/plugin` still needs the token, the four paths in `kernel/api/router.go`, whether SiYuan gets accounts or narrower tokens, and the words on Settings, Authentication.
+- 2026-12-25, 3.9.1: three critical script-injection fixes (grouped databases, JavaScript queries in imported notes, imported Anki cards). Notes, databases and the search index keep their format; only the flashcard index (`temp/flashcards.db`) gets a new version and is built again from the journal at the first start: compare the cards' due dates and review counts. An installed copy keeps its interface language (new: a workspace without a saved one follows the system's). The product screenshots moved out of the repository to the homepage's source (`screenshots/README.md` names it).

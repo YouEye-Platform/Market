@@ -1259,23 +1259,23 @@
     {
       "path": "apps/siyuan/icon.svg",
       "sha256": "sha256:4b8602537c22eac81d289c9fb122f54fa7736517dab157fdd850f6ba81c2c16a",
-      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/app/stage/icon.svg",
+      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.9.1/app/stage/icon.svg",
       "evidence": "exact-source",
-      "notes": "SiYuan's logo, copied unmodified from the repo at tag v3.8.12 (app/stage/icon.svg, identical to app/src/assets/icon.svg). Licence: AGPL-3.0 repository; no separate trademark or brand policy found in the repo. Checked 2026-12-01 (YouEye Market curator)."
+      "notes": "SiYuan's logo, copied unmodified from the repo at tag v3.9.1 (app/stage/icon.svg, identical to app/src/assets/icon.svg). Licence: AGPL-3.0 repository; no separate trademark or brand policy found in the repo. Checked 2026-12-25 (YouEye Market curator)."
     },
     {
       "path": "apps/siyuan/screenshots/database-cards.png",
-      "sha256": "sha256:5efef422810492597cf8fc47a95fc6514eb53b9eefd03973fe21573e178aef3e",
-      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/screenshots/feature5-1.png",
+      "sha256": "sha256:66adfbc47ed1d59eaf2495974a990dda9420f9ac53b326dbf02eec8b094dce38",
+      "source": "https://raw.githubusercontent.com/Vanessa219/b3log-index/8dfaf1ad90f1fe7d6020fdfd403e7296099a215c/src/siyuan/static/feature2-5.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v3.8.12 (screenshots/feature5-1.png), the second picture of README.md's Introduction. Licence: AGPL-3.0 (siyuan-note/siyuan). Database card view from the user guide; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the source of SiYuan's homepage (Vanessa219/b3log-index, src/siyuan/static/feature2-5.png, Apache-2.0), where SiYuan keeps its product screenshots since 3.9.1 (screenshots/README.md at tag v3.9.1); identical to https://b3log.org/siyuan/static/feature2-5.png, the second picture of README.md's Introduction. Two sample databases, one with book covers in its card view. Caption from the picture. Reviewed visually 2026-12-25 (YouEye Market curator)."
     },
     {
-      "path": "apps/siyuan/screenshots/user-guide-desktop-mobile.png",
-      "sha256": "sha256:6b3fec56c891954fef5bd63af06d0fb81c07490bd7c65cb02ba7fe69406c1328",
-      "source": "https://raw.githubusercontent.com/siyuan-note/siyuan/v3.8.12/screenshots/feature0.png",
+      "path": "apps/siyuan/screenshots/reading-plan-desktop-mobile.png",
+      "sha256": "sha256:440c0e7459044ef4ffbffb8721032922b747fec7e9861c62212ee2b4e2a138b3",
+      "source": "https://raw.githubusercontent.com/Vanessa219/b3log-index/8dfaf1ad90f1fe7d6020fdfd403e7296099a215c/src/siyuan/static/feature0.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the repo at tag v3.8.12 (screenshots/feature0.png), the first picture of README.md's Introduction. Licence: AGPL-3.0 (siyuan-note/siyuan). Desktop app on macOS with the mobile app beside it; caption from the picture. Reviewed visually 2026-12-01 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the source of SiYuan's homepage (Vanessa219/b3log-index, src/siyuan/static/feature0.png, Apache-2.0), where SiYuan keeps its product screenshots since 3.9.1 (screenshots/README.md at tag v3.9.1); identical to https://b3log.org/siyuan/static/feature0.png, the first picture of README.md's Introduction. Desktop app with the mobile app beside it; sample content. Caption from the picture. Reviewed visually 2026-12-25 (YouEye Market curator)."
     },
     {
       "path": "apps/omnitools/icon.png",
