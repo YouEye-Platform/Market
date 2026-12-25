@@ -24,3 +24,6 @@
   took one that came within a second of its own save for a Save As and stopped saving to Drive (`leaving.mjs` has the case).
 - The app takes one `wordcraft:open` per page load: a second one is ignored, so a test loads the page again for each file.
 - A document in a font the app lacks (Aptos) opens with a "Get the Missing Fonts" dialog over the page.
+- 2026-12-26: the app answers a command first and takes the keys typed before it only after that, in the same drawing step. An answer right after a
+  key does not know the key, and a save sent right after it can lack it. `drive.html` therefore asks twice when someone leaves, and looks
+  again after a save it sent without asking. Changes made just before Back were lost without that.
