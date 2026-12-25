@@ -20,8 +20,6 @@ uses:
     how: ONLYOFFICE connector app
   - app: drawio
     how: draw.io app (drawio 4.3.11, now kept by arnowelzel, for Nextcloud 33 to 35) with the editor's address in its setting DrawioUrl
-    decision: planned
-    when: in the next Nextcloud version
   - app: paperless-ngx
     how: Paperless integration app (integration_paperless) sends a file to Paperless; each person enters the address and their own token
     decision: waiting

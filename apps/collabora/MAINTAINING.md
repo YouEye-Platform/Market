@@ -17,7 +17,8 @@
 
 ## Gotchas and past incidents
 - 2026-11-30: on YouEye 0.6.20 a connected Nextcloud lost its Valkey name after some starts (the suite's network DNS listed first in its resolv.conf); fixed in 0.6.21, hence the requirement.
-- `internet: false` is deliberate: the WOPI host rule relies on the suite reaching only its own network. Update notices and AI providers are off.
+- `internet: false` is deliberate: the WOPI host rule relies on the suite reaching only its own network. Update notices and outside AI providers are off; YouEye AI is on the app network.
 - With ONLYOFFICE connected as well, Microsoft Office files open in ONLYOFFICE and OpenDocument files here; both keep working.
 - Trademark attribution is in the long description and `ASSET-NOTICES.md`; keep it when the text changes.
 - 2026-12-20, 26.04.7.1.1: upstream renamed the product to Collabora Office for Web (CODE = Collabora Office Development Edition) and moved its site to collaboraoffice.com; `name:`, the listing and the notices follow. The index dropped linux/ppc64le. New, all off by default and left off: the MCP endpoint `/cool/mcp` (needs `ai.mcp.enable` and a key), remote Python for `=PY()`, the file plugin, `/cool/collab`. Nextcloud's own text and its `connects:` entry still say "Collabora Online": rename them at Nextcloud's next update.
+- 2026-12-25, 26.04.7.1.1.2 (same image): YouEye AI for the editor's assistant, as `--o:ai.*` options in `extra_params` (the image has no shell). `extra_params` is written twice in the manifest, in `env:` and in `ai:`: change both. The address goes without `/v1` (the suite adds it). `ai.allow_user_settings=false`, because the suite reaches no outside provider.

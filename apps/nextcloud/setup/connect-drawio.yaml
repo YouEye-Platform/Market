@@ -1,0 +1,43 @@
+schema: youeye.setup.v1
+for: connect:drawio
+# Diagrams in Nextcloud with the household's draw.io: the "Draw.io" app from Nextcloud's app store (drawio), pointed at
+# this box's draw.io instead of the public editor (its DrawioUrl, lib/AppConfig.php). The person's browser opens the
+# editor inside Nextcloud and hands it the file; the two servers never talk to each other. A server somebody set
+# themselves stays. youeye_url (in the Draw.io app's settings) is the address set here last.
+steps:
+  - wait: {http: /status.php, timeout: 300}
+  # Wait for the start-up loop in the manifest's command: (its occ calls rewrite config.php and would drop what this
+  # file sets meanwhile). Never fails: after 15 minutes it goes on anyway.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 90); do [ -e /run/youeye-ready ] && exit 0; sleep 10; done; exit 0']
+      timeout: 930
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          occ() { runuser -u www-data -- php /var/www/html/occ "$@"; }
+          cur=$(occ config:app:get drawio DrawioUrl 2>/dev/null)
+          ours=$(occ config:app:get drawio youeye_url 2>/dev/null)
+          case "$cur" in ""|"$ours"|"$1"|https://embed.diagrams.net|https://www.draw.io) ;; *) echo "Nextcloud keeps the draw.io server somebody set"; exit 0;; esac
+          occ app:getpath drawio >/dev/null 2>&1 || occ app:install --keep-disabled drawio || exit 1
+          occ app:enable drawio || exit 1
+          occ config:app:set drawio DrawioUrl --value="$1" >/dev/null && occ config:app:set drawio youeye_url --value="$1" >/dev/null || exit 1
+          [ "$(occ config:app:get drawio DrawioUrl)" = "$1" ]
+        - sh
+        - '${peer.public_url}'
+      timeout: 420
+# Runs in Nextcloud only, so it also works while draw.io is being removed. Diagrams stay plain files in Nextcloud. The
+# app is turned off only while it still uses the address set here.
+remove:
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          occ() { runuser -u www-data -- php /var/www/html/occ "$@"; }
+          ours=$(occ config:app:get drawio youeye_url 2>/dev/null)
+          [ -n "$ours" ] || exit 0
+          if [ "$(occ config:app:get drawio DrawioUrl 2>/dev/null)" = "$ours" ]; then occ config:app:delete drawio DrawioUrl && occ app:disable drawio || exit 1; fi
+          occ config:app:delete drawio youeye_url
+      timeout: 120

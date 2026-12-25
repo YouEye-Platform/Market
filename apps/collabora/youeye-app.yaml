@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: collabora
-version: 26.04.7.1.1.1
+version: 26.04.7.1.1.2
 # 0.6.20: the image's /etc/hosts and /etc/resolv.conf are symlinks, which older YouEye could not mount over.
 # 0.6.21: a connected app gets no DNS server from this app's network; on 0.6.20 Nextcloud's resolv.conf often listed
 # it first after a start, its Valkey name stopped resolving and every page answered 500.
@@ -38,13 +38,20 @@ listing:
 
     This is CODE, the Collabora Office Development Edition: free, for home use and testing, without support; it
     shows a welcome screen after updates and now and then asks for feedback. It needs about 1 GB of memory and
-    more for each open document. It has no internet access (YouEye ships its updates), so its built-in AI and
-    update notices stay off.
+    more for each open document. It has no internet access (YouEye ships its updates), so update notices stay off.
+
+    AI: with AI Settings on for Collabora Office for Web (in the install dialog, or later on its page in Settings,
+    Apps), the editor has an assistant that writes, rewrites and summarises text and helps with formulas. The AI gets what
+    you ask and the text it needs from the open document. Guests with a share link don't get the assistant.
 
     Collabora Office, Collabora Online and CODE are trademarks of Collabora Productivity Ltd. YouEye installs the
     unmodified official image.
   release_notes: |
-    Drive can now open documents in Collabora Office for Web: choose Open with in a file's menu, edit, and your
+    **The editor's AI assistant works with YouEye AI.** Turn AI Settings on for Collabora Office for Web on its page in
+    Settings, Apps, and people signed in to Drive or Nextcloud get an assistant in their documents. It is off until you do.
+    Same Collabora version as before.
+
+    From 26.04.7.1.1.1: Drive can now open documents in Collabora Office for Web: choose Open with in a file's menu, edit, and your
     changes are saved back to the file. It works as soon as you update; an admin can turn it off in Settings, Drive.
     Your connection with Nextcloud stays as it is. Same Collabora version as before; needs YouEye 0.11.
 
@@ -78,7 +85,7 @@ port: 9980
 # that, with Landlock; no extra capabilities are needed.
 # /hosting/discovery is what the connected apps read first; the first start prepares the document jails.
 health: {path: /hosting/discovery, timeout: 180}
-# Upstream uses the internet only for update notices and the optional AI providers (off by default). Off here:
+# Upstream uses the internet only for update notices and outside AI providers. Off here:
 # YouEye ships the updates, and the WOPI host rule below relies on the suite reaching nothing but its own network.
 internet: false
 # No data: documents stay in the app that opens them (WOPI); jails and the cache are scratch.
@@ -101,6 +108,14 @@ env:
   password: ${secret.admin_password}
   # YouEye's Caddy terminates TLS; the suite speaks plain HTTP inside and builds https/wss URLs.
   extra_params: --o:ssl.enable=false --o:ssl.termination=true
+# YouEye AI (AI Settings) for the editor's assistant. The image has no shell, so the settings are options on
+# coolwsd's line (extra_params, the same one as above with the AI added). The address goes without /v1, which the suite adds
+# itself, and is on this app's own network, so internet: false stays. With AI Settings off both address and model are empty and
+# the assistant stays hidden (wsd/ClientSession.cpp needs both). People can't add a provider of their own: the suite reaches
+# none.
+ai:
+  env:
+    extra_params: --o:ssl.enable=false --o:ssl.termination=true --o:ai.enabled=true --o:ai.allow_user_settings=false --o:ai.api_url=${ai.anthropic_base_url} --o:ai.api_key=${ai.api_key} --o:ai.model=${ai.default_model}
 secrets:
   admin_password: {kind: hex, length: 24}
 credentials:

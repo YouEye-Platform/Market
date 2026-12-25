@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4.1
+version: 35.0.4.3
 # Per-person app passwords and Drive need YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 name: Nextcloud
@@ -14,12 +14,15 @@ listing:
     over CardDAV and CalDAV. Calendar, Contacts, Mail, Talk and hundreds of community apps are
     Nextcloud apps you add from its app store (Apps, in an admin's account menu).
 
-    Office documents: install ONLYOFFICE Docs or Collabora Online from the Market and approve its
+    Office documents: install ONLYOFFICE Docs or Collabora Office from the Market and approve its
     connection to Nextcloud; YouEye sets up Nextcloud's ONLYOFFICE app or Nextcloud Office, and office
     files open in the editor (approving it replaces settings made by hand in that Nextcloud app). With
     both connected, both editors stay available, each for its own files: Word, Excel and PowerPoint
-    files open in ONLYOFFICE, OpenDocument files in Collabora Online. Removing either connection leaves
+    files open in ONLYOFFICE, OpenDocument files in Collabora Office. Removing either connection leaves
     the other working.
+
+    Diagrams: install draw.io from the Market and approve its connection to Nextcloud, and diagrams in Nextcloud open
+    in your own draw.io. It opens for people signed in to YouEye, not for guests of a share link.
 
     Nextcloud has its own sign-in (YouEye ID; the desktop and phone apps use app passwords; the
     local admin, password under the app's credentials, at /login?direct=1), so it installs with
@@ -28,6 +31,11 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    Draw diagrams in Nextcloud with your own draw.io: connect the two and YouEye adds Nextcloud's Draw.io app, so
+    diagrams open on your box instead of a public website. Use the + button in Files to make one. If you already use
+    another draw.io server in Nextcloud, it stays.
+
+    From 35.0.4.1:
     Browse and edit your Nextcloud files under Apps in Drive. Open Nextcloud with YouEye ID first so
     YouEye can make an app password for your account. You can see or remove it in Settings → Keys
     and access. Needs YouEye 0.11.0 or newer.
@@ -163,10 +171,17 @@ connects:
     scope: service
     setup: setup/connect-onlyoffice.yaml
   - app: collabora
-    name: Collabora Online
-    description: Open and edit office documents in Nextcloud with Collabora Online
+    name: Collabora Office
+    description: Open and edit office documents in Nextcloud with Collabora Office
     scope: service
     setup: setup/connect-collabora.yaml
+  # The person's browser opens the editor inside Nextcloud. Not a link: true, though the servers never talk: a link's
+  # file has 2 minutes, and Nextcloud's start plus the app from its store can take longer.
+  - app: drawio
+    name: draw.io
+    description: Draw and edit diagrams in Nextcloud with your own draw.io
+    scope: service
+    setup: setup/connect-drawio.yaml
 sidecars:
   - name: valkey
     # 9.2.2, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64, linux/ppc64le)

@@ -9,8 +9,6 @@ sources:
 uses:
   - protocol: openai
     how: AI assistant (ai.enabled, ai.api_url without /v1, ai.api_key and ai.model in coolwsd.xml or as --o options), any OpenAI-compatible /v1/chat/completions endpoint, server-wide or per user
-    decision: planned
-    when: in the next Collabora version
   - protocol: ollama
     decision: declined
     reason: Collabora reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
