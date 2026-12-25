@@ -1742,9 +1742,9 @@
     {
       "path": "apps/netbird/icon.svg",
       "sha256": "sha256:64773bd313506a921e51558fdb0c243da6fb0c0df0a81c1f2cd4bc733a54838e",
-      "source": "https://raw.githubusercontent.com/netbirdio/netbird/v0.85.2/client/ui/frontend/src/assets/logos/netbird.svg",
+      "source": "https://raw.githubusercontent.com/netbirdio/netbird/v0.86.0/client/ui/frontend/src/assets/logos/netbird.svg",
       "evidence": "exact-source",
-      "notes": "NetBird client source at v0.85.2 (BSD-3-Clause). Official mark used to identify the app."
+      "notes": "NetBird client source at v0.86.0 (BSD-3-Clause). Official mark used to identify the app."
     },
     {
       "path": "apps/netbird/screenshots/add-resource.png",

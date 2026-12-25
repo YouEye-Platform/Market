@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: netbird
-version: 0.85.2
+version: 0.86.0
 name: NetBird
 requires: { youeye: ">=0.10.0" }
 listing:
@@ -14,7 +14,13 @@ listing:
     Install NetBird on each phone or computer and connect it to the same network. Open your box's apps at their
     usual addresses. If your current Wi-Fi drops private DNS answers, configure a nameserver for your box's domain
     in NetBird.
-  release_notes: Adds NetBird to Away from home.
+  release_notes: |
+    NetBird 0.86.0.
+    - Traffic to one of your devices no longer stops when a relay connection it was not using closes.
+    - On networks that lose packets, connections through a relay are more reliable (your own relay needs 0.86.0 too).
+    - Changing the management server in the app's settings now takes effect. Before, the box stayed with the old one.
+    - The app stops and restarts at once, also while it cannot reach its management server.
+    - Your box stays enrolled: no new setup key is needed.
   category: away-from-home
   tags: [vpn, remote-access, netbird, wireguard]
   icon: globe-lock
@@ -30,13 +36,17 @@ listing:
   source_code: https://github.com/netbirdio/netbird
   support: https://github.com/netbirdio/netbird/issues
   docs: https://docs.netbird.io/manage/networks
-# 0.85.2, multi-arch index; userspace networking (netstack): no device and no capabilities
-image: docker.io/netbirdio/netbird@sha256:51e03e12652d24976bdb6655fc5acb9434700d8db109a54d6cdd3c7d7ae217c2
+# 0.86.0, multi-arch index; userspace networking (netstack): no device and no capabilities
+image: docker.io/netbirdio/netbird@sha256:7f81a50e7c72d5c5503316cf1515052519defda2a291794f52d3bc2b0bac32d7
 internet: true
 data:
   - /var/lib/netbird
 # The image's entrypoint stops the app when `netbird up` fails (a setup key NetBird refuses), and a restart fails the
 # same way. This keeps the daemon running and tries again every 5 minutes, so the app's page can say what is wrong.
+# The daemon connects by itself to the server saved in its data, and `netbird up` then leaves that connection alone (or
+# waits for it for good when that server is gone). So after a change of the management server, disconnect first;
+# the file names the server of the last successful `up` and goes before a new one is tried, so going back works too.
+# Everything that can take long runs as `... & wait $!`: the shell acts on a stop only between commands or in `wait`.
 command:
   - sh
   - -c
@@ -45,7 +55,10 @@ command:
     daemon=$!
     trap 'kill -TERM $daemon; wait $daemon; exit 0' TERM INT
     until netbird status --check live >/dev/null 2>&1; do sleep 1; done
-    until netbird up; do sleep 300 & wait $!; done
+    applied=/var/lib/netbird/youeye-management-url
+    [ "$(cat $applied 2>/dev/null)" = "$NB_MANAGEMENT_URL" ] || { rm -f $applied; netbird down & wait $!; }
+    until { netbird up & wait $!; }; do sleep 300 & wait $!; done
+    printf %s "$NB_MANAGEMENT_URL" > $applied
     wait $daemon
 health: { command: [netbird, status] }
 remote_access:
