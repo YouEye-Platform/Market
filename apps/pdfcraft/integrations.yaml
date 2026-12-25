@@ -1,6 +1,6 @@
 # What upstream PdfCraft can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.23.2"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://github.com/storytold/pdfcraft/blob/v0.23.2/README.md
   - https://github.com/storytold/pdfcraft/blob/v0.23.2/packaging/web/README.md

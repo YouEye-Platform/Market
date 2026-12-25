@@ -1,6 +1,6 @@
 # What YouEye Search can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.6.5-dev.1"
-checked: 2026-12-07
+upstream: "0.10.0"
+checked: 2026-12-25
 sources:
   - https://github.com/YouEye-Platform/Search
 uses:

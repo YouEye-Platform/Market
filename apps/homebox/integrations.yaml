@@ -1,6 +1,6 @@
 # What upstream Homebox can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.27.1"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://homebox.software/en/quick-start/configure/
   - https://homebox.software/en/quick-start/configure/oidc/
@@ -31,6 +31,8 @@ uses:
     how: Product lookup by barcode when adding an item (barcode settings)
   - name: Barcodespider
     how: Product lookup by barcode, with an API token (barcode settings)
+  - name: OpenTelemetry collector
+    how: Pushes traces, metrics and logs over OTLP (HBOX_OTEL_ENABLED, HBOX_OTEL_ENDPOINT)
 offers:
   - protocol: api
     how: REST API (/api/v1) with API keys
@@ -39,5 +41,5 @@ offers:
 notes: |
   Home Assistant can read Homebox through community HACS integrations (for example ha-homebox: inventory
   sensors, linking Home Assistant devices to items, areas to locations); none is official. That pairing belongs in
-  Home Assistant's file. Homebox also exports traces, metrics and logs over OpenTelemetry (OTLP push to a
-  collector, HBOX_OTEL_*), which is not the pull-style metrics endpoint the metrics word means.
+  Home Assistant's file. OpenTelemetry is a push to a collector, not
+  the pull-style endpoint the metrics word means.

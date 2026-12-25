@@ -1,6 +1,6 @@
 # What upstream Yuvomi can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.101.1"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/README.md
   - https://github.com/ulsklyc/yuvomi/blob/v2.101.1/.env.example
@@ -27,20 +27,32 @@ uses:
     how: Calendar subscriptions to ICS feeds; waste-collection dates from ICS sources
   - protocol: webdav
     how: Document storage on WebDAV and a copy of each backup on WebDAV (DOCUMENT_STORAGE_WEBDAV_*, WEBDAV_BACKUP_*)
+    decision: declined
+    reason: Yuvomi keeps its documents in its own data, which YouEye backs up
   - app: paperless-ngx
     how: Documents from Paperless-ngx with an API token (Settings → Documents)
+    decision: planned
+    when: with Yuvomi's connections to other apps
   - app: immich
     how: Immich album as the wall-mode screensaver (IMMICH_URL, IMMICH_API_KEY, IMMICH_SCREENSAVER_ALBUM_ID)
+    decision: declined
+    reason: its wall screen would show random photos of one person's whole library to everyone, and a connection can't ask for an album; an admin can set it by hand
   - app: home-assistant
     how: Sign in with Home Assistant accounts instead of OpenID Connect
     decision: declined
     reason: YouEye ID is the box's sign-in for Yuvomi; Yuvomi takes one sign-in provider at a time
   - app: mealie
     how: Read-only mirror of Mealie recipes (Settings → Meals)
+    decision: planned
+    when: with Yuvomi's connections to other apps
   - app: nextcloud
     how: CalDAV and CardDAV accounts, and WebDAV document storage, against Nextcloud
+    decision: declined
+    reason: Yuvomi shows an account's calendars and contacts to the whole household, so one person's Nextcloud would become visible to everyone
   - app: radicale
     how: CalDAV and CardDAV accounts against Radicale
+    decision: planned
+    when: with Yuvomi's connections to other apps
   - name: Papra
     how: Documents from Papra with an API token (Settings → Documents)
   - name: Tandoor Recipes
@@ -49,6 +61,24 @@ uses:
     how: Two-way calendar sync (GOOGLE_* variables, an OAuth client of your own)
   - name: Microsoft Outlook
     how: Calendar sync through Microsoft Graph (MS_* variables, an app registration of your own)
+  - name: Apple iCloud
+    how: Two-way calendar sync over CalDAV with an app-specific password (APPLE_* variables or Settings → Sync)
+  - name: Google Drive
+    how: Document storage on Google Drive (GOOGLE_DRIVE_* variables, an OAuth client of your own)
+  - name: OpenWeatherMap
+    how: Weather with a key instead of Open-Meteo (OPENWEATHER_API_KEY)
+  - name: Fixer
+    how: Exchange rates (FIXER_API_KEY)
+  - name: Gravatar or Libravatar
+    how: Profile pictures by email address (GRAVATAR_BASE_URL)
+  - app: siyuan
+    how: CalDAV, CardDAV and WebDAV accounts against SiYuan
+    decision: declined
+    reason: one person's SiYuan calendar and contacts would be shown to the whole household
+  - app: vikunja
+    how: CalDAV account against Vikunja
+    decision: declined
+    reason: one person's Vikunja tasks would be shown to the whole household
 offers:
   - protocol: api
     how: REST API with API tokens an admin creates (Settings → Household → API access) or YouEye makes per person, as Bearer or X-API-Key

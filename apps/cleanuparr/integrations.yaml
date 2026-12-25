@@ -1,6 +1,6 @@
 # What upstream Cleanuparr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.11.5"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://cleanuparr.github.io/docs/
   - https://github.com/Cleanuparr/Cleanuparr/blob/v2.11.5/README.md
@@ -15,16 +15,18 @@ uses:
     how: Removes failed Usenet downloads (Download Clients)
   - name: Deluge
     how: Torrent download client
-  - name: Transmission
-    how: Torrent download client
+  - name: Transmission, rTorrent and µTorrent
+    how: Torrent download clients
   - name: LazyLibrarian
     how: Cleans LazyLibrarian's downloads
   - name: aMule
     how: Download client, since 2.11.4
   - name: Whisparr
-    how: Arr instance type
+    how: Arr instance types for versions 2 and 3
   - protocol: oidc
     how: OpenID Connect sign-in; the issuer must be https, and one subject should be set
+    decision: declined
+    reason: Cleanuparr has one admin account, so everyone who signs in with YouEye ID would be that admin
   - protocol: notifications
     how: ntfy, Gotify, Apprise, Pushover, Telegram, Discord, Notifiarr, email and a generic webhook (Settings → Notifications)
     decision: waiting
@@ -33,6 +35,8 @@ uses:
     how: Email notifications (Settings → Notifications), since 2.11.4
     decision: declined
     reason: Cleanuparr keeps its email settings, with the recipients, in its database; no environment variable
+  - name: Sportarr and Readarr
+    how: Arr instance types beside Sonarr, Radarr, Lidarr and Chaptarr
 offers:
   - protocol: api
     how: REST API with an API key

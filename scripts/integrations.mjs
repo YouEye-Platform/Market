@@ -9,26 +9,30 @@
 //                                                   waiting / not in the Market
 //   node scripts/integrations.mjs --feature <name>  the apps that could adopt a YouEye feature (sso, smtp, ai, …)
 //   node scripts/integrations.mjs --missing         every match that is possible but not wired
+//   node scripts/integrations.mjs --undecided [id…] the matches nobody decided on yet, one group per app (an app
+//                                                   that is new or changed gets its links in both directions);
+//                                                   exit 1 when there are any
 //   node scripts/integrations.mjs --check [--strict] [id…]
 //                                                   validate the files (--strict: every app must have one)
 //   node scripts/integrations.mjs --protocols       the protocol words a file may use
 //   add --json to any of them for machine-readable output.
 //
 // Needs the `yaml` package of a YouEye checkout (YOUEYE_ROOT, default ../YouEye), the same one the generator uses.
-// The format is described in docs/integrations.md.
+// MARKET_ROOT reads another catalog folder than this one (tests). The format is described in docs/integrations.md.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = process.env.MARKET_ROOT ? resolve(process.env.MARKET_ROOT) : fileURLToPath(new URL('..', import.meta.url));
 const youeye = resolve(process.env.YOUEYE_ROOT || join(root, '..', 'YouEye'));
 
 /**
  * The protocol words. `generic`: every sender and receiver speak it, but with payloads of their own, so apps are not
  * paired through it (name the app instead). `weak`: a real match of little value (a feed reader can read any feed):
- * listed per app, left out of --missing unless --all.
+ * listed per app, left out of --missing unless --all. `apart`: a connection between two apps is never about it (it was
+ * made for something else), so it does not count as wired.
  * `youeye` names the YouEye feature that offers the protocol to apps that use it (so an app that
  * uses it is matched with the box itself); `wired` says how a manifest shows that the app uses that feature.
  */
@@ -40,7 +44,7 @@ export const PROTOCOLS = {
   anthropic: { title: 'Anthropic-compatible API', youeye: 'ai' },
   'google-ai': { title: 'Google Gemini-compatible API', youeye: 'ai' },
   ollama: { title: 'Ollama API' },
-  mcp: { title: 'Model Context Protocol (uses: an MCP client; offers: an MCP server)' },
+  mcp: { title: 'Model Context Protocol (uses: an MCP client; offers: an MCP server)', apart: true },
   mqtt: { title: 'MQTT messages (uses: a client; offers: a broker)' },
   webhooks: { title: 'Webhooks (uses: calls a URL on events; offers: takes incoming webhooks)', generic: true },
   notifications: { title: 'Push notifications (uses: sends them, e.g. through ntfy, Gotify or Apprise; offers: a push service)', youeye: 'notifications' },
@@ -57,6 +61,7 @@ export const PROTOCOLS = {
   torznab: { title: 'Torznab indexer API' },
   newznab: { title: 'Newznab indexer API' },
   flaresolverr: { title: 'FlareSolverr-compatible challenge solver' },
+  proxy: { title: 'HTTP or SOCKS proxy (uses: sends its requests through one; offers: a proxy)', apart: true },
   metrics: { title: 'Prometheus metrics (uses: scrapes; offers: an endpoint)', weak: true },
   page: { title: 'A web page shown inside another app (uses: shows other apps\' pages, e.g. a sidebar; offers: a page worth showing)', youeye: 'pages' },
   api: { title: 'Its own documented HTTP API (offers only)', offersOnly: true },
@@ -89,7 +94,11 @@ const FEATURES = {
   forward_auth: { title: 'The YouEye gate\'s login header', protocols: [], wired: (m) => m.forward_auth === true },
 };
 
-const DECISIONS = ['possible', 'declined', 'waiting'];
+/**
+ * What an entry may decide. `possible` (also: nothing said) is not a decision: such a match is listed by --undecided
+ * until it is wired, `planned` (when:), `waiting` (on:) or `declined` (reason:).
+ */
+const DECISIONS = ['possible', 'planned', 'declined', 'waiting'];
 const INTERNAL = /\b(?:YE|IT)-\d{1,5}\b/;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
@@ -156,7 +165,7 @@ export function checkFile(app, apps) {
     file[list].forEach((entry, index) => {
       const where = `${list}[${index}]`;
       if (!entry || typeof entry !== 'object') { say(`${where}: must be a mapping`); return; }
-      for (const key of Object.keys(entry)) if (!['protocol', 'app', 'name', 'how', 'decision', 'reason', 'on'].includes(key)) say(`${where}: unknown key "${key}"`);
+      for (const key of Object.keys(entry)) if (!['protocol', 'app', 'name', 'how', 'decision', 'reason', 'on', 'when'].includes(key)) say(`${where}: unknown key "${key}"`);
       const kinds = ['protocol', 'app', 'name'].filter((key) => entry[key] !== undefined);
       if (kinds.length !== 1) { say(`${where}: names exactly one of protocol, app or name`); return; }
       if (entry.protocol !== undefined) {
@@ -179,6 +188,8 @@ export function checkFile(app, apps) {
       if (entry.decision !== undefined && !DECISIONS.includes(entry.decision)) say(`${where}: decision is ${DECISIONS.join(', ')} (wired is read from the manifests)`);
       if (entry.decision === 'declined' && !(typeof entry.reason === 'string' && entry.reason.trim())) say(`${where}: a declined entry says why (reason:)`);
       if (entry.decision === 'waiting' && !(typeof entry.on === 'string' && entry.on.trim())) say(`${where}: a waiting entry says what it waits on (on: the YouEye feature or upstream change)`);
+      if (entry.decision === 'planned' && !(typeof entry.when === 'string' && entry.when.trim())) say(`${where}: a planned entry says when it is built (when:)`);
+      if (entry.when !== undefined && entry.decision !== 'planned') say(`${where}: when: belongs to a planned entry`);
       if (entry.on !== undefined && entry.decision !== 'waiting') say(`${where}: on: belongs to a waiting entry`);
       if (entry.how !== undefined && typeof entry.how !== 'string') say(`${where}: how must be text`);
       // A declined or waiting entry that the manifests wire anyway is out of date.
@@ -214,7 +225,7 @@ function wiredState(app, list, entry, apps) {
     const feature = PROTOCOLS[entry.protocol]?.youeye;
     if (feature && FEATURES[feature]?.wired(app.manifest, entry.protocol)) return `${feature}:`;
     // Uses a protocol that a connected app offers.
-    for (const [other, how] of connections(app, apps)) if (offers(apps.get(other), entry.protocol)) return `${how} (offers ${entry.protocol})`;
+    if (!PROTOCOLS[entry.protocol]?.apart) for (const [other, how] of connections(app, apps)) if (offers(apps.get(other), entry.protocol)) return `${how} (offers ${entry.protocol})`;
   }
   return null;
 }
@@ -223,7 +234,7 @@ const entries = (app, list) => (Array.isArray(app?.file?.[list]) ? app.file[list
 const offers = (app, protocol) => entries(app, 'offers').some((e) => e.protocol === protocol && e.decision !== 'declined');
 
 /**
- * Every match of the catalog, one per (user, provider, via). `state` is wired, possible, declined, waiting or
+ * Every match of the catalog, one per (user, provider, via). `state` is wired, possible, planned, declined, waiting or
  * not-in-market; `provider` is an app id, `youeye:<feature>` or `name:<upstream name>`.
  */
 export function matches(apps) {
@@ -232,7 +243,7 @@ export function matches(apps) {
     const conn = connections(app, apps);
     for (const entry of entries(app, 'uses')) {
       const decided = entry.decision ?? 'possible';
-      const base = { user: app.id, how: entry.how, reason: entry.reason, on: entry.on };
+      const base = { user: app.id, how: entry.how, reason: entry.reason, on: entry.on, when: entry.when };
       if (entry.app) {
         const wired = conn.get(entry.app);
         out.push({ ...base, provider: entry.app, via: 'app', state: wired ? 'wired' : decided, wired });
@@ -244,7 +255,7 @@ export function matches(apps) {
           // One row per app and feature: the box's AI is one match whichever of its APIs the app speaks.
           const wired = FEATURES[feature].wired(app.manifest);
           const same = out.find((m) => m.user === app.id && m.provider === `youeye:${feature}`);
-          if (same) { if (same.state !== 'wired' && (wired || decided === 'possible')) Object.assign(same, { via: entry.protocol, state: wired ? 'wired' : decided, how: entry.how }); continue; }
+          if (same) { if (same.state !== 'wired' && (wired || decided === 'possible')) Object.assign(same, { via: entry.protocol, state: wired ? 'wired' : decided, how: entry.how, reason: entry.reason, on: entry.on, when: entry.when }); continue; }
           out.push({ ...base, provider: `youeye:${feature}`, via: entry.protocol, state: wired ? 'wired' : decided, wired: wired ? `${feature}:` : undefined });
         }
         for (const other of apps.values()) {
@@ -253,7 +264,7 @@ export function matches(apps) {
           if (feature || PROTOCOLS[entry.protocol]?.generic || other.id === app.id || !offers(other, entry.protocol)) continue;
           // An app pair already named by app: is reported once, there.
           if (entries(app, 'uses').some((e) => e.app === other.id)) continue;
-          const wired = conn.get(other.id);
+          const wired = PROTOCOLS[entry.protocol].apart ? undefined : conn.get(other.id);
           out.push({ ...base, provider: other.id, via: entry.protocol, state: wired ? 'wired' : decided, wired });
         }
       }
@@ -261,7 +272,7 @@ export function matches(apps) {
     // Drive uses what the app offers (a WOPI editor): one row for the pair.
     const opened = entries(app, 'offers').find((e) => FEATURES.drive.offered.includes(e.protocol));
     const drive = FEATURES.drive.wired(app.manifest);
-    if (opened || drive) out.push({ user: app.id, provider: 'youeye:drive', via: opened?.protocol ?? 'app', how: opened?.how, reason: opened?.reason, on: opened?.on, state: drive ? 'wired' : opened.decision ?? 'possible', wired: drive ? 'opens:' : undefined });
+    if (opened || drive) out.push({ user: app.id, provider: 'youeye:drive', via: opened?.protocol ?? 'app', how: opened?.how, reason: opened?.reason, on: opened?.on, when: opened?.when, state: drive ? 'wired' : opened.decision ?? 'possible', wired: drive ? 'opens:' : undefined });
     // used_by-style knowledge: an app that offers a protocol is matched with every app that uses it (above).
   }
   // Connections the manifests make that no file names yet.
@@ -278,13 +289,31 @@ export function matches(apps) {
   return out;
 }
 
-const STATE_ORDER = ['wired', 'possible', 'waiting', 'not-in-market', 'declined'];
+const STATE_ORDER = ['wired', 'possible', 'planned', 'waiting', 'not-in-market', 'declined'];
 const sortMatches = (list) => list.sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state) || a.provider.localeCompare(b.provider) || a.user.localeCompare(b.user));
 const label = (provider) => provider.startsWith('youeye:') ? `YouEye feature: ${FEATURES[provider.slice(7)]?.title ?? provider.slice(7)}` : provider.startsWith('name:') ? `${provider.slice(5)} (not in the Market)` : provider;
+/**
+ * The matches without a decision, grouped by the app to look at. A link between two apps goes to the one with more
+ * undecided links (on a tie the one that uses the other), so an app that was just added, or that offers something new,
+ * is one group with its links in both directions, not one per partner.
+ */
+export function undecided(all) {
+  const open = all.filter((m) => m.state === 'possible' && !PROTOCOLS[m.via]?.weak);
+  const count = new Map();
+  const isApp = (provider) => !provider.includes(':');
+  for (const m of open) for (const id of isApp(m.provider) ? [m.user, m.provider] : [m.user]) count.set(id, (count.get(id) ?? 0) + 1);
+  const groups = new Map();
+  for (const m of open) {
+    const owner = isApp(m.provider) && count.get(m.provider) > count.get(m.user) ? m.provider : m.user;
+    groups.set(owner, [...(groups.get(owner) ?? []), { link: `${m.user}>${m.provider}`, ...m }]);
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([app, links]) => ({ app, links: sortMatches(links) }));
+}
+
 function line(m, side) {
   const who = side === 'provider' ? label(m.provider) : m.user;
   const via = m.via === 'app' ? '' : ` via ${m.via}`;
-  const extra = m.state === 'wired' ? ` [${m.wired}]` : m.state === 'declined' ? ` (${m.reason})` : m.state === 'waiting' ? ` (on ${m.on})` : '';
+  const extra = m.state === 'wired' ? ` [${m.wired}]` : m.state === 'declined' ? ` (${m.reason})` : m.state === 'waiting' ? ` (on ${m.on})` : m.state === 'planned' ? ` (${m.when})` : '';
   const note = m.unrecorded ? ' — not in either file yet' : '';
   return `  ${m.state.padEnd(13)} ${who}${via}${extra}${note}`;
 }
@@ -319,12 +348,26 @@ function main(argv) {
     return problems.length ? 1 : 0;
   }
   const all = matches(apps);
+  if (args[0] === '--undecided') {
+    const ids = args.slice(1);
+    const groups = undecided(all).filter((g) => !ids.length || ids.includes(g.app));
+    const total = groups.reduce((n, g) => n + g.links.length, 0);
+    if (json) console.log(JSON.stringify(groups, null, 2));
+    else {
+      for (const g of groups) {
+        console.log(`${g.app}:`);
+        for (const m of g.links) console.log(`  ${m.user} → ${label(m.provider)}${m.via === 'app' ? '' : ` via ${m.via}`}${m.how ? `: ${m.how}` : ''}`);
+      }
+      console.log(`${total} without a decision, in ${groups.length} app(s)`);
+    }
+    return total ? 1 : 0;
+  }
   if (args[0] === '--missing') {
     const everything = args.includes('--all');
-    const list = sortMatches(all.filter((m) => m.state === 'possible' && (everything || !PROTOCOLS[m.via]?.weak)));
+    const list = sortMatches(all.filter((m) => ['possible', 'planned'].includes(m.state) && (everything || !PROTOCOLS[m.via]?.weak)));
     if (json) console.log(JSON.stringify(list, null, 2));
     else {
-      for (const m of list) console.log(`${m.user.padEnd(22)} → ${label(m.provider)}${m.via === 'app' ? '' : ` via ${m.via}`}${m.how ? `: ${m.how}` : ''}`);
+      for (const m of list) console.log(`${m.user.padEnd(22)} → ${label(m.provider)}${m.via === 'app' ? '' : ` via ${m.via}`}${m.how ? `: ${m.how}` : ''}${m.state === 'planned' ? ` [planned: ${m.when}]` : ''}`);
       console.log(`${list.length} possible, not wired${everything ? '' : ' (feeds, calendars and metrics left out: --all)'}`);
     }
     return 0;
@@ -340,20 +383,20 @@ function main(argv) {
       const wired = feature ? feature.wired(app.manifest) : false;
       const entry = entries(app, 'uses').find((e) => feature?.protocols.includes(e.protocol)) ?? entries(app, 'offers').find((e) => feature?.offered?.includes(e.protocol));
       const state = wired ? 'wired' : entry ? (entry.decision ?? 'possible') : app.file ? null : 'not-researched';
-      if (state) rows.push({ app: app.id, state, via: entry?.protocol, how: entry?.how, reason: entry?.reason, on: entry?.on });
+      if (state) rows.push({ app: app.id, state, via: entry?.protocol, how: entry?.how, reason: entry?.reason, on: entry?.on, when: entry?.when });
     }
     rows.sort((a, b) => [...STATE_ORDER, 'not-researched'].indexOf(a.state) - [...STATE_ORDER, 'not-researched'].indexOf(b.state) || a.app.localeCompare(b.app));
     if (json) console.log(JSON.stringify({ feature: name, title: point?.title ?? feature?.title, source, apps: rows }, null, 2));
     else {
       console.log(`${name}: ${point?.title ?? feature?.title} (features from ${source})`);
-      for (const r of rows.filter((x) => x.state !== 'not-researched')) console.log(`  ${r.state.padEnd(15)} ${r.app}${r.via ? ` via ${r.via}` : ''}${r.state === 'declined' ? ` (${r.reason})` : r.state === 'waiting' ? ` (on ${r.on})` : ''}`);
+      for (const r of rows.filter((x) => x.state !== 'not-researched')) console.log(`  ${r.state.padEnd(15)} ${r.app}${r.via ? ` via ${r.via}` : ''}${r.state === 'declined' ? ` (${r.reason})` : r.state === 'waiting' ? ` (on ${r.on})` : r.state === 'planned' ? ` (${r.when})` : ''}`);
       const unknown = rows.filter((x) => x.state === 'not-researched').map((x) => x.app);
       if (unknown.length) console.log(`  not researched (no integrations.yaml): ${unknown.join(', ')}`);
     }
     return 0;
   }
   const id = args[0];
-  if (!id || id.startsWith('-')) { console.error('usage: integrations.mjs <app-id> | --feature <name> | --missing | --check [--strict] [id…] | --protocols  [--json]'); return 2; }
+  if (!id || id.startsWith('-')) { console.error('usage: integrations.mjs <app-id> | --feature <name> | --missing | --undecided [id…] | --check [--strict] [id…] | --protocols  [--json]'); return 2; }
   const app = apps.get(id);
   if (!app) { console.error(`no app "${id}"`); return 2; }
   const uses = sortMatches(all.filter((m) => m.user === id));

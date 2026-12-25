@@ -1,9 +1,14 @@
 # What upstream Sonarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "4.0.20.3014"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://wiki.servarr.com/sonarr/settings
-  - https://github.com/Sonarr/Sonarr/tree/v5-develop/src/NzbDrone.Core/Notifications
+  - https://github.com/Sonarr/Sonarr/tree/v4.0.20.3014/src/NzbDrone.Core/Notifications
+  - https://github.com/Sonarr/Sonarr/tree/v4.0.20.3014/src/NzbDrone.Core/ImportLists
+  - https://github.com/Sonarr/Sonarr/tree/v4.0.20.3014/src/NzbDrone.Core/Download/Clients
+  - https://github.com/Sonarr/Sonarr/tree/v4.0.20.3014/src/NzbDrone.Core/Indexers
+  - https://github.com/Sonarr/Sonarr/blob/v4.0.20.3014/src/NzbDrone.Core/Configuration/ConfigService.cs
+  - https://github.com/Sonarr/Sonarr/blob/v4.0.20.3014/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
 uses:
   - app: prowlarr
     how: Prowlarr adds its indexers to Sonarr through Sonarr's API (Prowlarr → Settings → Apps)
@@ -19,7 +24,7 @@ uses:
     decision: declined
     reason: Sonarr has no FlareSolverr setting of its own; Prowlarr uses it for the indexers that need it
   - name: Plex Media Server
-    how: Library refresh after an import (Settings → Connect)
+    how: Library refresh after an import (Settings → Connect); Plex Watchlist import list
   - name: Kodi
     how: Library refresh after an import (Settings → Connect)
   - protocol: smtp
@@ -35,6 +40,28 @@ uses:
   - protocol: oidc
     decision: declined
     reason: Sonarr has no OpenID Connect sign-in (forms, basic, or external authentication only)
+  - name: HTTP or SOCKS proxy
+    how: All of its own web requests (Settings → General → Proxy)
+  - name: Syslog server
+    how: Sends its log (SyslogServer and SyslogPort in config.xml)
+  - name: Other download clients
+    how: Transmission, Deluge, rTorrent, µTorrent, NZBGet, Aria2, Flood, Download Station and others (Settings → Download Clients)
+  - protocol: torznab
+    how: Torznab indexers added by hand (Settings → Indexers), such as Jackett's
+  - protocol: newznab
+    how: Newznab indexers added by hand (Settings → Indexers), such as NZBHydra2's
+  - name: Emby
+    how: Emby / Jellyfin connection refreshes the library after an import (Settings → Connect)
+  - name: Trakt
+    how: Trakt connection (collection) and import lists
+  - name: Simkl, MyAnimeList, AniList and IMDb
+    how: Import lists that add series (Settings → Import Lists)
+  - name: Another Sonarr
+    how: Import list that follows a second Sonarr (Settings → Import Lists)
+  - app: aiostreams
+    how: SABnzbd-type (and qBittorrent-type) download client whose files stream instead of downloading; AIOStreams calls Sonarr back (its Sonarr / Radarr instances)
+    decision: waiting
+    on: YouEye letting one app's mounted library appear inside other apps
 offers:
   - protocol: api
   - protocol: ical

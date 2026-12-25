@@ -1,21 +1,23 @@
 # What upstream Mealie can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.32.0"
-checked: 2026-12-07
+upstream: "3.33.0"
+checked: 2026-12-25
 sources:
   - https://mealie.io/documentation/getting-started/features/
   - https://mealie.io/documentation/getting-started/installation/backend-config/
   - https://mealie.io/documentation/getting-started/installation/ai-providers/
   - https://mealie.io/documentation/getting-started/authentication/oidc-v2/
   - https://mealie.io/documentation/community-guide/bring-api/
-  - https://github.com/mealie-recipes/mealie/blob/v3.32.0/mealie/core/settings/settings.py
-  - https://github.com/mealie-recipes/mealie/blob/v3.32.0/mealie/routes/households/controller_mealplan_ical.py
+  - https://github.com/mealie-recipes/mealie/blob/v3.33.0/mealie/core/settings/settings.py
+  - https://github.com/mealie-recipes/mealie/blob/v3.33.0/mealie/routes/households/controller_mealplan_ical.py
 uses:
   - protocol: oidc
     how: OIDC_* settings (web sign-in; native apps through /api/auth/oauth/native)
   - protocol: smtp
     how: SMTP_* settings (invitations, password reset)
   - protocol: openai
-    how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser)
+    how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser); the audio and image tasks can each use another provider
+    decision: planned
+    when: in the next Mealie version
   - protocol: ollama
     decision: declined
     reason: Mealie reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -29,6 +31,12 @@ uses:
     how: Household webhooks send the day's meal plan at a set time; recipe actions POST a recipe to a URL
   - name: Bring!
     how: Recipe action link adds a recipe's ingredients to a Bring! shopping list
+  - protocol: flaresolverr
+    how: Recipe pages behind Cloudflare are fetched through a FlareSolverr-compatible solver (SCRAPER_FLARESOLVERR_URL, SCRAPER_FLARESOLVERR_TIMEOUT)
+    decision: planned
+    when: in the next Mealie version
+  - protocol: proxy
+    how: Recipe pages are fetched through it, always or only after a block (SCRAPER_PROXY_URL, SCRAPER_PROXY_MODE)
 offers:
   - protocol: api
     how: REST API with user API tokens (/docs)

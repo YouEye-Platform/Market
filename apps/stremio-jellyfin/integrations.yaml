@@ -13,9 +13,13 @@ uses:
   - protocol: oidc
     decision: declined
     reason: no accounts or sign-in upstream; YouEye's gate is in front of its page
+  - name: Overseerr and Ombi
+    how: Request app for missing titles (per setup, typed on its page); fails for the same reason as Seerr
 offers:
   - protocol: api
     how: Stremio add-on protocol (manifest.json, catalog, meta, stream) for Stremio and compatible players
+  - protocol: webhooks
+    how: A "media available" message from Seerr or Ombi makes it look again at once (/webhook/ and the setup's id)
 notes: |
   Stremio and AIOStreams use it as an add-on: each person adds their own private link in their player or account, so
   there is no connection to wire.

@@ -1,6 +1,6 @@
 # What upstream Memos can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "26.11.3"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://usememos.com/docs/integrations
   - https://usememos.com/docs/integrations/mcp
@@ -14,17 +14,23 @@ uses:
     how: OAuth2 identity provider (Settings → SSO)
   - protocol: openai
     how: OpenAI-compatible provider with its endpoint (Settings → AI), for tag suggestions and transcription
+    decision: declined
+    reason: all it does with a chat model is suggest tags for a memo, and the setting can only be written through its admin API at every start
   - protocol: anthropic
     how: Anthropic-compatible provider with its endpoint (Settings → AI)
+    decision: declined
+    reason: YouEye AI answers through the openai entry, and that one is declined
   - protocol: google-ai
     how: Gemini provider (Settings → AI)
+    decision: declined
+    reason: YouEye AI answers through the openai entry, and that one is declined
   - protocol: ollama
     decision: declined
     reason: Memos reaches Ollama through its OpenAI-compatible endpoint (/v1), which the openai entry covers
   - protocol: smtp
     how: Email notifications for comments, mentions and Space invitations (Settings → Notification)
     decision: declined
-    reason: Memos keeps its email settings in its instance settings (database, Settings → System); no environment variable
+    reason: Memos keeps its email settings in its database and reads no environment variable; its configuration files would make that settings page read-only for the owner
   - protocol: s3
     how: S3-compatible attachment storage (Settings → Storage)
     decision: waiting

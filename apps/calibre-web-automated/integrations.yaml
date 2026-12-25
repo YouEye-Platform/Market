@@ -1,6 +1,6 @@
 # What upstream Calibre-Web Automated can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "4.0.8"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://github.com/crocodilestick/Calibre-Web-Automated/blob/v4.0.8/README.md
   - https://github.com/crocodilestick/Calibre-Web-Automated/tree/v4.0.8/cps/services
@@ -16,12 +16,16 @@ uses:
   - protocol: ldap
     how: LDAP login (Admin → Edit Basic Configuration → Feature Configuration)
   - name: Hardcover
-    how: Metadata provider and reading progress sync (Hardcover API token)
+    how: Metadata provider and reading progress sync (HARDCOVER_TOKEN, or the token in the settings)
   - name: Goodreads
     how: Author information (Goodreads API key)
   - protocol: notifications
     decision: declined
     reason: no upstream notifications yet (Telegram, Gotify and ntfy are on its roadmap)
+  - name: Google Drive
+    how: Keeps the Calibre library in a Google Drive folder (Admin → Edit Calibre Database Configuration)
+  - name: ComicVine
+    how: Metadata provider (also Google Books, Amazon, Douban, DNB, IBDb and others)
 offers:
   - protocol: opds
     how: OPDS catalog (/opds)
@@ -29,6 +33,8 @@ offers:
     how: Built-in KOReader progress sync (KOSync, plugin from /kosync)
   - name: Kobo
     how: Kobo e-readers sync the library and reading state (Kobo sync)
+  - name: Shelfmark
+    how: Book search and download app that saves into the ingest folder
 notes: |
   The ingest folder (/cwa-book-ingest) imports any book dropped there and deletes the file, so it stays the app's own:
   the household's Books folder isn't connected to it (MAINTAINING.md). Calibre-Web has no documented API of its own.

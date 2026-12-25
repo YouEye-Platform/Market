@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3.2
+version: 1.0.3.3
 name: Hermes Agent
 # sso.public_issuer, and an update that gives an installed copy its sign-in, are 0.11.0 (default_access and the
 # home-network switch it relies on are older).
@@ -31,19 +31,23 @@ listing:
     AI gateway, and your provider keys stay in YouEye. The model must handle tool calls and a context of at
     least 64,000 tokens. You can add other providers in Hermes too.
 
+    **Web search.** Hermes searches the web through free search services. Install SearXNG from the Market too and
+    connect the two, and its searches go through your own search page instead. To read a page it found, Hermes still
+    uses a free web service.
+
     **Signing in.** Hermes opens with your YouEye account, with no sign-in page or password of its own. Only people
     who have the app in YouEye get in, and they all use the same agent. After you sign out in Hermes, its page has
     one button, "Sign in with Self-Hosted OIDC": that is your YouEye account.
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    Hermes now opens with your YouEye account straight away, without a sign-in page of its own.
+    **Hermes can search the web through your SearXNG.** If you have SearXNG from the Market, YouEye now offers to connect
+    the two: Hermes's searches then go through your own search page instead of a free search service. If you chose a
+    search service in Hermes yourself, your choice stays. Disconnect them and Hermes searches as it did before.
 
-    **The user `admin` and its password are gone.** If you signed in with that password, use your YouEye account from
-    now on. Only people who have Hermes in YouEye get in: before you update, check the app's access settings. A new
-    install is "Only me", so anyone else who used the password needs to be given the app there.
-
-    Hermes itself stays at version 1.0.3, and your sessions, memories, skills, tokens and files stay as they are.
+    Hermes itself stays at version 1.0.3, and your sessions, memories, skills and files stay as they are. If you come
+    from a version older than 1.0.3.2: the user `admin` and its password are gone, and Hermes opens with your YouEye
+    account.
   category: ai
   tags: [ai, agent, assistant, automation, chat]
   icon: bot
@@ -146,3 +150,54 @@ files:
         fi
       } > "$f" && mv "$f" /etc/hermes/config.yaml
       exit 0
+  - path: /youeye/searxng.sh
+    template: |
+      # Written by YouEye on every install and update; run by setup/connect-searxng.yaml: `on <address>` or `off`.
+      # Hermes searches through SearXNG as soon as SEARXNG_URL is in its .env and nobody chose another search service or
+      # added its key (tools/web_tools.py, _autodetect_backend). But then it also wants to READ pages with SearXNG, which
+      # only searches ("search-only backend"), so where that would happen page reading is set to what it was before: the
+      # free web services without a key (web.extract_backend exa, which moves on to the others when one is busy).
+      # Every agent (the default one and /opt/data/profiles/*) has its own .env and config.yaml. Only values set here are
+      # changed or taken back: the last address is in /youeye/searxng.url, the agents whose page reading was set in
+      # /youeye/searxng.extract. An address or service that a person set stays.
+      set -eu
+      PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      cd /
+      new=
+      if [ "$1" = on ]; then new=$2; fi
+      ours=$(cat /youeye/searxng.url 2>/dev/null || true)
+      as() { h=$1; shift; HERMES_HOME="$h" HOME="$h" /command/s6-setuidgid hermes "$@"; }
+      hermes=/opt/hermes/.venv/bin/hermes
+      for h in /opt/data /opt/data/profiles/*; do
+        [ -f "$h/config.yaml" ] || [ -f "$h/.env" ] || continue
+        cur=$(as "$h" sed -n "s/^SEARXNG_URL=//p" "$h/.env" 2>/dev/null | tail -n 1 | tr -d "\"'" || true)
+        if [ -n "$cur" ] && [ "$cur" != "$ours" ]; then
+          echo "$h: keeps its own SearXNG address"
+          continue
+        fi
+        if [ -n "$new" ]; then
+          [ "$cur" = "$new" ] || as "$h" $hermes config set SEARXNG_URL "$new" >/dev/null
+          reads=$(as "$h" env -u SEARXNG_URL sh -c "cd /opt/hermes && exec ./.venv/bin/python -c 'from tools.web_tools import _get_extract_backend as b; print(b())'" 2>/dev/null | tail -n 1)
+          if [ "$reads" = searxng ]; then
+            as "$h" $hermes config set web.extract_backend exa >/dev/null
+            echo "$h" >> /youeye/searxng.extract
+          fi
+        else
+          [ -z "$cur" ] || as "$h" $hermes config unset SEARXNG_URL >/dev/null
+          if grep -qxF "$h" /youeye/searxng.extract 2>/dev/null; then
+            is=$(as "$h" $hermes config get web.extract_backend 2>/dev/null | tail -n 1 || true)
+            if [ "$is" = exa ]; then as "$h" $hermes config unset web.extract_backend >/dev/null; fi
+          fi
+        fi
+      done
+      if [ -n "$new" ]; then
+        echo "$new" > /youeye/searxng.url
+      else
+        rm -f /youeye/searxng.url /youeye/searxng.extract
+      fi
+connects:
+  - app: searxng
+    name: SearXNG
+    description: Hermes searches the web through your own SearXNG
+    scope: service
+    setup: setup/connect-searxng.yaml

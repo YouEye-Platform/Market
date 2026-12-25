@@ -1,11 +1,14 @@
 # What upstream Prowlarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.1.0.5799"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://wiki.servarr.com/prowlarr/settings
   - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/Applications
   - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/IndexerProxies
   - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/Notifications
+  - https://github.com/Prowlarr/Prowlarr/tree/v3.1.0.5799/src/NzbDrone.Core/Download/Clients
+  - https://github.com/Prowlarr/Prowlarr/blob/v3.1.0.5799/src/NzbDrone.Core/Configuration/ConfigService.cs
+  - https://github.com/Prowlarr/Prowlarr/blob/v3.1.0.5799/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
 uses:
   - app: byparr
     how: FlareSolverr indexer proxy for indexers behind Cloudflare checks (Settings → Indexers → Proxies)
@@ -30,6 +33,14 @@ uses:
   - protocol: oidc
     decision: declined
     reason: Prowlarr has no OpenID Connect sign-in (forms, basic, or external authentication only)
+  - name: HTTP or SOCKS proxy
+    how: For chosen indexers by tag (Settings → Indexers → Proxies; HTTP, SOCKS4, SOCKS5), or for all its web requests (Settings → General → Proxy)
+  - name: Syslog server
+    how: Sends its log (SyslogServer and SyslogPort in config.xml)
+  - name: Other download clients
+    how: Transmission, Deluge, rTorrent, µTorrent, NZBGet, Aria2, Flood, Download Station and others (Settings → Download Clients)
+  - name: Whisparr
+    how: Syncs its indexers into Whisparr (Settings → Apps)
 offers:
   - protocol: api
   - protocol: torznab

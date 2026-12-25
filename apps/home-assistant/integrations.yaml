@@ -1,8 +1,10 @@
 # What upstream Home Assistant can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.0"
-checked: 2026-12-07
+upstream: "2026.12.3"
+checked: 2026-12-25
 sources:
   - https://www.home-assistant.io/integrations/
+  - https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components
+  - https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/litellm/config_flow.py
   - https://github.com/christiaangoossens/hass-oidc-auth
 uses:
   - protocol: oidc
@@ -15,38 +17,68 @@ uses:
     how: Webpage dashboards in the sidebar show other apps' pages (one per app that provides a page, made over the WebSocket API)
   - app: jellyfin
     how: Jellyfin integration (media player, media source)
+    decision: declined
+    reason: it would show everyone who uses Home Assistant what each person watches
   - app: sonarr
-    how: Sonarr integration (queue, upcoming, disk space)
+    how: Sonarr integration (calendar of upcoming episodes; queue, wanted and disk space sensors)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - app: radarr
-    how: Radarr integration
+    how: Radarr integration (calendar of releases, movies, queue, disk space)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - app: lidarr
-    how: Lidarr integration
+    how: Lidarr integration (queue, wanted, disk space)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - app: qbittorrent
     how: qBittorrent integration (speeds, torrents, alternative speed switch)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - app: sabnzbd
     how: SABnzbd integration (queue, pause and resume)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - app: immich
     how: Immich integration (media source, storage sensors)
+    decision: declined
+    reason: one person's photos would be open to everyone who uses Home Assistant
   - app: nextcloud
-    how: Nextcloud integration (server sensors)
+    how: Nextcloud integration (server sensors, needs a Nextcloud admin account)
+    decision: declined
+    reason: it only shows server statistics, and needs an admin account of Nextcloud
   - app: paperless-ngx
-    how: Paperless-ngx integration (document counts, storage)
+    how: Paperless-ngx integration (document counts, storage and server status, no document contents)
+    decision: declined
+    reason: it only shows how many documents there are and server statistics
   - app: firefly-iii
     how: Firefly III integration (accounts, budgets, categories)
+    decision: declined
+    reason: one person's accounts and budgets would be open to everyone who uses Home Assistant
   - app: donetick
     how: Donetick integration from HACS (to-do lists per person, create and complete chores)
+    decision: declined
+    reason: it needs an extra integration from HACS, code from outside Home Assistant that the household chooses itself
   - app: kitchenowl
     how: KitchenOwl integration from HACS (shopping lists as to-do lists)
+    decision: declined
+    reason: it needs an extra integration from HACS, code from outside Home Assistant that the household chooses itself
   - app: mealie
     how: Mealie integration (meal plans as calendars, shopping lists as to-do lists)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - protocol: caldav
     how: CalDAV integration (calendars and to-do lists from Radicale or Nextcloud)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - protocol: ical
     how: Remote Calendar integration subscribes to .ics feeds
   - protocol: rss
     how: Feedreader integration
   - protocol: webdav
     how: WebDAV backup location
+    decision: declined
+    reason: YouEye already backs up Home Assistant
   - protocol: s3
     how: S3-compatible backup location
     decision: waiting
@@ -61,11 +93,47 @@ uses:
     on: YouEye notifications
   - protocol: ollama
     how: Ollama conversation agent
-  - protocol: openai
     decision: declined
-    reason: the core OpenAI Conversation integration has no custom server address, so it can't use the box's AI
+    reason: the models of Ollama and LocalAI reach Home Assistant through YouEye AI
+  - protocol: openai
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
   - protocol: mcp
     how: Model Context Protocol integration uses tools of MCP servers in its voice assistants
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - app: jellyseerr
+    how: Seerr integration (request counts, new requests as events; it sets Seerr's webhook to Home Assistant)
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
+  - app: karakeep
+    how: Karakeep integration (one person's bookmark counts)
+    decision: declined
+    reason: it only shows how many bookmarks one person has
+  - app: litellm
+    how: LiteLLM integration for conversation agents, AI tasks, speech to text and text to speech; it takes any OpenAI-compatible server
+    decision: declined
+    reason: its models reach Home Assistant through YouEye AI
+  - app: tailscale
+    how: Tailscale integration (devices of the tailnet, over Tailscale's own cloud API)
+    decision: declined
+    reason: it talks to Tailscale's own cloud, not to the app on the box
+  - name: Whisper, Piper, openWakeWord
+    how: Local speech for voice assistants (Wyoming Protocol integration, host and port)
+  - name: Music Assistant
+    how: Music Assistant integration (players and music library)
+  - name: Plex, Kodi, Transmission, Deluge
+    how: Media players and download clients (an integration for each)
+  - name: AdGuard Home, Pi-hole
+    how: Ad blocker statistics and switch (an integration for each)
+  - name: Uptime Kuma, Proxmox VE, Portainer
+    how: State of servers and services (an integration for each)
+  - name: InfluxDB
+    how: Long-term history of all states in a database (InfluxDB integration)
+  - app: radicale
+    how: CalDAV integration shows Radicale's family calendar
+    decision: planned
+    when: in Home Assistant's next version, with its connections to other apps
 offers:
   - protocol: api
     how: REST and WebSocket APIs with long-lived tokens

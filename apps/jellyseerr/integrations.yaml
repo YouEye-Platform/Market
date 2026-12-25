@@ -1,6 +1,6 @@
 # What upstream Seerr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.5.2"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://docs.seerr.dev/
   - https://github.com/seerr-team/seerr/tree/v3.5.2/server/lib/notifications/agents
@@ -34,6 +34,10 @@ uses:
   - protocol: oidc
     decision: declined
     reason: Seerr 3.5.2 has no OpenID Connect sign-in (local, Plex, Jellyfin or Emby accounts only)
+  - name: HTTP proxy
+    how: All of its own web requests, with addresses to leave out (Settings → Network)
+  - name: Invidious
+    how: Trailers open at another YouTube address (Settings → General → YouTube URL)
 offers:
   - protocol: api
     how: REST API with one admin API key (/api/v1, documented at /api-docs); a person adds it in YouEye for AI agents (api.tools)

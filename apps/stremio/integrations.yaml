@@ -1,6 +1,6 @@
 # What upstream Stremio can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.3.18"
-checked: 2026-12-09
+checked: 2026-12-25
 sources:
   - https://github.com/tsaridas/stremio-docker/blob/v1.3.18/README.md
   - https://github.com/Stremio/stremio-web/tree/v6.2.0

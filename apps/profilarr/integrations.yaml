@@ -1,12 +1,14 @@
 # What upstream Profilarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.3.1"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://dictionarry.dev/
   - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/README.md
   - https://github.com/Dictionarry-Hub/profilarr/tree/v2.3.1/src/lib/server/utils/arr/clients
   - https://github.com/Dictionarry-Hub/profilarr/tree/v2.3.1/src/lib/server/notifications/notifiers
   - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/src/lib/server/utils/ai/client.ts
+  - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/src/lib/shared/features.ts
+  - https://github.com/Dictionarry-Hub/profilarr/blob/v2.3.1/src/lib/server/utils/http/proxy.ts
 uses:
   - app: sonarr
     how: Syncs quality profiles, custom formats, delay profiles and media management settings into Sonarr (Arr instances)
@@ -24,17 +26,23 @@ uses:
     how: Profile and format database pulled from GitHub (also TRaSH Guides and Dumpstarr databases)
   - protocol: oidc
     how: OpenID Connect sign-in (OIDC_DISCOVERY_URL, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET; callback /auth/oidc/callback)
+    decision: declined
+    reason: everyone who signs in with YouEye ID would get full rights over Profilarr and over the Sonarr and Radarr it manages
   - protocol: openai
-    how: AI settings with an OpenAI-compatible API address, used to write commit messages for database changes
+    how: AI settings with an OpenAI-compatible API address for commit messages on database changes; the feature is switched off in the 2.3.1 build (features.ts)
+    decision: declined
+    reason: Profilarr ships with its AI feature switched off, and it would only write change descriptions for people who edit a profile database
   - protocol: notifications
     how: ntfy, Discord and Telegram notifiers for sync, upgrade, rename and backup jobs (Settings → Notifications)
     decision: waiting
     on: YouEye notifications
   - protocol: webhooks
     how: Webhook notifier with the raw job payload
+  - name: HTTP proxy
+    how: Its web requests and git downloads (HTTPS_PROXY, HTTP_PROXY, ALL_PROXY, NO_PROXY)
 offers:
   - protocol: api
     how: REST API with an API key (/api/v1, PROFILARR_API_KEY)
 notes: |
-  The AI setting only helps people who edit a profile database in Profilarr (it drafts the commit message); syncing
-  profiles does not use it.
+  The AI setting would only help people who edit a profile database in Profilarr (it drafts the commit message); syncing
+  profiles does not use it. Its OpenID Connect sign-in gives everyone who signs in the full rights: no roles, no list.

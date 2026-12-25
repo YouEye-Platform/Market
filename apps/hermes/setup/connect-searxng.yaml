@@ -1,0 +1,18 @@
+schema: youeye.setup.v1
+for: connect:searxng
+# Hermes's web search through the household's SearXNG. The work is in /youeye/searxng.sh (the manifest's files:), which
+# says what it sets and what it leaves alone. SearXNG asks for no key and answers JSON.
+# The restart: a gateway that started with a SEARXNG_URL keeps it in its process environment, which wins over .env.
+# Idempotent: a second run changes nothing but a new address.
+steps:
+  - wait: {http: /api/health, timeout: 600}
+  - exec:
+      run: [sh, -c, 'for i in $(seq 36); do curl -fsS --max-time 10 "$1/config" >/dev/null 2>&1 && exit 0; sleep 5; done; echo "SearXNG did not answer" >&2; exit 1', sh, '${peer.url}']
+      timeout: 240
+  - exec: {run: [/bin/sh, /youeye/searxng.sh, on, '${peer.url}'], timeout: 300}
+  - restart: main
+  - wait: {http: /api/health, timeout: 600}
+# Local steps only, so they also run while SearXNG is being removed.
+remove:
+  - exec: {run: [/bin/sh, /youeye/searxng.sh, off], timeout: 300}
+  - restart: main

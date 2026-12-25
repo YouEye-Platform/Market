@@ -1,6 +1,6 @@
 # What upstream Ryot can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "10.7.0"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/integrations/overview.md
   - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/importing/overview.md
@@ -27,12 +27,20 @@ uses:
     on: box storage over S3
   - app: jellyfin
     how: Jellyfin import of watched history and Jellyfin Sink (Jellyfin's Webhook plugin posts plays to Ryot)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: audiobookshelf
     how: Audiobookshelf import and yank integration (API token)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: sonarr
     how: Sonarr push integration adds shows of chosen collections (Settings → Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: radarr
     how: Radarr push integration adds films of chosen collections (Settings → Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - name: Plex Media Server
     how: Plex import, Plex Sink (Plex webhooks) and Plex Yank (libraries into the Owned collection)
   - name: Emby

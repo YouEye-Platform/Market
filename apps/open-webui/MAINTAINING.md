@@ -49,3 +49,4 @@
   (`utils/auth.py`, `require_recent_auth`), and YouEye ID sends none: with keys switched on, two people on a fresh install got
   403 `reauthentication_required`. Don't set `ENABLE_REAUTHENTICATION=false` for it. Once YouEye ID sends `auth_time`: `provision: manual`,
   with `ENABLE_API_KEYS` and `USER_PERMISSIONS_FEATURES_API_KEYS` on (upstream's default is off).
+- 2026-12-25, 0.14.3.1 and 0.14.3.2 (same image): connects to SearXNG for web search. The connection writes `ENABLE_WEB_SEARCH`, `WEB_SEARCH_ENGINE` and `SEARXNG_QUERY_URL` (the names are in `backend/open_webui/config.py`; check them on every minor version) and restarts the app. The check reads the environment of the app's own process: process 1 in the container is Incus's, whose environment never shows it.

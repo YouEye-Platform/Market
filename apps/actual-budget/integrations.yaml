@@ -1,6 +1,6 @@
 # What upstream Actual Budget can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "26.12.0"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://github.com/actualbudget/actual/blob/v26.12.0/packages/sync-server/src/load-config.js
   - https://actualbudget.org/docs/config/oauth-auth/
@@ -22,6 +22,10 @@ uses:
   - protocol: notifications
     decision: declined
     reason: Actual sends no notifications
+  - name: Pluggy.ai
+    how: Bank sync for Brazilian banks (Settings → Bank sync)
+  - name: Akahu
+    how: Bank sync for New Zealand banks (Settings → Bank sync)
 offers:
   - protocol: api
     how: "@actual-app/api Node package and the actual CLI against the sync server, with budget API keys (no HTTP API)"
@@ -31,5 +35,5 @@ offers:
     how: Community script that turns Wallos subscriptions into Actual schedules
 notes: |
   Actual has no AI feature, webhooks or MCP server of its own; community tools (an AI categorizer, MCP servers,
-  importers) use the Node API. Pluggy.ai and Akahu are further bank-sync providers. Home Assistant has a community
+  importers) use the Node API. Home Assistant has a community
   integration (ha-actualbudget), not a core one.

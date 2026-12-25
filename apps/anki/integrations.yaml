@@ -1,6 +1,6 @@
 # What the upstream Anki sync server can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "26.09.4"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://docs.ankiweb.net/manual/sync-server
   - https://github.com/ankitects/anki/tree/26.09.4/rslib/src/sync/http_server

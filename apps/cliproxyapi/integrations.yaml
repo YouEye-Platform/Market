@@ -5,6 +5,7 @@ sources:
   - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/README.md
   - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/config.example.yaml
   - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/internal/api/server_routes.go
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.37/.env.example
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat completions, responses, models) with a client key; YouEye AI uses it
@@ -40,6 +41,12 @@ uses:
   - protocol: oidc
     decision: declined
     reason: CLIProxyAPI has no accounts and no OIDC sign-in; its page has one management key, so it stays behind the YouEye sign-in
+  - protocol: s3
+    how: Sign-ins and settings in an S3 bucket instead of its folder (OBJECTSTORE_ENDPOINT, OBJECTSTORE_BUCKET)
+    decision: declined
+    reason: the box keeps and backs up its folder; a bucket is for running it without a disk
+  - protocol: proxy
+    how: Requests to the AI services through a proxy (requests.proxy-url, or proxy-url per key)
 notes: |
   Other Market apps reach CLIProxyAPI's models through YouEye AI, which lists them for the people the app is open to,
   so no app is wired to CLIProxyAPI directly. Its page also offers sign-ins to AI subscriptions: the household's

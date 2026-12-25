@@ -1,8 +1,9 @@
 # What upstream Karakeep can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.36.0"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://docs.karakeep.app/configuration/environment-variables
+  - https://github.com/karakeep-app/karakeep/blob/v0.36.0/packages/shared/config.ts
   - https://docs.karakeep.app/configuration/different-ai-providers
   - https://docs.karakeep.app/integrations/rss-feeds
   - https://docs.karakeep.app/integrations/mcp
@@ -12,7 +13,7 @@ uses:
   - protocol: oidc
     how: OAuth / OpenID Connect sign-in (OAUTH_WELLKNOWN_URL, OAUTH_CLIENT_ID)
   - protocol: openai
-    how: AI tagging, summaries and embeddings (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL)
+    how: AI tagging and summaries (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL); off by default are reading text in pictures (OCR_USE_LLM), a chat about the bookmarks (CHAT_ENABLED) and, with another server than OpenAI, embeddings (EMBEDDING_ENABLE_AUTO_INDEXING)
   - protocol: ollama
     how: Local inference (OLLAMA_BASE_URL)
     decision: declined
@@ -23,6 +24,8 @@ uses:
     how: RSS feeds create bookmarks every hour (Settings → RSS Feeds)
   - app: linkwarden
     how: Import of a Linkwarden export (Settings → Import)
+    decision: declined
+    reason: a one-time import of a file the person uploads, so there is nothing to keep connected
   - protocol: webhooks
     how: Webhooks on bookmark created, changed and crawled (Settings → Webhooks)
   - protocol: s3
@@ -30,10 +33,16 @@ uses:
     decision: waiting
     on: box storage over S3
   - name: Browserless
-    how: Crawler on a remote browser (BROWSER_WEBSOCKET_URL)
+    how: Crawler on a remote browser (BROWSER_WEBSOCKET_URL); on YouEye the app brings its own Chrome (BROWSER_WEB_URL)
   - protocol: notifications
     decision: declined
     reason: Karakeep sends no push notifications; its webhooks are the way out
+  - protocol: proxy
+    how: Page fetching, the browser, video downloads, RSS feeds and webhooks go through it (CRAWLER_HTTP_PROXY, CRAWLER_HTTPS_PROXY, CRAWLER_NO_PROXY); AI requests have their own (OPENAI_PROXY_URL)
+  - name: Karakeep sandbox server
+    how: A second Karakeep container runs yt-dlp and the file parsing apart from the app (SANDBOX_REMOTE_URL, SANDBOX_REMOTE_TOKEN)
+  - name: OpenTelemetry collector
+    how: Traces and event logs (OTEL_TRACING_ENABLED, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT, OTEL_EXPORTER_OTLP_LOGS_ENDPOINT)
 offers:
   - protocol: api
     how: REST API with API keys
@@ -46,6 +55,8 @@ offers:
   - name: SingleFile
     how: The browser extension uploads full-page archives as bookmarks
 notes: |
+  Built in, no other app needed: text recognition in pictures (tesseract.js, OCR_LANGS) and video downloads with yt-dlp
+  (off by default, CRAWLER_VIDEO_DOWNLOAD).
   The MCP server is a separate program run next to the AI client (npx or its own image), not a route of the web app.
   Karakeep's workers block requests to private and loopback addresses by default (CRAWLER_ALLOWED_INTERNAL_HOSTNAMES
   allowlists hosts); feeds, crawls and webhooks to another app on the same network need it. Imports also cover

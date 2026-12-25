@@ -1,12 +1,14 @@
 # What upstream Immich can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.4.2"
-checked: 2026-12-07
+upstream: "3.4.3"
+checked: 2026-12-25
 sources:
   - https://docs.immich.app/administration/oauth/
   - https://docs.immich.app/administration/email-notification/
   - https://docs.immich.app/features/monitoring/
   - https://docs.immich.app/api/
-  - https://github.com/immich-app/immich/tree/v3.4.2/server/src/services
+  - https://github.com/immich-app/immich/tree/v3.4.3/server/src/services
+  - https://docs.immich.app/guides/remote-machine-learning
+  - https://docs.immich.app/guides/custom-map-styles
 uses:
   - protocol: oidc
     how: OAuth sign-in with auto-register and a role claim (Administration → Settings → OAuth)
@@ -25,6 +27,10 @@ uses:
     reason: Immich stores media only on its file system; no S3 storage upstream
   - name: Google Cast
     how: Casting photos and videos from the web app
+  - name: Immich machine learning on another computer
+    how: Smart search, faces and OCR on a faster machine (Administration → Settings → Machine Learning Settings, a list of URLs, or IMMICH_MACHINE_LEARNING_URL); it has no sign-in of its own
+  - name: Map tile server
+    how: Own light and dark map styles (Administration → Settings → Map Settings, style URLs)
 offers:
   - protocol: api
     how: REST API with API keys (OpenAPI); YouEye makes each person their own key (setup/api-user.yaml) for per-person connections and AI agents (api.tools)

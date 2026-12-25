@@ -1,9 +1,12 @@
 # What upstream LiteLLM (the proxy) can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.115.0"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/proxy/management_endpoints/ui_sso.py
   - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/proxy/proxy_server.py
+  - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/llms/searxng/search/transformation.py
+  - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/integrations/s3_v2.py
+  - https://github.com/BerriAI/litellm/blob/v1.115.0/litellm/integrations/SlackAlerting/slack_alerting.py
   - https://docs.litellm.ai/docs/proxy/admin_ui_sso
   - https://docs.litellm.ai/docs/proxy/email
   - https://docs.litellm.ai/docs/proxy/prometheus
@@ -12,8 +15,12 @@ uses:
     how: Generic OAuth/OIDC sign-in to its admin page (GENERIC_*), role from a groups claim (GENERIC_ROLE_MAPPINGS_*)
   - protocol: openai
     how: Any OpenAI-compatible server as a model service (openai/<model> with an api_base), added on its page
+    decision: declined
+    reason: LiteLLM serves models to YouEye AI, so requests would go in a circle
   - protocol: anthropic
     how: Anthropic's API as a model service
+    decision: declined
+    reason: LiteLLM serves models to YouEye AI, so requests would go in a circle
   - protocol: ollama
     decision: declined
     reason: the Market's Ollama serves YouEye AI itself, so routing it through LiteLLM adds nothing; an Ollama on another computer is added on LiteLLM's page
@@ -23,6 +30,24 @@ uses:
     reason: the email callback is enterprise-licensed code; LiteLLM works without it
   - name: Langfuse
     how: Logging and tracing callbacks (also Langsmith, Datadog, OpenTelemetry and others)
+  - app: searxng
+    how: SearXNG as a search tool for clients of its API (Search Tools; SEARXNG_API_BASE)
+    decision: declined
+    reason: only programs that call LiteLLM directly could use it; the box's AI does not search through it
+  - protocol: mcp
+    how: Adds MCP servers to its MCP gateway for clients of its API (MCP Servers)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - protocol: webhooks
+    how: Budget and spend alerts to any URL (WEBHOOK_URL) or a Slack-style webhook (SLACK_WEBHOOK_URL)
+  - protocol: s3
+    how: Request logs (s3_v2 callback, s3_endpoint_url) and an answer cache on S3
+    decision: waiting
+    on: box storage over S3
+  - name: Presidio
+    how: Hides personal data in requests (presidio guardrail)
+  - name: Redis
+    how: Shared answer cache and rate limits
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat, completions, embeddings, images, audio, models) with the master key or a virtual key; YouEye AI uses it

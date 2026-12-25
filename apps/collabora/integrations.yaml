@@ -1,6 +1,6 @@
 # What upstream Collabora Office for Web (formerly Collabora Online) can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "26.04.7.1"
-checked: 2026-12-20
+checked: 2026-12-25
 sources:
   - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.7-1/coolwsd.xml.in
   - https://github.com/CollaboraOnline/online.mirror/blob/cp-26.04.7-1/wsd/ClientRequestDispatcher.cpp
@@ -8,7 +8,9 @@ sources:
   - https://www.collaboraonline.com/integrations/
 uses:
   - protocol: openai
-    how: AI assistant (ai.enabled, ai.api_url, ai.model in coolwsd.xml), any OpenAI-compatible /v1/chat/completions endpoint, server-wide or per user
+    how: AI assistant (ai.enabled, ai.api_url without /v1, ai.api_key and ai.model in coolwsd.xml or as --o options), any OpenAI-compatible /v1/chat/completions endpoint, server-wide or per user
+    decision: planned
+    when: in the next Collabora version
   - protocol: ollama
     decision: declined
     reason: Collabora reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -16,9 +18,13 @@ uses:
     decision: declined
     reason: Collabora has no user accounts; people sign in to the app that opens the document, and the admin console has only a password or PAM
   - name: LanguageTool
-    how: Remote spelling and grammar checker (languagetool.base_url)
+    how: Remote spelling and grammar checker (languagetool.enabled, languagetool.base_url; https addresses only)
   - name: LibreTranslate
-    how: Machine translation of Writer text (libretranslate.base_url)
+    how: Machine translation of Writer text (libretranslate.enabled, libretranslate.base_url; https addresses only)
+  - name: Image generation service
+    how: Pictures in the AI assistant through an OpenAI-style /v1/images/generations endpoint (ai.image_api_url, ai.image_model)
+  - name: Python service for Calc
+    how: Runs =PY() formulas on a remote service (net.python_compute, off by default)
 offers:
   - protocol: wopi
     how: WOPI client for document hosts (discovery at /hosting/discovery)
@@ -42,7 +48,6 @@ offers:
   - name: EGroupware
     how: Collabora Online in EGroupware
 notes: |
-  CODE 26.04 also has DeepL translation, the Duden and Grammalecte checkers, a Zotero plugin, image generation
-  through an OpenAI-style /v1/images/generations endpoint (ai.image_api_url) and, from 26.04.7, a remote Python
-  service for Calc =PY() formulas (net.python_compute, off by default); the cloud services need the internet,
-  which the manifest keeps off. The AI requests to ai.api_url need no net.lok_allow entry.
+  CODE 26.04 also has DeepL translation, the Duden and Grammalecte checkers and a Zotero plugin; the cloud services
+  need the internet, which the manifest keeps off. The AI requests to ai.api_url need no net.lok_allow entry. The AI
+  assistant shows only when ai.api_url and ai.model are both set, and never to a visitor of a public link.

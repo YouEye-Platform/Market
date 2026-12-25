@@ -10,6 +10,7 @@ sources:
   - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/api/getting-started.mdx
   - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/api/model-context-protocol.mdx
   - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/administration/basemaps.mdx
+  - https://github.com/johanohly/AirTrail/blob/v3.16.0/docs/content/docs/administration/outbound-proxy.mdx
 uses:
   - protocol: oidc
     how: OAuth sign-in (Settings → OAuth or OAUTH_* variables), role mapping from claims (Settings or OAUTH_ROLE_* variables), profile pictures synced from the provider (optional)
@@ -31,6 +32,10 @@ uses:
     how: Self-hosted basemap provider (Settings → Appearance → Basemap Provider)
   - name: JetLog
     how: Import of a JetLog CSV export (Settings → Import)
+  - protocol: proxy
+    how: Flight, aircraft and map lookups go through it (NODE_USE_ENV_PROXY=1 with HTTP_PROXY, HTTPS_PROXY, NO_PROXY)
+  - name: Map tile server
+    how: Own light and dark map styles (MAP_LIGHT_STYLE_URL, MAP_DARK_STYLE_URL)
 offers:
   - protocol: api
     how: Versioned REST API (/api/v1, OpenAPI document) with personal API keys or OAuth tokens

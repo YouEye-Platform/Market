@@ -1,10 +1,10 @@
 # What upstream Apache CouchDB can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.5.3"
-checked: 2026-12-07
+upstream: "3.5.4"
+checked: 2026-12-25
 sources:
-  - https://docs.couchdb.org/en/3.5.3/api/server/authn.html
-  - https://docs.couchdb.org/en/3.5.3/api/server/common.html
-  - https://docs.couchdb.org/en/3.5.3/replication/intro.html
+  - https://docs.couchdb.org/en/3.5.4/api/server/authn.html
+  - https://docs.couchdb.org/en/3.5.4/api/server/common.html
+  - https://docs.couchdb.org/en/3.5.4/replication/intro.html
   - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/README.md
   - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/docs/settings.md
   - https://github.com/vrtmrz/obsidian-livesync/blob/1.0.52/docs/p2p.md

@@ -1,11 +1,11 @@
 # What upstream Grimmory can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.5.1"
-checked: 2026-12-07
+upstream: "3.7.0"
+checked: 2026-12-25
 sources:
   - https://grimmory.org/docs/getting-started
-  - https://github.com/grimmory-tools/grimmory/blob/v3.5.1/README.md
-  - https://github.com/grimmory-tools/grimmory/blob/v3.5.1/docs/Komga-API.md
-  - https://github.com/grimmory-tools/grimmory/tree/v3.5.1/backend/src/main/java/org/booklore/service
+  - https://github.com/grimmory-tools/grimmory/blob/v3.7.0/README.md
+  - https://github.com/grimmory-tools/grimmory/blob/v3.7.0/docs/Komga-API.md
+  - https://github.com/grimmory-tools/grimmory/tree/v3.7.0/backend/src/main/java/org/booklore/service
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in with group mapping (Settings → Authentication)
@@ -18,7 +18,7 @@ uses:
   - name: Hardcover
     how: Reading progress sync and metadata (Hardcover API token)
   - name: Google Books
-    how: Metadata and covers (also Open Library, Amazon, Goodreads, ComicVine and others)
+    how: Metadata and covers (also Open Library, Amazon, Goodreads, ComicVine, Audible, Apple Books and others)
   - protocol: notifications
     decision: declined
     reason: Grimmory's notifications are only shown in its own web app

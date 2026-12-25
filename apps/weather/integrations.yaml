@@ -1,8 +1,8 @@
 # What the YouEye Weather app can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.6.5-dev.1"
-checked: 2026-12-07
+upstream: "0.11.0"
+checked: 2026-12-25
 sources:
-  - https://github.com/YouEye-Platform/YE-App-Weather
+  - https://github.com/YouEye-Platform/Weather
   - https://open-meteo.com/en/docs
 uses:
   - protocol: oidc

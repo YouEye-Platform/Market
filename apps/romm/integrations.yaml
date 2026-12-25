@@ -1,6 +1,6 @@
 # What upstream RomM can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "5.4.1"
-checked: 2026-12-07
+upstream: "5.5.2"
+checked: 2026-12-25
 sources:
   - https://docs.romm.app/latest/administration/oidc/
   - https://docs.romm.app/latest/using/notifications/
@@ -8,7 +8,9 @@ sources:
   - https://docs.romm.app/latest/developers/client-api-tokens/
   - https://docs.romm.app/latest/ecosystem/feed-clients/
   - https://docs.romm.app/latest/ecosystem/retroarch-cloud-sync/
-  - https://github.com/rommapp/romm/tree/5.4.1/backend/handler/notification_channels
+  - https://github.com/rommapp/romm/tree/5.5.2/backend/handler/notification_channels
+  - https://github.com/rommapp/romm/blob/5.5.2/env.template
+  - https://github.com/rommapp/romm/blob/5.5.2/examples/config.example.yml
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in with roles from a claim (OIDC_*)
@@ -30,6 +32,14 @@ uses:
     how: Cover art (API key)
   - name: Steam
     how: Achievements per game from the Steam Web API (STEAM_API_KEY, since 5.5.2)
+  - name: MobyGames
+    how: Game metadata (MOBYGAMES_API_KEY)
+  - name: RomM webstation
+    how: Emulator streaming, games run in a separate webstation container and show in the browser (streaming in config.yml, STREAMING_BROKER_SECRET)
+  - name: Invidious
+    how: Game videos play from another YouTube front end, such as Invidious or Piped (YOUTUBE_BASE_URL)
+  - protocol: proxy
+    how: Metadata requests and webhook notifications go through it (HTTP_PROXY, HTTPS_PROXY, NO_PROXY)
 offers:
   - protocol: api
     how: REST API with client API tokens (pairing codes for devices); YouEye makes each person their own (setup/api-user.yaml) for AI agents (api.tools)

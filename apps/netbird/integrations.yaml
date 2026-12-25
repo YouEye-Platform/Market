@@ -1,13 +1,16 @@
 upstream: "0.85.2"
-checked: 2026-12-18
+checked: 2026-12-25
 sources:
   - https://docs.netbird.io/about-netbird/how-netbird-works
   - https://docs.netbird.io/manage/networks
+  - https://github.com/netbirdio/netbird/blob/v0.85.2/client/iface/netstack/env.go
 uses:
   - name: NetBird Management
     how: A NetBird Cloud account or self-hosted management server enrolls the routing peer
 offers:
   - name: NetBird clients
     how: Clients with an access policy can reach the box's address as a network resource
+  - name: SOCKS5 proxy users
+    how: Other apps can reach the NetBird network over its SOCKS5 proxy (NB_USE_NETSTACK_MODE, NB_SOCKS5_LISTENER_ADDRESS, NB_SOCKS5_LISTENER_PORT); off by default, and it has no password
 notes: |
   The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.

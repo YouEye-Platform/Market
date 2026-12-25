@@ -1,11 +1,16 @@
 # What upstream Radarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "7.0.3.10918"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://wiki.servarr.com/radarr/settings
   - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Notifications
   - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Authentication
   - https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/Radarr.Http/Authentication/AuthenticationBuilderExtensions.cs
+  - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/ImportLists
+  - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Download/Clients
+  - https://github.com/Radarr/Radarr/tree/v7.0.3.10918/src/NzbDrone.Core/Indexers
+  - https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/NzbDrone.Core/Configuration/ConfigService.cs
+  - https://github.com/Radarr/Radarr/blob/v7.0.3.10918/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
 uses:
   - app: prowlarr
     how: Prowlarr adds its indexers to Radarr through Radarr's API (Prowlarr → Settings → Apps)
@@ -28,6 +33,8 @@ uses:
     how: Trakt connection and import lists
   - protocol: oidc
     how: OpenID Connect login (Settings → General → Security); one allowed user, the issuer must be https
+    decision: declined
+    reason: YouEye already signs people in to it (its own login is off), so its own OpenID Connect login would add nothing
   - protocol: smtp
     how: Email connection (Settings → Connect → Email), set through the API
     decision: declined
@@ -40,6 +47,26 @@ uses:
     how: Webhook connection on grab, import, rename and health events (Settings → Connect)
   - protocol: rss
     how: RSS List import list
+  - name: HTTP or SOCKS proxy
+    how: All of its own web requests (Settings → General → Proxy)
+  - name: Syslog server
+    how: Sends its log (SyslogServer and SyslogPort in config.xml)
+  - name: Other download clients
+    how: Transmission, Deluge, rTorrent, µTorrent, NZBGet, Aria2, Flood, RQBit, Download Station and others (Settings → Download Clients)
+  - protocol: torznab
+    how: Torznab indexers added by hand (Settings → Indexers), such as Jackett's
+  - protocol: newznab
+    how: Newznab indexers added by hand (Settings → Indexers), such as NZBHydra2's
+  - name: Emby
+    how: Emby / Jellyfin connection refreshes the library after an import (Settings → Connect)
+  - name: TMDB, Simkl and StevenLu lists
+    how: Import lists that add films (Settings → Import Lists)
+  - name: Another Radarr
+    how: Import list that follows a second Radarr (Settings → Import Lists)
+  - app: aiostreams
+    how: SABnzbd-type (and qBittorrent-type) download client whose files stream instead of downloading; AIOStreams calls Radarr back (its Sonarr / Radarr instances)
+    decision: waiting
+    on: YouEye letting one app's mounted library appear inside other apps
 offers:
   - protocol: api
   - protocol: ical

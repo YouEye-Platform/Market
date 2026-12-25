@@ -1,6 +1,6 @@
 # What upstream FileBrowser Quantum can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.0.2-stable"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://filebrowserquantum.com/en/docs/integrations/
   - https://filebrowserquantum.com/en/docs/integrations/office/about/

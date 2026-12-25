@@ -1,20 +1,21 @@
 # What upstream Firefly III can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "6.7.15"
-checked: 2026-12-07
+upstream: "6.7.23"
+checked: 2026-12-25
 sources:
-  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.15/.env.example
-  - https://github.com/firefly-iii/firefly-iii/tree/v6.7.15/app/Notifications
+  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.23/.env.example
+  - https://github.com/firefly-iii/firefly-iii/tree/v6.7.23/app/Notifications
   - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/notifications/
   - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/authentication/
   - https://docs.firefly-iii.org/how-to/firefly-iii/features/webhooks/
   - https://docs.firefly-iii.org/references/firefly-iii/third-parties/apps/
+  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.23/config/notifications.php
 uses:
   - protocol: smtp
     how: MAIL_MAILER=smtp and MAIL_* variables (bill reminders, security and admin notices)
     decision: waiting
     on: a mail transport the box sets only when it has mail settings (Firefly sends only with a fixed MAIL_MAILER=smtp, which on a box without mail falls back to smtp.mailtrap.io and makes invitations fail with an error page)
   - protocol: notifications
-    how: ntfy (own server), Pushover and Slack (Preferences → Notifications, Administration for the owner)
+    how: Pushover and Slack-style webhooks (Preferences → Notifications, Administration for the owner); the ntfy channel is switched off in upstream's code
     decision: waiting
     on: YouEye notifications
   - protocol: webhooks

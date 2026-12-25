@@ -1,6 +1,6 @@
 # What upstream FreshRSS can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.31.1"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://freshrss.github.io/FreshRSS/en/admins/16_OpenID-Connect.html
   - https://freshrss.github.io/FreshRSS/en/admins/05_Configuring_email_validation.html
@@ -8,7 +8,10 @@ sources:
   - https://freshrss.github.io/FreshRSS/en/users/user_queries.html
   - https://freshrss.github.io/FreshRSS/en/users/06_Mobile_access.html
   - https://github.com/FreshRSS/FreshRSS/blob/1.31.1/app/shares.php
-  - https://github.com/FreshRSS/Extensions#readme
+  - https://github.com/FreshRSS/FreshRSS/blob/1.31.1/config.default.php
+  - https://github.com/FreshRSS/FreshRSS/blob/1.31.1/Docker/README.md
+  - https://github.com/FreshRSS/Extensions/blob/main/extensions.json
+  - https://github.com/FreshRSS/Extensions/tree/main/xExtension-LlmClassification
 uses:
   - protocol: oidc
     how: OpenID Connect through mod_auth_openidc (Debian image)
@@ -19,22 +22,48 @@ uses:
   - protocol: rss
     how: Subscribes to RSS, Atom and JSON feeds, WebSub pushes, and HTML/XPath scraping
   - app: wallabag
-    how: Share service wallabag v2 (sharing menu, per user)
+    how: Share service wallabag v2 opens wallabag in the person's browser with the article (sharing menu, per user, no key)
+    decision: planned
+    when: in the next FreshRSS version
   - app: linkwarden
-    how: Share To Linkwarden extension (third-party)
+    how: Share to Linkwarden or KumoStash extension, with the person's own access token (third-party)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: karakeep
-    how: Karakeep Button extension (third-party)
+    how: Karakeep Button or KumoStash extension, with the person's own API key (third-party)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - name: RSS-Bridge
     how: Feeds for sites without one
   - name: Linkding
     how: Share service (sharing menu)
   - protocol: openai
-    how: LLM Classification extension (FreshRSS/Extensions) tags articles through an OpenAI-compatible API; third-party extensions summarise
+    how: LLM Classification extension (FreshRSS/Extensions) tags new articles through an OpenAI-compatible API (address, key and model in each person's extension settings); third-party extensions summarise
+    decision: declined
+    reason: FreshRSS has no AI of its own; the extension that adds it is not part of the app and keeps its address, key and model per person
   - protocol: webhooks
     how: Webhook extension (FreshRSS/Extensions) calls a URL when new articles match keywords
   - protocol: notifications
     decision: declined
     reason: FreshRSS sends no push notifications; the Webhook extension is the only way out and the webhooks entry covers it
+  - app: nextcloud
+    how: Share service Nextcloud Bookmarks opens Nextcloud's Bookmarks app with the article (sharing menu, per user)
+    decision: declined
+    reason: sharing to Nextcloud needs its Bookmarks app, which Nextcloud does not have by default
+  - name: Shaarli
+    how: Share service (sharing menu)
+  - name: LinkAce
+    how: Share service (sharing menu)
+  - name: Readeck
+    how: Readeck Button extension (third-party)
+  - name: Invidious
+    how: Invidious Video Feed extension plays YouTube videos from an Invidious server (third-party)
+  - protocol: flaresolverr
+    how: FreshRss FlareSolverr extension fetches feeds behind Cloudflare checks (third-party)
+    decision: declined
+    reason: only a third-party extension that is not part of the app can use it
+  - protocol: proxy
+    how: Feed fetching, per feed (feed settings, Proxy) or for all feeds (curl_options in data/config.php)
 offers:
   - protocol: api
     how: Google Reader and Fever compatible APIs (per-user API password), for mobile and desktop apps; YouEye makes each person their key (setup/api-user.yaml) for AI agents (api.tools)
@@ -47,4 +76,4 @@ offers:
 notes: |
   Extensions are files in the extensions folder (no install button upstream), so the extension entries need the
   manifest to ship the extension. FreshRSS blocks feed requests to internal addresses by default
-  (internal_host_allowlist in config.php); reading another app's feed on the same network needs it.
+  (INTERNAL_HOST_ALLOWLIST, or internal_host_allowlist in config.php); reading another app's feed on the same network needs it.

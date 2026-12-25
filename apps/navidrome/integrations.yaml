@@ -1,11 +1,12 @@
 # What upstream Navidrome can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.66.0"
-checked: 2026-12-23
+checked: 2026-12-25
 sources:
   - https://www.navidrome.org/docs/usage/configuration-options/
   - https://www.navidrome.org/docs/usage/monitoring/
   - https://github.com/navidrome/navidrome/blob/v0.66.0/conf/configuration.go
   - https://github.com/navidrome/oidc-plugin
+  - https://github.com/navidrome/navidrome/blob/v0.66.0/server/jellyfin/README.md
 uses:
   - protocol: oidc
     how: From 0.66.0 a plugin can add a sign-in button; the project's OIDC Login plugin does this for any provider
@@ -16,9 +17,11 @@ uses:
   - name: Last.fm
     how: Scrobbling and artist and album information (LastFM.*)
   - name: ListenBrainz
-    how: Scrobbling (ListenBrainz.*, its server address can be changed)
+    how: Scrobbling; ListenBrainz.BaseURL can point at another server with the same API, such as Maloja
   - name: Deezer
     how: Artist images and biographies, from 0.66.0 also album covers (Deezer.*); upstream warns that Deezer may close this API in 2027
+  - name: Reverse proxy sign-in
+    how: Takes the user name from a header of a trusted address (ExtAuth.UserHeader, ExtAuth.TrustedSources)
 offers:
   - protocol: subsonic
     how: Subsonic / OpenSubsonic API for music apps
@@ -26,6 +29,8 @@ offers:
     how: Prometheus endpoint (Prometheus.Enabled, off by default)
   - name: Feishin
     how: Desktop and web player over the Subsonic API (also Symfonium, Substreamer, DSub)
+  - name: Finamp and other Jellyfin music players
+    how: A Jellyfin-compatible API at /jellyfin (Jellyfin.Enabled, off by default)
 notes: |
   No SMTP, AI, push notifications or S3 upstream. Plugins (WebAssembly, Plugins.Enabled) can add more metadata
   agents and scrobblers. Sharing links are on, as upstream ships it.

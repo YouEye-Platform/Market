@@ -1,12 +1,12 @@
 # What upstream Rallly can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "4.17.2"
-checked: 2026-12-07
+upstream: "4.18.0"
+checked: 2026-12-25
 sources:
   - https://support.rallly.co/self-hosting/configuration
   - https://support.rallly.co/self-hosting/single-sign-on.md
   - https://support.rallly.co/self-hosting/conferencing
-  - https://github.com/lukevella/rallly/blob/v4.17.2/apps/web/src/env.ts
-  - https://github.com/lukevella/rallly/blob/v4.17.2/apps/web/src/lib/feature-flags/config.ts
+  - https://github.com/lukevella/rallly/blob/v4.18.0/apps/web/src/env.ts
+  - https://github.com/lukevella/rallly/blob/v4.18.0/apps/web/src/lib/feature-flags/config.ts
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (OIDC_DISCOVERY_URL, OIDC_CLIENT_ID)
@@ -29,6 +29,8 @@ uses:
     how: Connect a Google calendar (CALENDARS_ENABLED, needs a Google OAuth app)
   - name: Zoom
     how: Conferencing links on polls (CONFERENCING_PROVIDERS, needs a Zoom app); also Google Meet, Microsoft Teams and Webex
+  - name: Amazon SES
+    how: Sends the mail instead of SMTP (EMAIL_PROVIDER=ses, AWS_* settings)
 offers:
   - protocol: ical
     how: Add-to-calendar .ics file for a finalised event (/api/event/<id>/ics), also attached to the event's invitation emails

@@ -1,10 +1,12 @@
 # What upstream OpenCodex can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.100.23"
-checked: 2026-12-14
+checked: 2026-12-25
 sources:
   - https://github.com/lidge-jun/opencodex/blob/v2.100.23/README.md
   - https://github.com/lidge-jun/opencodex/blob/v2.100.23/src/server/auth-cors.ts
   - https://github.com/lidge-jun/opencodex/tree/v2.100.23/src/oauth
+  - https://github.com/lidge-jun/opencodex/blob/v2.100.23/docs-site/src/content/docs/guides/sidecars.md
+  - https://github.com/lidge-jun/opencodex/blob/v2.100.23/src/config/proxy-env.ts
   - https://opencodex.me/guides/remote-hub/
 offers:
   - protocol: openai
@@ -16,8 +18,12 @@ offers:
 uses:
   - protocol: openai
     how: Any OpenAI-compatible service or server as a provider (an API key, or a model server on the home network), added on its page
+    decision: declined
+    reason: OpenCodex serves models to YouEye AI, so requests would go in a circle
   - protocol: anthropic
     how: Anthropic's API as a provider
+    decision: declined
+    reason: OpenCodex serves models to YouEye AI, so requests would go in a circle
   - app: ollama
     how: Ollama's OpenAI-compatible API as a provider
     decision: declined
@@ -35,6 +41,10 @@ uses:
     reason: OpenCodex has no OIDC sign-in; its page has one admin token, so it stays behind the YouEye sign-in
   - name: Codex CLI, Claude Code, Grok CLI
     how: Coding tools on a computer pointed at OpenCodex as their model server (its client integrations, switched off in the container, which has no such tools)
+  - name: Exa
+    how: Web search for models without their own (webSearchSidecar.exaApiKey); no SearXNG backend
+  - protocol: proxy
+    how: Requests to the AI services through a proxy (HTTP_PROXY, HTTPS_PROXY)
 notes: |
   Other Market apps reach OpenCodex's models through YouEye AI, which lists them for the people the app is open to,
   so no app is wired to OpenCodex directly. Its page also offers subscription sign-ins (ChatGPT, Claude, Copilot,

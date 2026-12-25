@@ -1,24 +1,27 @@
 # What upstream Wallos can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "6.0.1"
-checked: 2026-12-10
+upstream: "6.2.0"
+checked: 2026-12-25
 sources:
-  - https://github.com/ellite/Wallos/blob/v6.0.1/README.md
-  - https://github.com/ellite/Wallos/tree/v6.0.1/endpoints/notifications
-  - https://github.com/ellite/Wallos/blob/v6.0.1/includes/ai_client.php
+  - https://github.com/ellite/Wallos/blob/v6.2.0/README.md
+  - https://github.com/ellite/Wallos/tree/v6.2.0/endpoints/notifications
+  - https://github.com/ellite/Wallos/blob/v6.2.0/includes/ai_client.php
   - https://api.wallosapp.com/
+  - https://github.com/ellite/Wallos/blob/v6.2.0/includes/http_client.php
 uses:
   - protocol: oidc
     how: OIDC/OAuth sign-in (admin page or OIDC_* environment variables)
   - protocol: smtp
     how: SMTP settings on the admin page or WALLOS_SMTP_* env (verification and password-reset mail); per-user email notifications have their own settings
   - protocol: notifications
-    how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost and browser push (Settings → Notifications)
+    how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost, PushPlus, ServerChan and browser push (Settings → Notifications; WALLOS_NTFY_SERVER, WALLOS_GOTIFY_SERVER, WALLOS_TELEGRAM_BOT_TOKEN and WALLOS_PUSHOVER_TOKEN set the server or token for everyone)
     decision: waiting
     on: YouEye notifications
   - protocol: webhooks
     how: Webhook notification with its own payload and headers, before a payment or a cancellation date
   - protocol: openai
-    how: AI Recommendations, "OpenAI Compatible" provider with its own base URL (Settings → AI Recommendations)
+    how: AI Recommendations, "OpenAI Compatible" provider with its own base URL (Settings → AI Recommendations, each person their own); also translates category names
+    decision: waiting
+    on: an AI setting for the whole server in Wallos; today each person fills in their own
   - protocol: ollama
     decision: declined
     reason: the "OpenAI Compatible" provider reaches the same servers; the openai entry covers it
@@ -27,6 +30,10 @@ uses:
     reason: the Gemini provider calls only Google's own address with a key, no custom server address
   - name: Fixer
     how: Exchange rates for currency conversion (Fixer API key in Settings)
+  - name: OpenRouter
+    how: AI Recommendations with an OpenRouter key (Settings → AI Recommendations)
+  - protocol: proxy
+    how: Outgoing requests go through it (http_proxy, https_proxy, all_proxy, no_proxy, lower case only)
 offers:
   - protocol: api
     how: REST API with each user's API key (api.wallosapp.com)

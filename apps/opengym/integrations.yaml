@@ -1,10 +1,11 @@
 upstream: '1.4.7'
-checked: 2026-12-15
+checked: 2026-12-25
 sources:
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/SELF_HOSTING.md
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/AI_COACH.md
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docker-compose.yml
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/INTEGRATIONS.md
+  - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/HOME_ASSISTANT.md
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/CALENDAR.md
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/WEBDAV_BACKUP.md
 uses:
@@ -23,7 +24,7 @@ uses:
     decision: declined
     reason: Keep the app's own provider settings; a managed connection should use the compatible endpoint.
   - protocol: webhooks
-    how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks.
+    how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks (INTEGRATIONS=webhook, and INTEGRATIONS_ALLOW_LAN=1 for addresses at home).
     decision: waiting
     on: Install settings for upstream's opt-in webhook provider.
   - app: home-assistant
@@ -39,7 +40,7 @@ uses:
     decision: declined
     reason: The device stores the person's app password and configures its own backups.
   - name: Strava
-    how: Upstream supports per-profile Strava sync after the owner configures a Strava OAuth client.
+    how: Upstream supports per-profile Strava sync after the owner configures a Strava OAuth client (INTEGRATIONS=strava, STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET).
     decision: waiting
     on: Install settings for the optional provider and its OAuth credentials.
   - name: Hevy
@@ -56,6 +57,6 @@ offers:
   - protocol: api
     how: The first-party phone and watch clients use the same server as the web app; each person can make API tokens with chosen scopes (Settings → Integrations → API tokens).
   - protocol: mcp
-    how: Upstream has an optional MCP container behind a Compose profile.
+    how: Upstream has an optional MCP container behind a Compose profile (MCP=on, MCP_BACKEND); each request carries the person's own token.
     decision: waiting
     on: Optional MCP container packaging and household authorization.

@@ -1,10 +1,10 @@
 # What upstream Notes can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.6.5-dev.1"
-checked: 2026-12-07
+upstream: "0.11.0"
+checked: 2026-12-25
 sources:
-  - https://github.com/YouEye-Platform/Notes/blob/v0.6.5-dev.1/README.md
-  - https://github.com/YouEye-Platform/Notes/blob/v0.6.5-dev.1/src/lib/reminders/checker.ts
-  - https://github.com/YouEye-Platform/Notes/blob/v0.6.5-dev.1/src/app/api/inter-app/provide/route.ts
+  - https://github.com/YouEye-Platform/Notes/blob/v0.11.0/README.md
+  - https://github.com/YouEye-Platform/Notes/blob/v0.11.0/src/lib/reminders/checker.ts
+  - https://github.com/YouEye-Platform/Notes/blob/v0.11.0/src/app/api/inter-app/provide/route.ts
 uses:
   - protocol: oidc
     how: YouEye ID sign-in with back-channel logout (/api/auth/callback, /api/auth/backchannel-logout)

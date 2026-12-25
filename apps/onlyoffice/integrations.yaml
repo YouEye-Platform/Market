@@ -1,6 +1,6 @@
 # What upstream ONLYOFFICE Docs can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "10.0.0"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://github.com/ONLYOFFICE/server/blob/v10.0.0.169/Common/config/default.json
   - https://github.com/ONLYOFFICE/server/blob/v10.0.0.169/DocService/sources/server.js
@@ -23,6 +23,10 @@ uses:
     how: S3 storage for the document cache (storage.name storage-s3)
     decision: waiting
     on: box storage over S3
+  - protocol: proxy
+    how: Outgoing requests of the document server (externalRequest.action.proxyUrl and proxyUser in local.json)
+  - name: Remote signing service
+    how: Signs PDFs with a key kept elsewhere (FileConverter.converter.signing, csc for a Cloud Signature Consortium service or awsKms)
 offers:
   - protocol: onlyoffice-docs
     how: Document Server API with a JWT secret (editors, callbacks, /converter, /command, /docbuilder)

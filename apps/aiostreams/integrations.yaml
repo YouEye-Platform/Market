@@ -1,12 +1,14 @@
 # What upstream AIOStreams can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.39.1"
-checked: 2026-12-11
+checked: 2026-12-25
 sources:
   - https://github.com/Viren070/AIOStreams/blob/v2.39.1/.env.sample
   - https://github.com/Viren070/AIOStreams/tree/v2.39.1/packages/core/src/config/schema
   - https://github.com/Viren070/AIOStreams/blob/v2.39.1/packages/docs/content/docs/guides/sso.mdx
   - https://github.com/Viren070/AIOStreams/blob/v2.39.1/packages/docs/content/docs/guides/qbittorrent.mdx
   - https://github.com/Viren070/AIOStreams/blob/v2.39.1/packages/docs/content/docs/guides/sonarr-radarr.mdx
+  - https://github.com/Viren070/AIOStreams/tree/v2.39.1/packages/core/src/presets
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.1/packages/docs/content/docs/guides/usenet.mdx
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in for the dashboard and the configure page, permissions from the groups claim
@@ -18,11 +20,31 @@ uses:
     how: Title metadata and lists with the household's own API keys
   - app: qbittorrent
     how: The qBittorrent service (2.39.0) plays a torrent through the household's qBittorrent, reading the file as it downloads
-    decision: waiting
-    on: a downloads folder of another app mounted read-only into AIOStreams (the service needs qBittorrent's download folder on its own disk)
+    decision: planned
+    when: with AIOStreams' connections to the download apps
   - protocol: s3
     decision: declined
     reason: no S3 storage upstream
+  - app: prowlarr
+    how: Built-in Prowlarr add-on searches its indexers (BUILTIN_PROWLARR_URL and BUILTIN_PROWLARR_API_KEY for everyone, or typed in a saved setup)
+    decision: planned
+    when: with AIOStreams' connections to the download apps
+  - protocol: torznab
+    how: Built-in Torznab add-on, one indexer address per saved setup
+  - protocol: newznab
+    how: Built-in Newznab add-on, one indexer address per saved setup
+  - name: Jackett, NZBHydra2, Zilean and Bitmagnet
+    how: Built-in add-ons that search the household's own server (BUILTIN_JACKETT_URL, BUILTIN_NZBHYDRA_URL, BUILTIN_ZILEAN_URL, BUILTIN_BITMAGNET_URL)
+  - name: MediaFlow Proxy and StremThru
+    how: Streams go through the household's own proxy (DEFAULT_PROXY_ID, DEFAULT_PROXY_URL, or in a saved setup)
+  - name: NzbDAV and AltMount
+    how: Usenet streaming servers, chosen under Services in a saved setup
+  - name: HTTP or SOCKS proxy
+    how: Requests to add-ons (ADDON_PROXY), Usenet (USENET_PROXY) and torrents (TORRENT_PROXY)
+  - name: WireGuard VPN
+    how: Its own Usenet and torrent traffic only (USENET_WIREGUARD, TORRENT_WIREGUARD)
+  - name: M3U and Xtream live TV
+    how: Built-in add-ons for the household's own TV provider and guide
 offers:
   - protocol: api
     how: Stremio add-on protocol (manifest.json, streams, catalogs, subtitles) for Stremio and compatible clients
@@ -30,6 +52,8 @@ offers:
     how: Sonarr and Radarr can add it as a download client that streams instead of downloading; the arr imports symlinks from a shared mount
   - name: Jellyfin-compatible server
     how: Each saved setup served as a Jellyfin-style server at /jellyfin for the AIOStreams apps
+  - name: Seanime
+    how: Its extensions for Seanime search a saved setup
 notes: |
   Stremio uses AIOStreams as an add-on: the household installs a saved setup's link in a Stremio player that streams
   through the box's Stremio server. Add-ons live in each player or Stremio account, so there is no connection to wire.

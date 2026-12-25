@@ -1,10 +1,13 @@
 # What upstream LocalAI can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "5.3.1"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://github.com/mudler/LocalAI/blob/v5.3.1/core/cli/run.go
   - https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/auth/oauth.go
   - https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/auth/public_routes.go
+  - https://github.com/mudler/LocalAI/blob/v5.3.1/core/config/runtime_settings.go
+  - https://github.com/mudler/LocalAI/blob/v5.3.1/core/http/routes/ollama.go
+  - https://github.com/mudler/LocalAI/tree/v5.3.1/docs/content/addons/catalogue/services
   - https://localai.io/docs/
 uses:
   - protocol: oidc
@@ -12,11 +15,41 @@ uses:
   - protocol: smtp
     how: Password reset and invite emails (LOCALAI_SMTP_*)
   - protocol: s3
-    how: Model and file storage on S3 or a database other than its own SQLite (LOCALAI_AUTH_DATABASE_URL for PostgreSQL)
+    how: File storage when it runs on several computers (LOCALAI_STORAGE_URL, LOCALAI_STORAGE_BUCKET)
     decision: waiting
     on: box storage over S3
   - name: Hugging Face
     how: Model downloads from its galleries (index.localai.io, Hugging Face, quay.io for backends)
+  - app: searxng
+    how: Web search in its chats through a SearXNG server (chats_web_searxng_url in its settings; public search pages without it)
+    decision: planned
+    when: in the next LocalAI version
+  - app: home-assistant
+    how: Home Assistant add-on for its chats (address and a long-lived token; read only until changes are allowed)
+    decision: declined
+    reason: it needs a key to everything in the home, for everyone who uses LocalAI
+  - app: jellyfin
+    how: Jellyfin add-on for its chats (address and API key; library, what is playing, playback if allowed)
+    decision: declined
+    reason: it needs an administrator's key to Jellyfin, for everyone who uses LocalAI
+  - app: forgejo
+    how: Forgejo add-on for its chats (address and token; code, issues, pull requests)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: mcp
+    how: Uses tools of MCP servers in chats and agents (per model, or as connectors; private addresses need mcp_connectors_allow_private)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - protocol: openai
+    how: Models of another OpenAI-compatible service through its cloud-proxy backend (proxy in a model's settings)
+    decision: declined
+    reason: YouEye AI already uses LocalAI's models; giving it YouEye AI as a service would send requests in a circle
+  - name: Telegram, Slack, Discord
+    how: Its chats and agents answer in these messengers (add-ons)
+  - name: Mailbox (IMAP)
+    how: Mail add-on reads and sends from a person's mailbox
+  - name: PostgreSQL
+    how: Accounts (LOCALAI_AUTH_DATABASE_URL) and document collections (LOCALAI_COLLECTIONS_DATABASE_URL) in a database instead of files
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat, completions, embeddings, images, audio transcription and speech, models); YouEye AI uses it
@@ -25,9 +58,12 @@ offers:
   - protocol: api
     how: Its own API (/models/apply, /backends, galleries), with the API key or a person's key
   - protocol: mcp
-    how: MCP servers for its agents (configured per model)
+    decision: declined
+    reason: its MCP server (local-ai mcp-server) speaks over stdio only, for clients on the same machine
   - protocol: metrics
     how: Prometheus metrics at /metrics
+  - protocol: ollama
+    how: Ollama-compatible API (/api/chat, /api/generate, /api/embed, /api/tags)
 notes: |
   Other Market apps reach LocalAI's models through YouEye AI, which lists them for the people the app is open to, so no
   app is wired to LocalAI directly. Distributed inference over P2P (LOCALAI_P2P_MODE) stays off, as upstream has it.

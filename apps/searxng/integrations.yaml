@@ -1,6 +1,6 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2026.12.23-83df62b08"
-checked: 2026-12-23
+checked: 2026-12-25
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
   - https://docs.searxng.org/admin/settings/settings_search.html
@@ -35,6 +35,10 @@ uses:
   - protocol: oidc
     decision: declined
     reason: SearXNG has no accounts or sign-in; preferences live in a cookie
+  - name: YaCy, Elasticsearch, Meilisearch, Solr, Recoll
+    how: Engines that search a self-hosted index (base_url per engine in settings.yml)
+  - protocol: proxy
+    how: Searches leave through a proxy or Tor (outgoing.proxies, outgoing.using_tor_proxy)
 offers:
   - protocol: api
     how: Search results as JSON (/search?format=json, enabled in search.formats)

@@ -1,8 +1,9 @@
 upstream: "1.106.6"
-checked: 2026-12-18
+checked: 2026-12-25
 sources:
   - https://tailscale.com/kb/1282/docker
   - https://tailscale.com/kb/1019/subnets
+  - https://github.com/tailscale/tailscale/blob/v1.106.6/cmd/containerboot/main.go
   - https://headscale.net/
 uses:
   - name: Headscale
@@ -10,5 +11,9 @@ uses:
 offers:
   - name: Tailscale clients
     how: Devices on the same tailnet can reach the box through its approved subnet route
+  - name: HTTP or SOCKS5 proxy users
+    how: Other apps can reach the tailnet, or the internet through an exit node, over its proxies (TS_SOCKS5_SERVER, TS_OUTBOUND_HTTP_PROXY_LISTEN); off by default
+  - protocol: metrics
+    how: Prometheus endpoint /metrics on port 9002 (TS_ENABLE_METRICS); off by default
 notes: |
   The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.

@@ -1,10 +1,10 @@
 # What upstream Ghostfolio can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.103.0"
-checked: 2026-12-07
+upstream: "3.108.0"
+checked: 2026-12-25
 sources:
-  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/README.md
-  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/apps/api/src/services/configuration/configuration.service.ts
-  - https://github.com/ghostfolio/ghostfolio/blob/3.103.0/apps/api/src/app/endpoints/ai/ai.service.ts
+  - https://github.com/ghostfolio/ghostfolio/blob/3.108.0/README.md
+  - https://github.com/ghostfolio/ghostfolio/blob/3.108.0/apps/api/src/services/configuration/configuration.service.ts
+  - https://github.com/ghostfolio/ghostfolio/blob/3.108.0/apps/api/src/app/endpoints/ai/ai.service.ts
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (ENABLE_FEATURE_AUTH_OIDC, OIDC_* variables)
@@ -19,6 +19,12 @@ uses:
     how: Crypto prices (optional demo or pro API key)
   - name: Financial Modeling Prep
     how: Optional data provider with an API key (API_KEY_FINANCIAL_MODELING_PREP)
+  - name: Alpha Vantage
+    how: Optional data provider with an API key (API_KEY_ALPHA_VANTAGE)
+  - name: EOD Historical Data
+    how: Optional data provider with an API key (API_KEY_EOD_HISTORICAL_DATA)
+  - name: Google Sheets
+    how: Prices from a sheet of your own (GOOGLE_SHEETS_ACCOUNT, GOOGLE_SHEETS_ID, GOOGLE_SHEETS_PRIVATE_KEY)
 offers:
   - protocol: mcp
     how: MCP server at /mcp (ENABLE_FEATURE_MCP, experimental), with an MCP access token granted per user under Access

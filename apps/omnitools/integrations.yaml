@@ -1,6 +1,6 @@
 # What upstream OmniTools can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.7.0"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://github.com/iib0011/omni-tools
   - https://github.com/iib0011/omni-tools/blob/v0.7.0/Dockerfile

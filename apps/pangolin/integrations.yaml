@@ -1,7 +1,8 @@
 upstream: "1.22.2"
-checked: 2026-12-18
+checked: 2026-12-25
 sources:
   - https://github.com/fosrl/newt
+  - https://github.com/fosrl/newt/blob/1.22.2/newtconfig/newtconfig.go
   - https://docs.pangolin.net/
 uses:
   - name: Pangolin control server
@@ -9,5 +10,7 @@ uses:
 offers:
   - name: Pangolin clients
     how: Clients with policy access to a private resource reach the box through this site's Newt client
+  - protocol: metrics
+    how: Prometheus endpoint (NEWT_METRICS_PROMETHEUS_ENABLED, address NEWT_ADMIN_ADDR); off by default
 notes: |
   The VPN reaches the box and its apps at their usual addresses. It needs no per-app connection or sign-in mapping.

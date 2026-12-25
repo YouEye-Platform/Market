@@ -1,6 +1,6 @@
 # What upstream Jellyfin can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "12.4"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://jellyfin.org/docs/
   - https://github.com/jellyfin/jellyfin/releases/tag/v12.0
@@ -19,10 +19,8 @@ uses:
     reason: Jellyfin sends no mail itself; only the Webhook plugin has an SMTP destination, set in the plugin's page
   - protocol: mqtt
     how: Webhook plugin, MQTT destination
-    decision: waiting
-    on: >-
-      connections for a running app whose image has no DHCP client (this image has none, so approving the connection
-      to Mosquitto fails while the app runs)
+    decision: planned
+    when: with changedetection.io's connection to Mosquitto
   - protocol: webhooks
     how: Webhook plugin, generic destinations on playback, new items and user events
   - protocol: notifications
@@ -37,6 +35,14 @@ uses:
     how: Live TV tuner (Dashboard → Live TV); M3U tuners and XMLTV guides too
   - name: TVHeadend
     how: TVHeadend plugin for Live TV and recordings
+  - name: Simkl
+    how: Simkl plugin records what was watched
+  - name: NextPVR
+    how: NextPVR plugin for Live TV
+  - name: TheTVDB, AniDB, AniList, Fanart, Discogs, Comic Vine and others
+    how: Metadata and picture plugins, one per source (Dashboard → Plugins)
+  - name: LrcLib
+    how: LrcLib Lyrics plugin downloads song lyrics
 offers:
   - protocol: api
     how: REST API with admin-wide API keys, or a person's own access token; YouEye makes each person their token (setup/api-user.yaml) for AI agents (api.tools)

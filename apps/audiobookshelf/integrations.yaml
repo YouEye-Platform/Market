@@ -1,12 +1,13 @@
 # What upstream Audiobookshelf can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.0.1"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://www.audiobookshelf.org/docs/
   - https://www.audiobookshelf.org/guides/oidc_authentication/
   - https://www.audiobookshelf.org/guides/send_to_ereader/
   - https://github.com/audiobookshelf/audiobookshelf/tree/v3.0.1/server/managers
   - https://github.com/audiobookshelf/audiobookshelf-client-react/tree/v1.1.0
+  - https://github.com/audiobookshelf/audiobookshelf/blob/v3.0.1/server/providers/CustomProviderAdapter.js
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in (Settings → Authentication), role from a claim
@@ -22,6 +23,10 @@ uses:
     how: Podcasts follow their RSS feeds and download new episodes
   - name: Audible
     how: Book metadata and covers (also Audnexus, Google Books, Open Library, iTunes)
+  - name: Custom metadata provider
+    how: A server of the household's own that answers book searches (Settings → Item Metadata Utils → Custom Metadata Providers)
+  - name: HTTP proxy
+    how: HTTP_PROXY and HTTPS_PROXY with EXP_PROXY_SUPPORT=1, which also turns off its check against private addresses
 offers:
   - protocol: api
     how: REST API with API keys (Settings → API Keys); YouEye makes each person their own key (setup/api-user.yaml) for AI agents (api.tools)

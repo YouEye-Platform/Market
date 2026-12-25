@@ -1,12 +1,13 @@
 # What upstream Forgejo can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "17.0.2"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://forgejo.org/docs/v17.0/admin/config-cheat-sheet/
   - https://forgejo.org/docs/v17.0/user/repository/webhooks/
   - https://forgejo.org/docs/v17.0/user/authentication/oauth2-provider/
   - https://forgejo.org/docs/v17.0/admin/actions/
   - https://forgejo.org/docs/v17.0/user/packages/
+  - https://codeberg.org/forgejo/forgejo/raw/tag/v17.0.2/custom/conf/app.example.ini
 uses:
   - protocol: oidc
     how: OAuth2 authentication source of type OpenID Connect
@@ -26,6 +27,14 @@ uses:
     on: box storage over S3
   - name: Forgejo Runner
     how: Forgejo Actions run their jobs on a separate runner
+  - protocol: proxy
+    how: Outgoing requests such as migrations and mirrors ([proxy] PROXY_ENABLED, PROXY_URL, PROXY_HOSTS) and webhooks ([webhook] PROXY_URL)
+  - name: Elasticsearch
+    how: Search in issues and code ([indexer] ISSUE_INDEXER_TYPE and ISSUE_INDEXER_CONN_STR, REPO_INDEXER_TYPE and REPO_INDEXER_CONN_STR)
+  - name: Meilisearch
+    how: Search in issues ([indexer] ISSUE_INDEXER_TYPE meilisearch, ISSUE_INDEXER_CONN_STR)
+  - name: Image proxy
+    how: Loads pictures from other sites through a Camo server ([camo] ENABLED, SERVER_URL, HMAC_KEY)
   - name: GitHub
     how: Migrations and pull mirrors from GitHub, GitLab, Gitea and others
 offers:
@@ -42,3 +51,5 @@ offers:
 notes: |
   Also: incoming email replies over IMAP ([email.incoming]), package registries (container, npm, PyPI, Maven and
   others) and experimental federation. Git over SSH is not routed on YouEye; git works over HTTPS.
+  Webhooks to private addresses, so to other apps on the box, are refused unless [webhook] ALLOWED_HOST_LIST allows them
+  (default external).

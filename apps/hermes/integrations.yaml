@@ -1,6 +1,6 @@
 # What upstream Hermes Agent can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.0.2"
-checked: 2026-12-12
+upstream: "1.0.3"
+checked: 2026-12-25
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
@@ -8,8 +8,10 @@ sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-vault
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ntfy
-  - https://github.com/NousResearch/hermes-agent/blob/v1.0.2/apps/docs/content/en/reference/environment-variables.md
-  - https://github.com/NousResearch/hermes-agent/blob/v1.0.2/plugin-catalog/homeassistant.yaml
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.3/apps/docs/content/en/user-guide/features/voice-mode.md
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.3/agent/outbound_webhooks.py
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.3/apps/docs/content/en/reference/environment-variables.md
+  - https://github.com/NousResearch/hermes-agent/blob/v1.0.3/plugin-catalog/homeassistant.yaml
   - https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant
 uses:
   - protocol: openai
@@ -20,16 +22,26 @@ uses:
     how: Google AI Studio provider with GEMINI_BASE_URL
   - protocol: mcp
     how: MCP client for stdio and remote HTTP servers (mcp_servers in config.yaml, hermes mcp add)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
   - app: searxng
     how: SearXNG as the web_search backend (SEARXNG_URL)
   - app: home-assistant
     how: Official homeassistant plugin (HASS_URL, HASS_TOKEN) with entity and service tools, state events in and notifications out
+    decision: declined
+    reason: the agent would hold a key to everything in the home; whoever wants that gives it one in Hermes
   - app: siyuan
     how: siyuan optional skill over SiYuan's API (SIYUAN_TOKEN)
+    decision: declined
+    reason: it needs an optional skill and a key to one person's whole workspace
   - app: nextcloud
     how: Nextcloud Talk bot (community nextcloud-talk platform plugin)
+    decision: declined
+    reason: it needs a plugin from the community that Hermes does not ship
   - app: vaultwarden
     how: The credential vault fills website logins from a signed-in Bitwarden CLI (bw), which can point at a Vaultwarden server
+    decision: declined
+    reason: the agent would hold a key to a person's passwords
   - app: anki
     decision: declined
     reason: the community Anki plugin talks to AnkiConnect in Anki desktop, not to a sync server
@@ -48,6 +60,32 @@ uses:
     how: Telegram messaging platform
   - name: Matrix
     how: Matrix messaging platform (MATRIX_HOMESERVER)
+  - app: localai
+    how: Speech to text (STT_OPENAI_BASE_URL), speech (tts.openai.base_url) and pictures (image_gen.openai.base_url) from an OpenAI-compatible server
+    decision: waiting
+    on: speech and image models in YouEye AI
+  - app: byparr
+    how: Community byparr-tools plugin reads pages behind a browser check through a FlareSolverr-compatible server
+    decision: declined
+    reason: it needs a plugin from the community that Hermes does not ship
+  - protocol: webhooks
+    how: Signed events of the agent to any URL (hooks.outbound in config.yaml)
+  - name: Chrome or Chromium
+    how: Browser tools on a browser elsewhere over its DevTools port (BROWSER_CDP_URL)
+  - name: Firecrawl
+    how: Reads and searches web pages, also self-hosted (FIRECRAWL_API_URL)
+  - name: LM Studio
+    how: Local models (LM_BASE_URL)
+  - name: Honcho, Hindsight, Mem0
+    how: Long-term memory on a self-hosted server (HONCHO_BASE_URL, HINDSIGHT_API_URL, MEM0_HOST)
+  - name: Mattermost
+    how: Mattermost messaging platform (MATTERMOST_URL)
+  - name: Signal
+    how: Signal messages through a signal-cli server (SIGNAL_HTTP_URL)
+  - name: Langfuse
+    how: Traces of its runs (HERMES_LANGFUSE_BASE_URL)
+  - protocol: proxy
+    how: All traffic (HTTPS_PROXY), or only Telegram or Discord (TELEGRAM_PROXY, DISCORD_PROXY)
 offers:
   - protocol: openai
     how: API server, an OpenAI-compatible endpoint (/v1/chat/completions, /v1/responses; API_SERVER_ENABLED)

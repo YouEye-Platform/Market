@@ -1,10 +1,10 @@
 # What upstream Stirling PDF can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.5.0"
-checked: 2026-12-07
+upstream: "3.6.2"
+checked: 2026-12-25
 sources:
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/app/core/src/main/resources/settings.yml.template
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/app/proprietary/src/main/java/stirling/software/proprietary/security/filter/EnterpriseEndpointFilter.java
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.5.0/engine/LICENSE
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/app/core/src/main/resources/settings.yml.template
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/app/proprietary/src/main/java/stirling/software/proprietary/security/filter/EnterpriseEndpointFilter.java
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/engine/LICENSE
   - https://docs.stirlingpdf.com/
 uses:
   - protocol: oidc
@@ -21,6 +21,8 @@ uses:
     reason: S3 file storage needs a Pro or Enterprise license
   - name: Telegram
     how: Telegram bot sends uploaded files through a pipeline (telegram.*)
+  - name: Time-stamp server
+    how: Time stamps for PDFs from an RFC 3161 server (security.timestamp.defaultTsaUrl, customTsaUrls)
 offers:
   - protocol: api
     how: REST API for nearly every tool, with per-user API keys (X-API-KEY)

@@ -1,12 +1,13 @@
 # What upstream changedetection.io can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.71.1"
-checked: 2026-12-07
+upstream: "0.71.5"
+checked: 2026-12-25
 sources:
-  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/README.md
-  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/changedetectionio/llm/evaluator.py
-  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.1/changedetectionio/blueprint/mcp/__init__.py
-  - https://github.com/dgtlmoon/changedetection.io/tree/0.71.1/changedetectionio/blueprint/rss
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.5/README.md
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.5/changedetectionio/llm/evaluator.py
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.5/changedetectionio/blueprint/mcp/__init__.py
+  - https://github.com/dgtlmoon/changedetection.io/tree/0.71.5/changedetectionio/blueprint/rss
   - https://github.com/caronc/apprise/wiki
+  - https://github.com/dgtlmoon/changedetection.io/blob/0.71.5/docker-compose.yml
   - https://changedetection.io/docs/api_v1/index.html
 uses:
   - protocol: notifications
@@ -21,14 +22,16 @@ uses:
     how: Apprise json://, form:// and xml:// URLs post the change to any URL
   - protocol: mqtt
     how: Apprise mqtt:// URL publishes the change to a broker
-    decision: waiting
-    on: >-
-      connections for a running app whose image has no DHCP client (this image has none, so approving the connection
-      to Mosquitto fails while the app runs)
+    decision: planned
+    when: with Jellyfin's connection to Mosquitto
   - app: home-assistant
     how: Apprise hassio:// URL sends a persistent notification to Home Assistant
+    decision: declined
+    reason: it needs a key to everything in the home to show a notification
   - protocol: openai
     how: AI change summaries and alert rules through litellm (LLM_MODEL, LLM_API_BASE, LLM_API_KEY, or Settings → AI)
+    decision: planned
+    when: in the next changedetection.io version
   - protocol: ollama
     how: Ollama as the AI provider (Settings → AI)
     decision: declined
@@ -40,6 +43,10 @@ uses:
   - protocol: oidc
     decision: declined
     reason: one shared password only; no OpenID Connect or user accounts upstream
+  - name: Selenium
+    how: Chrome over WebDriver for JavaScript pages (WEBDRIVER_URL; older, without good screenshots)
+  - protocol: proxy
+    how: All checks (HTTP_PROXY, HTTPS_PROXY) or chosen watches (proxies.json, or Extra Proxies in Settings)
 offers:
   - protocol: api
     how: REST API /api/v1 (api_access_token)

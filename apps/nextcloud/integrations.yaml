@@ -1,10 +1,14 @@
 # What upstream Nextcloud can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "35.0.3"
-checked: 2026-12-07
+upstream: "35.0.4"
+checked: 2026-12-25
 sources:
   - https://docs.nextcloud.com/server/latest/admin_manual/
   - https://apps.nextcloud.com/apps/user_oidc
   - https://apps.nextcloud.com/apps/integration_openai
+  - https://github.com/nextcloud/integration_openai/blob/v6.1.0/README.md
+  - https://github.com/nextcloud/server/blob/v35.0.4/config/config.sample.php
+  - https://github.com/arnowelzel/drawio-nextcloud
+  - https://apps.nextcloud.com/apps/integration_paperless
 uses:
   - protocol: oidc
     how: user_oidc app
@@ -15,11 +19,29 @@ uses:
   - app: onlyoffice
     how: ONLYOFFICE connector app
   - app: drawio
-    how: draw.io's Nextcloud app (drawio) with the editor's address in its settings
+    how: draw.io app (drawio 4.3.11, now kept by arnowelzel, for Nextcloud 33 to 35) with the editor's address in its setting DrawioUrl
+    decision: planned
+    when: in the next Nextcloud version
+  - app: paperless-ngx
+    how: Paperless integration app (integration_paperless) sends a file to Paperless; each person enters the address and their own token
     decision: waiting
-    on: a release of draw.io's Nextcloud app for this Nextcloud version (4.2.3 stops at Nextcloud 33)
+    on: YouEye connections each person makes for themselves
+  - app: immich
+    how: Immich integration app (integration_immich, third-party); each person enters the address and their own API key
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - app: home-assistant
+    how: Home Assistant integration app (integration_homeassistant, third-party) with one base_url and long_lived_access_token for all users
+    decision: declined
+    reason: one person's Home Assistant token would serve every Nextcloud user, and its widgets are written by hand
+  - app: forgejo
+    how: Forgejo and Gitea integration app (integration_forgejo_gitea, third-party) with an OAuth client (oauth_instance_url, client_id), then each person signs in
+    decision: waiting
+    on: apps on the box reaching each other by their public address; one address serves the browser's sign-in and the server's calls
   - protocol: openai
-    how: OpenAI and LocalAI integration app (integration_openai) with a custom service URL, used by the Nextcloud Assistant
+    how: OpenAI and LocalAI integration app (integration_openai) with a custom service URL, used by the Nextcloud Assistant for text, and for images and speech when the service has such models
+    decision: planned
+    when: in the next Nextcloud version
   - protocol: ollama
     decision: declined
     reason: Nextcloud reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -31,10 +53,38 @@ uses:
     on: box storage over S3
   - protocol: webdav
     how: External storage app mounts WebDAV shares
+    decision: waiting
+    on: YouEye connections each person makes for themselves; one mount for all would act as one person for everyone
+  - protocol: caldav
+    how: DAV Connector app (integration_davc, third-party) shows another server's calendars; each person enters their own account
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: carddav
+    how: DAV Connector app (integration_davc, third-party) shows another server's contacts; each person enters their own account
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: webhooks
+    how: Webhook Support app (webhook_listeners, shipped with Nextcloud, off by default) calls a URL on events; set through its OCS API only
+  - protocol: mcp
+    how: Nextcloud Assistant lets people add MCP servers in their personal settings, for its Context Agent
+    decision: waiting
+    on: YouEye's agent access for apps on the box
   - protocol: notifications
     how: Nextcloud sends push only to its own clients; no ntfy or Gotify target upstream
     decision: declined
     reason: no upstream way to send its notifications to another push service
+  - protocol: proxy
+    how: Outgoing requests of the server (proxy, proxyuserpwd and proxyexclude in config.php)
+  - name: Imaginary
+    how: Preview server for images (preview_imaginary_url and preview_imaginary_key in config.php)
+  - name: Elasticsearch
+    how: Full text search apps (fulltextsearch_elasticsearch, setting elastic_host)
+  - name: ClamAV
+    how: Antivirus for files app (files_antivirus, av_mode, av_host and av_port), or a scanner over ICAP
+  - name: Nextcloud Whiteboard server
+    how: Whiteboard app needs its collaboration server (collabBackendUrl, jwt_secret_key)
+  - name: Talk high-performance backend
+    how: Signaling server and TURN server for larger Talk calls (occ talk:signaling:add, talk:turn:add)
 offers:
   - protocol: webdav
     how: Files over WebDAV (/remote.php/dav/files/<user>)
@@ -49,5 +99,14 @@ offers:
   - protocol: page
     decision: declined
     reason: Nextcloud refuses to be framed by other sites (its own Content-Security-Policy)
+  - protocol: mcp
+    how: MCP server app (mcp, third-party), not part of Nextcloud itself
   - name: DAVx5
     how: Android sync of calendars, contacts and tasks
+notes: |
+  Since version 6 the OpenAI integration app keeps its services as one encrypted list (setting services) that only its
+  admin page and its REST API change; no occ command writes it.
+  Two more third-party Paperless apps exist: Paperless Sync (paperless_sync) and Paperless Unified Search
+  (paperless_unified_search). Both read Paperless with one account for everyone.
+  The openai_api app offers Nextcloud's own AI providers to other programs as an OpenAI-compatible API, and the uppush
+  app makes Nextcloud a UnifiedPush server for phones.

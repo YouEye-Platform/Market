@@ -1,6 +1,6 @@
 # What upstream Miniflux can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.3.7"
-checked: 2026-12-24
+checked: 2026-12-25
 sources:
   - https://miniflux.app/docs/integrations.html
   - https://miniflux.app/docs/configuration.html
@@ -8,6 +8,7 @@ sources:
   - https://miniflux.app/docs/google_reader.html
   - https://miniflux.app/docs/fever.html
   - https://github.com/miniflux/v2/tree/2.3.7/internal/integration
+  - https://github.com/miniflux/v2/blob/2.3.7/internal/config/options.go
 uses:
   - protocol: oidc
     how: OAUTH2_PROVIDER=oidc, admin from a group claim (OAUTH2_ADMIN_GROUP)
@@ -15,10 +16,16 @@ uses:
     how: Subscribes to RSS, Atom and JSON feeds
   - app: wallabag
     how: Wallabag integration saves entries (Settings → Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: linkwarden
     how: Linkwarden integration saves entries (Settings → Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: karakeep
     how: Karakeep integration saves entries (Settings → Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - name: Readeck
     how: Readeck integration saves entries
   - name: Linkding
@@ -34,12 +41,25 @@ uses:
   - protocol: smtp
     decision: declined
     reason: Miniflux sends no mail
+  - name: Shaarli
+    how: Shaarli integration saves entries
+  - name: LinkAce
+    how: LinkAce integration saves entries
+  - name: Shiori
+    how: Shiori integration saves entries
+  - protocol: proxy
+    how: Feed and page fetching, for feeds that ask for it (HTTP_CLIENT_PROXY, or a proxy of the feed's own) or for all in turn (HTTP_CLIENT_PROXIES); pictures have their own (MEDIA_PROXY_HTTP_CLIENT_PROXY)
+  - name: Invidious
+    how: YouTube videos play from an Invidious server (INVIDIOUS_INSTANCE, or YOUTUBE_EMBED_URL_OVERRIDE for any player)
+  - name: Image proxy
+    how: Pictures and media load through another image proxy instead of Miniflux's own (MEDIA_PROXY_CUSTOM_URL)
 offers:
   - protocol: api
     how: REST API (API keys), Fever and Google Reader compatible APIs for mobile and desktop apps; a person adds their own key in YouEye for AI agents (api.tools)
   - protocol: metrics
     how: Prometheus endpoint /metrics (METRICS_COLLECTOR=1)
 notes: |
+  Miniflux has no browser, text recognition or yt-dlp; it reads pages with its own fetcher.
   Miniflux refuses requests to private networks by default: integrations need INTEGRATION_ALLOW_PRIVATE_NETWORKS=1
   and feeds served by another app on the same network need FETCHER_ALLOW_PRIVATE_NETWORKS=1. Integrations are set
   per user in Settings → Integrations (URL and the other app's API token), not from the environment.

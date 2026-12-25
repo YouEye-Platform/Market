@@ -1,6 +1,6 @@
 # What upstream Gramps Web can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "26.12.0"
-checked: 2026-12-14
+upstream: "26.12.1"
+checked: 2026-12-25
 sources:
   - https://www.grampsweb.org/install_setup/configuration/
   - https://www.grampsweb.org/install_setup/oidc/
@@ -12,7 +12,7 @@ uses:
   - protocol: oidc
     how: OIDC sign-in with role claim (GRAMPSWEB_OIDC_*)
   - protocol: openai
-    how: AI chat assistant through an OpenAI-compatible API (LLM_BASE_URL, LLM_MODEL)
+    how: AI chat assistant through an OpenAI-compatible API (LLM_BASE_URL, LLM_MODEL; LLM_VISION when the model reads pictures)
   - protocol: smtp
     how: Mail for password resets, registration, welcome e-mails (a set-password link) and new-user notices (EMAIL_HOST, DEFAULT_FROM_EMAIL)
     decision: declined
@@ -29,6 +29,6 @@ offers:
   - name: Gramps
     how: Gramps desktop syncs a tree and its media with the Gramps Web Sync addon
 notes: |
-  Gramps Web 26.12.0 ships Gramps Web API 3.27. Semantic search with an embedding model was removed in API 3.25; AI
+  Gramps Web 26.12.1 ships Gramps Web API 3.27. Semantic search with an embedding model was removed in API 3.25; AI
   chat only needs LLM_MODEL. From API 3.27 the assistant also reads upstream's documentation index
   (LLM_DOCS_URL, default https://www.grampsweb.org/llms.txt), left at upstream's default.

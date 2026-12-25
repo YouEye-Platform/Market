@@ -1,12 +1,12 @@
 # What upstream Bazarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.6.3"
-checked: 2026-12-13
+checked: 2026-12-25
 sources:
   - https://wiki.bazarr.media/
   - https://github.com/morpheus65535/bazarr/blob/v1.6.3/bazarr/app/config.py
   - https://github.com/morpheus65535/bazarr/tree/v1.6.3/bazarr/jellyfin
   - https://github.com/morpheus65535/bazarr/tree/v1.6.3/bazarr/subtitles/tools/translate/services
-  - https://github.com/morpheus65535/bazarr/blob/v1.6.2/bazarr/app/notifier.py
+  - https://github.com/morpheus65535/bazarr/blob/v1.6.3/bazarr/app/notifier.py
 uses:
   - app: sonarr
     how: Reads series and episodes and their files from Sonarr (Settings → Sonarr)
@@ -14,6 +14,8 @@ uses:
     how: Reads movies and their files from Radarr (Settings → Radarr)
   - app: jellyfin
     how: Refreshes the Jellyfin library after a subtitle download (Settings → Jellyfin)
+    decision: planned
+    when: in the next Bazarr version, with its other changes
   - name: Plex Media Server
     how: Refreshes the Plex library after a subtitle download (Settings → Plex), optionally through Autopulse
   - name: whisper-asr-webservice
@@ -24,6 +26,8 @@ uses:
     how: One of many subtitle providers (Settings → Providers)
   - protocol: openai
     how: OpenAI-compatible translator from 1.6.3 (Settings → Subtitles → Translating; base URL, model and API key)
+    decision: planned
+    when: in the next Bazarr version, with its other changes
   - protocol: google-ai
     how: Gemini translator for subtitle translation
     decision: declined
@@ -40,6 +44,14 @@ uses:
     how: External webhook called after a subtitle download (Settings → General, external webhook)
   - protocol: oidc
     how: OpenID Connect sign-in from 1.6.3 (auth.type oidc; issuer, client id, a client secret file and the allowed subjects in config.yaml)
+    decision: declined
+    reason: YouEye already signs people in to it (its own login is off), so its own OpenID Connect login would add nothing
+  - name: HTTP or SOCKS proxy
+    how: Its own web requests, with addresses to leave out (Settings → General → Proxy)
+  - name: Anti-captcha services
+    how: Anti-Captcha, Death by Captcha or CaptchaAI for providers that ask for one (general.anti_captcha_provider)
+  - name: LAPSE
+    how: Second engine that fits subtitles to the sound, on this machine or over the network (subsync.lapse_url)
 offers:
   - protocol: api
     how: REST API with an API key (/api, Swagger UI at /api/swaggerui)
@@ -48,6 +60,6 @@ offers:
   - name: Homepage
     how: Dashboard widget with missing subtitles
 notes: |
-  Sonarr and Radarr can call Bazarr's webhook (their Webhook connection pointed at /api/webhooks/sonarr or
-  /api/webhooks/radarr with the API key) so a new file gets its subtitles at once instead of at the next scheduled
-  search. Their files list webhooks in general; this pairing would be wired from Bazarr's connect files.
+  A connected Bazarr already follows Sonarr and Radarr live (app/signalr_client.py), so a new file is looked at when it
+  arrives; their webhooks to Bazarr (/api/webhooks/sonarr, /radarr) would add little. The Jellyfin refresh needs the ids
+  of the libraries (jellyfin.movie_library_ids, series_library_ids): with none chosen it refreshes nothing.

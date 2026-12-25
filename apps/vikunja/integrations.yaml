@@ -1,6 +1,6 @@
 # What upstream Vikunja can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.8.0"
-checked: 2026-12-07
+upstream: "2.9.1"
+checked: 2026-12-25
 sources:
   - https://vikunja.io/docs/config-options/
   - https://vikunja.io/docs/openid/
@@ -8,8 +8,8 @@ sources:
   - https://vikunja.io/docs/caldav/
   - https://vikunja.io/docs/webhooks/
   - https://vikunja.io/docs/metrics/
-  - https://github.com/go-vikunja/vikunja/tree/v2.8.0/pkg/modules/migration
-  - https://github.com/go-vikunja/vikunja/tree/v2.8.0/pkg/modules/mcp
+  - https://github.com/go-vikunja/vikunja/tree/v2.9.1/pkg/modules/migration
+  - https://github.com/go-vikunja/vikunja/tree/v2.9.1/pkg/modules/mcp
 uses:
   - protocol: oidc
     how: OpenID Connect providers (auth.openid.providers), with team sync from a vikunja_groups claim
@@ -37,6 +37,10 @@ uses:
     how: Importer (migration.microsofttodo, needs a Microsoft app registration)
   - name: Unsplash
     how: Project backgrounds from Unsplash (backgrounds.providers.unsplash, needs an access token)
+  - protocol: proxy
+    how: Webhooks, avatars, imports and OpenID Connect go through it (outgoingrequests.proxyurl, outgoingrequests.proxypassword)
+  - name: Gravatar or Libravatar
+    how: Profile pictures by email address (avatar.gravatarbaseurl)
 offers:
   - protocol: api
     how: REST API (/api/v1, /api/v2) with API tokens
@@ -52,5 +56,6 @@ offers:
     how: Android task app that syncs over Vikunja's CalDAV
 notes: |
   Typesense search was removed upstream (a 2026 migration drops its table); there is no search backend to connect. File imports from
-  TickTick (CSV), Planka, WeKan and a Vikunja export need no external service. Instance admin, time tracking,
+  TickTick (CSV), Planka, WeKan, Kaneo and a Vikunja export need no external service. Webhooks to an address on the
+  home network need outgoingrequests.allownonroutableips. Instance admin, time tracking,
   audit logs and user invites are paid licence features (license.key).

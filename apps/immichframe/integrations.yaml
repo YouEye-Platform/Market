@@ -1,6 +1,6 @@
 # What upstream ImmichFrame can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.0.40.0"
-checked: 2026-12-21
+checked: 2026-12-25
 sources:
   - https://immichframe.dev/docs/overview
   - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.WebApi/Models/ServerSettings.cs

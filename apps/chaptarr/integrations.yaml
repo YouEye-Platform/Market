@@ -1,11 +1,14 @@
 # What upstream Chaptarr can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.9.1000"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://github.com/Chaptarr/chaptarr/blob/v0.9.1000/README.md
   - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/Notifications
   - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/ImportLists
   - https://github.com/Chaptarr/chaptarr/blob/v0.9.1000/src/NzbDrone.Core/Configuration/ConfigFileProvider.cs
+  - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/Download/Clients
+  - https://github.com/Chaptarr/chaptarr/tree/v0.9.1000/src/NzbDrone.Core/Indexers
+  - https://github.com/Chaptarr/chaptarr/blob/v0.9.1000/src/NzbDrone.Core/Configuration/ConfigService.cs
 uses:
   - app: prowlarr
     how: Prowlarr adds its indexers to Chaptarr through its Readarr-compatible API (Prowlarr → Settings → Apps)
@@ -40,6 +43,8 @@ uses:
     how: Metadata source and import lists
   - protocol: oidc
     how: OpenID Connect login (Settings → General → Security); allowed e-mails or domains, the issuer must be https
+    decision: declined
+    reason: YouEye already signs people in to it (its own login is off), so its own OpenID Connect login would add nothing
   - protocol: smtp
     how: Email connection (Settings → Connect → Email)
     decision: declined
@@ -50,6 +55,20 @@ uses:
     on: YouEye notifications
   - protocol: webhooks
     how: Webhook connection on grab, import and health events (Settings → Connect)
+  - name: HTTP or SOCKS proxy
+    how: A list of proxies for all requests or for single indexers (Settings → General → Proxy)
+  - name: Syslog server
+    how: Sends its log (SyslogServer and SyslogPort in config.xml)
+  - name: Other download clients
+    how: Transmission, Deluge, rTorrent, µTorrent, NZBGet, Aria2, Flood, Download Station and others (Settings → Download Clients)
+  - protocol: torznab
+    how: Torznab indexers added by hand (Settings → Indexers), such as Jackett's
+  - protocol: newznab
+    how: Newznab indexers added by hand (Settings → Indexers), such as NZBHydra2's
+  - name: LazyLibrarian
+    how: Import list of its wanted books (Settings → Import Lists)
+  - name: Another Chaptarr
+    how: Import list that follows a second Chaptarr (Settings → Import Lists)
 offers:
   - protocol: api
     how: Readarr-compatible v1 API with an API key

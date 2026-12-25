@@ -1,6 +1,6 @@
 # What the upstream Mumble server can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.5.939"
-checked: 2026-12-07
+checked: 2026-12-25
 sources:
   - https://www.mumble.info/documentation/administration/config-file/
   - https://github.com/mumble-voip/mumble/blob/v1.5.939/auxiliary_files/mumble-server.ini

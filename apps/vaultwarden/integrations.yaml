@@ -1,6 +1,6 @@
 # What upstream Vaultwarden can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.38.0"
-checked: 2026-12-21
+checked: 2026-12-25
 sources:
   - https://github.com/dani-garcia/vaultwarden/blob/1.38.0/.env.template
   - https://github.com/dani-garcia/vaultwarden/blob/1.38.0/docker/Dockerfile.debian
@@ -23,6 +23,12 @@ uses:
     how: Data breach report (HIBP_API_KEY, a paid key)
   - name: Duo
     how: Duo two-step login
+  - name: Yubico
+    how: YubiKey OTP two-step login (YUBICO_CLIENT_ID, YUBICO_SECRET_KEY, own server with YUBICO_SERVER)
+  - name: addy.io or SimpleLogin
+    how: The web vault makes forwarded email aliases on a self-hosted server (ALLOWED_CONNECT_SRC lets the page reach it)
+  - protocol: proxy
+    how: Site icons and other outgoing requests go through it (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY)
 offers:
   - protocol: api
     how: The Bitwarden client API

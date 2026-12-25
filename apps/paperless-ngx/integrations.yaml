@@ -1,11 +1,11 @@
 # What upstream Paperless-ngx can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.5.1"
-checked: 2026-12-07
+upstream: "3.6.3"
+checked: 2026-12-25
 sources:
-  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/docs/configuration.md
-  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/docs/usage.md
-  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/src/paperless_ai/client.py
-  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.5.1/src/paperless/settings/__init__.py
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/docs/configuration.md
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/docs/usage.md
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/src/paperless_ai/client.py
+  - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/src/paperless/settings/__init__.py
   - https://github.com/paperless-ngx/paperless-ngx/wiki/Related-Projects
 uses:
   - protocol: oidc
@@ -13,7 +13,9 @@ uses:
   - protocol: smtp
     how: Email sending (PAPERLESS_EMAIL_*), used by e-mail sharing and workflow Email actions
   - protocol: openai
-    how: AI features with the openai-like backend and a custom endpoint (PAPERLESS_AI_LLM_BACKEND, PAPERLESS_AI_LLM_ENDPOINT); suggestions, document chat, embeddings
+    how: AI features with the openai-like backend and a custom endpoint (PAPERLESS_AI_ENABLED, PAPERLESS_AI_LLM_BACKEND, PAPERLESS_AI_LLM_ENDPOINT, PAPERLESS_AI_LLM_API_KEY, PAPERLESS_AI_LLM_MODEL); suggestions and document chat, embeddings with their own settings (PAPERLESS_AI_LLM_EMBEDDING_*)
+    decision: planned
+    when: in the next Paperless-ngx version
   - protocol: ollama
     how: AI features with the ollama backend (PAPERLESS_AI_LLM_BACKEND=ollama)
     decision: declined
@@ -31,7 +33,7 @@ uses:
     decision: declined
     reason: documents are stored only on the local file system (PAPERLESS_MEDIA_ROOT)
   - name: Apache Tika
-    how: Text extraction from Office documents and e-mails (PAPERLESS_TIKA_ENDPOINT)
+    how: Text extraction from Office documents and e-mails (PAPERLESS_TIKA_ENABLED, PAPERLESS_TIKA_ENDPOINT)
   - name: Gotenberg
     how: Converts Office documents and e-mails to PDF (PAPERLESS_TIKA_GOTENBERG_ENDPOINT)
   - name: Azure AI Document Intelligence
@@ -60,4 +62,6 @@ notes: |
   Home Assistant's Paperless-ngx integration reads document counts and storage (its own file lists it).
   A Remote-User header sign-in exists (PAPERLESS_ENABLE_HTTP_REMOTE_USER); OpenID Connect is the one used.
   The AI endpoints may be internal addresses by default (PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS true), and the
-  AI settings can also be set in the Application Configuration page.
+  AI settings can also be set in the Application Configuration page, where each filled field wins over its variable.
+  With AI on, opening a document that has an inbox tag asks for AI suggestions by itself (each person's settings
+  auto-suggest and suggestion source, on and AI by default), which sends the document's text to the model.

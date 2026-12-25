@@ -1,6 +1,6 @@
 # What upstream Radicale can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.9.4"
-checked: 2026-12-23
+checked: 2026-12-25
 sources:
   - https://radicale.org/v3.html
   - https://github.com/Kozea/Radicale/blob/v3.9.4/DOCUMENTATION.md
@@ -17,6 +17,8 @@ uses:
     how: "[hook] type = email sends invitations to event attendees"
     decision: declined
     reason: Radicale mails only through its [hook] type = email, which writes to every event attendee on each change; upstream has it off and has no settings page, so wiring it would switch the feature on
+  - name: RabbitMQ
+    how: Publishes every change to a queue ("[hook] type = rabbitmq", rabbitmq_endpoint, rabbitmq_topic)
 offers:
   - protocol: caldav
     how: Calendars and to-do lists
@@ -30,6 +32,6 @@ offers:
     how: Calendars and address books over CalDAV and CardDAV
 notes: |
   Other sign-in types: IMAP, Dovecot, PAM, and a user name from a proxy header (remote_user, http_x_remote_user); a
-  header would serve only the web page, not the DAV apps. The [hook] type rabbitmq publishes every change to a
-  RabbitMQ (AMQP) server; there is no protocol word for AMQP and no AMQP broker in the Market. The [storage] hook runs
+  header would serve only the web page, not the DAV apps. There is no AMQP broker in the Market for the
+  RabbitMQ hook. The [storage] hook runs
   a command after each change (upstream's example commits the collections to git).

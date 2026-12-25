@@ -1,0 +1,41 @@
+schema: youeye.setup.v1
+for: connect:searxng
+# Web search in chats through the household's SearXNG.
+#
+# Why an env file: Open WebUI keeps nothing set over its API past a restart here (ENABLE_PERSISTENT_CONFIG is false, so
+# the environment is the configuration on every start; backend/open_webui/config.py, v0.14.3). The manifest's command:
+# loads every /app/backend/data/youeye/*.env before start.sh. The file is in the app's data, so updates and restarts keep
+# it; only this file's remove: deletes it. An admin can still change web search in the admin panel; like every setting
+# there, that lasts until the next restart.
+# Open WebUI adds q, format=json and the rest to the address itself (retrieval/web/searxng.py); our SearXNG answers JSON
+# and asks for no key. Idempotent: the file is replaced whole on every run.
+steps:
+  - wait: {http: /health, timeout: 300}
+  # SearXNG answers, over the connection, in the format Open WebUI asks for.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 36); do curl -fsS --max-time 10 "$1/config" >/dev/null 2>&1 && exit 0; sleep 5; done; echo "SearXNG did not answer" >&2; exit 1', sh, '${peer.url}']
+      timeout: 240
+  - exec:
+      run:
+        - sh
+        - -c
+        - |
+          set -e
+          d=/app/backend/data/youeye
+          mkdir -p "$d"
+          umask 077
+          printf "ENABLE_WEB_SEARCH=true\nWEB_SEARCH_ENGINE=searxng\nSEARXNG_QUERY_URL='%s/search'\n" "$1" > "$d/searxng.env.new"
+          mv -f "$d/searxng.env.new" "$d/searxng.env"
+        - sh
+        - '${peer.url}'
+  # Open WebUI reads its environment only at start.
+  - restart: main
+  - wait: {http: /health, timeout: 300}
+  # The server runs with the setting (this one line of its environment; process 1 is the container's own init).
+  - exec:
+      run: [sh, -c, 'cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n" | grep -qxF "SEARXNG_QUERY_URL=$1/search" || { echo "Open WebUI did not load the SearXNG setting" >&2; exit 1; }', sh, '${peer.url}']
+# Local steps only, so they also run while SearXNG is being removed.
+remove:
+  - exec:
+      run: [rm, -f, /app/backend/data/youeye/searxng.env, /app/backend/data/youeye/searxng.env.new]
+  - restart: main

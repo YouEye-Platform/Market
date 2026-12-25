@@ -1,6 +1,6 @@
 # What YouEye Translate can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.6.6-dev.1"
-checked: 2026-12-07
+upstream: "0.11.0"
+checked: 2026-12-25
 sources:
   - https://github.com/YouEye-Platform/Translate
   - https://mymemory.translated.net/doc/spec.php

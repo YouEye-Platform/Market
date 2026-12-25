@@ -1,7 +1,9 @@
 schema: youeye.app.v1
 id: open-webui
-version: 0.14.3
+version: 0.14.3.2
 name: Open WebUI
+# Connections to an image without a DHCP client (connects: below).
+requires: {youeye: ">=0.6.24"}
 listing:
   tagline: Chat with the model group selected in YouEye AI Settings
   description: A polished chat workspace for your YouEye AI models
@@ -11,17 +13,19 @@ listing:
     model group's aliases and models available immediately. Open WebUI's own provider controls
     remain available for any additional providers you choose to configure later.
 
+    **Web search.** Install SearXNG from the Market too and connect the two, and the AI can look things up on the web
+    through your own search page, and show where each answer came from.
+
     Open WebUI has its own sign-in (YouEye ID, or the admin password YouEye generates), so it installs with
     public access: anyone on your network can reach it, and Open WebUI works on every device, as an app on your
     phone too. To keep it to people with a YouEye account instead, turn public access off in the install dialog
     or later in the app's access settings.
   release_notes: |
-    Open WebUI 0.14.3 fixes security problems; upstream will describe them once they have CVE numbers.
-    It also fixes sign-in across tabs and after a quick reload, returns you to your chat when you sign in
-    again after your session ran out, and lets you retry a YouEye ID confirmation without starting the
-    action again. The assistant edits large canvases faster, within new per-request limits.
+    **Open WebUI can search the web through your SearXNG.** If you have SearXNG from the Market, YouEye now offers to
+    connect the two. Then turn on Web Search in a chat (under the button beside the message box): the answer uses what
+    it finds and shows its sources. Disconnect them and web search is off again.
 
-    No database change and nothing to do by hand.
+    Open WebUI itself stays at version 0.14.3, and your chats and settings stay as they are.
   category: ai
   tags: [ai, chat, openai-compatible, models]
   icon: message-circle
@@ -42,6 +46,10 @@ listing:
 # v0.14.3, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/open-webui/open-webui@sha256:2d24491fbd95f0a331d7e24ea1a12d9e88f50eaa0bc6fbe1f02d35d599367b7d
 port: 8080
+# The image's own start (CMD `bash start.sh` in /app/backend), run by a shell that first loads what connections wrote
+# (setup/connect-*.yaml: one .env file each in the app's data; no file, no change). exec leaves no shell in between, so
+# the server still gets the stop signal.
+command: [/bin/sh, -c, "for f in /app/backend/data/youeye/*.env; do if [ -r $f ]; then set -a; . $f; set +a; fi; done; exec bash /app/backend/start.sh"]
 health: {path: /health, timeout: 300}
 internet: true
 data:
@@ -96,3 +104,9 @@ ai:
     DEFAULT_MODELS: ${ai.default_model}
     # The system model (chat titles, tags, follow-ups); called TASK_MODEL_EXTERNAL before 0.14.0, which still reads it.
     SYSTEM_MODEL_EXTERNAL: ${ai.utility_model}
+connects:
+  - app: searxng
+    name: SearXNG
+    description: Search the web in chats through your own SearXNG
+    scope: service
+    setup: setup/connect-searxng.yaml

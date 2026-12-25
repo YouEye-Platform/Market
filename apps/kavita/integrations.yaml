@@ -1,6 +1,6 @@
 # What upstream Kavita can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.9.2.0"
-checked: 2026-12-18
+checked: 2026-12-25
 sources:
   - https://wiki.kavitareader.com/
   - https://wiki.kavitareader.com/guides/admin-settings/email/

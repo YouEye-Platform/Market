@@ -1,11 +1,12 @@
 # What upstream Open WebUI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "0.14.2"
-checked: 2026-12-18
+upstream: "0.14.3"
+checked: 2026-12-25
 sources:
-  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/config.py
-  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/main.py
-  - https://github.com/open-webui/open-webui/blob/v0.14.2/backend/open_webui/utils/webhook.py
-  - https://github.com/open-webui/open-webui/tree/v0.14.2/backend/open_webui/retrieval/web
+  - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/config.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/main.py
+  - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/utils/webhook.py
+  - https://github.com/open-webui/open-webui/tree/v0.14.3/backend/open_webui/retrieval/web
+  - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/routers/calendar.py
   - https://hermes-agent.nousresearch.com/docs/user-guide/messaging/open-webui
 uses:
   - protocol: oidc
@@ -18,12 +19,16 @@ uses:
     reason: the Market's Ollama serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: mcp
     how: MCP tool servers over Streamable HTTP (Settings → External Tools)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
   - protocol: ldap
     how: LDAP sign-in (ENABLE_LDAP, LDAP_SERVER_HOST; since 0.14.1 also a bind as the person, "%s" in Application DN)
   - app: searxng
     how: Web search engine SearXNG (SEARXNG_QUERY_URL)
   - app: hermes
     how: Hermes Agent's API server as an OpenAI-compatible connection (Admin → Connections)
+    decision: declined
+    reason: everyone who uses Open WebUI would act through one person's agent and its memory
   - protocol: webhooks
     how: Admin webhook on new sign-ups (WEBHOOK_URL) and per-user notification webhooks
   - protocol: notifications
@@ -40,6 +45,36 @@ uses:
     how: Image generation and editing (COMFYUI_BASE_URL)
   - name: Apache Tika
     how: Document text extraction for knowledge bases (TIKA_SERVER_URL)
+  - app: localai
+    how: >-
+      Speech to text (AUDIO_STT_OPENAI_API_BASE_URL), read aloud (AUDIO_TTS_OPENAI_API_BASE_URL), pictures
+      (IMAGES_OPENAI_API_BASE_URL) and embeddings (EMBEDDING_OPENAI_API_BASE_URL) from an OpenAI-compatible server,
+      each with its own key and model name
+    decision: waiting
+    on: speech and image models in YouEye AI
+  - protocol: caldav
+    how: Each person adds their own CalDAV calendars, with their own user name and password (Calendar; ENABLE_CALENDAR_CALDAV)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: ical
+    how: Each person subscribes to .ics calendars (Calendar; ENABLE_CALENDAR_SUBSCRIPTIONS)
+  - name: AUTOMATIC1111
+    how: Image generation on a Stable Diffusion web UI (AUTOMATIC1111_BASE_URL)
+  - name: Docling
+    how: >-
+      Document text extraction with layout and OCR (CONTENT_EXTRACTION_ENGINE=docling, DOCLING_SERVER_URL); MinerU
+      (MINERU_API_URL), PaddleOCR (PADDLEOCR_VL_BASE_URL) and any loader with its API (EXTERNAL_DOCUMENT_LOADER_URL)
+      work the same way
+  - name: Playwright browser server
+    how: Reads web pages that need JavaScript (WEB_LOADER_ENGINE=playwright, PLAYWRIGHT_WS_URL)
+  - name: Firecrawl
+    how: Web search and page reading, also self-hosted (FIRECRAWL_API_BASE_URL)
+  - name: YaCy
+    how: Web search engine YaCy (YACY_QUERY_URL); OpenSERP (OPENSERP_BASE_URL) and any engine with its API (EXTERNAL_WEB_SEARCH_URL) too
+  - protocol: proxy
+    how: Transcripts of YouTube videos through a proxy (YOUTUBE_LOADER_PROXY_URL)
+  - name: Reranking server
+    how: Better order of knowledge results from a server with a rerank API (RERANKING_ENGINE=external, EXTERNAL_RERANKER_URL)
 offers:
   - protocol: openai
     how: OpenAI-compatible chat API with user API keys (/api/chat/completions, /api/models)
@@ -49,6 +84,8 @@ offers:
     how: REST API with user API keys
   - protocol: webhooks
     how: Automations can be started by an incoming webhook URL
+  - protocol: ical
+    how: A person's calendar as an .ics feed (ENABLE_CALENDAR_PUBLISHING)
 notes: |
   OpenTelemetry metrics are pushed to an OTLP collector (ENABLE_OTEL_METRICS); there is no Prometheus endpoint, so no
   metrics entry. SAML 2.0 sign-in (0.14.1, SAML_IDP_METADATA_URL) has no protocol word and YouEye ID speaks OIDC.
