@@ -13,8 +13,6 @@ uses:
     how: Better Auth SSO providers (Authentik provider with a custom issuer, Keycloak, Authelia and others)
   - protocol: openai
     how: AI tagging with OPENAI_API_KEY, OPENAI_MODEL and CUSTOM_OPENAI_BASE_URL (any OpenAI-compatible server); each person then turns it on (Settings → Preference → AI Settings)
-    decision: planned
-    when: in the next Linkwarden version
   - protocol: ollama
     how: AI tagging with NEXT_PUBLIC_OLLAMA_ENDPOINT_URL and OLLAMA_MODEL
     decision: declined

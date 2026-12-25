@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: linkwarden
-version: 2.18.0
+version: 2.18.0.1
 name: Linkwarden
 listing:
   tagline: Bookmarks evolved, preserved, and shared
@@ -17,8 +17,17 @@ listing:
     Linkwarden has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can
     reach it, and the Linkwarden phone app and browser extension work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
+
+    Tags by AI: with AI Settings on for Linkwarden (in the install dialog, or later on its page in Settings, Apps), it
+    can tag the links you save. Each person chooses this for themselves in Linkwarden under Settings → Preference → AI
+    Settings: new tags, only tags they already have, or tags from a list. It is off until you choose. For each link the
+    AI gets the page's title and description or the start of its text.
   release_notes: |
-    Linkwarden 2.18.0 hides cookie banners and ads before it saves a copy of a page, lets you upload web pages saved as
+    **Linkwarden can tag your links with YouEye AI.** Turn AI Settings on for Linkwarden on its page in Settings, Apps,
+    then choose in Linkwarden, under Settings → Preference → AI Settings, how it tags the links you save. Nothing changes
+    until you do both. Same Linkwarden 2.18.0.
+
+    From 2.18.0: Linkwarden hides cookie banners and ads before it saves a copy of a page, lets you upload web pages saved as
     HTML files, and shows a tinted placeholder for links without a preview picture. To keep banners and ads in your
     copies, turn the option off in Linkwarden under Settings → Preference.
 
@@ -73,6 +82,14 @@ sso:
     AUTHENTIK_ISSUER: ${identity.internal_url}/application/o/youeye-app-${app.id}
     AUTHENTIK_CLIENT_ID: ${sso.client_id}
     AUTHENTIK_CLIENT_SECRET: ${sso.client_secret}
+# YouEye AI (AI Settings). Linkwarden reads these at run time (apps/worker/lib/autoTagLink.ts, the web app's
+# /api/v1/config); it adds /chat/completions to the address, which has /v1. Empty while AI Settings are off: Linkwarden
+# then shows no AI settings. Each person turns tagging on for themselves (upstream's default is off).
+ai:
+  env:
+    CUSTOM_OPENAI_BASE_URL: ${ai.openai_base_url}
+    OPENAI_API_KEY: ${ai.api_key}
+    OPENAI_MODEL: ${ai.utility_model}
 # A person's own Linkwarden access token, made by YouEye when they, a connection or an AI agent acting for them needs
 # one (setup/api-user.yaml); a person can also paste one they made (the hint).
 api:
