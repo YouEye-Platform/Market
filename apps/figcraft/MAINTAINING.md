@@ -27,3 +27,6 @@
   changes, change "What Share does" in the listing. It is an upstream feature, so it stays on.
 - Checked with 0.21.0 on the project's examples, its UI kit and a board with every kind of object: nothing is lost in a save. The file gets
   smaller, because outlines and copies of components are stored in short form.
+- 2026-12-26: the app answers a command first and takes the keys typed before it only after that, in the same drawing step. An answer right after a
+  key does not know the key, and a save sent right after it can lack it. `drive.html` therefore asks twice when someone leaves, and looks
+  again after a save it sent without asking. Changes made just before Back were lost without that.

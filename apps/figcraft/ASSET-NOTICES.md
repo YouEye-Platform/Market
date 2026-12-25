@@ -1,6 +1,6 @@
 # FigCraft presentation and source notices
 
-Reviewed 2026-12-24 for FigCraft 0.21.0.
+Reviewed 2026-12-26 for FigCraft 0.21.0.
 
 - Application source: https://github.com/storytold/figcraft/tree/v0.21.0, MIT OR Apache-2.0 (LICENSE.upstream.txt is the MIT
   text). Its bundled fonts and data keep their own licences, listed in the web build's NOTICE and licence files.
