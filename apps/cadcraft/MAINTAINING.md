@@ -29,3 +29,6 @@
   R12, R13 and R14 become 2000 (a file that names no version: 2018), a multileader in a file older than 2007 becomes a leader and a text, unused arrow blocks go,
   and the pictures of dimensions and tables are drawn again.
 - ezdxf draws a clipped block (XCLIP) that was turned in the wrong place after a save: it ignores the matrix in the file. CADCraft's data is right.
+- 2026-12-26: the app answers a command first and takes the keys typed before it only after that, in the same drawing step. An answer right after a
+  key does not know the key, and a save sent right after it can lack it. `drive.html` therefore asks twice when someone leaves, and looks
+  again after a save it sent without asking. Changes made just before Back were lost without that.
