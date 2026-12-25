@@ -222,24 +222,24 @@
     },
     {
       "path": "apps/immich/icon.svg",
-      "sha256": "sha256:dbd4c7be538fffd3d91b1b5c5cfd7c0a514a998f4058259b195b6a4fc68bb2b8",
-      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/web/static/icon.svg",
+      "sha256": "sha256:02184c63de458f69eea3b29a8e8ac976fa7374768d26cca3e74dc32a5d7282bd",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/web/static/icon.svg",
       "evidence": "exact-source",
       "notes": "The official web app icon, copied byte for byte from the Immich repository (AGPL-3.0). It identifies the app in the catalog."
     },
     {
       "path": "apps/immich/screenshots/admin-server-stats.webp",
       "sha256": "sha256:82532e7a0e326e2ceee9671a4e2c94536351f93c90b750afe5425bae70b1dc38",
-      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/docs/docs/administration/img/server-stats.webp",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/docs/docs/administration/img/server-stats.webp",
       "evidence": "exact-source",
-      "notes": "The Immich administration docs screenshot (AGPL-3.0). The bytes match the screenshot at v3.4.3."
+      "notes": "The Immich administration docs screenshot (AGPL-3.0). The bytes match the screenshot at v4.0.1."
     },
     {
       "path": "apps/immich/screenshots/web-timeline-light.webp",
       "sha256": "sha256:a2a36dee23ddb2d4d4b2830848d5e847ae717623137b00746da1e165ec06399f",
-      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.3/docs/static/img/screenshot-light.webp",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/docs/static/img/screenshot-light.webp",
       "evidence": "exact-source",
-      "notes": "The Immich documentation's timeline screenshot (AGPL-3.0). The bytes match the screenshot at v3.4.3."
+      "notes": "The Immich documentation's timeline screenshot (AGPL-3.0). The bytes match the screenshot at v4.0.1."
     },
     {
       "path": "apps/jellyfin/icon.svg",

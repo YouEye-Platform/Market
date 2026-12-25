@@ -39,7 +39,7 @@ steps:
         oauth.autoRegister: true
         oauth.autoLaunch: false
         # ${sso.issuer} is the Control Panel's app-network-only HTTP authority.
-        # Immich 3 uses openid-client 6, which rejects HTTP discovery unless this
+        # Immich uses openid-client 6, which rejects HTTP discovery unless this
         # app-scoped switch is enabled. The browser-facing authorize/callback URLs
         # remain HTTPS through Caddy; no process-wide TLS override is used.
         oauth.allowInsecureRequests: true

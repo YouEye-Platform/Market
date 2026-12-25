@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 3.4.3.2
+version: 4.0.1
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,6 +14,17 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
+    Immich 4.0.1, a new major version. New: sign in with a passkey, notifications through Apprise, HDR previews and
+    FUTO Backups, a cloud backup you can turn on (free for now; FUTO plans to charge for it from 2027).
+
+    The update converts what smart search and face recognition know about your photos to a smaller format. Your
+    photos, albums, people and names stay as they are. It takes a few minutes, longer with a large library, and Immich
+    is unavailable meanwhile. Afterwards Immich downloads its recognition models once more, so the first search can
+    take a few minutes.
+
+    Update the Immich phone app too: version 4 no longer works with phone apps from version 2. If you use
+    ImmichFrame, update it to 1.0.41.0 after this update.
+
     Immich 3.4.3.2: Browse your own albums and the albums shared with you under Apps in Drive. View thumbnails,
     open photos in Immich and download the originals. Needs YouEye 0.11.0 or newer.
 
@@ -69,8 +80,10 @@ listing:
   source_code: https://github.com/immich-app/immich
   support: https://discord.immich.app
   docs: https://immich.app/docs
-# v3.4.3, multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/immich-app/immich-server@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+# v4.0.1, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/immich-app/immich-server@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
+# start.sh, then the image's own CMD (its entrypoint is tini -- /bin/bash -c). See files: below.
+command: [tini, --, /bin/bash, /data/youeye/start.sh]
 # The box's GPU for video transcoding (setup/gpu.yaml sets ffmpeg.accel: qsv on Intel, vaapi on AMD).
 gpu: {use: [video]}
 # Per-person app keys, agents' tools and Drive: YouEye 0.11.0.
@@ -92,8 +105,89 @@ env:
   DB_DATABASE_NAME: immich
   REDIS_HOSTNAME: ${sidecar.valkey.host}
   REDIS_PORT: '6379'
-  IMMICH_MACHINE_LEARNING_URL: http://${sidecar.ml.host}:3003
+  # Not IMMICH_MACHINE_LEARNING_URL: since 4.0 a setting from the environment always wins over the one saved in Immich
+  # and locks its field, so a household that uses a faster computer for recognition would lose it. start.sh and
+  # setup/install.yaml save this address in Immich instead.
+  YOUEYE_ML_URL: http://${sidecar.ml.host}:3003
+  YOUEYE_APP_URL: ${app.url}
   IMMICH_HOST: 0.0.0.0
+# The box's mail settings. The names are the ones YouEye also writes when the settings change; Immich doesn't read
+# them, start.sh hands them over (IMMICH_CONFIG_NOTIFICATIONS_SMTP_*) unless the household set up its own mail server.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+files:
+  # In /data, the app's only storage (an update can't add another); Immich reads only its own folders there.
+  # settings.cjs runs before Immich at every start. Reads Immich's saved settings (system_metadata, key system-config: only what
+  # differs from the defaults) and prints what the shell should turn on. Any failure starts Immich without changes.
+  - path: /data/youeye/settings.cjs
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      const pg = require('/usr/src/app/server/node_modules/pg');
+      const env = process.env;
+      const say = (text) => console.error('YouEye: ' + text);
+      const connect = async () => {
+        for (let i = 0; ; i++) {
+          const db = new pg.Client({ host: env.DB_HOSTNAME, port: Number(env.DB_PORT), user: env.DB_USERNAME,
+            password: env.DB_PASSWORD, database: env.DB_DATABASE_NAME, connectionTimeoutMillis: 5000 });
+          db.on('error', () => {});
+          try { await db.connect(); return db; } catch (error) {
+            if (i >= 20) throw error;
+            await new Promise((done) => setTimeout(done, 2000));
+          }
+        }
+      };
+      (async () => {
+        const db = await connect();
+        const table = await db.query("select to_regclass('public.system_metadata') as t");
+        let saved = {};
+        if (table.rows[0].t) {
+          // The machine learning address, only while none is saved.
+          const done = await db.query("insert into system_metadata (key, value) select 'system-config', $1::jsonb " +
+            'where exists (select from "user") on conflict (key) do update ' +
+            "set value['machineLearning']['urls'] = $2::jsonb " +
+            "where system_metadata.value['machineLearning']['urls'] is null",
+            [JSON.stringify({ machineLearning: { urls: [env.YOUEYE_ML_URL] } }), JSON.stringify([env.YOUEYE_ML_URL])]);
+          if (done.rowCount) say('saved the machine learning address in the settings');
+          const config = await db.query("select value from system_metadata where key = 'system-config'");
+          saved = config.rows[0]?.value ?? {};
+        }
+        await db.end();
+        const words = [];
+        if (env.SMTP_HOST && !saved.notifications?.smtp?.transport?.host) {
+          words.push('mail');
+          if (!saved.server?.externalDomain) words.push('address');
+        }
+        console.log(words.join(' '));
+      })().catch((error) => { say('settings not read: ' + error.message); process.exit(1); });
+  - path: /data/youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/bash
+      words=$(node /data/youeye/settings.cjs)
+      case " $words " in *' mail '*)
+        echo 'YouEye: email goes through the mail settings of this box'
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_ENABLED=true
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_HOST="$SMTP_HOST"
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_PORT="$SMTP_PORT"
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_USERNAME="$SMTP_USERNAME"
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_PASSWORD="$SMTP_PASSWORD"
+        from=$SMTP_FROM
+        [ -n "$from" ] || from=$SMTP_USERNAME
+        export IMMICH_CONFIG_NOTIFICATIONS_SMTP_FROM="$from"
+        # 465 is TLS from the first byte; other ports start plain and switch to TLS when the server offers it.
+        [ "$SMTP_PORT" = 465 ] && export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_SECURE=true
+      esac
+      # The links in the emails.
+      case " $words " in *' address '*) export IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN="$YOUEYE_APP_URL" ;; esac
+      unset SMTP_HOST SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM
+      exec start.sh
 secrets:
   admin_password: {length: 24}
 # Created at install (setup/install.yaml). While YouEye ID sign-in is on, password login is off and this
@@ -188,14 +282,14 @@ sidecars:
     # 9.2.2, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7, linux/ppc64le)
     image: docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
   - name: ml
-    # v3.4.3, multi-arch index (linux/amd64, linux/arm64)
-    image: ghcr.io/immich-app/immich-machine-learning@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+    # v4.0.1, multi-arch index (linux/amd64, linux/arm64)
+    image: ghcr.io/immich-app/immich-machine-learning@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
     # Face recognition and smart search on an Intel GPU use the OpenVINO build (amd64 only).
     gpu:
       use: [compute]
       images:
-        # v3.4.3-openvino, index (linux/amd64)
-        intel: ghcr.io/immich-app/immich-machine-learning@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e
+        # v4.0.1-openvino, index (linux/amd64)
+        intel: ghcr.io/immich-app/immich-machine-learning@sha256:c2134c95f5c721825a799852f27be7399bbb3fe84744425dc24ee9c998017ff4
       # OpenVINO compiles each model for the GPU first: smart search peaks at about 2.3 GiB there (1.4 GiB on the
       # processor), which starves a 4 GB box. Below 6 GB the machine learning stays on the processor; video still
       # uses the GPU.

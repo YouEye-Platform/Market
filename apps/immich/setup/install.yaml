@@ -18,3 +18,26 @@ steps:
         email: admin@youeye.local
         password: ${secret.admin_password}
         name: YouEye Admin
+  # The machine learning's address, saved in Immich's settings so the admin can change it or add another computer
+  # (Administration → Settings → Machine Learning Settings). An environment variable would lock that field.
+  - http:
+      method: POST
+      path: /api/auth/login
+      body:
+        email: admin@youeye.local
+        password: ${secret.admin_password}
+      save: {bearerToken: accessToken}
+  - http:
+      method: GET
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      save: {currentConfig: $}
+  - http:
+      method: PUT
+      path: /api/system-config
+      headers:
+        Authorization: Bearer ${vars.bearerToken}
+      body_from: currentConfig
+      set:
+        machineLearning.urls: ['http://${sidecar.ml.host}:3003']
