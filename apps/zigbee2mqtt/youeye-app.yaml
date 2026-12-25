@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: zigbee2mqtt
-version: 2.14.4.3
+version: 2.14.4.4
 name: Zigbee2MQTT
 # usb: (the Zigbee stick) needs YouEye 0.6.21.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
@@ -27,9 +27,16 @@ listing:
     normal interface. For a stick YouEye doesn't recognise, or when that first start finds no working radio,
     Zigbee2MQTT shows its setup page instead: choose the stick's adapter type (zstack, ember, deconz, …) there;
     the serial port is `/dev/ttyZigbee` and the MQTT settings come from the connection. A Zigbee2MQTT that already
-    has a network, or whose adapter was already chosen, is never changed. Until the stick is plugged in,
-    Zigbee2MQTT shows the setup page again. Use a stick that doesn't already run another Zigbee network: a new
-    network key resets the stick's old network.
+    has a network, or whose adapter was already chosen, is never changed. Use a stick that doesn't already run
+    another Zigbee network: a new network key resets the stick's old network.
+
+    **Unplugging and changing the stick.** While its stick is unplugged, Zigbee2MQTT shows the setup page; plug the
+    same stick back in and it starts again by itself, with your devices. You can move to another stick of the same
+    family: between two zstack sticks (Texas Instruments) or two ember sticks (Silicon Labs) the network moves along.
+    From zstack to ember or back it may work, but some or all devices may need to be paired again. Any other change of
+    type means pairing your devices again. When YouEye recognises another type of stick, Zigbee2MQTT warns you first
+    and changes nothing until you choose Continue; put the old stick back to stay as you were. A stick that already
+    holds another Zigbee network loses it.
 
     **In Home Assistant.** With Home Assistant on the same box, its sidebar shows a "Zigbee2MQTT" entry for
     administrators that opens this web interface inside Home Assistant (YouEye sets it up and removes it again
@@ -37,12 +44,14 @@ listing:
 
     Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
   release_notes: |
-    Zigbee2MQTT now sets itself up. With the stick plugged in and Mosquitto connected, YouEye reads the stick's
-    type (Sonoff, Home Assistant SkyConnect and Connect ZBT, ConBee, SLZB, CC2531, ZiGate and others) and
-    Zigbee2MQTT starts with that adapter, a new Zigbee network and Home Assistant integration on, without its
-    setup page. An install still waiting on its setup page finishes the same way after this update. For a stick
-    YouEye doesn't recognise, the setup page works as before. A Zigbee2MQTT with a network or with its adapter
-    chosen keeps its configuration exactly as it is. Same Zigbee2MQTT 2.14.4.
+    Unplugged your Zigbee stick? Zigbee2MQTT now starts again by itself when you plug it back in. Until now it stayed
+    on its setup page. When you plug in another type of stick, a page now tells you first what a switch means: devices
+    may need to be paired again, and a network already on the new stick is erased. Nothing changes until you choose
+    Continue, and the old stick brings everything back until the new one has started. Your network, devices and
+    settings stay as they are with this update. Same Zigbee2MQTT 2.14.4.
+
+    From 2.14.4.3:
+    With the stick plugged in and Mosquitto connected, Zigbee2MQTT sets itself up without its setup page.
   category: home
   tags: [zigbee, mqtt, smart-home, iot]
   icon: radio
@@ -112,11 +121,13 @@ connects:
 # Zigbee2MQTT stops at start when it has no stick or no broker, and its web interface starts only after both
 # (controller.ts), so the app would have no page at all. The start script (files:, below) reads the Mosquitto
 # connection's settings, gives Zigbee2MQTT the stick's port, keeps the setup page up while the configured stick is
-# unplugged, and sets Zigbee2MQTT up from the stick's USB ids once, without the setup page (the script's comments
-# say when). Incus runs command: under its own init (PID 1), which passes SIGTERM on; the script ends with exec, so
-# node takes its place (Zigbee2MQTT stops cleanly on SIGTERM). Only on the automatic start the script waits for node
-# (passing SIGTERM on), so that a start without a working radio falls back to the setup page in the same start: an
-# update's health check and the Mosquitto connection's wait see a page instead of a stopped container.
+# unplugged and starts Zigbee2MQTT when it is back, warns before another type of stick, and sets Zigbee2MQTT up from
+# the stick's USB ids once, without the setup page (the script's comments say when). Incus runs command: under its
+# own init (PID 1), which passes SIGTERM on; the script ends with exec, so node takes its place (Zigbee2MQTT stops
+# cleanly on SIGTERM). While it watches for a stick, and on the automatic start, the script waits for node instead
+# (passing SIGTERM on). The automatic start does so, so that a start without a working radio falls back to the setup
+# page in the same start: an update's health check and the Mosquitto connection's wait see a page instead of a
+# stopped container.
 command: [/bin/sh, /app/data/youeye-start.sh]
 # Rewritten by every update; Zigbee2MQTT never edits it. No dollar-brace in it: files: templates substitute every one.
 files:
@@ -125,11 +136,21 @@ files:
     template: |
       #!/bin/sh
       # YouEye start script for Zigbee2MQTT. command: runs it at every start; it ends by exec-ing Zigbee2MQTT
-      # (node index.js), so node takes its place and stops cleanly on SIGTERM (on the automatic start it waits for node
-      # instead and passes SIGTERM on).
+      # (node index.js), so node takes its place and stops cleanly on SIGTERM (on the automatic start, and while it
+      # watches for a stick, it waits for node instead and passes SIGTERM on).
       # - Reads the broker settings the Mosquitto connection wrote (setup/connect-mosquitto.yaml).
-      # - Gives Zigbee2MQTT the stick's port when the stick is there; when the configuration names the stick but it is
-      #   unplugged, opens the setup page instead (Z2M_ONBOARD_FORCE_RUN), which answers until the stick is back.
+      # - Gives Zigbee2MQTT the stick's port when the stick is there. When the configuration names the stick but it is
+      #   unplugged, opens the setup page instead (Z2M_ONBOARD_FORCE_RUN) and looks for the stick every 5 s: YouEye hands
+      #   a stick that is plugged in again to the running container. Once it is back the script starts over and
+      #   Zigbee2MQTT runs as before. The page writes "onboarding: true" into configuration.yaml, which would open the page
+      #   at every start; the script takes that line out again, but only when it was not there before (the youeye-away
+      #   marker, which holds the adapter) and nobody chose another adapter on the page meanwhile.
+      # - Warns before another type of stick. youeye-stick holds the stick the configuration was last used with. When
+      #   another stick is there, its type is certain and it is not the configured adapter's, a page of our own
+      #   (youeye-stick-page.js) says what a switch means and nothing is changed. Its Continue copies the configuration,
+      #   the coordinator backup and the device list to youeye-before-switch/, sets the new type and opens the setup page
+      #   (youeye-switch holds the new stick until Zigbee2MQTT has started with it). Until then the old stick, once back,
+      #   puts all three files back and starts as before.
       # - Sets itself up once, without the setup page: while no Zigbee network was ever formed here (no database.db, no
       #   coordinator_backup.json), the configuration names no adapter and is new or still waits on its setup page, the
       #   broker is connected and the stick's type is certain, it starts Zigbee2MQTT with that adapter (and the serial
@@ -137,15 +158,22 @@ files:
       #   configuration.yaml. If Zigbee2MQTT fails before it forms a network (no radio answers, a wrong adapter), the same
       #   start opens the setup page with those values filled in, for the household to correct; so does the next start if
       #   the app was stopped during the automatic one (the youeye-autosetup marker is still there).
-      # A configuration that names an adapter, or a formed network, is never changed here.
-      # Test mode: sh youeye-start.sh dry-run <sysfs> <stick> <data> prints what it would export instead of starting.
+      # Apart from that, a configuration that names an adapter, or a formed network, is never changed here.
+      # Test mode: sh youeye-start.sh dry-run <sysfs> <stick> <data> [continue] prints what it would export, and which
+      # page it would open, instead of starting; "continue" presses the warning page's button. It keeps its own files in
+      # <data> as a real start does, so give it a copy of the data folder.
       SYS=/sys
       STICK=/dev/ttyZigbee
       D=/app/data
       DRY=
-      if [ "$1" = dry-run ]; then DRY=1; SYS=$2; STICK=$3; D=$4; fi
+      if [ "$1" = dry-run ]; then DRY=1; SYS=$2; STICK=$3; D=$4; PRESS=$5; fi
       C=$D/configuration.yaml
       M=$D/youeye-autosetup
+      AWAY=$D/youeye-away
+      LAST=$D/youeye-stick
+      NEW=$D/youeye-switch
+      K=$D/youeye-before-switch
+      PAGE=$D/youeye-stick-page.js
 
       # The USB device directory (idVendor, idProduct, manufacturer, product) behind a character device node:
       # its major:minor, then /sys/dev/char/<major>:<minor>, then up the device tree.
@@ -198,10 +226,146 @@ files:
         if [ -n "$a" ]; then echo "$a $r $b"; fi
       }
 
+      # The stick's USB ids and names on one line; nothing when they can't be read.
+      stick_id() {
+        u=$(usb_dir "$1") || return 0
+        echo "$(cat "$u/idVendor"):$(cat "$u/idProduct") $(cat "$u/manufacturer" "$u/product" 2>/dev/null | tr '\n' ' ')"
+      }
+
+      # A value of the configuration's "serial:" section (Zigbee2MQTT writes it one setting a line).
+      serial() {
+        awk -v k="$1:" '/^serial:/ { s = 1; next } /^[^ #]/ { s = 0 } s && $1 == k { gsub(/["\047]/, "", $2); print $2; exit }' "$C" 2>/dev/null
+      }
+      waiting() { grep -qx 'onboarding: true' "$C" 2>/dev/null; }
+
+      # Adapters that share a network's data. zoh, auto and anything unknown give nothing: they are never judged.
+      family() { case "$1" in ember|ezsp) echo ember ;; zstack|deconz|zigate|zboss) echo "$1" ;; esac; }
+
+      # Writes stdin over the configuration in one step, keeping its mode.
+      put_conf() { cp -p "$C" "$C.youeye" && cat > "$C.youeye" && [ -s "$C.youeye" ] && mv "$C.youeye" "$C"; }
+
+      # Continue on the warning page: $1 the new stick, $2 $3 $4 its adapter, rtscts and baudrate ("-": none).
+      switch_stick() {
+        mkdir -p "$K" && chmod 700 "$K" || return 1
+        for f in configuration.yaml coordinator_backup.json database.db; do
+          if [ -e "$D/$f" ]; then cp -p "$D/$f" "$K/$f" || return 1
+          elif [ -e "$K/$f" ]; then mv "$K/$f" "$K/$f.old" || return 1; fi
+        done
+        echo "$1" > "$NEW" || return 1
+        # An ember stick refuses to start with another type's backup (emberAdapter.ts, getStoredBackup): only the copy stays.
+        if [ "$2" = ember ] && [ -e "$D/coordinator_backup.json" ] && ! grep -q '"ezspVersion"' "$D/coordinator_backup.json"; then
+          mv "$D/coordinator_backup.json" "$K/coordinator_backup.json" || return 1
+        fi
+        awk -v a="$2" -v r="$3" -v b="$4" '
+          /^serial:/ { s = 1; print; next }
+          /^[^ #]/ { s = 0 }
+          s && $1 == "adapter:" {
+            i = substr($0, 1, index($0, "adapter:") - 1); print i "adapter: " a
+            if (r != "-") print i "rtscts: " r
+            if (b != "-") print i "baudrate: " b
+            next
+          }
+          s && ($1 == "rtscts:" || $1 == "baudrate:") { next }
+          { print }
+          END { print "onboarding: true" }' "$K/configuration.yaml" | put_conf
+      }
+
+      # The switch did not finish: the three files as they were before Continue. One that was not there before goes to the
+      # copies' folder, as <name>.unfinished.
+      undo_switch() {
+        if [ -e "$NEW" ] && [ -e "$K/configuration.yaml" ]; then
+          for f in database.db coordinator_backup.json configuration.yaml; do
+            if [ -e "$K/$f" ]; then cp -p "$K/$f" "$D/$f.youeye" && mv "$D/$f.youeye" "$D/$f"
+            elif [ -e "$D/$f" ]; then mv "$D/$f" "$K/$f.unfinished"; fi
+          done
+        fi
+        rm -f "$NEW"
+      }
+
+      # A switch ends when Zigbee2MQTT has started with the new stick: it takes "onboarding: true" out then.
+      finish_switch() {
+        if [ -e "$NEW" ] && ! waiting; then
+          if cmp -s "$C" "$K/configuration.yaml"; then undo_switch; else mv "$NEW" "$LAST"; fi
+        fi
+      }
+
+      # Runs a page ("$@") as a child and starts this script over when the stick it waits for is there. $WATCH: "back", any
+      # stick; "switch", another stick than the new one, until the switch is finished; "warn", another stick than $CUR, or none.
+      serve() {
+        pid=
+        trap 'if [ -n "$pid" ]; then kill -TERM $pid 2>/dev/null; wait $pid; fi; exit 143' TERM INT
+        "$@" & pid=$!
+        while [ -n "$WATCH" ] && kill -0 $pid 2>/dev/null; do
+          sleep 5 & wait $!
+          now=
+          if [ -e "$STICK" ]; then now=$(stick_id "$STICK"); fi
+          over=
+          case "$WATCH" in
+            back) if [ "$(serial port)" != /dev/ttyZigbee ]; then WATCH=; elif [ -e "$STICK" ]; then over=1; fi ;;
+            switch)
+              finish_switch
+              if [ ! -e "$NEW" ]; then WATCH=; elif [ -n "$now" ] && [ "$now" != "$(cat "$NEW")" ]; then over=1; fi ;;
+            warn) if [ ! -e "$STICK" ] || { [ -n "$now" ] && [ "$now" != "$CUR" ]; }; then over=1; fi ;;
+          esac
+          if [ -n "$over" ] && kill -0 $pid 2>/dev/null; then
+            echo "YouEye: the Zigbee stick changed; starting over"
+            kill -TERM $pid 2>/dev/null
+            wait $pid
+            start_over
+          fi
+        done
+        wait $pid; rc=$?
+        trap - TERM INT
+      }
+      start_over() {
+        trap - TERM INT
+        unset ZIGBEE2MQTT_CONFIG_SERIAL_PORT Z2M_ONBOARD_FORCE_RUN ZIGBEE2MQTT_CONFIG_MQTT_SERVER ZIGBEE2MQTT_CONFIG_MQTT_USER \
+          ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD
+        exec /bin/sh "$0"
+      }
+
       cd /app 2>/dev/null
       if [ -f "$D/youeye-mqtt.env" ]; then . "$D/youeye-mqtt.env"; fi
+      WATCH=
+      finish_switch
       if [ -e "$STICK" ]; then
         export ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyZigbee
+        CUR=$(stick_id "$STICK")
+        if [ -e "$NEW" ] && [ -n "$CUR" ] && [ "$CUR" != "$(cat "$NEW")" ]; then
+          undo_switch
+          echo "YouEye: the switch to another type of stick was not finished; the configuration is as it was before"
+        fi
+        if [ -e "$AWAY" ]; then
+          if waiting && [ "$(serial adapter)" = "$(cat "$AWAY")" ]; then
+            grep -vx 'onboarding: true' "$C" | put_conf
+            echo "YouEye: a Zigbee stick is plugged in again"
+          fi
+          rm -f "$AWAY"
+        fi
+        if [ -e "$NEW" ]; then
+          WATCH=switch
+        elif [ -n "$CUR" ] && { [ -z "$(serial port)" ] || [ "$(serial port)" = /dev/ttyZigbee ]; }; then
+          set -- $(detect "$STICK")
+          was=$(family "$(serial adapter)")
+          if ! waiting && [ -s "$LAST" ] && [ "$CUR" != "$(cat "$LAST")" ] && [ -n "$1" ] && [ -n "$was" ] && [ "$(family "$1")" != "$was" ]; then
+            echo "YouEye: Zigbee2MQTT is set up for a stick of the type $(serial adapter), and the stick that is plugged in is of the type $1 ($CUR)."
+            echo "YouEye: devices may need pairing again after a switch, and a Zigbee network already on this stick is erased. Nothing is changed until Continue on the app's page; the old stick starts Zigbee2MQTT as before."
+            if [ -n "$DRY" ]; then
+              echo "page=warning $(serial adapter) $1"
+              if [ "$PRESS" != continue ]; then exit 0; fi
+              rc=10
+            else
+              WATCH=warn
+              serve node "$PAGE" "$(serial adapter)" "$1" "$CUR"
+            fi
+            if [ "$rc" -ne 10 ]; then exit "$rc"; fi
+            if ! switch_stick "$CUR" "$@"; then undo_switch; echo "YouEye: the switch failed; nothing was changed"; exit 1; fi
+            echo "YouEye: switching to the type $1; the files from before are in $K"
+            WATCH=switch
+          else
+            echo "$CUR" > "$LAST"
+          fi
+        fi
         if [ -s "$D/database.db" ] || [ -e "$D/coordinator_backup.json" ]; then
           rm -f "$M"
         elif [ -e "$M" ]; then
@@ -228,8 +392,18 @@ files:
         fi
       elif grep -qs /dev/ttyZigbee "$C"; then
         export Z2M_ONBOARD_FORCE_RUN=1
+        if ! waiting && [ "$(serial port)" = /dev/ttyZigbee ] && [ -n "$(serial adapter)" ]; then serial adapter > "$AWAY"; fi
+        if [ -e "$AWAY" ] || [ -e "$NEW" ]; then
+          WATCH=back
+          echo "YouEye: the Zigbee stick is not plugged in; Zigbee2MQTT starts by itself when it is back"
+        fi
       fi
-      if [ -n "$DRY" ]; then env | grep -E '^(ZIGBEE2MQTT_CONFIG_|Z2M_)' | grep -v MQTT_PASSWORD | sort; exit 0; fi
+      if [ -n "$DRY" ]; then
+        if { [ -z "$AUTO" ] && waiting; } || [ -n "$Z2M_ONBOARD_FORCE_RUN" ]; then echo "page=setup"; fi
+        if [ -n "$WATCH" ]; then echo "watch=$WATCH"; fi
+        env | grep -E '^(ZIGBEE2MQTT_CONFIG_|Z2M_)' | grep -v MQTT_PASSWORD | sort
+        exit 0
+      fi
       if [ -n "$AUTO" ]; then
         # The automatic start: when it fails before a network exists (no radio answers, a wrong adapter), open the setup
         # page in this same start, with the values it wrote filled in, instead of leaving the app stopped until a restart.
@@ -246,4 +420,43 @@ files:
         export Z2M_ONBOARD_FORCE_RUN=1
         echo "YouEye: the automatic setup formed no Zigbee network; opening the setup page to check the adapter"
       fi
+      if [ -n "$WATCH" ]; then serve node index.js; exit "$rc"; fi
       exec node index.js
+  # The page that warns before another type of stick (youeye-start.sh starts it): plain Node, answers 200, and ends with
+  # exit code 10 on Continue. It gives way when Zigbee2MQTT or its setup page has taken its place.
+  - path: /app/data/youeye-stick-page.js
+    mode: '0644'
+    template: |
+      // node youeye-stick-page.js <adapter that is set up> <adapter of the stick plugged in> <that stick's USB ids and names>
+      const http = require('node:http');
+      const [was, now, stick] = process.argv.slice(2);
+      const names = { ember: 'Silicon Labs (ember)', ezsp: 'Silicon Labs (ezsp)', zstack: 'Texas Instruments (zstack)',
+        deconz: 'ConBee or RaspBee (deconz)', zigate: 'ZiGate (zigate)', zboss: 'Nordic (zboss)' };
+      const esc = (text) => String(text).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+      const name = (type) => '<b>' + esc(names[type] || type) + '</b>';
+      const stickName = esc(stick.replace(/^\S+\s*/, '').trim() || stick);
+      const near = ['ember', 'ezsp', 'zstack'].includes(was) && ['ember', 'zstack'].includes(now);
+      const page = (body) => '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        + '<title>Zigbee2MQTT: another type of stick</title><style>:root{color-scheme:light dark}'
+        + 'body{font:16px/1.5 system-ui,sans-serif;max-width:38rem;margin:0 auto;padding:2rem 1.25rem}h1{font-size:1.5rem;line-height:1.25}'
+        + 'li{margin:.4rem 0}button{font:inherit;padding:.6rem 1.2rem;border-radius:.5rem;border:1px solid;cursor:pointer}</style></head><body>'
+        + body + '<script>setInterval(function () { fetch("./", { cache: "no-store" }).then(function (r) {'
+        + 'if (r.ok && !r.headers.get("x-youeye-stick-page")) location.replace("./"); }).catch(function () {}); }, 3000);</script></body></html>';
+      const warning = page('<h1>This is another type of Zigbee stick</h1>'
+        + '<p>Zigbee2MQTT is set up for a ' + name(was) + ' stick. The stick that is plugged in now is a ' + name(now) + ' stick: ' + stickName + '.</p>'
+        + '<p><b>To keep things as they are,</b> plug the old stick back in and pick it under "Zigbee stick" in the app\'s settings in YouEye. '
+        + 'Zigbee2MQTT then starts by itself. Nothing has been changed so far.</p>'
+        + '<p><b>If you switch to this stick:</b></p><ul>'
+        + '<li>' + (near ? 'Some or all of your devices may need to be paired again.' : 'Your devices need to be paired again.') + '</li>'
+        + '<li>A Zigbee network that is already on this stick is erased.</li></ul>'
+        + '<p>Continue opens the setup page with the right type filled in.</p>'
+        + '<form method="post" action="youeye-continue"><button>Continue with this stick</button></form>');
+      const next = page('<h1>Opening the setup page</h1><p>This takes a few seconds.</p>');
+      http.createServer((req, res) => {
+        const press = req.method === 'POST' && req.url.split('?')[0].endsWith('/youeye-continue');
+        const site = req.headers['sec-fetch-site'];
+        const refused = press && site && site !== 'same-origin';
+        res.writeHead(refused ? 403 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-YouEye-Stick-Page': '1' });
+        res.end(press && !refused ? next : warning, () => { if (press && !refused) setTimeout(() => process.exit(10), 300); });
+      }).listen(8080, '0.0.0.0');
+      process.on('SIGTERM', () => process.exit(0));
