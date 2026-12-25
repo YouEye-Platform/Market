@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3.1
+version: 1.0.3.2
 name: Hermes Agent
 # sso.public_issuer, and an update that gives an installed copy its sign-in, are 0.11.0 (default_access and the
 # home-network switch it relies on are older).
@@ -31,20 +31,17 @@ listing:
     AI gateway, and your provider keys stay in YouEye. The model must handle tool calls and a context of at
     least 64,000 tokens. You can add other providers in Hermes too.
 
-    **Signing in.** Choose "Sign in with Self-Hosted OIDC" on Hermes's sign-in page: that is your YouEye account.
-    Everyone who has the app in YouEye can sign in this way, and they all use the same agent. Hermes also keeps its
-    own sign-in as a backup: the user `admin` and a password YouEye generates, shown in the app's credentials in
-    YouEye. The app installs with public access, so anyone on your network can reach the sign-in page, but only
-    people who have the app or know that password get in. To hide the page from everyone else too, turn public access
-    off in the install dialog or later in the app's access settings.
+    **Signing in.** Hermes opens with your YouEye account, with no sign-in page or password of its own. Only people
+    who have the app in YouEye get in, and they all use the same agent. After you sign out in Hermes, its page has
+    one button, "Sign in with Self-Hosted OIDC": that is your YouEye account.
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    You can now sign in to Hermes with your YouEye account: choose "Sign in with Self-Hosted OIDC" on its sign-in
-    page. The user `admin` and its password keep working.
+    Hermes now opens with your YouEye account straight away, without a sign-in page of its own.
 
-    Everyone who has Hermes in YouEye can now sign in without that password, and they all use the same agent. Hermes
-    starts as "Only me"; if you opened it to more people, check its access settings.
+    **The user `admin` and its password are gone.** If you signed in with that password, use your YouEye account from
+    now on. Only people who have Hermes in YouEye get in: before you update, check the app's access settings. A new
+    install is "Only me", so anyone else who used the password needs to be given the app there.
 
     Hermes itself stays at version 1.0.3, and your sessions, memories, skills, tokens and files stay as they are.
   category: ai
@@ -82,12 +79,6 @@ data:
   # The start script below (files: must live on a declared volume).
   - {path: /youeye, kind: config}
 env:
-  # The Webapp's sign-in. Binding 0.0.0.0 turns Hermes's sign-in gate on (it refuses to start without a
-  # provider); the basic provider takes these and env wins over config (plugins/dashboard_auth/basic). The
-  # secret keeps sessions across restarts.
-  HERMES_DASHBOARD_BASIC_AUTH_USERNAME: admin
-  HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ${secret.admin_password}
-  HERMES_DASHBOARD_BASIC_AUTH_SECRET: ${secret.session_secret}
   # Read by /youeye/start.sh.
   YOUEYE_APP_URL: ${app.url}
   # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
@@ -97,21 +88,18 @@ env:
   # (the image doesn't set S6_KEEP_ENV), so with-contenv gives the script the container's env back. The shell is
   # named by its full path: the hook runs as root and must not find a program in a folder Hermes can write to.
   S6_STAGE2_HOOK: /command/with-contenv /bin/sh /youeye/start.sh
-secrets:
-  admin_password: {length: 24}
-  session_secret: {kind: key, length: 64}
-# Access: Hermes has its own sign-in page, so it installs with public access: anyone on the household network
-# (LAN/VPN) reaches that page (YouEye's rule, "YouEye lives on the LAN; apps behave like upstream").
+# Access: Hermes asks YouEye ID itself, so it installs with public access: a visitor without a session only gets the
+# redirect to YouEye ID (or, after signing out, a page with that one button), and Hermes Desktop, which can't pass
+# YouEye's gate, can connect.
 public_access: true
-credentials:
-  - {label: Hermes sign-in, username: admin, password: admin_password}
 # YouEye ID sign-in: Hermes's own OIDC provider (plugins/dashboard_auth/self_hosted), from these variables at every
 # start. It takes only an https issuer that equals the one in the discovery document and in the ID token, so the
 # client asks for YouEye ID's public https issuer (public_issuer); Hermes trusts the box's certificate through
 # SSL_CERT_FILE, which YouEye sets. The callback comes from webapp.public_url (/youeye/start.sh). Hermes has no roles
-# or accounts: everyone YouEye ID lets in (the app's access settings) is the same person to it. The password above
-# stays as the recovery sign-in; with two ways to sign in, Hermes shows its sign-in page instead of going straight
-# to YouEye ID.
+# or accounts: everyone YouEye ID lets in (the app's access settings) is the same person to it. It must stay Hermes's
+# only sign-in: with exactly one, and no password form, Hermes sends a visitor straight to it
+# (hermes_cli/dashboard_auth/middleware.py); a second one brings its sign-in page back. Binding 0.0.0.0 turns the
+# sign-in on, and Hermes refuses to start without one.
 sso:
   callback: /auth/callback
   public_issuer: true
