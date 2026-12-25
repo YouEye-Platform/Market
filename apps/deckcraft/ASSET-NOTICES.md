@@ -1,6 +1,6 @@
 # DeckCraft presentation and source notices
 
-Reviewed 2026-12-24 for DeckCraft 0.20.0.
+Reviewed 2026-12-26 for DeckCraft 0.20.0.
 
 - Application source: https://github.com/storytold/deckcraft/tree/v0.20.0, MIT OR Apache-2.0 (LICENSE.upstream.txt is the MIT
   text). Its bundled fonts and data keep their own licences, listed in the web build's NOTICE and licence files.

@@ -22,3 +22,6 @@
   transitions, animations and notes stay; the document properties and the preview picture are lost.
 - Exports come with `saveAs: false` under another name, Save As with `saveAs: true` (its default is .deckcraft). `drive.html` goes on saving to
   Drive after an export and stops after a Save As.
+- 2026-12-26: the app answers a command first and takes the keys typed before it only after that, in the same drawing step. An answer right after a
+  key does not know the key, and a save sent right after it can lack it. `drive.html` therefore asks twice when someone leaves, and looks
+  again after a save it sent without asking. Changes made just before Back were lost without that.
