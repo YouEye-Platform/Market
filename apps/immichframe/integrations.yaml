@@ -1,15 +1,15 @@
 # What upstream ImmichFrame can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.0.40.0"
-checked: 2026-12-25
+upstream: "1.0.41.0"
+checked: 2026-12-26
 sources:
   - https://immichframe.dev/docs/overview
-  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.WebApi/Models/ServerSettings.cs
-  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.Core/Services/OpenWeatherMapService.cs
-  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/ImmichFrame.Core/Services/IcalCalendarService.cs
-  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.40.0/docs/docs/getting-started/configuration.md
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.41.0/ImmichFrame.WebApi/Models/ServerSettings.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.41.0/ImmichFrame.Core/Services/OpenWeatherMapService.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.41.0/ImmichFrame.Core/Services/IcalCalendarService.cs
+  - https://github.com/immichFrame/ImmichFrame/blob/v1.0.41.0/docs/docs/getting-started/configuration.md
 uses:
   - app: immich
-    how: Its photo source (Accounts at /admin; an Immich API key, Immich 3.3.0 or newer); several Immich accounts can be mixed
+    how: Its photo source (Accounts at /admin; an Immich API key, Immich 4.0.0 or newer); several Immich accounts can be mixed
   - name: OpenWeatherMap
     how: Current weather on the frame (General → WeatherApiKey, WeatherLatLong; the household's own key)
   - protocol: ical

@@ -1,6 +1,6 @@
 # Points ImmichFrame at the connected Immich, with the installing person's own Immich key (YouEye 0.11.0 makes it:
 # Immich's setup/api-user.yaml), as the person would at /admin → Accounts. Runs at every activation of the
-# connection; safe to repeat. Source paths are ImmichFrame v1.0.40.0.
+# connection; safe to repeat. Source paths are ImmichFrame v1.0.41.0.
 # - Settings live in /app/Config/immichframe.db and change only through the admin API (since 1.0.38 nothing is read
 #   from the environment): GET /api/Admin/Settings returns the whole raw settings document and PUT takes the whole
 #   document back and applies it live, without a restart (Controllers/AdminController.cs, Services/SettingsService.cs).
@@ -8,9 +8,9 @@
 #   IMMICHFRAME_ADMIN_PASSWORD YouEye sets, which always wins (Services/AdminAuthService.cs).
 # - JSON names: "General" and "Accounts" at the top (JsonPropertyName), camelCase inside an account
 #   (immichServerUrl, apiKey; ASP.NET's web defaults; openApi/swagger.json). The PUT reads names case-insensitively.
-# - immichServerUrl is Immich's address without /api (ImmichFrame.Core/Api/ImmichApi.cs appends it); the client
+# - immichServerUrl is Immich's address without /api (ImmichFrame.Core/Immich/ImmichApi.cs appends it); the client
 #   follows no redirects, so it is ${peer.url} on the connection (http://<address>:2283). The key goes to Immich as
-#   X-API-KEY. ImmichFrame needs Immich 3.3.0 or newer (Helpers/ImmichServerVersionChecker.cs).
+#   X-API-KEY. ImmichFrame needs Immich 4.0.0 or newer (Helpers/ImmichServerVersionChecker.cs).
 schema: youeye.setup.v1
 for: connect:immich
 steps:

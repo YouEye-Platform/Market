@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immichframe
-version: 1.0.40.0
+version: 1.0.41.0
 name: ImmichFrame
 # The connection to Immich uses the installing person's own Immich key, which YouEye makes for that person
 # (connects[].key: person below, and Immich's setup/api-user.yaml): YouEye 0.11.0. default_access is 0.6.22.
@@ -32,8 +32,8 @@ listing:
     are set at `/admin` on the frame's address. The password for that page is in the app's credentials in YouEye.
     Changes apply at once, without a restart.
   release_notes: |
-    ImmichFrame 1.0.40.0, the first version in the YouEye Market. Connect it to Immich and it shows the photos of the
-    person who installed it. Needs YouEye 0.11.0 or newer and Immich 3.3.0 or newer.
+    ImmichFrame 1.0.41.0 is made for Immich 4 and no longer supports older versions. Update Immich to 4.0.1 first,
+    then ImmichFrame. Your frame's settings stay as they are.
   category: media
   tags: [photos, slideshow, photo-frame, immich, kiosk]
   icon: image
@@ -49,9 +49,9 @@ listing:
   source_code: https://github.com/immichFrame/ImmichFrame
   support: https://github.com/immichFrame/ImmichFrame/issues
   docs: https://immichframe.dev/docs/overview
-# v1.0.40.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7). The image runs `dotnet
-# ImmichFrame.WebApi.dll` in /app as uid 1000 (Dockerfile at v1.0.40.0).
-image: ghcr.io/immichframe/immichframe@sha256:907902c8be42629ea71b13e5f5b7996d83f2420270e2c404ebf282d2fd00c39a
+# v1.0.41.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7). The image runs `dotnet
+# ImmichFrame.WebApi.dll` in /app as uid 1000 (Dockerfile at v1.0.41.0).
+image: ghcr.io/immichframe/immichframe@sha256:207b342bdc762358308fa73d0491e9b1c3fcf256d70701c01525f1db04975848
 port: 8080
 # No health route upstream. /api/Config/Version (ConfigController.cs) needs no sign-in, even when the admin sets an
 # AuthenticationSecret, and answers only once SettingsService.InitializeAsync has opened the settings database.
