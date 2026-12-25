@@ -1,11 +1,11 @@
 # draw.io presentation and source notices
 
-Reviewed 2026-12-24 for draw.io 33.0.8.
+Reviewed 2026-12-25 for draw.io 33.0.9.
 
-- Application source: https://github.com/jgraph/drawio/tree/v33.0.8, Apache License 2.0 (LICENSE.upstream.txt). Its icon
+- Application source: https://github.com/jgraph/drawio/tree/v33.0.9, Apache License 2.0 (LICENSE.upstream.txt). Its icon
   sets, stencil libraries and templates may not be used in Atlassian products or the Atlassian marketplace (README.md).
-- Official image docker.io/jgraph/drawio:33.0.8 (pushed 2026-12-23), index
-  sha256:6b303cc49aa0ff2d1c6d881808ef14994c817212ed3660e2f53ae3996b043b9b (linux/amd64, linux/arm64). YouEye runs it
+- Official image docker.io/jgraph/drawio:33.0.9 (pushed 2026-12-23), index
+  sha256:81fd604e330b2c96fd057a7225361e2032b95a9bdafaeb19c84906fccd9a112d (linux/amd64, linux/arm64). YouEye runs it
   unmodified and sets only its documented variables. Upstream describes it as a test version for evaluating draw.io.
 - draw.io is a registered trademark of draw.io Ltd. The name is used in text only to say what the app is
   (https://www.drawio.com/trust/trademarks/). This listing is not made or endorsed by draw.io Ltd.

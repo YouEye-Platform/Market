@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: drawio
-version: 33.0.8
+version: 33.0.9
 # opens: (Drive opens diagrams here) is 0.11.0.
 requires: { youeye: ">=0.11.0" }
 name: draw.io
@@ -35,8 +35,9 @@ listing:
     for companies. draw.io is a registered trademark of draw.io Ltd. YouEye runs its unmodified official image and is
     not made or endorsed by draw.io Ltd.
   release_notes: |
-    First release in the YouEye Market: draw.io 33.0.8. Diagrams in Drive open in draw.io and are saved back as you
-    draw. Needs YouEye 0.11.
+    draw.io 33.0.9, a small update with fixes: the layout panel and the text settings no longer run into an error in
+    a few cases, and a browser that is too old for some features now asks you to update it. Your diagrams are not
+    changed. Diagrams in Drive open in draw.io and are saved back as you draw. Needs YouEye 0.11.
   category: productivity
   tags: [diagrams, flowchart, whiteboard, drawing, mind map, floor plan, network, uml]
   icon: workflow
@@ -50,9 +51,9 @@ listing:
   source_code: https://github.com/jgraph/drawio
   support: https://github.com/jgraph/drawio/discussions
   docs: https://www.drawio.com/docs/
-# 33.0.8 (= latest, 2026-12-23), Docker index: linux/amd64, linux/arm64. The project's own image: since 33.0 it is
+# 33.0.9 (= latest, 2026-12-25), Docker index: linux/amd64, linux/arm64. The project's own image: since 33.0 it is
 # draw.io's server on workerd (no Java, no Tomcat). Runs as uid 1001 and writes only to /tmp.
-image: docker.io/jgraph/drawio@sha256:6b303cc49aa0ff2d1c6d881808ef14994c817212ed3660e2f53ae3996b043b9b
+image: docker.io/jgraph/drawio@sha256:81fd604e330b2c96fd057a7225361e2032b95a9bdafaeb19c84906fccd9a112d
 port: 8080
 # The editor page (200), what the image's own health check asks for.
 health: /
