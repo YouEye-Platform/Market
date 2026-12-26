@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: trek
-version: 5.3.0.1
+version: 5.3.0.2
 name: TREK
 # command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21; api.auth (keys
 # people use themselves) needs 0.11.0.
@@ -24,10 +24,22 @@ listing:
     flight's callsign to adsb.lol and adsb.fi on the day of the flight (an admin can turn it off). Plugins are
     turned off.
 
+    AI: with AI Settings on for TREK (in the install dialog, or later on its page in Settings, Apps), TREK's assistant can
+    plan with you, and TREK can read bookings from confirmations and tickets. An administrator turns the two on in TREK,
+    under Admin → Addons → AI, and the chat shows each person TREK's privacy note until they press OK. The AI gets what
+    people write in the chat and the trip it is about (days, places, bookings, costs and lists), and the booking files
+    and photos they import. The assistant needs a model that can use tools and starts answering within a minute.
+
     TREK has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can reach
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    **TREK's trip assistant works with YouEye AI.** Turn AI Settings on for TREK on its page in Settings, Apps. Then an
+    administrator turns on the assistant, reading bookings, or both in TREK, under Admin → Addons → AI. The AI gets what
+    people write in the chat, the trip it is about, and the booking files they import. If TREK already has an AI
+    connection, it stays. Same TREK 5.3.0.
+
+    From 5.3.0.1:
     YouEye can now make your own TREK key for you when you, a connection or your AI agent needs one. The key only reads:
     with it your agent can look up your trips, places, bookings and bucket list.
 
@@ -68,7 +80,143 @@ internet: true
 # names the Control Panel writes again when the owner changes the box's mail (SMTP_USERNAME, SMTP_PASSWORD), so a
 # change reaches TREK at its restart. Without box mail SMTP_HOST is unset, and SMTP_PORT (always set, 587) is
 # dropped, so a mail server the household set up in TREK itself keeps its own port.
-command: [/bin/sh, -c, "if [ -z \"$SMTP_HOST\" ]; then unset SMTP_PORT; fi; if [ -n \"$SMTP_USERNAME\" ]; then export SMTP_USER=\"$SMTP_USERNAME\"; fi; if [ -n \"$SMTP_PASSWORD\" ]; then export SMTP_PASS=\"$SMTP_PASSWORD\"; fi; unset SMTP_USERNAME SMTP_PASSWORD; exec dumb-init -- /usr/local/bin/trek-entrypoint"]
+command: [/bin/sh, -c, "if [ -z \"$SMTP_HOST\" ]; then unset SMTP_PORT; fi; if [ -n \"$SMTP_USERNAME\" ]; then export SMTP_USER=\"$SMTP_USERNAME\"; fi; if [ -n \"$SMTP_PASSWORD\" ]; then export SMTP_PASS=\"$SMTP_PASSWORD\"; fi; unset SMTP_USERNAME SMTP_PASSWORD; trap \"\" HUP; setpriv --reuid=node --regid=node --init-groups -- sh /app/data/youeye/ai.sh & trap - HUP; exec dumb-init -- /usr/local/bin/trek-entrypoint"]
+# YouEye AI: beside TREK runs ai.sh, as TREK's own user, which keeps one connection in TREK while AI is on for it (ai: below).
+# dumb-init lets go of the terminal at its start, and the kernel then hangs up (HUP) on everything started beside it, so
+# ai.sh starts with HUP ignored.
+files:
+  - path: /app/data/youeye/ai.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update; runs beside TREK. TREK takes its AI connection only from its own
+      # settings, so this keeps one there while AI is on for TREK in YouEye. Turning AI off in YouEye leaves the address
+      # and the key in this app and YouEye AI refuses the key, so it asks every 30 seconds and acts on a change.
+      # Only a refused key counts as off, twice in a row: no answer, or a model that is away, changes nothing.
+      job() { node /app/data/youeye/ai.js "$1"; }
+      until wget -q -T 5 -O /dev/null http://127.0.0.1:3000/api/health/ready; do sleep 3; done
+      if [ -z "$YOUEYE_AI_URL" ] || [ -z "$YOUEYE_AI_KEY" ]; then job off; exit 0; fi
+      umask 077
+      rm -f /tmp/youeye-ai.wgetrc
+      echo "header = Authorization: Bearer $YOUEYE_AI_KEY" > /tmp/youeye-ai.wgetrc
+      now=; offs=0
+      while :; do
+        if body=$(WGETRC=/tmp/youeye-ai.wgetrc wget -q -t 1 -T 10 --content-on-error -O - "$YOUEYE_AI_URL/models"); then
+          offs=0
+          if [ "$now" != on ]; then job on && now=on; fi
+        else
+          case "$body" in
+            *installation_disabled*|*installation_archived*|*invalid_api_key*) offs=$((offs + 1)) ;;
+            *) offs=0 ;;
+          esac
+          if [ "$offs" -ge 2 ] && [ "$now" != off ]; then job off && now=off; fi
+        fi
+        sleep 30
+      done
+  - path: /app/data/youeye/ai.js
+    dir_mode: '0755'
+    template: |
+      // Written by YouEye on every install and update; run by ai.sh beside it as user node: "on" or "off".
+      // TREK keeps one AI connection for everyone in ai_connections (scope instance, no user) and reads it at every use
+      // (server/src/nest/ai-connections at v5.3.0). It is written here the way AiConnectionsRepository.save does, with the
+      // key sealed the way apiKeyCrypto.ts does.
+      //   - on: adds it only when there is none. One the household made stays. Ours gets a new address or key.
+      //   - off: removes ours and nothing else, and remembers the model chosen for it.
+      //   - If the household removes ours while AI is on, it stays away until AI is turned off and on again.
+      // The switches for the assistant and for reading bookings are TREK's own and stay as they are.
+      const { createCipheriv, createDecipheriv, createHash, randomBytes } = require('node:crypto');
+      const fs = require('node:fs');
+      const Database = require('node:module').createRequire('/app/server/reset-admin.js')('better-sqlite3');
+      const MARK = '/app/data/youeye/ai.json';
+      const url = process.env.YOUEYE_AI_URL || '';
+      const key = process.env.YOUEYE_AI_KEY || '';
+      const say = (text) => console.log('youeye: ai: ' + text);
+      const sha = (text) => createHash('sha256').update(text).digest('hex');
+      const sealKey = () => createHash('sha256').update(process.env.ENCRYPTION_KEY + ':api_keys:v1').digest();
+
+      function seal(text) {
+        const iv = randomBytes(12);
+        const cipher = createCipheriv('aes-256-gcm', sealKey(), iv);
+        const body = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
+        return 'enc:v1:' + Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64');
+      }
+
+      function open(sealed) {
+        try {
+          const raw = Buffer.from(sealed.slice(7), 'base64');
+          const decipher = createDecipheriv('aes-256-gcm', sealKey(), raw.subarray(0, 12));
+          decipher.setAuthTag(raw.subarray(12, 28));
+          return JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8')).apiKey || '';
+        } catch {
+          return '';
+        }
+      }
+
+      function readMark() {
+        try {
+          return JSON.parse(fs.readFileSync(MARK, 'utf8'));
+        } catch {
+          return {};
+        }
+      }
+
+      function writeMark(mark) {
+        fs.writeFileSync(MARK + '.new', JSON.stringify(mark), { mode: 0o600 });
+        fs.renameSync(MARK + '.new', MARK);
+      }
+
+      function on(db, mark) {
+        const row = db.prepare("SELECT * FROM ai_connections WHERE scope = 'instance' AND user_id IS NULL").get();
+        const secrets = () => seal(JSON.stringify({ apiKey: key }));
+        const hint = '\u2026' + key.slice(-4);
+        const next = { on: true, url, key: sha(key) };
+        if (row && isOurs(row, mark)) {
+          if (row.base_url !== url || open(row.secrets || '') !== key || row.status !== 'ok') {
+            db.prepare("UPDATE ai_connections SET base_url = ?, secrets = ?, secrets_version = secrets_version + 1, hint = ?, status = 'ok', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+              .run(url, secrets(), hint, row.id);
+            say('connection brought up to date');
+          }
+          return next;
+        }
+        if (row) {
+          say('TREK keeps the AI connection somebody set up');
+          return { ...mark, on: false };
+        }
+        if (mark.on) {
+          say('the household removed the connection; left so');
+          return mark;
+        }
+        db.prepare("INSERT INTO ai_connections (scope, user_id, kind, model, base_url, secrets, hint) VALUES ('instance', NULL, 'custom', ?, ?, ?, ?)")
+          .run(mark.model || 'default', url, secrets(), hint);
+        say('connection added');
+        return next;
+      }
+
+      function off(db, mark) {
+        if (!mark.on) return mark;
+        const row = db.prepare("SELECT * FROM ai_connections WHERE scope = 'instance' AND user_id IS NULL").get();
+        if (!row || !isOurs(row, mark)) return { on: false };
+        db.prepare('DELETE FROM ai_connections WHERE id = ?').run(row.id);
+        say('AI is off for TREK: connection removed');
+        return { on: false, model: row.model };
+      }
+
+      function isOurs(row, mark) {
+        if (row.kind !== 'custom' || !row.base_url || (row.base_url !== url && row.base_url !== mark.url)) return false;
+        const held = open(row.secrets || '');
+        return held !== '' && (held === key || sha(held) === mark.key);
+      }
+
+      try {
+        const db = new Database('/app/server/data/travel.db', { fileMustExist: true });
+        db.pragma('busy_timeout = 5000');
+        const mark = readMark();
+        const next = db.transaction(() => (process.argv[2] === 'on' ? on(db, mark) : off(db, mark))).immediate();
+        db.close();
+        if (JSON.stringify(next) !== JSON.stringify(mark)) writeMark(next);
+      } catch (e) {
+        console.error('youeye: ai: skipped: ' + e.message);
+        process.exit(1);
+      }
 data:
   - /app/data
   - /app/uploads
@@ -101,6 +249,11 @@ smtp:
     SMTP_USERNAME: ${smtp.user}
     SMTP_PASSWORD: ${smtp.password}
     SMTP_FROM: ${smtp.from}
+# The box's AI for TREK's assistant and for reading bookings. Empty until AI is turned on for TREK in YouEye.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
 credentials:
   - {label: Recovery admin (password sign-in is off; YouEye ID admins are TREK admins), username: _youeye@youeye.invalid, password: admin_password}
 # A person's own TREK API key, made by YouEye when they, a connection or an AI agent acting for them needs one

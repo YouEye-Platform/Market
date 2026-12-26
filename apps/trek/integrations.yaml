@@ -28,9 +28,7 @@ uses:
   - protocol: webhooks
     how: Webhook channel, a URL per user for notification events (Discord and Slack shapes too)
   - protocol: openai
-    how: AI connection "Own server", any OpenAI-compatible address, for the AI assistant and AI parsing (set in the app, no variables)
-    decision: planned
-    when: in the next TREK version
+    how: AI connection "Own server" for the AI assistant and AI parsing, written into TREK's database by a script beside TREK while AI is on (no variables, no API without an admin's session)
   - protocol: anthropic
     decision: declined
     reason: the assistant's Anthropic connection has a fixed address; the own-server (OpenAI-compatible) connection is the way to the box's AI

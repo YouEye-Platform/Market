@@ -37,9 +37,7 @@ uses:
     decision: waiting
     on: apps on the box reaching each other by their public address; one address serves the browser's sign-in and the server's calls
   - protocol: openai
-    how: OpenAI and LocalAI integration app (integration_openai) with a custom service URL, used by the Nextcloud Assistant for text, and for images and speech when the service has such models
-    decision: planned
-    when: in the next Nextcloud version
+    how: OpenAI and LocalAI integration app (integration_openai) with YouEye AI as one of its services, used by the Nextcloud Assistant for text and for reading pictures; added by a script beside Nextcloud while AI is on
   - protocol: ollama
     decision: declined
     reason: Nextcloud reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers

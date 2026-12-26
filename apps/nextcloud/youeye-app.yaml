@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4.4
+version: 35.0.4.5
 # Per-person app passwords and Drive need YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 name: Nextcloud
@@ -24,6 +24,11 @@ listing:
     Diagrams: install draw.io from the Market and approve its connection to Nextcloud, and diagrams in Nextcloud open
     in your own draw.io. It opens for people signed in to YouEye, not for guests of a share link.
 
+    AI: with AI Settings on for Nextcloud (in the install dialog, or later on its page in Settings, Apps), YouEye adds
+    Nextcloud's Assistant and the app that connects it to YouEye AI, both from Nextcloud's app store. The Assistant can
+    chat, summarize, translate, rewrite and proofread texts, and describe pictures. The AI gets the text, the chat, the
+    file or the picture a person gives the Assistant, and nothing else from Nextcloud.
+
     Nextcloud has its own sign-in (YouEye ID; the desktop and phone apps use app passwords; the
     local admin, password under the app's credentials, at /login?direct=1), so it installs with
     public access: anyone on your network can reach it, and the Nextcloud desktop and phone apps,
@@ -31,6 +36,12 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    **Nextcloud's Assistant works with YouEye AI.** Turn AI Settings on for Nextcloud on its page in Settings, Apps, and a
+    minute later the Assistant is in Nextcloud's top bar: chat, summarize, translate, rewrite and proofread. The AI gets
+    the text, the chat, the file or the picture a person gives the Assistant. AI services you set up in Nextcloud
+    yourself stay. Turning AI off takes away only what YouEye added. Same Nextcloud 35.0.4.
+
+    From 35.0.4.4:
     Documents open in ONLYOFFICE Docs whatever its address is, also when you gave it another one at its install, and
     Nextcloud follows by itself when your box gets a new address. If documents don't open today, open Nextcloud's
     Connections in YouEye, disconnect ONLYOFFICE Docs and connect it again.
@@ -96,10 +107,220 @@ port: 80
 #   YouEye ID sign-in then answered 404). The loop touches /run/youeye-ready when it is done (Incus starts /run empty),
 #   and sso, url-change and the connect files wait for it first. With YouEye ID sign-in on, the loop also sets
 #   allow_local_remote_servers again, which repairs copies that lost it.
+# - YouEye AI: ai.sh (files: below) runs beside Apache as www-data and waits for the loop too. On a new install its folder
+#   makes data/ before Nextcloud does, so data/ is given to www-data first.
 # An update applies `command:`, so installed copies get all of it (a cron sidecar would change the container set,
 # which updates refuse; setup files don't run on update). Keep it ONE line with no single quotes: Incus cannot run
 # a multi-line oci.entrypoint ("/bin/sh: 0: -c requires an argument", the update rolled back; 2026-11-23).
-command: [/bin/sh, -c, 'busybox crond -b -L /dev/null; ln -sf /usr/bin/busybox /usr/local/bin/ip; ln -sf /usr/bin/busybox /usr/local/bin/udhcpc; printf "Header always set Strict-Transport-Security \"max-age=15552000\"\n" > /etc/apache2/conf-enabled/youeye-hsts.conf; rm -f /run/youeye-ready; o() { runuser -u www-data -- php /var/www/html/occ "$@"; }; (until o status --output=json 2>/dev/null | grep -q "\"installed\":true,.*\"maintenance\":false,\"needsDbUpgrade\":false"; do sleep 10; done; o config:system:set circles.force_nc_base --value=http://localhost >/dev/null; o config:system:get maintenance_window_start >/dev/null || o config:system:set maintenance_window_start --type=integer --value=1 >/dev/null; o db:add-missing-indices >/dev/null 2>&1; v=$(o config:system:get version); [ "$(cat /var/www/html/data/.youeye-expensive-repair 2>/dev/null)" = "$v" ] || { o maintenance:repair --include-expensive >/dev/null 2>&1 && echo "$v" > /var/www/html/data/.youeye-expensive-repair; }; [ "$(o config:app:get user_oidc enabled 2>/dev/null)" = yes ] && o config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null; touch /run/youeye-ready) & exec /entrypoint.sh apache2-foreground']
+command: [/bin/sh, -c, 'busybox crond -b -L /dev/null; ln -sf /usr/bin/busybox /usr/local/bin/ip; ln -sf /usr/bin/busybox /usr/local/bin/udhcpc; printf "Header always set Strict-Transport-Security \"max-age=15552000\"\n" > /etc/apache2/conf-enabled/youeye-hsts.conf; rm -f /run/youeye-ready; o() { runuser -u www-data -- php /var/www/html/occ "$@"; }; (until o status --output=json 2>/dev/null | grep -q "\"installed\":true,.*\"maintenance\":false,\"needsDbUpgrade\":false"; do sleep 10; done; o config:system:set circles.force_nc_base --value=http://localhost >/dev/null; o config:system:get maintenance_window_start >/dev/null || o config:system:set maintenance_window_start --type=integer --value=1 >/dev/null; o db:add-missing-indices >/dev/null 2>&1; v=$(o config:system:get version); [ "$(cat /var/www/html/data/.youeye-expensive-repair 2>/dev/null)" = "$v" ] || { o maintenance:repair --include-expensive >/dev/null 2>&1 && echo "$v" > /var/www/html/data/.youeye-expensive-repair; }; [ "$(o config:app:get user_oidc enabled 2>/dev/null)" = yes ] && o config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null; touch /run/youeye-ready) & mkdir -p /var/www/html/data; chown www-data:www-data /var/www/html/data; runuser -u www-data -- sh /var/www/html/data/.youeye/ai.sh & exec /entrypoint.sh apache2-foreground']
+# YouEye AI for Nextcloud's Assistant, while AI is on for Nextcloud (ai: below).
+# In data/, because an update writes only into storage the app has, Nextcloud's own upgrade clears unknown folders
+# elsewhere, and Nextcloud lets no web request into data/.
+files:
+  - path: /var/www/html/data/.youeye/ai.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update; runs beside Nextcloud. Turning AI off in YouEye leaves the address
+      # and the key in this app and YouEye AI refuses the key, so this asks it every 30 seconds and acts on a change.
+      # Only a refused key counts as off, twice in a row: no answer, or a model that is away, changes nothing.
+      # While AI is on it also runs Nextcloud's own worker for Assistant tasks: with only the 5-minute background jobs
+      # an answer takes up to 5 minutes. A worker reads the services once, so a new one starts every
+      # minute: a changed service counts from then on.
+      job() { php /var/www/html/data/.youeye/ai.php "$1"; }
+      ON=/tmp/youeye-ai-on
+      rm -f $ON
+      until [ -e /run/youeye-ready ]; do sleep 5; done
+      if [ -z "$YOUEYE_AI_URL" ] || [ -z "$YOUEYE_AI_KEY" ]; then job off; exit 0; fi
+      worker() {
+        while [ -e $ON ]; do
+          php /var/www/html/occ taskprocessing:worker -t 60 >/dev/null 2>&1
+          sleep 5
+        done
+      }
+      now=; offs=0; pause=0; w=
+      while :; do
+        answer=$(echo "header = \"Authorization: Bearer $YOUEYE_AI_KEY\"" | curl -s -K - --max-time 10 -w " http=%{http_code}" "$YOUEYE_AI_URL/models")
+        case "$answer" in
+          *http=200)
+            offs=0
+            if [ "$now" != on ] && [ "$pause" -le 0 ]; then
+              if job on; then now=on; touch $ON; else pause=10; fi
+            fi
+            ;;
+          *installation_disabled*http=403|*installation_archived*http=403|*http=401)
+            offs=$((offs + 1))
+            if [ "$offs" -ge 2 ] && [ "$now" != off ]; then rm -f $ON; job off && now=off; fi
+            ;;
+          *) offs=0 ;;
+        esac
+        pause=$((pause - 1))
+        if [ "$now" = on ] && { [ -z "$w" ] || ! kill -0 "$w" 2>/dev/null; }; then worker & w=$!; fi
+        sleep 30
+      done
+  - path: /var/www/html/data/.youeye/ai.php
+    dir_mode: '0755'
+    template: |
+      <?php
+      // Written by YouEye on every install and update; run by ai.sh beside it as www-data: "on" or "off".
+      // Nextcloud's Assistant (app assistant) gets its models from the OpenAI and LocalAI integration (app
+      // integration_openai, 6.1.0), which keeps its services as one encrypted list that no occ command writes. So this
+      // uses the app's own class, ServicesService.
+      //   - on: turns on the two apps, from Nextcloud's app store when they are missing, and adds one service "YouEye AI"
+      //     for texts and for reading pictures. Later starts only bring its address and key up to date.
+      //   - off: removes that service, remembers what the household changed on it, and turns off again the apps this
+      //     turned on that have nothing left to do. Other services, people's own keys and chats stay.
+      //   - What the household removes or turns off itself while AI is on stays so until AI is turned off and on again.
+      // What was done here is kept in Nextcloud's settings (app youeye, key ai).
+      if (PHP_SAPI !== 'cli') {
+          exit;
+      }
+      define('OC_CONSOLE', 1);
+      chdir('/var/www/html');
+      require_once '/var/www/html/lib/base.php';
+
+      use OCA\OpenAi\Service\ServicesService;
+      use OCP\App\IAppManager;
+      use OCP\IAppConfig;
+      use OCP\Server;
+
+      const APPS = ['integration_openai', 'assistant'];
+      const SECRETS = ['id', 'url', 'api_key', 'basic_user', 'basic_password'];
+
+      function say(string $text): void {
+          echo 'youeye: ai: ' . $text . PHP_EOL;
+      }
+
+      function mark(?array $new = null): array {
+          $config = Server::get(IAppConfig::class);
+          if ($new !== null) {
+              $config->setValueString('youeye', 'ai', json_encode($new));
+          }
+          return json_decode($config->getValueString('youeye', 'ai', '{}'), true) ?: [];
+      }
+
+      function occ(string ...$args): bool {
+          passthru('php /var/www/html/occ ' . implode(' ', array_map('escapeshellarg', $args)), $code);
+          return $code === 0;
+      }
+
+      function again(string $step): int {
+          passthru('php ' . escapeshellarg(__FILE__) . ' ' . $step, $code);
+          return $code;
+      }
+
+      function services(): ServicesService {
+          Server::get(IAppManager::class)->loadApp('integration_openai');
+          return Server::get(ServicesService::class);
+      }
+
+      function on(): int {
+          $mark = mark();
+          $apps = Server::get(IAppManager::class);
+          if ($mark['on'] ?? false) {
+              if (!$apps->isEnabledForAnyone('integration_openai')) {
+                  say('the household turned the integration off; left so');
+                  return 0;
+              }
+              $service = services()->getService($mark['service']);
+              if ($service === null) {
+                  say('the household removed the service; left so');
+              } elseif ($service->getUrl() !== getenv('YOUEYE_AI_URL') || $service->getApiKey() !== getenv('YOUEYE_AI_KEY')) {
+                  services()->updateService($mark['service'], ['url' => getenv('YOUEYE_AI_URL'), 'api_key' => getenv('YOUEYE_AI_KEY')]);
+                  say('new address or key put in place');
+              }
+              return 0;
+          }
+          foreach (APPS as $app) {
+              if ($apps->isEnabledForAnyone($app)) {
+                  continue;
+              }
+              $there = true;
+              try {
+                  $apps->getAppPath($app);
+              } catch (Exception) {
+                  $there = false;
+              }
+              if (!$there && !occ('app:install', '--keep-disabled', $app)) {
+                  say($app . ' could not be installed; trying again later');
+                  return 1;
+              }
+              if (!occ('app:enable', $app)) {
+                  return 1;
+              }
+              $mark['apps'] = array_values(array_unique([...($mark['apps'] ?? []), $app]));
+              mark($mark);
+          }
+          // In a new process, which knows the apps that were just turned on.
+          return again('add');
+      }
+
+      function add(): int {
+          $mark = mark();
+          $url = getenv('YOUEYE_AI_URL');
+          $key = getenv('YOUEYE_AI_KEY');
+          $service = null;
+          foreach (services()->getServices() as $one) {
+              if ($one->getUrl() === $url && $one->getApiKey() === $key) {
+                  $service = $one;
+              }
+          }
+          // Texts of 4000 tokens: a model that thinks first spends upstream's 1000 on thinking. 10 minutes: a model on
+          // the processor is slow. PDFs are read here and sent as text, which every model takes.
+          $service ??= services()->addService(($mark['kept'] ?? []) + ['name' => 'YouEye AI', 'text_models' => ['default'],
+              'max_tokens' => 4000, 'request_timeout' => 600, 'image_enabled' => false, 'stt_enabled' => false,
+              'tts_enabled' => false, 'multimodal_audio_enabled' => false, 'multimodal_document_enabled' => false,
+              'url' => $url, 'api_key' => $key]);
+          mark(['on' => true, 'service' => $service->getId(), 'apps' => $mark['apps'] ?? []]);
+          say('service added');
+          return 0;
+      }
+
+      function off(): int {
+          $mark = mark();
+          if (!($mark['on'] ?? false)) {
+              return 0;
+          }
+          if (Server::get(IAppManager::class)->isEnabledForAnyone('integration_openai')) {
+              $service = services()->getService($mark['service']);
+              if ($service !== null) {
+                  $mark['kept'] = array_filter(array_diff_key($service->jsonSerialize(), array_flip(SECRETS)), fn ($v) => $v !== null);
+                  services()->deleteService($mark['service']);
+                  say('AI is off for Nextcloud: service removed');
+              }
+          }
+          $mark['on'] = false;
+          mark($mark);
+          return again('tidy');
+      }
+
+      // Turns off what "on" turned on, once nothing uses it: the integration without services, the Assistant when no
+      // app is left that can answer it.
+      function tidy(): int {
+          $mark = mark();
+          $apps = Server::get(IAppManager::class);
+          $ours = $mark['apps'] ?? [];
+          if (in_array('integration_openai', $ours) && $apps->isEnabledForAnyone('integration_openai') && services()->getServices() === []) {
+              $apps->disableApp('integration_openai');
+          }
+          // The Assistant and Nextcloud Office bring providers that only pass work on to another one.
+          $others = array_filter(Server::get(OCP\TaskProcessing\IManager::class)->getProviders(),
+              fn ($p) => str_starts_with($p->getTaskTypeId(), 'core:') && !str_starts_with(get_class($p), 'OCA\\Assistant\\'));
+          if (in_array('assistant', $ours) && $apps->isEnabledForAnyone('assistant') && $others === []) {
+              $apps->disableApp('assistant');
+          }
+          $mark['apps'] = [];
+          mark($mark);
+          return 0;
+      }
+
+      try {
+          exit(match ($argv[1] ?? '') {
+              'on' => on(), 'add' => add(), 'off' => off(), 'tidy' => tidy(), default => 1,
+          });
+      } catch (Throwable $e) {
+          say('skipped: ' . get_class($e) . ': ' . $e->getMessage());
+          exit(1);
+      }
 health: {path: /status.php, timeout: 300}
 internet: true
 lan_access:
@@ -163,6 +384,11 @@ smtp:
     SMTP_PASSWORD: ${smtp.password}
     MAIL_FROM_ADDRESS: ${smtp.from}
     SMTP_SECURE: tls
+# The box's AI for Nextcloud's Assistant. Empty until AI is turned on for Nextcloud in YouEye.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
 # Office suites: by app id, because a connection by type can't carry a setup file yet; the suites also provide
 # types office-onlyoffice and office-wopi for when it can (then: type: office-wopi). Each setup file installs and
 # configures one Nextcloud app (onlyoffice, richdocuments). Both connected: both apps stay enabled and both editors
