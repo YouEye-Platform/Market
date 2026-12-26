@@ -1,0 +1,110 @@
+# Jellyfin → AudioMuse-AI: Jellyfin's Instant Mix and "More like this" for music come from how the songs sound, through
+# AudioMuse-AI's own Jellyfin plugin, which also gives Jellyfin's scheduled tasks for the daily analysis.
+#
+# Upstream:
+# - The plugin "AudioMuse AI" (GUID e3831be1-c025-4ebc-bc79-121ad0dfc4e1, https://github.com/NeptuneHub/audiomuse-ai-plugin)
+#   comes from its own repository; 12.x is for Jellyfin 12 (targetAbi 12.0.0.0). Installed only when it isn't active yet,
+#   as the newest release (no pin, as sso.yaml: Jellyfin's daily "Update Plugins" task moves it on anyway).
+# - Its repository is added to the ones Jellyfin has, once: POST /Repositories replaces the whole list, so the list is
+#   read first and written back with it. sso.yaml writes a list without it when it runs again; the installed plugin then
+#   stays and works, and connecting again puts it back.
+# - Its settings (Configuration/PluginConfiguration.cs): BackendUrl, ApiToken, ServerName (this Jellyfin's name in
+#   AudioMuse-AI, which its own connection gives it).
+# Signs in as YouEye Admin, like connect-mosquitto.yaml.
+schema: youeye.setup.v1
+for: connect:audiomuse-ai
+steps:
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-audiomuse-ai", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Remembers whether the plugin is loaded and active (one item or none; the request itself only reads the server id).
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins, where: {Name: AudioMuse AI, Status: Active}}
+      save: {plugin: Id}
+  # The repository, added to the list as it is (the setup steps can't add to a list).
+  - exec:
+      timeout: 90
+      run:
+        - /bin/sh
+        - -c
+        - |
+          api=http://127.0.0.1:8096/Repositories
+          auth="Authorization: MediaBrowser Token=\"$1\""
+          list=$(curl -fsS -m 30 -H "$auth" "$api") || exit 1
+          case "$list" in
+            *NeptuneHub/audiomuse-ai-plugin*) exit 0 ;;
+            "["*"]") ;;
+            *) echo "Jellyfin did not answer with its list of repositories"; exit 1 ;;
+          esac
+          printf "%s" "$list" | sed -e "s|]\$|,{\"Name\":\"AudioMuse-AI\",\"Url\":\"$2\",\"Enabled\":true}]|" -e "s|^\[,|[|" |
+            curl -fsS -m 30 -H "$auth" -H "Content-Type: application/json" -d @- "$api"
+        - sh
+        - ${vars.token}
+        - https://raw.githubusercontent.com/NeptuneHub/audiomuse-ai-plugin/master/manifest.json
+  - http:
+      method: POST
+      path: /Packages/Installed/AudioMuse%20AI?assemblyGuid=e3831be1-c025-4ebc-bc79-121ad0dfc4e1&repositoryUrl=https%3A%2F%2Fraw.githubusercontent.com%2FNeptuneHub%2Faudiomuse-ai-plugin%2Fmaster%2Fmanifest.json
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      timeout: 120
+      if: {empty: "${vars.plugin}"}
+  - http:
+      method: POST
+      path: /System/Restart
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      if: {empty: "${vars.plugin}"}
+      allow_failure: true
+  # The restart takes a moment to begin; until then the old process still answers (sso.yaml).
+  - sleep: 10
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-audiomuse-ai", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Fails here (404) when the plugin did not load.
+  - http:
+      method: GET
+      path: /Plugins/e3831be1-c025-4ebc-bc79-121ad0dfc4e1/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      save: {config: $}
+  - http:
+      method: POST
+      path: /Plugins/e3831be1-c025-4ebc-bc79-121ad0dfc4e1/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      body_from: config
+      set: {BackendUrl: "${peer.url}", ApiToken: "${peer.api_key}", ServerName: Jellyfin}
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true
+remove:
+  # Uninstalled, with the restart that takes: with AudioMuse-AI gone the plugin would only answer with errors.
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-connect-audiomuse-ai", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  - http:
+      method: DELETE
+      path: /Plugins/e3831be1-c025-4ebc-bc79-121ad0dfc4e1
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true
+  - http:
+      method: POST
+      path: /System/Restart
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true

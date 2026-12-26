@@ -1,0 +1,12 @@
+# Navidrome becomes the app's music server (its server list, app_music_servers.py at 3.8.4): in place of the one YouEye
+# put there at install, else beside those the household has. Safe to run again: the server with this address is updated.
+# The app signs in as Navidrome's administrator admin (its password is Navidrome's api_key), who sees every library; the
+# playlists it makes are public, so everybody finds them in Navidrome. Saving also starts the app's own matching of its
+# songs with the server's.
+schema: youeye.setup.v1
+for: connect:navidrome
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 400
+      run: [python3, /app/youeye/youeye.py, server, Navidrome, navidrome, "${peer.url}", admin, "${peer.api_key}"]

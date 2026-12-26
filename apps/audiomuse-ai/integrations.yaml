@@ -1,0 +1,48 @@
+# What upstream AudioMuse-AI can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.8.4"
+checked: 2026-12-26
+sources:
+  - https://github.com/NeptuneHub/AudioMuse-AI/blob/v3.8.4/README.md
+  - https://github.com/NeptuneHub/AudioMuse-AI/blob/v3.8.4/docs/PARAMETERS.md
+  - https://github.com/NeptuneHub/AudioMuse-AI/blob/v3.8.4/docs/MULTI_SERVER.md
+  - https://github.com/NeptuneHub/AudioMuse-AI/blob/v3.8.4/docs/AUTH.md
+  - https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin
+  - https://github.com/NeptuneHub/audiomuse-ai-plugin
+uses:
+  - app: navidrome
+    how: Music server (Setup); reads and downloads the songs over the Subsonic API and saves playlists there
+  - app: jellyfin
+    how: Music server (Setup); reads and downloads the songs and saves playlists there
+  - protocol: oidc
+    how: Single sign-on in Setup (OIDC_*), with groups for users and admins and back-channel logout
+  - protocol: openai
+    how: Instant Playlist and names for grouped playlists (AI_MODEL_PROVIDER OPENAI, OPENAI_SERVER_URL)
+  - protocol: ollama
+    how: The same through Ollama (AI_MODEL_PROVIDER OLLAMA)
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; an admin can still choose Ollama in Setup
+  - protocol: google-ai
+    how: The same through Google Gemini (AI_MODEL_PROVIDER GEMINI)
+    decision: declined
+    reason: the app takes one AI provider, and YouEye AI is wired through the OpenAI-compatible one
+  - protocol: subsonic
+    how: Any OpenSubsonic server, as the Navidrome type (Setup)
+  - name: Mistral
+    how: AI provider with an API key (AI_MODEL_PROVIDER MISTRAL)
+  - name: Emby
+    how: Music server (Setup)
+  - name: Plex
+    how: Music server (Setup), with sign-in through plex.tv/link
+  - name: Lyrion Music Server
+    how: Music server (Setup)
+  - name: LrcLib and other lyrics services
+    how: Lyrics by an address of your choice (Setup, Lyrics API); without one it listens to the words itself
+offers:
+  - protocol: api
+    how: REST API (/apidocs) with one administrator token
+  - name: Music Assistant
+    how: Its AudioMuse-AI provider for similar songs and radio
+  - name: Home Assistant (community integration ha-audiomuse)
+    how: Makes playlists from automations
+notes: |
+  Its own plugins (Plugins page) add pages and tasks from a catalog on GitHub.

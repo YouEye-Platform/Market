@@ -1,0 +1,19 @@
+# Jellyfin becomes one of the app's music servers: in place of the one YouEye put there at install, else beside those
+# the household has. Jellyfin's api_key is its "YouEye Admin" password; the app takes an access token and a user id
+# (tasks/mediaserver/jellyfin.py at 3.8.4), so this signs in with a device id of its own. Signing in again with the same
+# device id replaces the token, and the server with this address is updated with it.
+schema: youeye.setup.v1
+for: connect:jellyfin
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - http:
+      target: peer
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="AudioMuse-AI", Device="YouEye", DeviceId="youeye-audiomuse-ai", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${peer.api_key}"}
+      save: {token: AccessToken, user: User.Id}
+  - exec:
+      timeout: 400
+      run: [python3, /app/youeye/youeye.py, server, Jellyfin, jellyfin, "${peer.url}", "${vars.user}", "${vars.token}"]

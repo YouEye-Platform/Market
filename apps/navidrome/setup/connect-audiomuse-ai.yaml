@@ -1,0 +1,60 @@
+# Navidrome → AudioMuse-AI: Instant Mix, artist radio and similar artists come from how the songs sound, through
+# AudioMuse-AI's own Navidrome plugin.
+#
+# Upstream:
+# - The plugin (id audiomuseai, one file, WebAssembly in Navidrome's sandbox) is a release file of
+#   https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin; v12 here, pinned by its checksum. Its manifest asks for two
+#   rights: its own settings, and calls over HTTP.
+# - Navidrome 0.66.0 loads plugins from /data/plugins (Plugins.Enabled is on by default); POST /api/plugin/rescan finds a
+#   new file, and PUT /api/plugin/<id> takes its settings (config: the JSON as text) and turns it on. Both are for
+#   administrators, with the token of /auth/login.
+# - ND_AGENTS (youeye-app.yaml) names audiomuseai first: the first agent that knows an answer gives it, so without the
+#   plugin, or for a song that was not analysed yet, the others answer as before.
+# - "server" is the name of this Navidrome in AudioMuse-AI, which its own connection gives it.
+# Signs in as admin with the generated password; when the household changed that, the wiring fails (logged).
+schema: youeye.setup.v1
+for: connect:audiomuse-ai
+steps:
+  - wait: {http: /ping, timeout: 240}
+  - exec:
+      timeout: 180
+      run:
+        - /bin/sh
+        - -c
+        - |
+          sum=da8512c4f3b2d3a58fea611e3ab36c7ad53e7ddc7c9d9b16231101ae98809ed8
+          file=/data/plugins/audiomuseai.ndp
+          echo "$sum  $file" | sha256sum -c >/dev/null 2>&1 && exit 0
+          mkdir -p /data/plugins || exit 1
+          wget -q -T 60 -O /data/plugins/.audiomuseai.part https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin/releases/download/v12/audiomuseai.ndp || { echo "could not download the plugin"; exit 1; }
+          echo "$sum  /data/plugins/.audiomuseai.part" | sha256sum -c >/dev/null 2>&1 || { rm -f /data/plugins/.audiomuseai.part; echo "the plugin is not the file that was tested"; exit 1; }
+          mv /data/plugins/.audiomuseai.part "$file"
+  - http:
+      method: POST
+      path: /auth/login
+      body: {username: admin, password: "${secret.admin_password}"}
+      save: {token: token}
+  - http:
+      method: POST
+      path: /api/plugin/rescan
+      headers: {x-nd-authorization: "Bearer ${vars.token}"}
+  - http:
+      method: PUT
+      path: /api/plugin/audiomuseai
+      headers: {x-nd-authorization: "Bearer ${vars.token}"}
+      body:
+        enabled: true
+        config: '{"apiUrl":"${peer.url}","apiToken":"${peer.api_key}","server":"Navidrome"}'
+remove:
+  # The plugin stays, turned off: Navidrome's other sources answer again.
+  - wait: {http: /ping, timeout: 240}
+  - http:
+      method: POST
+      path: /auth/login
+      body: {username: admin, password: "${secret.admin_password}"}
+      save: {token: token}
+  - http:
+      method: PUT
+      path: /api/plugin/audiomuseai
+      headers: {x-nd-authorization: "Bearer ${vars.token}"}
+      body: {enabled: false}

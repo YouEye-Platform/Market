@@ -1,0 +1,375 @@
+schema: youeye.app.v1
+id: audiomuse-ai
+version: 3.8.4
+# 0.11.0: api.auth and api.tools. (0.6.24: YouEye brings a connection's network card up in an image without a DHCP
+# client; this image has none.)
+requires: {youeye: ">=0.11.0"}
+name: AudioMuse-AI
+listing:
+  tagline: Playlists from how your music sounds
+  description: Listens to your music library and makes playlists of songs that fit together
+  long_description: |
+    AudioMuse-AI listens to the songs in your music server and learns how each one sounds. Then it finds songs like
+    the one you are playing, builds a smooth path from one song to another, mixes artists and moods, groups your
+    library into playlists, and finds songs from words such as "calm piano for the evening" or from their lyrics.
+    The playlists it makes appear in your music server. Everything is worked out on your own server.
+
+    It needs a music server with your songs in it. When Navidrome or Jellyfin from this Market is installed, connect
+    it on the app's page in YouEye. For one elsewhere on your home network (Navidrome, Jellyfin, Emby, Plex or
+    Lyrion), enter its address in AudioMuse-AI under Setup.
+
+    First steps: connect your music server, then open Analysis and start the analysis. It listens to every song once,
+    so a large library takes hours or days on a small server; you can go on using it meanwhile. Then turn on the
+    schedule under Scheduled Tasks, so new songs are added.
+
+    It needs a processor with AVX2 (Intel since 2013, most AMD since 2015, or ARM) and works best with 8 GB of memory
+    or more. A virtual machine must pass the host's processor through.
+
+    Sign in with YouEye ID. YouEye's admins are its admins; everyone else can search and make playlists. When YouEye
+    AI is on, Instant Playlist uses it to turn a request in your own words into a playlist. It is optional: your
+    request and names of songs and artists are then sent to the AI provider you chose.
+
+    It installs open to everyone on your home network, who see its sign-in page.
+  release_notes: |
+    First release in the Market: AudioMuse-AI 3.8.4, with YouEye ID, YouEye AI for Instant Playlist, and connections
+    to Navidrome and Jellyfin.
+  category: media
+  tags: [music, playlists, recommendations, navidrome, jellyfin]
+  icon: audio-lines
+  icon_file: icon.png
+  screenshots:
+    - path: screenshots/similar-songs.png
+      caption: "Songs that sound like the one you chose, ready to save as a playlist"
+    - path: screenshots/instant-playlist.png
+      caption: "Instant Playlist: ask for music in your own words"
+    - path: screenshots/music-map.png
+      caption: "The map of your library: songs that sound alike are close together"
+  website: https://github.com/NeptuneHub/AudioMuse-AI
+  developer: NeptuneHub
+  license: AGPL-3.0-only
+  source_code: https://github.com/NeptuneHub/AudioMuse-AI
+  support: https://github.com/NeptuneHub/AudioMuse-AI/issues
+  docs: https://github.com/NeptuneHub/AudioMuse-AI/tree/main/docs
+# 3.8.4, multi-arch index (linux/amd64, linux/arm64). The processor image; upstream also has -nvidia and -noavx2.
+image: ghcr.io/neptunehub/audiomuse-ai@sha256:567ee9eef893c5fe1a3b9a56de1de117d7b50a4c767f55448d609cbfacaac2e4
+port: 8000
+# Plain liveness, but it is served only once the app was loaded, which opens the database and updates its tables first.
+health: {path: /api/health, timeout: 300}
+internet: true
+# Setup takes a music server anywhere on the home network.
+lan_access:
+  reason: Can use a music server elsewhere on your home network, such as Plex, Emby or Lyrion.
+# Songs' sound data, users, settings and the task queue are all in the database.
+database: postgres
+data:
+  # YouEye's scripts, and the plugins an admin adds (PLUGINS_DIR).
+  - /app/youeye
+# Upstream runs two containers from this image, one for the pages (SERVICE_TYPE flask) and one for the work
+# (SERVICE_TYPE worker), each with its own part of one supervisord.conf. Here one container runs both: a connection's
+# network card reaches only the main container, and it is the workers that download the songs from the music server.
+# start.sh has the details.
+command: [/bin/sh, /app/youeye/start.sh]
+env:
+  TZ: ${platform.timezone}
+  POSTGRES_HOST: ${database.host}
+  POSTGRES_PORT: ${database.port}
+  POSTGRES_USER: ${database.user}
+  POSTGRES_PASSWORD: ${database.password}
+  POSTGRES_DB: ${database.name}
+  PLUGINS_DIR: /app/youeye/plugins
+  # Behind YouEye's proxy: the app then knows its https address (sign-in's callback, secure cookies).
+  ENABLE_PROXY_FIX: 'true'
+  # The first administrator, made while there is none (app_auth.seed_admin_from_env), so nobody is offered to.
+  AUDIOMUSE_USER: audiomuse-admin
+  AUDIOMUSE_PASSWORD: ${secret.admin_password}
+  # The admin's API token, for the setup files, music apps' plugins and AI agents. Kept in the app's settings from the
+  # first start on, where the household may change it, so youeye.py reads it there.
+  API_TOKEN: ${secret.api_token}
+  # A music server that answers nowhere, until one is connected: without one the app would offer its setup page, with
+  # no sign-in, to anybody. The first connection takes its place (youeye.py).
+  MEDIASERVER_TYPE: navidrome
+  NAVIDROME_URL: http://not-connected.invalid
+  NAVIDROME_USER: not-connected
+  NAVIDROME_PASSWORD: not-connected
+secrets:
+  admin_password: {length: 24}
+  api_token: {kind: hex, length: 48}
+# Access: the app has its own sign-in (YouEye ID), so it installs with public access: anyone on the household network
+# (LAN/VPN) sees its sign-in page.
+public_access: true
+credentials:
+  - {label: Admin Account, username: audiomuse-admin, password: admin_password}
+  - {label: API token for music apps' plugins (full control), username: Bearer, password: api_token}
+# Connected apps call the API with it.
+api_key: {secret: api_token}
+# The app has one API token, which acts as an administrator; people have none of their own.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        Ask an admin of this server for the API token: it is on AudioMuse-AI's page in YouEye, under Credentials. It is
+        the app's one token, everybody shares it, and it gives full control of AudioMuse-AI, so admins usually keep it
+        to themselves.
+      check: /api/servers
+  # The tools an AI agent may call with the token (they only read).
+  tools:
+    - name: search_songs
+      description: Find analysed songs in the music library by words from the title, artist or album. Returns each song's item_id, title, artist and album.
+      access: read
+      method: GET
+      path: /api/search_tracks
+      input:
+        search_query: {type: string, required: true, in: query, description: "Words from the title, artist or album"}
+    - name: find_similar_songs
+      description: List songs from the library that sound like one song, closest first (a smaller distance is closer).
+      access: read
+      method: GET
+      path: /api/similar_tracks
+      input:
+        item_id: {type: string, required: true, in: query, description: "The song's item_id from search_songs"}
+        n: {type: integer, required: false, in: query, description: "How many songs, 20 is a good number"}
+    - name: find_songs_by_description
+      description: Find songs in the library whose sound fits a description, such as "calm piano" or "upbeat summer songs", best first.
+      access: read
+      method: POST
+      path: /api/clap/search
+      input:
+        query: {type: string, required: true, in: body, description: "What the music sounds like, in English"}
+        limit: {type: integer, required: false, in: body, description: "How many songs, 20 is a good number"}
+# YouEye ID puts people in the group youeye-users and admins in admin as well; the app reads both at each sign-in.
+sso:
+  callback: /auth/oidc/callback
+  entry: /auth/oidc/start
+  backchannel_logout: /auth/oidc/backchannel-logout
+# Read by start.sh, which writes them into the app's own settings and takes them out of the environment; empty while
+# YouEye AI is off.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+files:
+  - path: /app/youeye/start.sh
+    mode: '0700'
+    template: |
+      #!/bin/sh
+      # The app's libraries need AVX2 on Intel and AMD; without it they die with "Illegal instruction" and no reason.
+      if [ "$(uname -m)" = x86_64 ] && ! grep -qw avx2 /proc/cpuinfo; then
+        echo "youeye: AudioMuse-AI needs a processor with AVX2, which this server does not have (in a virtual machine: pass the host processor through)"
+        exit 1
+      fi
+      mkdir -p /app/youeye/plugins
+      python3 /app/youeye/youeye.py start || exit 1
+      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL
+      exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+  - path: /app/youeye/youeye.py
+    mode: '0700'
+    template: |
+      """YouEye's part of AudioMuse-AI: what start.sh and the setup files do with it.
+
+      youeye.py start                                    before the app starts: its processes, YouEye AI
+      youeye.py sign-in <issuer> <id> <secret> <button> <callback>
+      youeye.py sign-in-off
+      youeye.py server <name> navidrome <url> <user> <password>
+      youeye.py server <name> jellyfin <url> <user id> <token>
+      """
+      import configparser
+      import json
+      import os
+      import sys
+      import time
+      import urllib.error
+      import urllib.request
+
+      APP = 'http://127.0.0.1:8000'
+      SUPERVISOR = '/etc/supervisor/conf.d/supervisord.conf'
+      AI_STATE = '/app/youeye/ai.json'
+      PLACEHOLDER = 'http://not-connected.invalid'
+      OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+      def database():
+          import psycopg2
+          e = os.environ
+          last = None
+          for _ in range(30):
+              try:
+                  return psycopg2.connect(host=e['POSTGRES_HOST'], port=e['POSTGRES_PORT'], user=e['POSTGRES_USER'],
+                                          password=e['POSTGRES_PASSWORD'], dbname=e['POSTGRES_DB'], connect_timeout=10)
+              except psycopg2.OperationalError as error:
+                  last = error
+                  time.sleep(2)
+          raise last
+
+
+      def settings(keys):
+          """The app's saved settings (table app_config, text values); none before its first start."""
+          with database() as db, db.cursor() as cur:
+              cur.execute("select to_regclass('app_config') is not null")
+              if not cur.fetchone()[0]:
+                  return {}
+              cur.execute('select key, value from app_config where key = any(%s)', (list(keys),))
+              return dict(cur.fetchall())
+
+
+      def save(values):
+          with database() as db, db.cursor() as cur:
+              # As tasks/setup_manager.py makes it.
+              cur.execute('create table if not exists app_config (key text primary key, value text not null, '
+                          'updated_at timestamp default current_timestamp)')
+              for key, value in values.items():
+                  cur.execute('insert into app_config (key, value) values (%s, %s) on conflict (key) do update '
+                              'set value = excluded.value, updated_at = current_timestamp', (key, value))
+
+
+      def processes():
+          """Both of upstream's roles in one container. SERVICE_TYPE tells a process which of them it belongs to."""
+          conf = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(';',))
+          conf.read(SUPERVISOR)
+          programs = [s for s in conf.sections() if s.startswith('program:')]
+          if 'program:flask' not in programs or len(programs) < 2:
+              raise SystemExit('youeye: ' + SUPERVISOR + ' is not the file this release was made for')
+          for section in programs:
+              conf[section]['autostart'] = 'true'
+              role = 'flask' if section == 'program:flask' else 'worker'
+              conf[section]['environment'] = 'PYTHONUNBUFFERED="1",SERVICE_TYPE="' + role + '"'
+          with open(SUPERVISOR, 'w') as f:
+              conf.write(f)
+
+
+      def ai():
+          """YouEye AI as the app's OpenAI-compatible provider. A provider the household chose itself is left alone."""
+          url, key, model = (os.environ.get('YOUEYE_AI_' + n, '').strip() for n in ('URL', 'KEY', 'MODEL'))
+          url = url.rstrip('/') + '/chat/completions' if url else ''
+          try:
+              with open(AI_STATE) as f:
+                  state = json.load(f)
+          except (OSError, ValueError):
+              state = None
+          now = settings(['AI_MODEL_PROVIDER', 'OPENAI_SERVER_URL', 'OPENAI_API_KEY', 'OPENAI_MODEL_NAME'])
+          provider = now.get('AI_MODEL_PROVIDER', 'NONE').strip().upper() or 'NONE'
+          ours = state is not None and provider == 'OPENAI' and now.get('OPENAI_SERVER_URL') == state.get('url')
+          if url and key and model:
+              if state is None and provider != 'NONE' or state is not None and not ours:
+                  return
+              # A model somebody picked in the app stays.
+              kept = now.get('OPENAI_MODEL_NAME') if ours and now.get('OPENAI_MODEL_NAME') != state.get('model') else None
+              want = {'AI_MODEL_PROVIDER': 'OPENAI', 'OPENAI_SERVER_URL': url, 'OPENAI_API_KEY': key,
+                      'OPENAI_MODEL_NAME': kept or model}
+              if any(now.get(k) != v for k, v in want.items()):
+                  save(want)
+                  print('youeye: Instant Playlist uses YouEye AI')
+              with open(AI_STATE, 'w') as f:
+                  json.dump({'url': url, 'model': model}, f)
+          elif state is not None:
+              if ours:
+                  save({'AI_MODEL_PROVIDER': 'NONE', 'OPENAI_API_KEY': 'no-key-needed'})
+                  print('youeye: YouEye AI is off, so Instant Playlist has no AI provider')
+              os.remove(AI_STATE)
+
+
+      def call(method, path, body=None):
+          token = settings(['API_TOKEN']).get('API_TOKEN') or os.environ.get('API_TOKEN', '')
+          data = None if body is None else json.dumps(body).encode()
+          request = urllib.request.Request(APP + path, data=data, method=method, headers={
+              'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+          try:
+              with OPENER.open(request, timeout=120) as response:
+                  return json.loads(response.read() or b'null')
+          except urllib.error.HTTPError as error:
+              text = error.read(500).decode('utf-8', 'replace')
+              raise SystemExit('youeye: ' + method + ' ' + path + ' answered ' + str(error.code) + ': ' + text)
+
+
+      def wait(first=0):
+          time.sleep(first)
+          for _ in range(120):
+              try:
+                  with OPENER.open(APP + '/api/health', timeout=10) as response:
+                      if response.status == 200:
+                          return
+              except OSError:
+                  pass
+              time.sleep(2)
+          raise SystemExit('youeye: AudioMuse-AI did not come back after saving its settings')
+
+
+      def sign_in(issuer, client_id, client_secret, button, callback):
+          want = {
+              'AUTH_ENABLED': True,
+              'OIDC_ENABLED': True,
+              'OIDC_ISSUER_URL': issuer,
+              'OIDC_CLIENT_ID': client_id,
+              'OIDC_CLIENT_SECRET': client_secret,
+              'OIDC_SCOPES': 'openid profile email groups',
+              'OIDC_USERNAME_CLAIM': 'preferred_username',
+              'OIDC_GROUPS_CLAIM': 'groups',
+              'OIDC_USER_GROUP': 'youeye-users',
+              'OIDC_ADMIN_GROUP': 'admin',
+              'OIDC_BUTTON_LABEL': button,
+              'OIDC_REDIRECT_URI': callback,
+          }
+          now = settings(want)
+          if all(now.get(k, '').lower() == 'true' if v is True else now.get(k) == v for k, v in want.items()):
+              print('youeye: signing in with YouEye ID is set already')
+              return
+          # The app restarts itself about 3 seconds after it answers.
+          call('POST', '/api/setup', {'config': want})
+          wait(6)
+
+
+      def sign_in_off():
+          if settings(['OIDC_ENABLED']).get('OIDC_ENABLED', '').lower() == 'true':
+              call('POST', '/api/setup', {'config': {'OIDC_ENABLED': False}})
+              wait(6)
+
+
+      def server(name, kind, url, user, secret):
+          """Adds the connected music server, or updates it when it is there already."""
+          url = url.rstrip('/')
+          creds = {'url': url, 'user': user, 'password': secret} if kind == 'navidrome' else {
+              'url': url, 'user_id': user, 'token': secret}
+          servers = call('GET', '/api/servers')['servers']
+
+          def where(s):
+              return str((s.get('creds') or {}).get('url', '')).rstrip('/')
+          mine = [s for s in servers if s['server_type'] == kind and where(s) == url]
+          placeholder = [s for s in servers if where(s) == PLACEHOLDER]
+          if not mine and kind == 'navidrome':
+              mine = placeholder
+          if mine:
+              call('PUT', '/api/servers/' + mine[0]['server_id'], {'server_type': kind, 'creds': creds})
+          else:
+              taken = {s['name'].strip().lower() for s in servers}
+              free = next(n for n in [name, name + ' (YouEye)'] + [name + ' ' + str(i) for i in range(2, 99)]
+                          if n.lower() not in taken)
+              call('POST', '/api/servers', {'name': free, 'server_type': kind, 'creds': creds,
+                                            'make_default': bool(placeholder)})
+              if placeholder:
+                  call('DELETE', '/api/servers/' + placeholder[0]['server_id'])
+          wait(2)
+          print('youeye: ' + name + ' is connected')
+
+
+      command, args = sys.argv[1], sys.argv[2:]
+      if command == 'start':
+          processes()
+          ai()
+      else:
+          {'sign-in': sign_in, 'sign-in-off': sign_in_off, 'server': server}[command](*args)
+connects:
+  - app: navidrome
+    name: Navidrome
+    description: AudioMuse-AI listens to Navidrome's songs and saves its playlists there
+    scope: service
+    port: 4533
+    setup: setup/connect-navidrome.yaml
+  - app: jellyfin
+    name: Jellyfin
+    description: AudioMuse-AI listens to Jellyfin's music and saves its playlists there
+    scope: service
+    port: 8096
+    setup: setup/connect-jellyfin.yaml

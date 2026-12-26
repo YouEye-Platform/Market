@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: navidrome
-version: 0.66.0.1
+version: 0.66.0.2
 # 0.6.20: an update generates the new admin_password secret for copies installed before and writes the new
 # credentials: entry into the installed record, so updated boxes show the admin account too.
 # 0.11.0: folders:.
@@ -24,6 +24,11 @@ listing:
     each person's Navidrome user name and password. Sharing links work as in upstream
     Navidrome.
   release_notes: |
+    Navidrome now works with AudioMuse-AI, new in the Market: connect the two, and AudioMuse-AI listens to your
+    songs, saves the playlists it makes in Navidrome, and chooses the songs for Instant Mix and artist radio by how
+    they sound. Nothing changes if you don't use it. Same Navidrome 0.66.0.
+
+    From 0.66.0.1:
     Navidrome now also plays your household's Music folder, where Lidarr saves its albums: it appears as a second
     library, "Household music", for everyone who has an account, and new files show up by themselves. Navidrome
     can't change that folder. Your own library, playlists, favourites and play counts stay as they are. An album
@@ -83,11 +88,16 @@ credentials:
 secrets:
   # Added by 0.64.2.2; YouEye 0.6.20 generates it for copies installed before.
   admin_password: {length: 24}
+# Connected apps sign in as admin with this (AudioMuse-AI). Navidrome's own API keys can only be made by a signed-in person.
+api_key: {secret: admin_password}
 env:
   ND_BASEURL: ''
   ND_DATAFOLDER: /data
   ND_MUSICFOLDER: /music
   ND_DEFAULTLANGUAGE: ${platform.locale}
+  # Upstream's list (deezer, listenbrainz) with AudioMuse-AI's plugin before it: the first that knows an answer gives it.
+  # The plugin is there once AudioMuse-AI is connected (setup/connect-audiomuse-ai.yaml); a name without one is skipped.
+  ND_AGENTS: audiomuseai,deezer,listenbrainz
   # Read once by youeye-start.sh (below), which removes it from the environment before Navidrome starts.
   YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
 # The admin account. Navidrome stores passwords reversibly encrypted (AES-GCM, persistence/user_repository.go, for
@@ -174,3 +184,10 @@ files:
           commit;" && echo "youeye: added the library Household music" || echo "youeye: could not add the library Household music, trying again at the next start"
       fi
       exec /app/navidrome
+connects:
+  - app: audiomuse-ai
+    name: AudioMuse-AI
+    description: Navidrome's Instant Mix and artist radio choose songs by how they sound (AudioMuse-AI's plugin)
+    scope: service
+    port: 8000
+    setup: setup/connect-audiomuse-ai.yaml

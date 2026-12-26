@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.17
+version: 12.4.0.18
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -23,6 +23,11 @@ listing:
     installs Jellyfin's own Webhook plugin for it, from Jellyfin's plugin catalog, and restarts Jellyfin when you
     connect.
   release_notes: |
+    **Jellyfin's Instant Mix can choose songs by how they sound.** AudioMuse-AI is new in the Market: connect the two,
+    and it listens to your music library, saves the playlists it makes in Jellyfin, and answers Instant Mix. YouEye
+    installs AudioMuse-AI's plugin for it and restarts Jellyfin when you connect. Same Jellyfin 12.4.
+
+    From 12.4.0.17:
     **Jellyfin can tell your smart home what is playing.** Connect Jellyfin to Mosquitto in YouEye, and it publishes
     new movies, episodes and music and the start and end of playback to your MQTT broker. YouEye installs Jellyfin's
     Webhook plugin for it and restarts Jellyfin when you connect. Same Jellyfin 12.4.
@@ -265,3 +270,9 @@ connects:
     scope: service
     port: 1883
     setup: setup/connect-mosquitto.yaml
+  - app: audiomuse-ai
+    name: AudioMuse-AI
+    description: Jellyfin's Instant Mix chooses songs by how they sound (AudioMuse-AI's plugin)
+    scope: service
+    port: 8000
+    setup: setup/connect-audiomuse-ai.yaml

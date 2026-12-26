@@ -1,6 +1,6 @@
 # What upstream Jellyfin can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "12.4"
-checked: 2026-12-25
+checked: 2026-12-26
 sources:
   - https://jellyfin.org/docs/
   - https://github.com/jellyfin/jellyfin/releases/tag/v12.0
@@ -8,7 +8,10 @@ sources:
   - https://repo.jellyfin.org/files/plugin/manifest.json
   - https://github.com/jellyfin/jellyfin-plugin-webhook/tree/master/Jellyfin.Plugin.Webhook/Destinations
   - https://github.com/9p4/jellyfin-plugin-sso
+  - https://github.com/NeptuneHub/audiomuse-ai-plugin
 uses:
+  - app: audiomuse-ai
+    how: AudioMuse-AI's plugin answers Instant Mix with songs that sound alike
   - protocol: oidc
     how: SSO-Auth plugin (community plugin, installed by the manifest)
   - protocol: ldap

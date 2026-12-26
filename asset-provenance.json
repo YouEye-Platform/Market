@@ -53,6 +53,34 @@
       "notes": "The full-screen player. Own capture: upstream has no picture of the new web app yet (its README at v3.0.1 still shows the 2.x one). Audiobookshelf 3.0.1 (web app audiobookshelf-client-react 1.1.0), captured 2026-12-24 at 1440x900 on a test installation with a test account. Twelve generated audio files under titles of public-domain books, with covers drawn for the picture; no real recording or cover. No passwords, tokens, private addresses or personal data. UI GPL-3.0 (audiobookshelf/audiobookshelf-client-react)."
     },
     {
+      "path": "apps/audiomuse-ai/icon.png",
+      "sha256": "sha256:7ad6f8b681509a32f0c469dbc8170f2bcebc768f2ef7daaac47b63e3cebd4db5",
+      "source": "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/v3.8.4/screenshot/audiomuseai.png",
+      "evidence": "project-reference",
+      "notes": "AudioMuse-AI's logo from the 3.8.4 tag, with its wide empty margin cut off (720 px square from 411,153) and scaled to 256 px. Licence: AGPL-3.0 (NeptuneHub/AudioMuse-AI). Not byte-identical to the source, hence project-reference."
+    },
+    {
+      "path": "apps/audiomuse-ai/screenshots/instant-playlist.png",
+      "sha256": "sha256:a9f44d4416107cba4304464e6a2c8898bfc01dc5b54845243a902e04595323bd",
+      "source": "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/v3.8.4/screenshot/example/03_chat_2_similar_song_result.png",
+      "evidence": "exact-source",
+      "notes": "Official picture of Instant Playlist from the 3.8.4 tag, with invented songs, copied byte for byte. Licence: AGPL-3.0 (NeptuneHub/AudioMuse-AI)."
+    },
+    {
+      "path": "apps/audiomuse-ai/screenshots/music-map.png",
+      "sha256": "sha256:df23156f1732201ae514159cb564a4adf8c1c2d91d6c9c14ce9ec94751fa5dd9",
+      "source": "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/v3.8.4/screenshot/example/10_map.png",
+      "evidence": "exact-source",
+      "notes": "Official picture of the Music Map from the 3.8.4 tag, with invented songs, copied byte for byte. Licence: AGPL-3.0 (NeptuneHub/AudioMuse-AI)."
+    },
+    {
+      "path": "apps/audiomuse-ai/screenshots/similar-songs.png",
+      "sha256": "sha256:6c0a02e7b9cfcd8f0e95203b26bd77b89cefd880e5ff2d295b9327a41c7c6922",
+      "source": "https://raw.githubusercontent.com/NeptuneHub/AudioMuse-AI/v3.8.4/screenshot/example/04_similarity_4_result.png",
+      "evidence": "exact-source",
+      "notes": "Official picture of Playlist from Similar Song from the 3.8.4 tag, with invented songs, copied byte for byte. Licence: AGPL-3.0 (NeptuneHub/AudioMuse-AI)."
+    },
+    {
       "path": "apps/bazarr/icon.svg",
       "sha256": "sha256:b42777ee622ddf85ace15dbe9a70d471a2ca364e745c73ea467da3a0a7586162",
       "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/svg/bazarr.svg",

@@ -1,0 +1,21 @@
+# Signing in with YouEye ID, saved as the app's own Setup page saves it (POST /api/setup, app_setup.py at 3.8.4), which
+# also restarts the app's processes. youeye.py leaves everything alone when it is all set already. The administrator's
+# own login stays on: the app needs one with a password before its sign-in can be turned off.
+schema: youeye.setup.v1
+for: sso
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 400
+      run:
+        - python3
+        - /app/youeye/youeye.py
+        - sign-in
+        - ${sso.issuer}
+        - ${sso.client_id}
+        - ${sso.client_secret}
+        - Sign in with ${identity.name}
+        - ${sso.callback_url}
+remove:
+  - wait: {http: /api/health, timeout: 300}
+  - exec: {timeout: 400, run: [python3, /app/youeye/youeye.py, sign-in-off]}

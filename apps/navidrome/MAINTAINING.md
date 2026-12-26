@@ -16,6 +16,9 @@
 - Re-check on a bump: `server/initial_setup.go` (flag name and what it does), and that migrations read `InitialSetup` only to print a notice.
 - Accounts made earlier by the header sign-in keep their data but have random passwords; the admin sets them in Settings, Users.
 
+- `setup/connect-audiomuse-ai.yaml` (connection to AudioMuse-AI) downloads AudioMuse-AI's plugin (`audiomuseai.ndp`, pinned by its checksum) to `/data/plugins`, finds it with `POST /api/plugin/rescan`, and writes its settings and turns it on with `PUT /api/plugin/audiomuseai` as `admin`. When AudioMuse-AI or Navidrome moves on, look for a newer plugin release, move the pin and test Instant Mix; an installed copy gets the new file when the connection is made again. `ND_AGENTS` is upstream's default list with the plugin first: compare the default (`conf/configuration.go`) on a bump.
+- `api_key` is the admin password: AudioMuse-AI signs in with it. The first release with it is 0.66.0.2.
+
 ## Gotchas and past incidents
 - 2026-12-23: 0.66.0.1 adds the library "Household music" (`/household/music`, read-only) once, from `youeye-start.sh` by SQL while Navidrome is off; the property row `YouEyeHouseholdMusic` remembers it, so one an admin deletes stays deleted. Re-check the `library` and `user_library` columns on a bump.
 - 2026-12-23: 0.66.0 brought nine security fixes and ten migrations. One rewrites every date column from text to Unix milliseconds (UTC), so a snapshot from before 0.66.0 differs from one after it in every table with a date: compare the instants, not the text. Upstream recommends a full scan afterwards; it is optional and the update doesn't start one. Versions before 0.66.0 can't read the converted database.
