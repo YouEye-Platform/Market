@@ -1,0 +1,459 @@
+schema: youeye.app.v1
+id: surfsense
+version: 2.4.0
+name: SurfSense
+# Connections to an image without a DHCP client (connects: below); default_access is 0.6.22.
+requires: {youeye: ">=0.6.24"}
+# Upstream: "one person uses SurfSense, from as many devices as they like". Everybody who gets in shares one library, so
+# a new install is "Only me" unless the installer chooses everyone.
+default_access: owner
+listing:
+  # Tagline and first paragraph from upstream's README (v2.4.0).
+  tagline: Ask your own documents and get answers with sources
+  description: A private notebook like NotebookLM. It answers from your files, shows where it found it, and writes new documents.
+  long_description: |
+    SurfSense is a notebook for research. Add PDFs, Word and Excel files, e-books, recordings or web pages, and ask: the
+    answer comes from what you added, with links to the passages it used. Its agent also works with your files: it
+    writes reports and spreadsheets, suggests changes in a contract as tracked changes, and makes podcasts, mind maps,
+    flashcards and quizzes. Your originals are never changed.
+
+    **One library, for one person.** SurfSense has no accounts. Everyone who can open it sees and changes the same
+    documents, chats and settings. So it starts as "Only me": only the person who installed it has it in YouEye. Share
+    it in the app's access settings only with people who may see everything in it.
+
+    **AI.** Turn on YouEye AI when you install it, and it is already chosen when you open SurfSense for the first time.
+    You can add other providers in Settings, or download a small model that runs on your box. "Basic (Q&A)" works with a
+    small model, which may leave out the links. The "Agentic" mode, where the AI works through a task by itself, needs a
+    capable one that reads at least 32,000 tokens at once. A model in the Ollama app usually reads only 4,000.
+    Reading, searching and podcast voices run on your box, and so does turning recordings into text, once you download
+    a model for it in Settings. What you ask, and the passages that go with it, go to the AI you chose.
+
+    **The first visit.** A short setup asks which model searches your documents. The one that comes with SurfSense is
+    made for English. For other languages choose one of the others there: it can't be changed later.
+
+    **Web search** is off at first. Install SearXNG from the Market and connect the two, and SurfSense searches the web
+    through it.
+
+    Sign-in: SurfSense opens with your YouEye account. YouEye also makes a password for it (under the app's
+    credentials), for when YouEye ID is away; change it in Settings, Access. If SurfSense ever asks for a password while
+    you are working, reload the page. A sign-in lasts 30 days, also for somebody you take the app away from; changing
+    the password signs everyone out at once. It installs with public access: anyone on your network can open its
+    address, but only people with the app in YouEye or the password get in.
+
+    Good to know: SurfSense takes about 1 GB of memory, a little more while it reads documents and 1 to 2 GB more while it
+    speaks a podcast. It is a large download (1.5 GB). It asks before it contacts a new website or service, except from the small programs its AI writes to make
+    Office files. It runs on Intel and AMD processors only.
+  release_notes: |
+    First Market release, SurfSense 2.4.0: ask your own documents and get answers with sources, with sign-in through
+    YouEye ID, answers from YouEye AI, and web search through your SearXNG if you have it.
+  category: ai
+  tags: [ai, documents, research, chat, notebook, podcast]
+  icon: book-open-text
+  icon_file: icon.png
+  screenshots:
+    - path: screenshots/web-answer.webp
+      caption: "The agent has read a web page and answers a question about it"
+    - path: screenshots/contract-changes.webp
+      caption: "Suggested changes in a contract, as tracked changes with comments"
+    - path: screenshots/podcast.webp
+      caption: "A podcast made from the documents, with its transcript"
+  website: https://www.surfsense.com
+  developer: SurfSense and contributors
+  license: Apache-2.0
+  source_code: https://github.com/MODSetter/SurfSense
+  support: https://github.com/MODSetter/SurfSense/discussions
+  docs: https://www.surfsense.com/docs
+# Research 2026-12-27 at v2.4.0:
+# - One container. tini starts headless/main.ts (Node), and that starts the API and its workers (Python), the document
+#   agent, the local model runtimes when they are needed, the access service (the password) and Caddy.
+# - No accounts and no OpenID Connect: one password, kept as a hash in /data/access.json. The first visitor would choose
+#   it. SURFSENSE_PASSWORD sets it again at every start, which signs everybody out each time, so youeye.mjs sets it once.
+# - Outside connections are off per host until somebody allows them (Settings, Network); youeye.mjs allows YouEye AI's
+#   and SearXNG's.
+# Tag 2.4.0, linux/amd64 only: upstream publishes one plain manifest, no index.
+image: ghcr.io/modsetter/surfsense@sha256:8e8686e27f40d6b606044451938cb7f961a9c7f628ce45e30ec71c58d8c093ef
+port: 8080
+# The API behind its web server. The first start sets up the database and loads the document reader before it answers.
+health: {path: /api/health, timeout: 600}
+# Web pages as sources, AI providers, model downloads, plugins, Office support.
+internet: true
+# Everything SurfSense keeps: its SQLite database, documents, downloaded models, the key that encrypts provider keys, and
+# its backups.
+data:
+  - /data
+# The image's own start, with youeye.mjs loaded into headless/main.ts before it runs.
+command: [/usr/bin/tini, -g, --, /usr/local/bin/node, --import, /data/youeye/youeye.mjs, /app/surfsense_local/headless/main.ts]
+files:
+  # The image runs as uid 1000 (surfsense), so the folder must be 0755. No JavaScript template literals here: they would
+  # be read as manifest variables.
+  - path: /data/youeye/Caddyfile
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. SurfSense's own web server settings (the image's
+      # /app/caddy/Caddyfile) with three differences: YouEye's sign-in pages, what YouEye's web server says about the
+      # visitor (https, and their address) is believed, and a port that needs no special rights.
+      {
+      	admin off
+      	auto_https off
+      	servers {
+      		trusted_proxies static {$YOUEYE_PROXY_NETWORK}
+      	}
+      }
+
+      :8080 {
+      	route {
+      		handle /youeye/* {
+      			reverse_proxy 127.0.0.1:{$YOUEYE_PORT}
+      		}
+      		# Opening the app without a session goes to the sign-in. SurfSense's own check, in routes.caddy, still
+      		# decides about everything that holds data.
+      		@page {
+      			method GET
+      			header Accept *text/html*
+      			not path /api/* /access/* /plugins/* /callback
+      		}
+      		forward_auth @page 127.0.0.1:{$YOUEYE_PORT} {
+      			uri /youeye/gate
+      		}
+      		import /app/caddy/routes.caddy
+      	}
+      }
+  - path: /data/youeye/youeye.mjs
+    dir_mode: '0755'
+    template: |
+      // Written by YouEye on every install and update. Runs inside SurfSense's own start (node --import), before it:
+      // - sets SurfSense's password once, so that the first visitor can't;
+      // - signs people in with YouEye ID and gives them SurfSense's own session;
+      // - keeps YouEye AI and SearXNG in SurfSense's settings while they are on.
+      import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+      import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+      import { createServer } from 'node:http';
+
+      const DATA = '/data';
+      const UPSTREAM = '/app/surfsense_local/headless';
+      const say = (text) => console.log('[youeye] ' + text);
+
+      // SurfSense has no use for these, and everything it starts would inherit them.
+      const given = {};
+      for (const name of Object.keys(process.env)) {
+        if (name.indexOf('YOUEYE_') !== 0 || name === 'YOUEYE_PROXY_NETWORK') continue;
+        given[name.slice(7)] = process.env[name];
+        delete process.env[name];
+      }
+      // The API's address of an earlier run; main.ts writes the new one once the API answers.
+      rmSync(DATA + '/api-url', { force: true });
+
+      const { readPassword, setPassword } = await import(UPSTREAM + '/access/password-store.ts');
+      const { cookieHeader, issue, readCookie, sessionKey, valid } = await import(UPSTREAM + '/access/session.ts');
+      const { resolveSecret } = await import(UPSTREAM + '/secret.ts');
+      if (!readPassword(DATA)) {
+        if (!given.PASSWORD) throw new Error('youeye: no password to start with');
+        await setPassword(DATA, given.PASSWORD, 'app');
+      }
+      delete given.PASSWORD;
+      const key = sessionKey(resolveSecret(process.env, DATA));
+      // Sign-in is made of these parts of SurfSense. One that changed in an update must stop the start here, so that the
+      // update is taken back, and not break every page later.
+      {
+        const now = Date.now();
+        const made = issue(key, readPassword(DATA).version, now);
+        const kept = readCookie(cookieHeader(made, true).split(';')[0]);
+        if (kept !== made || !valid(key, kept, readPassword(DATA).version, now) || valid(key, kept + 'x', readPassword(DATA).version, now)) throw new Error('youeye: SurfSense’s sessions changed');
+      }
+
+      // --- Signing in ----------------------------------------------------------------------------------------------
+      //   /youeye/gate        asked by the web server when somebody opens the app: go on, or sign in first
+      //   /youeye/login       sends the browser to YouEye ID
+      //   /youeye/callback    checks who came back and starts a session
+      //   /youeye/signed-out  after signing out in SurfSense
+      //   /youeye/password    SurfSense's own password page, for when YouEye ID is away
+      const NAME = given.ID_NAME || 'YouEye ID';
+      const CALLBACK = given.APP_URL + '/youeye/callback';
+      const TRIP = '__Host-youeye-sign-in';   // one sign-in on its way: state, nonce and PKCE verifier
+      const SEEN = '__Host-youeye-signed-in'; // this browser has signed in before
+      const TYPED = '__Host-youeye-password'; // this browser asked for the password page
+      const random = () => randomBytes(32).toString('base64url');
+      const sha = (text) => createHash('sha256').update(String(text)).digest();
+      const same = (a, b) => timingSafeEqual(sha(a), sha(b));
+      const cookie = (name, value, seconds) => name + '=' + value + '; Path=/; Max-Age=' + seconds + '; HttpOnly; Secure; SameSite=Lax';
+      const cookies = (request) => {
+        const all = {};
+        String(request.headers.cookie || '').split(';').forEach((part) => {
+          const at = part.indexOf('=');
+          if (at > 0) all[part.slice(0, at).trim()] = part.slice(at + 1).trim();
+        });
+        return all;
+      };
+      const signedIn = (request) => {
+        const record = readPassword(DATA);
+        return record !== null && valid(key, readCookie(request.headers.cookie), record.version, Date.now());
+      };
+      const html = (text) => String(text).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
+      function answer(response, status, headers, body) {
+        response.writeHead(status, Object.assign({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' }, headers));
+        response.end(body);
+      }
+      const go = (response, to, headers) => answer(response, 302, Object.assign({ Location: to }, headers));
+      // SurfSense's session cookie is SameSite=Strict: a browser that comes from another site, or is still being sent
+      // around by one, doesn't show it. A page of our own that opens the app does.
+      const open = (response, headers) => answer(response, 200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, headers),
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>SurfSense</title><style>:root{color-scheme:light dark}</style><a href="/">Open SurfSense</a></html>');
+      const page = (response, status, title, text, headers) => answer(response, status, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, headers),
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SurfSense</title>'
+        + '<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#f5f4f1,#141414);color:light-dark(#18181b,#fafafa)}main{max-width:24rem;padding:2rem;text-align:center}h1{font-size:1.375rem;margin:0 0 .5rem}p{margin:0 0 1.5rem;color:light-dark(#52525b,#a1a1aa)}a{color:inherit}.main{display:inline-block;padding:.75rem 1.25rem;border-radius:.5rem;background:light-dark(#18181b,#fafafa);color:light-dark(#fff,#18181b);text-decoration:none;font-weight:600}.other{display:block;margin-top:1rem;padding:.75rem;font-size:.875rem}a:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}</style>'
+        + '<main><h1>' + html(title) + '</h1><p>' + html(text) + '</p><a class="main" href="/youeye/login">Sign in with ' + html(NAME) + '</a><a class="other" href="/youeye/password">Use the SurfSense password</a></main></html>');
+
+      let known = null;
+      async function provider() {
+        if (known && known.until > Date.now()) return known.document;
+        const found = await fetch(given.OIDC_DISCOVERY, { signal: AbortSignal.timeout(15000) });
+        if (!found.ok) throw new Error('discovery answered ' + found.status);
+        const document = await found.json();
+        for (const name of ['issuer', 'authorization_endpoint', 'token_endpoint']) if (!document[name]) throw new Error('discovery has no ' + name);
+        known = { document, until: Date.now() + 10 * 60 * 1000 };
+        return document;
+      }
+
+      // The code for tokens straight from YouEye ID, and the ID token's claims checked. SurfSense has no accounts, so who
+      // it is doesn't matter further: YouEye ID only sends back people who may use the app.
+      async function check(code, trip) {
+        const at = await provider();
+        const reply = await fetch(at.token_endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+          body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: CALLBACK, client_id: given.OIDC_ID, client_secret: given.OIDC_SECRET, code_verifier: trip.verifier }).toString(),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!reply.ok) throw new Error('the token endpoint answered ' + reply.status);
+        const claims = JSON.parse(Buffer.from(String((await reply.json()).id_token).split('.')[1], 'base64url').toString('utf8'));
+        if (claims.iss !== at.issuer) throw new Error('wrong issuer');
+        if (![].concat(claims.aud).includes(given.OIDC_ID)) throw new Error('wrong audience');
+        if (!(claims.exp > Date.now() / 1000 - 60)) throw new Error('expired ID token');
+        if (!claims.nonce || !same(claims.nonce, trip.nonce)) throw new Error('wrong nonce');
+        if (!claims.sub) throw new Error('nobody in the ID token');
+      }
+
+      const routes = {
+        '/youeye/gate': (request, response) => {
+          if (signedIn(request) || cookies(request)[TYPED]) return answer(response, 200);
+          if (request.headers['sec-fetch-site'] === 'cross-site') return go(response, '/youeye/open');
+          // Signing somebody straight back in would undo their signing out.
+          go(response, cookies(request)[SEEN] ? '/youeye/signed-out' : '/youeye/login');
+        },
+        '/youeye/open': (_, response) => open(response),
+        '/youeye/signed-out': (request, response) => (signedIn(request) ? go(response, '/') : page(response, 200, 'You’re signed out', 'Sign in again to go on.')),
+        '/youeye/password': (_, response) => open(response, { 'Set-Cookie': cookie(TYPED, '1', 600) }),
+        '/youeye/login': async (_, response) => {
+          try {
+            const at = await provider();
+            const trip = { state: random(), nonce: random(), verifier: random() };
+            const to = new URL(at.authorization_endpoint);
+            const wanted = { response_type: 'code', client_id: given.OIDC_ID, redirect_uri: CALLBACK, scope: 'openid profile', state: trip.state, nonce: trip.nonce, code_challenge: sha(trip.verifier).toString('base64url'), code_challenge_method: 'S256' };
+            for (const name of Object.keys(wanted)) to.searchParams.set(name, wanted[name]);
+            go(response, to.toString(), { 'Set-Cookie': cookie(TRIP, trip.state + '.' + trip.nonce + '.' + trip.verifier, 600) });
+          } catch (error) {
+            say('sign-in could not start: ' + error.message);
+            page(response, 502, 'Sign-in isn’t available', NAME + ' didn’t answer. Try again in a minute.');
+          }
+        },
+        '/youeye/callback': async (request, response, query) => {
+          const over = cookie(TRIP, '', 0);
+          try {
+            const parts = String(cookies(request)[TRIP] || '').split('.');
+            const trip = { state: parts[0], nonce: parts[1], verifier: parts[2] };
+            const state = query.getAll('state');
+            const code = query.get('code');
+            if (parts.length !== 3 || !parts.every(Boolean) || state.length !== 1 || !same(state[0], trip.state)) return page(response, 400, 'That took too long', 'This sign-in is no longer valid. Start again.', { 'Set-Cookie': over });
+            if (!code) {
+              say('sign-in refused: ' + (query.get('error') || 'no code').replace(/[^\w .-]/g, '').slice(0, 80));
+              return page(response, 403, 'You weren’t signed in', NAME + ' didn’t let you into SurfSense. Ask an admin of your box if you should have access.', { 'Set-Cookie': over });
+            }
+            await check(code, trip);
+            const session = cookieHeader(issue(key, readPassword(DATA).version, Date.now()), true);
+            open(response, { 'Set-Cookie': [over, cookie(TYPED, '', 0), cookie(SEEN, '1', 400 * 24 * 3600), session] });
+          } catch (error) {
+            say('sign-in failed: ' + error.message);
+            page(response, 502, 'Sign-in didn’t work', 'Something went wrong between ' + NAME + ' and SurfSense. Try again.', { 'Set-Cookie': over });
+          }
+        },
+      };
+      const server = createServer(async (request, response) => {
+        try {
+          const url = new URL(request.url, 'http://youeye');
+          const route = Object.hasOwn(routes, url.pathname) && routes[url.pathname];
+          if (!route || request.method !== 'GET') return answer(response, route ? 405 : 404);
+          await route(request, response, url.searchParams);
+        } catch (error) {
+          say('a sign-in page failed: ' + error.message);
+          if (!response.headersSent) answer(response, 500);
+        }
+      });
+      await new Promise((ready, failed) => server.once('error', failed).listen(0, '127.0.0.1', ready));
+      // The Caddyfile beside this file reads it. SurfSense starts Caddy with its own environment.
+      process.env.YOUEYE_PORT = String(server.address().port);
+
+      // --- YouEye AI and SearXNG in SurfSense's settings -------------------------------------------------------------
+      // Both are settings an owner makes by hand in SurfSense. They are made through its own API, on its address inside the
+      // container. Only the entry made here is ever changed again; what was made is remembered in STATE.
+      const STATE = DATA + '/youeye-settings.json';
+      const SEARXNG = DATA + '/youeye-searxng.url'; // written by setup/connect-searxng.yaml
+      const read = (path) => { try { return readFileSync(path, 'utf8').trim() || null; } catch { return null; } };
+      let state = {};
+      try { state = JSON.parse(read(STATE)) || {}; } catch { say('the remembered settings could not be read, starting afresh'); }
+      const save = () => {
+        writeFileSync(STATE + '.new', JSON.stringify(state) + '\n', { mode: 0o600 });
+        renameSync(STATE + '.new', STATE);
+      };
+      async function api(method, path, body, missing) {
+        const reply = await fetch(read(DATA + '/api-url') + path, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: AbortSignal.timeout(60000),
+        });
+        if (missing && reply.status === 404) return null;
+        if (!reply.ok) throw new Error(method + ' ' + path + ' answered ' + reply.status);
+        return reply.status === 204 ? null : reply.json();
+      }
+      const allow = (address, enabled) => api('PUT', '/egress', { destinations: ['host:' + new URL(address).hostname], enabled });
+
+      const AI = { url: (given.AI_URL || '').replace(/\/+$/, ''), key: given.AI_KEY || '', model: given.AI_MODEL || 'default' };
+      const mark = sha(AI.key).toString('hex');
+      const KINDS = ['text_gen', 'image_gen', 'image_edit', 'video_gen', 'audio_gen'];
+      let refusals = 0;
+      // true: on; false: turned off in YouEye; null: can't tell now (no answer, a provider that is away), so change nothing.
+      async function aiIsOn() {
+        if (!AI.url || !AI.key) return false;
+        const reply = await fetch(AI.url + '/models', { headers: { Authorization: 'Bearer ' + AI.key }, signal: AbortSignal.timeout(15000) }).catch(() => null);
+        if (reply && reply.ok) { refusals = 0; return true; }
+        const text = reply && (reply.status === 401 || reply.status === 403) ? await reply.text().catch(() => '') : '';
+        const off = reply && (reply.status === 403 ? /installation_(disabled|archived)/ : /invalid_api_key/).test(text);
+        refusals = off ? refusals + 1 : 0;
+        return refusals > 1 ? false : null;
+      }
+      async function keepAi() {
+        const on = await aiIsOn();
+        if (on === null || (!on && !state.ai)) return;
+        const all = await api('GET', '/llm/connections');
+        // The address too: SurfSense gives the id of a deleted entry to the next one somebody adds, and an entry pointed
+        // elsewhere is theirs. The new address is there after a start that was cut short.
+        const mine = all.find((one) => state.ai && one.id === state.ai.id && (one.base_url === state.ai.url || one.base_url === AI.url));
+        if (!on) {
+          if (mine) {
+            // Deleting it empties every choice made through it; they come back with YouEye AI.
+            state.choices = {};
+            for (const kind of KINDS) {
+              const chosen = await api('GET', '/llm/selection/' + kind, undefined, true);
+              if (chosen && chosen.connection_id === mine.id) state.choices[kind] = chosen.name;
+            }
+            save();
+            await api('DELETE', '/llm/connections/' + mine.id);
+          }
+          delete state.ai;
+          save();
+          return say('YouEye AI is off');
+        }
+        const entry = { provider: 'openai_compatible', catalog_provider: 'custom', base_url: AI.url, api_key: AI.key, allow_unverified: true };
+        if (!state.ai) {
+          await allow(AI.url, true);
+          // One with this address is ours, from a start that was cut short here.
+          const found = all.find((one) => one.base_url === AI.url);
+          if (found) await api('PUT', '/llm/connections/' + found.id, Object.assign({ label: found.label }, entry));
+          const made = found || await api('POST', '/llm/connections', Object.assign({ label: all.some((one) => one.label === 'YouEye AI') ? 'YouEye AI on this box' : 'YouEye AI' }, entry));
+          state.ai = { id: made.id, url: AI.url, key: mark };
+          save();
+          say('YouEye AI is in the settings');
+        } else if (!mine) return; // Removed in SurfSense: it stays away until YouEye AI is turned off and on.
+        else if (state.ai.url !== AI.url || state.ai.key !== mark) {
+          if (state.ai.url !== AI.url) await allow(AI.url, true);
+          await api('PUT', '/llm/connections/' + mine.id, Object.assign({ label: mine.label }, entry));
+          Object.assign(state.ai, { url: AI.url, key: mark });
+          save();
+        }
+        // Chosen for chats once, or what was chosen before it was turned off, and only while nothing else is.
+        if (!state.ai.offered) {
+          const choices = Object.assign({ text_gen: AI.model }, state.choices);
+          for (const kind of Object.keys(choices)) {
+            if (await api('GET', '/llm/selection/' + kind, undefined, true)) continue;
+            await api('PUT', '/llm/selection/' + kind, { provider: 'openai_compatible', connection_id: state.ai.id, name: choices[kind], allow_unlisted: true });
+          }
+          state.ai.offered = true;
+          delete state.choices;
+          save();
+        }
+      }
+
+      async function keepSearxng() {
+        const wanted = read(SEARXNG);
+        const ours = state.searxng;
+        if (wanted ? ours && ours.on && ours.url === wanted : !ours) return;
+        const now = (await api('GET', '/web-search/server')).url;
+        const put = (url) => api('PUT', '/web-search/server', { url });
+        if (!wanted) {
+          if (now === ours.url) await put(ours.before);
+          await allow(ours.url, false);
+          delete state.searxng;
+          save();
+          return say('SearXNG is disconnected');
+        }
+        // Another server chosen in SurfSense meanwhile stays.
+        const theirs = ours && ours.on && now !== ours.url;
+        // Remembered before anything changes, so that a start cut short here can't lose it.
+        // Already set without a memory of it: STATE was lost, and what was there before with it.
+        state.searxng = { url: wanted, before: ours ? ours.before : now === wanted ? null : now, on: false };
+        save();
+        if (!theirs) { await allow(wanted, true); await put(wanted); }
+        state.searxng.on = true;
+        save();
+        say('web search uses SearXNG');
+      }
+
+      let turn = 0;
+      let trouble = '';
+      async function keep() {
+        try {
+          if (read(DATA + '/api-url')) {
+            await keepSearxng();
+            if (turn++ % 6 === 0) await keepAi();
+            trouble = '';
+          }
+        } catch (error) {
+          // Tried again next time; said once.
+          if (error.message !== trouble) say('settings: ' + error.message);
+          trouble = error.message;
+        }
+        setTimeout(keep, 5000).unref();
+      }
+      setTimeout(keep, 1000).unref();
+env:
+  SURFSENSE_LOCAL_CADDYFILE: /data/youeye/Caddyfile
+  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  YOUEYE_PASSWORD: ${secret.password}
+secrets:
+  password: {length: 32}
+credentials:
+  - {label: SurfSense password (only for when YouEye ID is away; one changed in SurfSense isn't shown here), username: not needed, password: password}
+# Access: SurfSense has its own sign-in, so it installs with public access, like every app with one.
+# No app keys (api.auth): SurfSense has no keys for other programs, only browser sessions.
+public_access: true
+sso:
+  callback: /youeye/callback
+  env:
+    YOUEYE_APP_URL: ${app.url}
+    YOUEYE_ID_NAME: ${identity.name}
+    YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
+    YOUEYE_OIDC_ID: ${sso.client_id}
+    YOUEYE_OIDC_SECRET: ${sso.client_secret}
+# youeye.mjs puts them into SurfSense's own settings.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+connects:
+  - app: searxng
+    name: SearXNG
+    description: SurfSense searches the web through your own SearXNG
+    scope: service
+    setup: setup/connect-searxng.yaml

@@ -1,0 +1,22 @@
+schema: youeye.setup.v1
+for: connect:searxng
+# Web search of SurfSense through the household's SearXNG.
+#
+# This only leaves the address in the app's data. youeye.mjs (the manifest's files:) looks for it every few seconds, allows
+# SurfSense to contact it and sets it as its search server, remembers what was set before, and brings that back once the
+# file is gone. No restart. SurfSense adds /search?format=json (web_sources/web_search/searxng.py, v2.4.0); our SearXNG
+# answers JSON and asks for no key. Idempotent.
+steps:
+  - wait: {http: /api/health, timeout: 600}
+  # SearXNG answers over the connection.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 36); do curl -fsS --max-time 10 "$1/config" >/dev/null 2>&1 && exit 0; sleep 5; done; echo "SearXNG did not answer" >&2; exit 1', sh, '${peer.url}']
+      timeout: 240
+  - exec: {run: [sh, -c, 'printf "%s\n" "$1" > /data/youeye-searxng.url', sh, '${peer.url}']}
+  # youeye.mjs has given it to SurfSense (or left the server somebody chose there meanwhile).
+  - exec:
+      run: [sh, -c, 'for i in $(seq 24); do grep -F "\"url\":\"$1\"" /data/youeye-settings.json 2>/dev/null | grep -qF "\"on\":true" && exit 0; sleep 5; done; echo "SurfSense did not take the SearXNG address" >&2; exit 1', sh, '${peer.url}']
+      timeout: 150
+# A local step only, so it also runs while SearXNG is being removed.
+remove:
+  - exec: {run: [rm, -f, /data/youeye-searxng.url]}

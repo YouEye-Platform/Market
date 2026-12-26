@@ -2207,6 +2207,34 @@
       "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.39.0/web/public/screenshots/admin-schedule.webp",
       "evidence": "exact-source",
       "notes": "Official picture of the week's schedule from the v1.39.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+    },
+    {
+      "path": "apps/surfsense/icon.png",
+      "sha256": "sha256:82b29fe4433a8fc22757cdbf68ab0a01edd5a507397497e7d2b87667d613ef4e",
+      "source": "https://raw.githubusercontent.com/MODSetter/SurfSense/v2.4.0/surfsense_local/electron/build/icons/packaged/icon.png",
+      "evidence": "exact-source",
+      "notes": "SurfSense's own app icon, copied byte for byte from the repository at tag v2.4.0; used unmodified and only to identify the app. Apache-2.0 repository (ASSET-NOTICES.md). No separate trademark policy found; Apache-2.0 section 6 allows the name only to describe where the work comes from."
+    },
+    {
+      "path": "apps/surfsense/screenshots/web-answer.webp",
+      "sha256": "sha256:8825efc614e91bf6bdcc98a901936401e00f099da0fdc730f959c7a1c72c11f8",
+      "source": "https://raw.githubusercontent.com/MODSetter/SurfSense/v2.4.0/www/public/guides/web-research/02-answer.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from SurfSense's official documentation pictures at tag v2.4.0. Shows an answer from a web page the agent read. Apache-2.0 repository (ASSET-NOTICES.md). Reviewed visually 2026-12-27 (YouEye Market curator): demo content from public documents only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/surfsense/screenshots/contract-changes.webp",
+      "sha256": "sha256:818fff6d2e59e3931c5405e1ef399766f341bb9a20271b59ad82d4370a2ebeb4",
+      "source": "https://raw.githubusercontent.com/MODSetter/SurfSense/v2.4.0/www/public/guides/contract-redline/05-redline.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from SurfSense's official documentation pictures at tag v2.4.0. Shows tracked changes and comments in a published contract. Apache-2.0 repository (ASSET-NOTICES.md). Reviewed visually 2026-12-27 (YouEye Market curator): demo content from public documents only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/surfsense/screenshots/podcast.webp",
+      "sha256": "sha256:e6a484a5577f25df26418a53343f7eab4d1c4c7fa73556f55d17c1d0ceefe1e4",
+      "source": "https://raw.githubusercontent.com/MODSetter/SurfSense/v2.4.0/www/public/guides/podcast/03-player.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from SurfSense's official documentation pictures at tag v2.4.0. Shows a podcast and its transcript. Apache-2.0 repository (ASSET-NOTICES.md). Reviewed visually 2026-12-27 (YouEye Market curator): demo content from public documents only, no passwords, tokens, private addresses or personal data."
     }
   ]
 }

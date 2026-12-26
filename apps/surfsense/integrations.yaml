@@ -1,0 +1,42 @@
+# What upstream SurfSense can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.4.0"
+checked: 2026-12-27
+sources:
+  - https://github.com/MODSetter/SurfSense/tree/v2.4.0/www/content/docs/v2
+  - https://github.com/MODSetter/SurfSense/blob/v2.4.0/docs/architecture/connections.md
+  - https://github.com/MODSetter/SurfSense/blob/v2.4.0/docs/architecture/plugins.md
+  - https://github.com/MODSetter/SurfSense/tree/v2.4.0/surfsense_local/headless
+uses:
+  - protocol: oidc
+    how: >-
+      Not upstream: SurfSense has one password and no accounts. The manifest's youeye.mjs signs people in with YouEye ID
+      and gives them SurfSense's own session
+  - protocol: openai
+    how: Settings, Models, a server that speaks the OpenAI API (text, images, image editing, speech, video)
+  - protocol: ollama
+    how: Ollama as a server, through its OpenAI-compatible address
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; Ollama can still be added in SurfSense
+  - app: localai
+    how: Pictures and speech from an OpenAI-compatible server, each chosen in Settings, Models
+    decision: waiting
+    on: speech and image models in YouEye AI
+  - app: searxng
+    how: Web search (Settings, Web search, your own SearXNG address)
+  - protocol: mcp
+    how: Remote MCP servers as plugins of the agent (Settings, Plugins); https addresses only
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - name: ChatGPT and Claude plans
+    how: Sign in with a plan of your own instead of an API key (Settings, Models)
+  - name: ElevenLabs
+    how: Speech for podcasts, with your own key
+  - name: DeepWiki and Notion
+    how: Plugins from SurfSense's own list
+  - name: YouTube
+    how: A video's transcript as a source
+offers:
+  - name: The browser only
+    how: SurfSense has no keys for other programs; its API answers only a signed-in browser
+notes: |
+  It copies what it is given into its own library and has no folder it reads in place, so household folders aren't offered.
