@@ -1,0 +1,35 @@
+# What upstream Fizzy can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.12.25"
+checked: 2026-12-27
+sources:
+  - https://github.com/basecamp/fizzy/blob/2ac4db4b76f4327fef8c71f17474c6c0bf02f1cd/docs/docker-deployment.md
+  - https://github.com/basecamp/fizzy/tree/2ac4db4b76f4327fef8c71f17474c6c0bf02f1cd/docs/api
+  - https://github.com/basecamp/fizzy/tree/2ac4db4b76f4327fef8c71f17474c6c0bf02f1cd/config
+uses:
+  - protocol: oidc
+    how: >-
+      Fizzy signs in with email codes and passkeys and speaks no OpenID Connect itself; the manifest's youeye.rb adds
+      that part
+  - protocol: smtp
+    how: Email codes, invites and summaries (SMTP_ADDRESS)
+  - protocol: s3
+    how: Uploaded files in an S3 bucket instead of its own folder (ACTIVE_STORAGE_SERVICE, S3_ENDPOINT)
+    decision: waiting
+    on: box storage over S3
+  - protocol: webhooks
+    how: A board's webhooks call an address when something happens on it (board settings → Webhooks)
+    decision: declined
+    reason: Fizzy refuses addresses on a home network (config/initializers/surfguard.rb), so it can't reach another app on the box
+  - protocol: notifications
+    how: The browser's own push messages, with keys made at the first start; no ntfy or Gotify
+    decision: declined
+    reason: It has only the browser's own push messages, with no setting for another service
+offers:
+  - protocol: api
+    how: REST API with each person's own access token (docs/api)
+  - name: Fizzy for iPhone and Android
+    how: Connects to this server's address, with an email code or a sign-in link from the profile
+  - name: fizzy-cli
+    how: Command line client, with a personal access token
+notes: |
+  Its MCP server is a separate hosted service of the makers and not in this image.

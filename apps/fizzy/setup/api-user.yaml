@@ -1,0 +1,84 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Fizzy access token, when that person (or a connection or an agent acting for them) needs one.
+# Fizzy makes tokens only for the person who is signed in, so the token is made with Fizzy's own code in its container,
+# the way its settings page makes one (app/controllers/my/access_tokens_controller.rb): a personal access token with
+# permission write, stored as a digest.
+# The person is found by their YouEye ID subject in youeye_people, where youeye.rb (the manifest's files:) keeps who is
+# who from their first YouEye ID sign-in. Someone who never opened Fizzy has no account yet: the step fails with that
+# reason. Any failure keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# The token is called "YouEye": the person sees it in Fizzy under My profile → Personal access tokens and can revoke it
+# there. Running this again replaces the previous one; tokens they made themself stay.
+# exec runs as root, and SQLite's files must stay the app's own, hence setpriv. It starts outside Fizzy's folder, and
+# config/database.yml reads a file by relative path, hence --chdir. Its log goes to stdout, where the answer is read, hence
+# RAILS_LOG_LEVEL.
+steps:
+  - exec:
+      container: main
+      timeout: 120
+      run:
+        - setpriv
+        - --reuid=1000
+        - --regid=1000
+        - --init-groups
+        - --
+        - env
+        - --chdir=/rails
+        - RAILS_LOG_LEVEL=fatal
+        - ./bin/rails
+        - runner
+        - |
+          begin
+            YoueyePerson.prepare
+            user = YoueyePerson.find_by(sub: ARGV[0])&.user
+            unless user&.active? && user.identity
+              abort "This person has no Fizzy account yet: they open Fizzy once and sign in with YouEye ID, then YouEye can make their key"
+            end
+            tokens = user.identity.access_tokens
+            token = tokens.transaction do
+              tokens.personal.where(description: "YouEye").find_each { |old| old.revoke(reason: "revoked", actor: "user") }
+              tokens.create!(description: "YouEye", permission: "write", oauth_client: Oauth::Client.personal_access_issuer)
+            end
+            puts JSON.generate(key: token.raw_token, user: user.id)
+          rescue => error
+            abort error.message
+          end
+        - ${person.sub}
+      save: {made: key, user: user}
+  # The running server must take the new token, and as this person, before YouEye keeps it.
+  - http:
+      method: GET
+      path: /my/identity.json
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: 'accounts[0].user.id'}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+# Removing the person's key in YouEye (or the person) revokes the token YouEye made; tokens they made themself stay.
+remove:
+  - exec:
+      container: main
+      timeout: 120
+      run:
+        - setpriv
+        - --reuid=1000
+        - --regid=1000
+        - --init-groups
+        - --
+        - env
+        - --chdir=/rails
+        - RAILS_LOG_LEVEL=fatal
+        - ./bin/rails
+        - runner
+        - |
+          begin
+            YoueyePerson.prepare
+            identity = YoueyePerson.find_by(sub: ARGV[0])&.identity
+            identity&.access_tokens&.personal&.where(description: "YouEye")&.find_each { |old| old.revoke(reason: "revoked", actor: "user") }
+          rescue => error
+            abort error.message
+          end
+        - ${person.sub}

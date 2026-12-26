@@ -1,0 +1,508 @@
+schema: youeye.app.v1
+id: fizzy
+# Upstream publishes no version numbers, only an image per commit: this is the date of the commit.
+version: 2026.12.25
+name: Fizzy
+# People's own app keys and tools for AI agents (api: below).
+requires: {youeye: ">=0.11.0"}
+listing:
+  # Tagline and description from https://www.fizzy.do and upstream's README.
+  tagline: Kanban as it should be, not as it has been
+  description: Colourful boards for projects, chores, ideas and problems, for everyone at home, on your own box.
+  long_description: |
+    Fizzy is a simple board for tracking things together, by the makers of Basecamp and HEY. Make a board, add cards, and
+    move them through columns until they're done. Cards hold text, pictures, steps, comments, tags and the people who
+    are on it. Cards nobody touches for a while move to "Not now" by themselves, so boards stay short.
+
+    **Everyone at home.** A new board is open to everybody who uses Fizzy, until you choose who may see it in the board's
+    settings. You can also give a board a public link, for anyone on your network.
+
+    **Notifications.** Fizzy tells you what's new in its own menu, and on your phone or computer when you turn that on in
+    the notification settings. If your box can send mail, it also sends summaries by email.
+
+    Sign-in: Fizzy signs people in with YouEye ID, and you can add a passkey in your profile. The first admin of your box
+    to open Fizzy owns the account, other admins of your box are admins here, and everyone else is a member. YouEye decides
+    this again at each sign-in. It installs with public access: anyone on your network can open its address, but only
+    people with an account get in.
+
+    **People without a YouEye account.** Fizzy's invite link (Add people) and its email codes need a box that can send
+    mail. Without mail, invite links lead to the YouEye ID sign-in.
+
+    **Phone apps.** Fizzy's apps for iPhone and Android ask for an email code. Without mail, open your profile in a browser
+    and use the sign-in link or QR code there instead.
+
+    Good to know: Fizzy keeps people signed in until they sign out. When somebody should no longer get in, take away
+    their access in YouEye, then remove them in Fizzy's account settings. Webhooks can't reach other apps on your box,
+    because Fizzy refuses addresses on a home network.
+  release_notes: |
+    First Market release: Fizzy as of 25 December 2026, with sign-in through YouEye ID.
+  category: productivity
+  tags: [kanban, boards, tasks, projects]
+  icon: columns-3
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/board.png
+      caption: "A board with its cards in columns"
+    - path: screenshots/auto-close.png
+      caption: "Cards nobody touches move to Not now after the time you choose"
+  website: https://www.fizzy.do
+  developer: 37signals LLC
+  license: O'Saasy License
+  source_code: https://github.com/basecamp/fizzy
+  support: https://github.com/basecamp/fizzy/discussions
+  docs: https://github.com/basecamp/fizzy/tree/main/docs
+# Tag sha-2ac4db4 (main on 2026-12-25), multi-arch index (linux/amd64, linux/arm64).
+image: ghcr.io/basecamp/fizzy@sha256:b8fd0f7bc0eb3bff9b9e8c0d02790ecc2946d287271b2637def7c364c341c345
+# Thruster, the image's web server in front of Rails (HTTP_PORT below; its own default is 80).
+port: 8080
+# Answers once Rails has started; the migrations run before that.
+health: {path: /up, timeout: 300}
+internet: true
+# Everything Fizzy keeps: its SQLite databases and the uploaded files.
+data:
+  - /rails/storage
+command: [/bin/bash, /rails/storage/youeye/start.sh]
+files:
+  # The image runs as uid 1000 (rails), so the folder must be 0755. No shell braces here: they would be read as manifest
+  # variables.
+  - path: /rails/storage/youeye/start.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. Prepares the settings, then runs the image's own start.
+      cd /rails || exit 1
+      # This folder is root's; what is made here once goes into one of its own.
+      kept=/rails/storage/youeye-settings
+      (umask 077; mkdir -p "$kept") || exit 1
+
+      # The box's mail. The box writes the SMTP_* names again when its mail changes, so they become Fizzy's names here.
+      # Fizzy's SMTP_TLS means TLS from the first byte, which is port 465; on other ports it uses STARTTLS by itself.
+      unset SMTP_TLS
+      if [ -n "$SMTP_HOST" ]; then
+        export YOUEYE_MAIL=on SMTP_ADDRESS="$SMTP_HOST" MAILER_FROM_ADDRESS="$SMTP_FROM"
+        [ "$SMTP_PORT" = 465 ] && export SMTP_TLS=true
+        [ -n "$SMTP_USERNAME" ] || unset SMTP_USERNAME SMTP_PASSWORD
+      else
+        unset YOUEYE_MAIL
+      fi
+
+      # The key pair for notifications in the browser (VAPID), made once: a new one would end everybody's.
+      if [ ! -s "$kept/push.env" ]; then
+        (umask 077; ruby -ropenssl -e '
+          key = OpenSSL::PKey::EC.generate("prime256v1")
+          text = ->(bytes) { [bytes].pack("m0").tr("+/", "-_").delete("=") }
+          puts "VAPID_PUBLIC_KEY=" + text.(key.public_key.to_bn.to_s(2))
+          puts "VAPID_PRIVATE_KEY=" + text.(key.private_key.to_s(2).rjust(32, "\0"))
+        ' > "$kept/push.env.new" && mv "$kept/push.env.new" "$kept/push.env") || exit 1
+      fi
+      set -a; . "$kept/push.env"; set +a
+
+      # The YouEye ID sign-in, loaded by Rails with Fizzy's own settings.
+      cp /rails/storage/youeye/youeye.rb /rails/config/initializers/zz_youeye.rb || exit 1
+      # The image's ENTRYPOINT and CMD: migrate the databases, then serve.
+      exec /rails/bin/docker-entrypoint ./bin/thrust ./bin/rails server
+  - path: /rails/storage/youeye/youeye.rb
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update, and copied into Rails' initializers at each start (start.sh).
+      #
+      # Fizzy signs people in with email codes and passkeys and speaks no OpenID Connect. This adds two addresses:
+      #   /youeye/login      sends the browser to YouEye ID
+      #   /youeye/callback   checks who came back, finds or makes their account and starts Fizzy's own session
+      # and puts "Sign in with YouEye ID" on the sign-in page. Everything after that is upstream's.
+      #
+      # An account belongs to YouEye ID's own id of the person (sub), kept in the table youeye_people. A name or an email
+      # address is never enough to get into an account that somebody has used.
+      require "net/http"
+
+      module YoueyeId
+        URL = ENV["YOUEYE_APP_URL"].to_s.chomp("/")
+        NAME = ENV["YOUEYE_ID_NAME"].presence || "YouEye ID"
+        ADMINS = ENV["YOUEYE_OIDC_ADMINS"].to_s
+        HOUSEHOLD = ENV["YOUEYE_SITE_NAME"].presence || "Home"
+        MAIL = ENV["YOUEYE_MAIL"].present?
+        CALLBACK = URL + "/youeye/callback"
+        # Addresses for people without one of their own. No mail ever goes there.
+        NOWHERE = "@youeye.invalid"
+
+        class Failed < StandardError; end
+
+        class << self
+          def authorization_url(trip)
+            uri = URI(provider["authorization_endpoint"])
+            wanted = {
+              response_type: "code", client_id: ENV["YOUEYE_OIDC_ID"], redirect_uri: CALLBACK,
+              scope: "openid email profile groups", state: trip["state"], nonce: trip["nonce"],
+              code_challenge: Base64.urlsafe_encode64(Digest::SHA256.digest(trip["verifier"]), padding: false),
+              code_challenge_method: "S256"
+            }
+            uri.query = [ uri.query.presence, wanted.to_query ].compact.join("&")
+            uri.to_s
+          end
+
+          # Who came back: the code for tokens straight from YouEye ID, the ID token's claims checked, then the profile.
+          def person(code, trip)
+            at = provider
+            exchange = Net::HTTP::Post.new(URI(at["token_endpoint"]))
+            exchange.set_form_data(
+              grant_type: "authorization_code", code: code, redirect_uri: CALLBACK, code_verifier: trip["verifier"],
+              client_id: ENV["YOUEYE_OIDC_ID"], client_secret: ENV["YOUEYE_OIDC_SECRET"])
+            tokens = ask(exchange)
+            claims = JSON.parse(Base64.urlsafe_decode64(tokens["id_token"].to_s.split(".")[1].to_s))
+            raise Failed, "wrong issuer" unless claims["iss"] == at["issuer"]
+            raise Failed, "wrong audience" unless Array(claims["aud"]).include?(ENV["YOUEYE_OIDC_ID"])
+            raise Failed, "expired ID token" unless claims["exp"].to_i > Time.now.to_i - 60
+            raise Failed, "wrong nonce" unless ActiveSupport::SecurityUtils.secure_compare(claims["nonce"].to_s, trip["nonce"])
+            profile = ask(Net::HTTP::Get.new(URI(at["userinfo_endpoint"]), "Authorization" => "Bearer " + tokens["access_token"].to_s))
+            raise Failed, "wrong person in the profile" unless claims["sub"].present? && profile["sub"] == claims["sub"]
+            profile
+          end
+
+          private
+            def provider
+              return @provider if @provider && @provider_until > Time.now
+              found = ask(Net::HTTP::Get.new(URI(ENV["YOUEYE_OIDC_DISCOVERY"].to_s)))
+              %w[ issuer authorization_endpoint token_endpoint userinfo_endpoint ].each { |name| raise Failed, "discovery has no " + name if found[name].blank? }
+              @provider_until = 10.minutes.from_now
+              @provider = found
+            end
+
+            def ask(request)
+              request["Accept"] = "application/json"
+              at = request.uri
+              answer = Net::HTTP.start(at.host, at.port, use_ssl: at.scheme == "https", open_timeout: 5, read_timeout: 10) { |http| http.request(request) }
+              raise Failed, at.path + " answered " + answer.code unless answer.is_a?(Net::HTTPSuccess)
+              JSON.parse(answer.body).tap { |found| raise Failed, at.path + " answered no object" unless found.is_a?(Hash) }
+            end
+        end
+      end
+
+      # Mail goes out only when the box can send it, and never to the made-up addresses.
+      class YoueyeMail
+        def self.delivering_email(message)
+          real = Array(message.to).reject { |address| address.to_s.end_with?(YoueyeId::NOWHERE) }
+          message.perform_deliveries = false if !YoueyeId::MAIL || real.empty?
+        end
+      end
+      # Fizzy asks every mail server for a sign-in, and mail fails on one that has none.
+      Rails.application.config.action_mailer.smtp_settings&.delete(:authentication) if ENV["SMTP_USERNAME"].blank?
+      ActiveSupport.on_load(:action_mailer) { register_interceptor YoueyeMail }
+
+      Rails.application.routes.prepend do
+        get "youeye/login", to: "youeye_sign_ins#new", as: :youeye_login
+        get "youeye/callback", to: "youeye_sign_ins#create"
+      end
+
+      Rails.application.config.to_prepare do
+        # The account is made at the first YouEye ID sign-in, so nobody can sign up for it before that.
+        Account.singleton_class.prepend(Module.new { def accepting_signups? = false })
+
+        class YoueyePerson < ApplicationRecord
+          self.table_name = "youeye_people"
+          self.primary_key = "sub"
+
+          belongs_to :user, optional: true
+          belongs_to :identity, optional: true
+
+          # The person's address is somebody's account here already, so they show first that it is theirs.
+          class AddressInUse < StandardError; end
+
+          class << self
+            # The Fizzy user of a YouEye ID profile. signed_in: who this browser is signed in as already.
+            def user_for(profile, signed_in: nil, separate: false)
+              prepare
+              user = transaction do
+                account = Account.order(:external_account_id).first || make_account
+                person = find_or_initialize_by(sub: profile["sub"])
+                user = person.user if person.user&.active? && person.user.identity
+                unless user
+                  # Removed in Fizzy, but YouEye still lets them in: a new account under the same address.
+                  identity = person.identity || identity_for(profile, signed_in: signed_in, separate: separate)
+                  user = account.users.active.find_by(identity: identity) ||
+                    account.users.create!(identity: identity, name: name_of(profile), verified_at: Time.current)
+                end
+                user.verify
+                role = role_for(user, admin: YoueyeId::ADMINS.present? && Array(profile["groups"]).include?(YoueyeId::ADMINS))
+                user.update!(role: role) unless user.role == role
+                give_address(user.identity, profile)
+                person.update!(user: user, identity: user.identity)
+                user
+              end
+              # Fizzy's own first board, made by its first owner.
+              seed(user.account) if user.owner? && user.account.boards.none? && user.created_at > 1.minute.ago
+              user
+            end
+
+            def prepare
+              @prepared ||= begin
+                with_connection do |connection|
+                  connection.create_table(:youeye_people, id: :string, primary_key: :sub, if_not_exists: true) do |t|
+                    t.uuid :user_id
+                    t.uuid :identity_id
+                    t.timestamps
+                  end
+                end
+                reset_column_information
+                true
+              end
+            end
+
+            private
+              def make_account
+                Account.create!(name: YoueyeId::HOUSEHOLD).tap { |account| account.users.create!(role: :system, name: "System") }
+              end
+
+              def seed(account)
+                account.setup_customer_template
+              rescue => error
+                Rails.logger.error "youeye: the first board could not be made: " + error.message
+              end
+
+              # Admins of the box are admins here, and one of them owns the account.
+              def role_for(user, admin:)
+                if !admin then "member"
+                elsif user.account.users.owner.where.not(id: user.id).none? then "owner"
+                else "admin"
+                end
+              end
+
+              def identity_for(profile, signed_in:, separate:)
+                address = address_of(profile)
+                found = Identity.find_by(email_address: address) if address
+                return Identity.create!(email_address: address) if address && !found
+                if found && where(identity: found).or(where(user_id: found.users.select(:id))).none?
+                  if unused?(found)
+                    found.magic_links.destroy_all
+                    return found
+                  end
+                  return found if signed_in == found
+                  raise AddressInUse, address if YoueyeId::MAIL && !separate && found.users.active.any?
+                end
+                Identity.create!(email_address: made_up_address(profile))
+              end
+
+              # Typed into the sign-in or invite page once, but nobody ever got in with it.
+              def unused?(identity)
+                identity.users.none?(&:verified?) && [ identity.sessions, identity.access_tokens, identity.passkeys, identity.transfers ].all?(&:none?)
+              end
+
+              # A made-up address gives way to a real one as soon as the person has one.
+              def give_address(identity, profile)
+                address = address_of(profile)
+                if address && identity.email_address.end_with?(YoueyeId::NOWHERE) && !Identity.exists?(email_address: address)
+                  identity.update!(email_address: address)
+                end
+              end
+
+              def address_of(profile)
+                address = profile["email"].to_s.strip.downcase
+                address if address.match?(URI::MailTo::EMAIL_REGEXP) && address.length <= 255 && !address.end_with?(YoueyeId::NOWHERE)
+              end
+
+              def made_up_address(profile)
+                name = profile["preferred_username"].to_s.downcase.gsub(/[^a-z0-9_-]+/, "-").gsub(/\A-+|-+\z/, "").first(40).presence || "person"
+                (1..).each do |n|
+                  address = (n == 1 ? name : name + "-" + n.to_s) + YoueyeId::NOWHERE
+                  return address unless Identity.exists?(email_address: address)
+                end
+              end
+
+              def name_of(profile)
+                (profile["name"].presence || profile["preferred_username"].presence || "Someone").to_s.squish.first(240)
+              end
+          end
+        end
+
+        class YoueyeSignInsController < ApplicationController
+          TRIP = "__Host-youeye_sign_in" # one sign-in on its way: state, nonce, PKCE verifier
+
+          disallow_account_scope
+          allow_unauthenticated_access
+          before_action { response.headers["Referrer-Policy"] = "no-referrer" }
+          before_action :no_store
+
+          layout "public"
+
+          def new
+            # After the email code: Fizzy's pages can't follow a redirect to another site by themselves, hence a button.
+            if authenticated? && params.key?(:link)
+              return page(:ok, "One more step", "You’re signed in. Connect your " + YoueyeId::NAME + ", and it opens Fizzy for you from now on.", [ [ "Connect " + YoueyeId::NAME, "/youeye/login?connect=1" ] ])
+            end
+            return redirect_to(after_authentication_url) if authenticated? && !params.key?(:connect)
+            trip = { "state" => SecureRandom.urlsafe_base64(32), "nonce" => SecureRandom.urlsafe_base64(32),
+              "verifier" => SecureRandom.urlsafe_base64(48), "separate" => params.key?(:separate) }
+            to = YoueyeId.authorization_url(trip)
+            cookies.encrypted[TRIP] = { value: trip, expires: 10.minutes, path: "/", secure: true, httponly: true, same_site: :lax }
+            redirect_to to, allow_other_host: true
+          rescue => error
+            report "sign-in could not start", error
+            page :bad_gateway, "Sign-in isn’t available", YoueyeId::NAME + " didn’t answer. Try again in a minute."
+          end
+
+          def create
+            trip = cookies.encrypted[TRIP]
+            cookies.delete(TRIP, path: "/", secure: true)
+            state, code = params[:state], params[:code]
+            unless trip.is_a?(Hash) && state.is_a?(String) && ActiveSupport::SecurityUtils.secure_compare(state, trip["state"].to_s)
+              return page(:bad_request, "That took too long", "This sign-in is no longer valid. Start again.")
+            end
+            unless code.is_a?(String) && code.present?
+              Rails.logger.warn "youeye: sign-in refused: " + params[:error].to_s.gsub(/[^\w .-]/, "").first(80)
+              return page(:forbidden, "You weren’t signed in", YoueyeId::NAME + " didn’t let you into Fizzy. Ask an admin of your box if you should have access.")
+            end
+
+            user = YoueyePerson.user_for(YoueyeId.person(code, trip), signed_in: Current.identity, separate: trip["separate"])
+            terminate_session if authenticated? && Current.identity != user.identity
+            start_new_session_for user.identity unless authenticated? && Current.identity == user.identity
+            redirect_to after_authentication_url
+          rescue YoueyePerson::AddressInUse => used
+            # Upstream's own sign-in comes back here afterwards, signed in as the owner of that address.
+            session[:return_to_after_authenticating] = YoueyeId::URL + "/youeye/login?link=1"
+            page :conflict, "Is this you?", "Somebody already uses Fizzy with " + used.message + ". If that’s you, sign in with an email code once, and your " + YoueyeId::NAME + " is connected to it.",
+              [ [ "Use an email code", main_app.new_session_path(with: "email") ], [ "Start with a new account", "/youeye/login?separate=1" ] ]
+          rescue => error
+            report "sign-in failed", error
+            page :bad_gateway, "Sign-in didn’t work", "Something went wrong between " + YoueyeId::NAME + " and Fizzy. Try again."
+          end
+
+          private
+            def report(what, error)
+              Rails.logger.error "youeye: " + what + ": " + error.class.name + ": " + error.message.to_s.first(300)
+            end
+
+            def page(status, title, text, buttons = [ [ "Sign in with " + YoueyeId::NAME, "/youeye/login" ] ])
+              @page_title, @text, @buttons = title, text, buttons
+              # After one of Fizzy's forms the request asks for a Turbo stream first; this is a page all the same.
+              self.formats = [ :html ]
+              render inline: <<~ERB, layout: "public", status: status
+                <div class="panel panel--centered flex flex-column gap">
+                  <h1 class="txt-x-large font-weight-black margin-none"><%= @page_title %></h1>
+                  <p class="margin-none txt-medium"><%= @text %></p>
+                  <% @buttons.each_with_index do |(label, to), index| %>
+                    <%= link_to label, to, class: index.zero? ? "btn btn--link center txt-medium" : "btn btn--plain txt-link center txt-small", data: { turbo: false } %>
+                  <% end %>
+                </div>
+              ERB
+            end
+        end
+
+        # The sign-in page: YouEye ID first, then a passkey, then upstream's email codes if the box can send them. The phone
+        # apps and API clients keep upstream's page.
+        SessionsController.prepend(Module.new do
+          def new
+            super
+            return if performed? || request.format.json? || platform.native? || (YoueyeId::MAIL && params[:with] == "email")
+            self.formats = [ :html ]
+            no_store
+            render inline: <<~ERB, layout: "public"
+              <% @page_title = "Sign in" %>
+              <div class="panel panel--centered flex flex-column gap">
+                <h1 class="txt-x-large font-weight-black margin-none">Get into Fizzy</h1>
+                <%= link_to "/youeye/login", class: "btn btn--link center txt-medium", data: { turbo: false } do %>
+                  <span>Sign in with <%= YoueyeId::NAME %></span>
+                  <%= icon_tag "arrow-right" %>
+                <% end %>
+                <%= passkey_sign_in_button "Sign in with a passkey", session_passkey_path, options: @authentication_options,
+                      error: { class: "txt-negative margin-block-half" }, cancellation: { class: "txt-subtle margin-block-half" },
+                      class: "btn btn--plain txt-link center txt-small" %>
+                <% if YoueyeId::MAIL %>
+                  <%= link_to "Use an email code", new_session_path(with: "email"), class: "btn btn--plain txt-link center txt-small" %>
+                <% end %>
+              </div>
+              <% content_for :footer do %>
+                <%= render "sessions/footer" %>
+              <% end %>
+            ERB
+          end
+        end)
+
+        # An invite ends with an email code. On a box without mail nobody would get one, so it leads to the sign-in page.
+        JoinCodesController.prepend(Module.new do
+          def new
+            YoueyeId::MAIL ? super : redirect_to(main_app.new_session_url(script_name: nil))
+          end
+        end)
+      end
+env:
+  BASE_URL: ${app.url}
+  HTTP_PORT: '8080'
+  SECRET_KEY_BASE: ${secret.secret_key_base}
+  # Upstream starts one web process and one job process per processor. This is plenty for a household and saves memory.
+  WEB_CONCURRENCY: '2'
+  JOB_CONCURRENCY: '1'
+  YOUEYE_SITE_NAME: ${platform.site_name}
+secrets:
+  # Signs people's sessions and protects their access tokens (config/initializers/token_digester.rb).
+  secret_key_base: {kind: hex, length: 128}
+# Access: Fizzy has its own sign-in (YouEye ID), so it installs with public access, like every app with one.
+public_access: true
+# YouEye ID, see youeye.rb above. Admins of the box are admins here at every sign-in.
+sso:
+  callback: /youeye/callback
+  entry: /youeye/login
+  admin_group: admin
+  env:
+    YOUEYE_APP_URL: ${app.url}
+    YOUEYE_ID_NAME: ${identity.name}
+    YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
+    YOUEYE_OIDC_ID: ${sso.client_id}
+    YOUEYE_OIDC_SECRET: ${sso.client_secret}
+    YOUEYE_OIDC_ADMINS: ${sso.admin_group}
+# The box's mail, for email codes, invites and summaries. start.sh gives it Fizzy's names.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_TLS: ${smtp.security}
+# Each person's own access token (setup/api-user.yaml). /1 is the household's account, the first one Fizzy makes.
+api:
+  base: /
+  spec: none
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        Open Fizzy, then My profile and Personal access tokens (under API). Choose Generate a new access token, give it a
+        name and the permission Read + Write, then copy it. Fizzy shows it only once.
+      check: /my/identity.json
+  tools:
+    - name: list_boards
+      description: List the boards the person can see, with their ids and names.
+      access: read
+      method: GET
+      path: /1/boards.json
+    - name: search_cards
+      description: Search the person's cards on all their boards by words in the title, description or comments.
+      access: read
+      method: GET
+      path: /1/search.json
+      input:
+        q: {type: string, required: true, in: query, description: "Words to search for, or a card's number"}
+    - name: get_card
+      description: One card's details (description, board, column, steps, tags, assignees), by its number from search_cards.
+      access: read
+      method: GET
+      path: /1/cards/{number}.json
+      input:
+        number: {type: integer, in: path, description: The card's number}
+    - name: add_card
+      description: Add a card to a board. It appears there at once, for everyone who can see the board.
+      access: change
+      method: POST
+      path: /1/boards/{board_id}/cards.json
+      input:
+        board_id: {type: string, in: path, description: The board's id from list_boards}
+        title: {type: string, required: true, in: body, description: The card's title}
+        description: {type: string, in: body, description: "More about it, as plain text or simple HTML"}
+    - name: add_comment
+      description: Write a comment on a card as the person. The people on the card are notified.
+      access: change
+      method: POST
+      path: /1/cards/{number}/comments.json
+      input:
+        number: {type: integer, in: path, description: The card's number}
+        body: {type: string, required: true, in: body, description: "The comment, as plain text or simple HTML"}
