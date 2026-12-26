@@ -1,0 +1,16 @@
+# Home Assistant → Mealie: the Mealie integration (components/mealie at 2026.12.3), added by /youeye/link.py with the
+# Mealie key of the person who made the connection (key: person; Mealie's setup/api-user.yaml makes it). It shows that
+# person's Mealie household: meal plans as calendars, shopping lists as to-do lists. Home Assistant ties the entry to
+# the Mealie user of the key, so a connection made anew by someone else replaces the entry.
+schema: youeye.setup.v1
+for: connect:mealie
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", mealie, "${peer.name}", mealie, "host=${peer.url}", "api_token=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", mealie]
+      timeout: 120

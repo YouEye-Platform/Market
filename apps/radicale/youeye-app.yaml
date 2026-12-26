@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: radicale
-version: 3.9.4
+version: 3.9.4.1
 name: Radicale
 listing:
   tagline: Shared calendars and contacts for your household
@@ -25,17 +25,16 @@ listing:
     - Thunderbird: New Calendar > On the Network, and New Address Book > Add CardDAV Address Book.
     Create the first calendar and address book on the web page (or in DAVx5 or Thunderbird).
 
+    Home Assistant on your box can show these calendars and to-do lists: connect it to Radicale in YouEye's Settings.
+
     Radicale installs with public access: anyone on your home network or VPN reaches its sign-in prompt, and nothing
     is readable without the password. Phones and computers need it to sync. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings (devices
     then can't sync).
   release_notes: |
-    Radicale 3.9.4: fixes for repeating events and to-dos. To-dos that repeat without a date can be saved, rules such
-    as "the last week of the year" are accepted, and a search over a long time range no longer keeps the server busy
-    for minutes. Damaged events and contacts are refused when an app uploads them, instead of being stored in a form
-    that can't be read again. Your calendars, address books and the household account stay as they are; nothing is
-    converted. An event with an impossible rule ("repeat every 0 days"), if an app ever saved one, is no longer shown
-    on your devices; its file is kept.
+    Home Assistant can show the household's shared calendars and to-do lists: connect the two in YouEye's Settings,
+    under Home Assistant's Connections. Everyone who uses Home Assistant then sees them. Your calendars, address books
+    and the household account stay as they are, and your devices keep syncing.
   category: productivity
   tags: [calendar, contacts, caldav, carddav, sync]
   icon: calendar
@@ -69,6 +68,9 @@ env:
   YOUEYE_FAMILY_PASSWORD: ${secret.family_password}
 secrets:
   family_password: {length: 24}
+# What a connected app signs in with, as the user "family" (Home Assistant's calendars): the household account is
+# Radicale's only account, so its password is the key.
+api_key: {secret: family_password}
 # Radicale refuses to start without its htpasswd file (radicale/auth/htpasswd.py:294-297), so it is created here,
 # before the server and only when it is missing (bcrypt, mode 0600, read from stdin: the password is not in argv).
 # One line without single quotes (Incus oci.entrypoint); exec keeps Radicale PID 1 so it stops cleanly on SIGTERM.

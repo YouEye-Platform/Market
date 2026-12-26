@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.1
+version: 2026.12.3.2
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -39,6 +39,16 @@ listing:
     anyone on your network can reach the sign-in page; turn public access off to keep it to people with a
     YouEye account.
 
+    **Your other apps.** Connect Home Assistant to other apps on your box in the install dialog or later under the
+    app's Connections in YouEye's Settings, and YouEye sets up the integration for you:
+    - Mealie: your meal plans as calendars and your shopping lists as to-do lists. Sign in to Mealie once before you
+      connect it.
+    - Radicale: the household's shared calendars and to-do lists. Make a calendar in Radicale first; one you add
+      later shows up after Home Assistant restarts.
+
+    Everyone who uses Home Assistant sees what is connected. Mealie shows the plans and lists of the person who made
+    the connection. Disconnecting removes only what YouEye added; integrations you set up yourself stay.
+
     **Other apps in the sidebar.** Apps on your box that offer a page, Zigbee2MQTT first, appear in Home
     Assistant's sidebar by themselves and open inside Home Assistant. YouEye adds each one when both apps are
     installed and removes it with the app; whether only administrators see it is up to that app (Zigbee2MQTT:
@@ -47,17 +57,13 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    You can now add your own Home Assistant key in YouEye (Settings → Keys and access), so your AI agent can see how things
-    are at home, such as temperatures, lights and doors. It can look but not switch anything. The steps are shown beside
-    "Add key".
+    Home Assistant can show more of your household. Connect Mealie to see your meal plans and shopping lists, and
+    Radicale for the family's shared calendars and to-do lists: open the app's Connections in YouEye's Settings and
+    choose Connect. Everyone who uses Home Assistant sees what is connected, so connect Mealie only if your plans and
+    lists may be seen by all of them, and sign in to Mealie once first.
 
-    From 2026.12.3:
-    Home Assistant 2026.12.3, a bug-fix release: utility meter tariffs no longer count the source twice or lose
-    readings when the tariff changes, automations keep reloading when one fails, camera streams (go2rtc, Ring)
-    are steadier, backups skip database files in subfolders and large encrypted backups open again, and fixes for
-    Shelly, Starlink, Z-Wave JS, ZHA, Matter, Sonos, Plex, FRITZ!Box, the generic thermostat and other
-    integrations. MeteoAlarm now needs the full region name: re-add it if it stops showing warnings. Your data
-    and settings are kept.
+    Connecting Mosquitto no longer replaces an MQTT integration you set up yourself; it stays as it is, and the
+    connection tells you so. Update Radicale before you connect it. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -316,6 +322,379 @@ files:
               revoke(refresh)
 
       sys.exit(main(sys.argv[1:]))
+  - path: /youeye/link.py
+    template: |
+      # Written by YouEye on every install and update. Run by the setup/connect-*.yaml files: adds, changes and removes
+      # the one integration (config entry) a connection of YouEye's needs, and never touches the household's own.
+      #   link.py set <app address> <owner password> <peer id> <peer name> <domain> <field>=<value> ...
+      #   link.py remove <app address> <owner password> <peer id> [<domain> <field>=<value> ...]
+      #   link.py unhook <Seerr address> <Seerr key> <peer id>
+      # Integrations are set up only through Home Assistant's config flows (components/config/config_entries.py at
+      # 2026.12.3), so this signs in as the owner account the install made, through Home Assistant's own login flow, and
+      # revokes that session at the end, whatever happened. The id of the entry it made is kept in LINKS; Home Assistant
+      # lists entries without their address, so without that id ours could not be told from the household's.
+      #   - An integration that can be reconfigured is reconfigured: entities, their names and history stay.
+      #   - One that can't (Radarr, Lidarr, qBittorrent) is only reloaded while its fields are the same, and made anew
+      #     when the address or the key changed.
+      # Each form tests the connection itself. Right after a connection is made the other app can be unreachable for a few
+      # seconds, so "cannot_connect" is tried again for a while.
+      #   - Seerr has one webhook, and Home Assistant's integration points it at itself at every start. One that already
+      #     points somewhere else is the household's: then nothing is set up. Home Assistant leaves the webhook behind when
+      #     its integration goes, so unhook empties it, only when it is ours.
+      # Fails, with the reason in its last line (shown to the
+      # owner), unless Home Assistant created or changed the entry and loaded it.
+      import asyncio, fcntl, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+      BASE = "http://127.0.0.1:8123"
+      LINKS = "/config/.youeye-links.json"
+      FLOW = "/api/config/config_entries/flow"
+      ENTRY = "/api/config/config_entries/entry"
+      # What a form needs besides the address and the key. A field a form does not show is not sent (CalDAV's reconfigure
+      # form has no user name).
+      MORE = {
+          "sonarr": {"more_options": {"verify_ssl": True}},
+          "radarr": {"verify_ssl": True},
+          "lidarr": {"verify_ssl": True},
+          "qbittorrent": {"verify_ssl": True},
+          "mealie": {"verify_ssl": True},
+          "caldav": {"verify_ssl": True},
+          "mqtt": {"port": 1883, "protocol": "5",
+                   "other_settings": {"set_client_cert": False, "set_ca_cert": "off", "transport": "tcp"}},
+      }
+      SECRET = ("api_key", "api_token", "password")
+      RETRY = ("cannot_connect", "timeout_connect", "timeout")
+      PATIENCE = 90
+
+
+      class Problem(Exception):
+          pass
+
+
+      def say(*a):
+          print("youeye: link:", *a, flush=True)
+
+
+      def call(method, path, body=None, token=None, form=None):
+          headers = {}
+          data = None
+          if form is not None:
+              data = urllib.parse.urlencode(form).encode()
+          elif body is not None:
+              data = json.dumps(body).encode()
+              headers["Content-Type"] = "application/json"
+          if token:
+              headers["Authorization"] = "Bearer " + token
+          try:
+              with urllib.request.urlopen(urllib.request.Request(BASE + path, data=data, headers=headers, method=method), timeout=60) as r:
+                  status, text = r.status, r.read().decode()
+          except urllib.error.HTTPError as e:
+              status, text = e.code, e.read().decode(errors="replace")
+          try:
+              return status, json.loads(text)
+          except ValueError:
+              return status, text
+
+
+      def sign_in(address, password):
+          client = address.rstrip("/") + "/"
+          _, flow = call("POST", "/auth/login_flow", {"client_id": client, "handler": ["homeassistant", None], "redirect_uri": client + "?auth_callback=1"})
+          if not isinstance(flow, dict) or not flow.get("flow_id"):
+              raise Problem("Home Assistant did not offer its password sign-in")
+          _, done = call("POST", "/auth/login_flow/" + flow["flow_id"], {"client_id": client, "username": "admin", "password": password})
+          if not isinstance(done, dict) or done.get("type") != "create_entry":
+              raise Problem("Home Assistant's owner account admin no longer takes the password YouEye made for it, so YouEye can't "
+                            "set this up. Add the integration by hand under Settings, Devices & services")
+          status, tokens = call("POST", "/auth/token", form={"grant_type": "authorization_code", "code": done["result"], "client_id": client})
+          if status != 200:
+              raise Problem("Home Assistant refused the owner account's session")
+          return tokens["access_token"], tokens["refresh_token"]
+
+
+      def load_links():
+          try:
+              with open(LINKS) as f:
+                  return json.load(f)
+          except (OSError, ValueError):
+              return {}
+
+
+      def save_links(links):
+          tmp = LINKS + ".new"
+          fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(links, f, indent=2)
+          os.replace(tmp, LINKS)
+
+
+      def entries(token, domain):
+          status, found = call("GET", ENTRY + "?domain=" + domain, token=token)
+          if status != 200:
+              raise Problem("Home Assistant did not list its integrations (%s)" % status)
+          return {e["entry_id"]: e for e in found}
+
+
+      def earlier_mqtt(fields):
+          # Before 2026.12.3.2 the MQTT integration was made without keeping its id: it is ours when it signs in to the
+          # broker as the account YouEye made for connections, with that account's password.
+          try:
+              with open("/config/.storage/core.config_entries") as f:
+                  stored = json.load(f)["data"]["entries"]
+          except (OSError, ValueError, KeyError):
+              return None
+          for e in stored:
+              d = e.get("data", {})
+              if e.get("domain") == "mqtt" and fields.get("password") and d.get("username") == fields.get("username") and d.get("password") == fields["password"]:
+                  return e["entry_id"]
+          return None
+
+
+      def delete(token, entry_id):
+          status, _ = call("DELETE", ENTRY + "/" + entry_id, token=token)
+          if status not in (200, 404):
+              raise Problem("Home Assistant did not remove the integration (%s)" % status)
+
+
+      def submit(token, domain, fields, name, entry_id=None):
+          # One config flow: ("made", entry id), ("changed", entry id) or ("abort", reason).
+          start = {"handler": domain, "show_advanced_options": False}
+          if entry_id:
+              start["entry_id"] = entry_id
+          status, flow = call("POST", FLOW, start, token)
+          if status != 200 or not isinstance(flow, dict):
+              raise Problem("Home Assistant did not open the %s form (%s)" % (domain, status))
+          if flow["type"] == "abort":
+              return "abort", flow["reason"]
+          if flow["type"] != "form":
+              raise Problem("Home Assistant asks something new for %s (%s)" % (domain, flow["type"]))
+          shown = [f["name"] for f in flow["data_schema"]]
+          hidden = [k for k in fields if k not in shown]
+          if hidden and not entry_id:
+              call("DELETE", FLOW + "/" + flow["flow_id"], token=token)
+              raise Problem("Home Assistant's %s form changed: it has no %s" % (domain, ", ".join(hidden)))
+          values = {k: v for k, v in fields.items() if k in shown}
+          until = time.monotonic() + PATIENCE
+          while True:
+              status, answer = call("POST", FLOW + "/" + flow["flow_id"], values, token)
+              if status != 200 or not isinstance(answer, dict):
+                  call("DELETE", FLOW + "/" + flow["flow_id"], token=token)
+                  raise Problem("Home Assistant's %s form refused what YouEye sent (%s)" % (domain, status))
+              if answer["type"] == "create_entry":
+                  return "made", answer["result"]["entry_id"]
+              if answer["type"] == "abort":
+                  return ("changed", entry_id) if answer["reason"] == "reconfigure_successful" else ("abort", answer["reason"])
+              errors = answer.get("errors") or {}
+              if set(errors.values()) & set(RETRY) and time.monotonic() < until:
+                  time.sleep(3)
+                  continue
+              call("DELETE", FLOW + "/" + flow["flow_id"], token=token)
+              why = ", ".join(sorted(set(errors.values()))) or answer.get("step_id", "another question")
+              raise Problem({"cannot_connect": "Home Assistant can't reach %s" % name,
+                             "invalid_auth": "%s refused the key YouEye gave Home Assistant" % name}.get(why, "Home Assistant could not connect to %s: %s" % (name, why)))
+
+
+      def seerr(address, key, method="GET", body=None):
+          headers = {"X-Api-Key": key, "Content-Type": "application/json"}
+          data = json.dumps(body).encode() if body is not None else None
+          url = address.rstrip("/") + "/api/v1/settings/notifications/webhook"
+          with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=20) as r:
+              return json.loads(r.read())
+
+
+      def webhook_of(entry_id):
+          # Home Assistant tells an integration's webhook only in its own store.
+          try:
+              with open("/config/.storage/core.config_entries") as f:
+                  for e in json.load(f)["data"]["entries"]:
+                      if e["entry_id"] == entry_id:
+                          return e["data"].get("webhook_id")
+          except (OSError, ValueError, KeyError):
+              pass
+          return None
+
+
+      def ours(target, hooks):
+          return any(h and target.rstrip("/").endswith("/api/webhook/" + h) for h in hooks)
+
+
+      def check_seerr(fields, name, hooks):
+          until = time.monotonic() + PATIENCE
+          while True:
+              try:
+                  now = seerr(fields["url"], fields["api_key"])
+                  break
+              except urllib.error.HTTPError as e:
+                  raise Problem("%s refused the key YouEye gave Home Assistant (%s)" % (name, e.code))
+              except (OSError, ValueError):
+                  if time.monotonic() > until:
+                      raise Problem("Home Assistant can't reach %s" % name)
+                  time.sleep(3)
+          target = (now.get("options") or {}).get("webhookUrl") or ""
+          if target and not ours(target, hooks):
+              raise Problem("%s already sends its webhook somewhere else, and Home Assistant would replace it, so nothing was set up. "
+                            "To connect the two, empty the webhook in %s under Settings, Notifications, Webhook, then try again" % (name, name))
+
+
+      def unhook(address, key, peer):
+          links = load_links()
+          hooks = (links.get(peer) or {}).get("hooks") or []
+          now = seerr(address, key)
+          options = now.get("options") or {}
+          if ours(options.get("webhookUrl") or "", hooks):
+              seerr(address, key, "POST", {**now, "enabled": False, "types": 0, "options": {**options, "webhookUrl": ""}})
+              say("webhook emptied")
+          if not (links.get(peer) or {}).get("entry_id"):
+              links.pop(peer, None)
+              save_links(links)
+
+
+      async def rename(token, entry_id, title):
+          import aiohttp
+          async with aiohttp.ClientSession() as session:
+              async with session.ws_connect(BASE + "/api/websocket") as ws:
+                  await ws.receive_json()
+                  await ws.send_json({"type": "auth", "access_token": token})
+                  await ws.receive_json()
+                  await ws.send_json({"id": 1, "type": "config_entries/update", "entry_id": entry_id, "title": title})
+                  if not (await ws.receive_json()).get("success"):
+                      raise RuntimeError("title refused")
+
+
+      def loaded(token, domain, entry_id, name):
+          until = time.monotonic() + PATIENCE
+          while True:
+              e = entries(token, domain).get(entry_id)
+              if e is None:
+                  raise Problem("Home Assistant did not keep the integration for %s" % name)
+              if e.get("disabled_by"):
+                  say(domain, "is turned off in Home Assistant; left so")
+                  return
+              if e["state"] == "loaded":
+                  return
+              if time.monotonic() > until or e["state"] in ("setup_error", "migration_error"):
+                  raise Problem("Home Assistant could not start its integration for %s: %s" % (name, e.get("reason") or e["state"]))
+              time.sleep(2)
+
+
+      def connect(token, peer, name, domain, fields):
+          for key in SECRET:
+              if key in fields and not fields[key]:
+                  raise Problem("%s gave no key" % name)
+          fields = {**MORE.get(domain, {}), **fields}
+          mark = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+          links = load_links()
+          record = links.get(peer) or {}
+          there = entries(token, domain)
+          mine = record.get("entry_id") if record.get("domain") == domain else None
+          if mine not in there:
+              mine = earlier_mqtt(fields) if domain == "mqtt" else None
+              mine = mine if mine in there else None
+
+          hooks = list(record.get("hooks") or [])
+          if domain == "overseerr":
+              hooks.append(webhook_of(mine or record.get("entry_id")))
+              check_seerr(fields, name, hooks)
+
+          def keep(entry_id):
+              links[peer] = {"domain": domain, "entry_id": entry_id, "fields": mark}
+              if hooks:
+                  links[peer]["hooks"] = sorted({h for h in hooks if h})
+              save_links(links)
+
+          if mine and there[mine].get("disabled_by"):
+              keep(mine)
+              say(domain, "is turned off in Home Assistant; left so")
+              return
+          if mine and there[mine].get("supports_reconfigure"):
+              what, result = submit(token, domain, fields, name, mine)
+              if what == "changed":
+                  keep(mine)
+                  loaded(token, domain, mine, name)
+                  say(domain, "updated for", name)
+                  return
+              if result not in ("wrong_account", "unique_id_mismatch"):
+                  raise Problem("Home Assistant did not change its integration for %s: %s" % (name, result))
+          elif mine and record.get("fields") == mark:
+              call("POST", ENTRY + "/" + mine + "/reload", {}, token)
+              loaded(token, domain, mine, name)
+              say(domain, "still connected to", name)
+              return
+          if mine:
+              delete(token, mine)
+              keep(None)
+          what, result = submit(token, domain, fields, name)
+          if what != "made":
+              if result in ("already_configured", "single_instance_allowed"):
+                  raise Problem("Home Assistant already has this integration, added by hand, and YouEye left it as it is. "
+                                "To let YouEye set it up, remove it under Settings, Devices & services, then try again")
+              raise Problem("Home Assistant did not add the integration for %s: %s" % (name, result))
+          keep(result)
+          try:
+              asyncio.run(rename(token, result, name))
+          except Exception as e:
+              say("title not set:", type(e).__name__)
+          loaded(token, domain, result, name)
+          say(domain, "added for", name)
+
+
+      def disconnect(token, peer, domain, fields):
+          links = load_links()
+          record = links.pop(peer, None) or {}
+          entry_id = record.get("entry_id")
+          hooks = {h for h in (record.get("hooks") or []) + [webhook_of(entry_id)] if h}
+          if hooks:
+              links[peer] = {"domain": record.get("domain"), "entry_id": None, "hooks": sorted(hooks)}
+          domain = record.get("domain") or domain
+          if not entry_id and domain == "mqtt":
+              entry_id = earlier_mqtt(fields)
+          if entry_id and entry_id in entries(token, domain):
+              delete(token, entry_id)
+              say(domain, "removed")
+          else:
+              say("nothing of YouEye's to remove")
+          save_links(links)
+
+
+      def main(argv):
+          if len(argv) == 4 and argv[0] == "unhook":
+              try:
+                  unhook(*argv[1:])
+                  return 0
+              except Exception as e:
+                  say("Seerr's webhook was not emptied:", type(e).__name__)
+                  return 1
+          if len(argv) < 4 or argv[0] not in ("set", "remove") or (argv[0] == "set" and len(argv) < 7):
+              say("usage: link.py set|remove <address> <password> <peer> [<name>] [<domain> <field>=<value> ...]")
+              return 2
+          action, address, password, peer = argv[:4]
+          rest = argv[4:]
+          name = rest.pop(0) if action == "set" else peer
+          domain = rest.pop(0) if rest else None
+          fields = dict(a.split("=", 1) for a in rest)
+          refresh = None
+          lock = open(LINKS + ".lock", "w")
+          fcntl.flock(lock, fcntl.LOCK_EX)
+          try:
+              token, refresh = sign_in(address, password)
+              if action == "set":
+                  connect(token, peer, name, domain, fields)
+              else:
+                  disconnect(token, peer, domain, fields)
+              return 0
+          except Problem as e:
+              say(e)
+              return 1
+          except Exception as e:
+              say("failed:", type(e).__name__, e)
+              return 1
+          finally:
+              if refresh:
+                  try:
+                      call("POST", "/auth/revoke", form={"token": refresh})
+                  except Exception as e:
+                      say("session not revoked:", type(e).__name__)
+
+
+      sys.exit(main(sys.argv[1:]))
   - path: /youeye/trusted-proxy.py
     template: |
       # Written by YouEye on every install and update. Before Home Assistant starts: trust the app network
@@ -420,6 +799,20 @@ connects:
     scope: service
     port: 1883
     setup: setup/connect-mosquitto.yaml
+  # Mealie has a key per person, so the connection carries the key of whoever makes it.
+  - app: mealie
+    name: Mealie
+    description: Your meal plans and shopping lists from Mealie appear in Home Assistant, for everyone who uses it
+    scope: service
+    key: person
+    port: 9000
+    setup: setup/connect-mealie.yaml
+  - app: radicale
+    name: Radicale
+    description: The household's shared calendars and to-do lists from Radicale appear in Home Assistant
+    scope: service
+    port: 5232
+    setup: setup/connect-radicale.yaml
   # Every installed app that provides a page (Zigbee2MQTT) gets a dashboard in the sidebar: a link, so no network
   # path and no approval; made on its own when both apps are installed, removed with the provider.
   - type: page

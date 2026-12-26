@@ -1,0 +1,16 @@
+# Home Assistant → Radicale: the CalDAV integration (components/caldav at 2026.12.3), added by /youeye/link.py with
+# Radicale's one household account, family, whose password Radicale hands out as its key (3.9.4.1). Its calendars
+# become calendars and its to-do lists to-do lists. Home Assistant looks for calendars when the integration starts, so
+# one made later appears after a restart or a reload of the integration.
+schema: youeye.setup.v1
+for: connect:radicale
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", radicale, "${peer.name}", caldav, "url=${peer.url}/", username=family, "password=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", radicale]
+      timeout: 120

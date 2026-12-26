@@ -65,10 +65,14 @@ uses:
     reason: it needs an extra integration from HACS, code from outside Home Assistant that the household chooses itself
   - app: mealie
     how: Mealie integration (meal plans as calendars, shopping lists as to-do lists)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - protocol: caldav
-    how: CalDAV integration (calendars and to-do lists from Radicale or Nextcloud)
+    how: CalDAV integration (calendars and to-do lists), wired to Radicale's household account
+  - app: siyuan
+    how: CalDAV integration against SiYuan's calendars and tasks
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - app: vikunja
+    how: CalDAV integration against Vikunja's tasks
     decision: waiting
     on: YouEye connections each person makes for themselves
   - protocol: ical
@@ -132,8 +136,6 @@ uses:
     how: Long-term history of all states in a database (InfluxDB integration)
   - app: radicale
     how: CalDAV integration shows Radicale's family calendar
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
 offers:
   - protocol: api
     how: REST and WebSocket APIs with long-lived tokens

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Home Assistant's data, read from /config: what the household set up in .storage (people's accounts and their groups,
-# integrations, areas, devices, the HTTP proxy trust, dashboards), the YAML files and the recorder database. The
+# integrations and the ones YouEye's connections made, areas, devices, the HTTP proxy trust, dashboards), the YAML files and the recorder database. The
 # .storage files change at every start (tokens, timestamps, restore state), so they are read field by field, not
 # hashed. Entities and the recorder's history grow as the app runs (an update may add entities): shown, not compared.
 . "$(dirname "$0")/../../../scripts/checks/lib.sh"
 c=app-$APP_ID
 tmp="/tmp/youeye-check-$APP_ID-$$-ha"
 box "rm -rf $tmp && mkdir -p $tmp/config && $(pull "$c" /config/.storage "$tmp/config" -r) >/dev/null \
-  && for f in configuration.yaml automations.yaml scripts.yaml scenes.yaml home-assistant_v2.db home-assistant_v2.db-wal; do \
+  && for f in .youeye-links.json configuration.yaml automations.yaml scripts.yaml scenes.yaml home-assistant_v2.db home-assistant_v2.db-wal; do \
        $(pull "$c" "/config/\$f" "$tmp/config/\$f") >/dev/null 2>&1 || true; done"
 box "python3 -I - $tmp/config; rc=\$?; rm -rf $tmp; exit \$rc" <<'PY'
 import hashlib, json, os, sqlite3, sys
@@ -35,6 +35,11 @@ print("config entries", len(entries["entries"]),
 for e in entries["entries"]:
     if e["domain"] == "mqtt":
         print("mqtt broker", e["data"].get("broker"), e["data"].get("port"))
+links = os.path.join(root, ".youeye-links.json")
+if os.path.exists(links):
+    there = {e["entry_id"] for e in entries["entries"]}
+    for peer, link in sorted(json.load(open(links)).items()):
+        print("connected app", peer, link.get("domain"), "present" if link.get("entry_id") in there else "missing")
 areas = data("core.area_registry") or {"areas": []}
 print("areas", len(areas["areas"]), h(sorted(a["name"] for a in areas["areas"])))
 floors = data("core.floor_registry") or {"floors": []}

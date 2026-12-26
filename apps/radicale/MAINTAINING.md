@@ -20,3 +20,4 @@
 - 3.9.x logs a warning that the built-in server is for testing; it stays the upstream default (`[server] type = builtin`). The image carries cheroot and hypercorn since 3.9.4, unused.
 - 3.9.4 refuses `htpasswd` entries that look like a hash it doesn't support, and bcrypt entries longer than 60 characters. Ours is a 60-character `$2y$` entry (`htpasswd -B`), which it accepts.
 - The health check is `/.web/`, which answers 200 without sign-in; `/` only redirects.
+- 3.9.4.1: `family_password` is also what Radicale hands other apps as its key (`api_key`), so Home Assistant's CalDAV integration can sign in as `family`. The same Radicale; nothing in the container changed.
