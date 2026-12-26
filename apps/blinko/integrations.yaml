@@ -1,0 +1,71 @@
+# What upstream Blinko can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.8.9"
+checked: 2026-12-26
+sources:
+  - https://docs.blinko.space/en/settings/sso.md
+  - https://docs.blinko.space/en/settings/webhook.md
+  - https://docs.blinko.space/en/how-to-use/rss.md
+  - https://docs.blinko.space/en/settings/s3.md
+  - https://github.com/blinkospace/blinko/blob/1.8.9/server/routerExpress/auth/config.ts
+  - https://github.com/blinkospace/blinko/tree/1.8.9/server/aiServer
+  - https://github.com/blinkospace/blinko/tree/1.8.9/server/routerExpress
+uses:
+  - protocol: oidc
+    how: A custom OAuth2 provider with its discovery address (Settings → SSO), a row in its database that youeye.js writes
+  - protocol: openai
+    how: AI providers with their own address (Settings → AI), rows in its database; youeye.js keeps one for YouEye AI
+  - protocol: ollama
+    how: The Ollama provider (Settings → AI)
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; an admin can still add Ollama in Blinko
+  - protocol: anthropic
+    how: The Anthropic provider (Settings → AI)
+    decision: declined
+    reason: YouEye AI answers through the openai entry
+  - protocol: google-ai
+    how: The Gemini provider (Settings → AI)
+    decision: declined
+    reason: it speaks only to Google's own server; the box's AI arrives through the openai entry
+  - app: localai
+    how: Embedding, voice and picture models from an OpenAI-compatible provider (Settings → AI)
+    decision: waiting
+    on: embedding, speech and image models in YouEye AI
+  - protocol: mcp
+    how: MCP servers whose tools the assistant may use (Settings → AI → MCP)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - protocol: s3
+    how: Files in an S3 bucket instead of its own folder (Settings → Storage)
+    decision: waiting
+    on: box storage over S3
+  - protocol: webhooks
+    how: One address per person that is called when a note or comment is made, changed or deleted (Settings → Webhook)
+  - app: memos
+    how: Import of a Memos database file (Settings → Import)
+    decision: declined
+    reason: a one-time import of a file the person uploads, so there is nothing to keep connected
+  - protocol: notifications
+    decision: declined
+    reason: Blinko shows its notices only inside its own pages; its webhooks are the way out
+  - protocol: proxy
+    how: Its own requests through an HTTP proxy (Settings)
+  - name: Tavily
+    how: Web search of the assistant, with a key (Settings → AI)
+  - name: Spotify
+    how: Covers and artists for music files (Settings → Music), with a developer's key
+offers:
+  - protocol: api
+    how: REST API (/api-doc) with a person's access token
+  - protocol: mcp
+    how: MCP server at /mcp and /sse, with an access token
+  - protocol: openai
+    how: The person's notes as a chat model (/v1), with an access token
+  - protocol: rss
+    how: A person's publicly shared notes (/api/rss/<id>/rss, /atom)
+  - name: Blinko apps for Windows, macOS, Linux and Android
+    how: Sign in with a Blinko name and password at this app's address
+  - name: Blinko Snap
+    how: Browser extension that saves pages and selections, with an access token
+notes: |
+  Following another Blinko ("Hub") works between any two addresses that reach each other. Plugins come from
+  github.com/blinkospace/blinko-plugin-marketplace.

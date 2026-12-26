@@ -1,0 +1,10 @@
+# Blinko's admin, before the app has an address: the first account ever made becomes the admin, whoever makes it
+# (server/routerTrpc/user.ts, register, 1.8.9). After that, sign-up is off until an admin turns it on.
+schema: youeye.setup.v1
+for: install
+steps:
+  - wait: {http: /health, timeout: 300}
+  - http:
+      method: POST
+      path: /api/v1/user/register
+      body: {name: admin, password: '${secret.admin_password}'}

@@ -2137,6 +2137,27 @@
       "source": "https://raw.githubusercontent.com/Mintplex-Labs/anythingllm-docs/ac208932847dcd280122d82a4d67cd7113d2e78a/public/images/product/changelog/1.12.1/queue-embedding.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from AnythingLLM's official documentation repository at commit ac208932, public/images/product/changelog/1.12.1/queue-embedding.png. Shows the window that adds documents to a workspace. MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/blinko/icon.png",
+      "sha256": "sha256:56d8aa2ba236479dd7da9a615f40972be5a2d8d990ffcda77e4073ea231367b7",
+      "source": "https://raw.githubusercontent.com/blinkospace/blinko/1.8.9/app/public/logo.png",
+      "evidence": "exact-source",
+      "notes": "Blinko's own logo, copied byte for byte from the repository at tag 1.8.9 (commit 80e1c4ff), app/public/logo.png (520x520); used unmodified and only to identify the app. GPL-3.0 repository (ASSET-NOTICES.md); no separate trademark policy found."
+    },
+    {
+      "path": "apps/blinko/screenshots/overview.png",
+      "sha256": "sha256:af57e3362fb7961f68e24ff890dc28f91bd8b8bdf1abee4948e083217df82002",
+      "source": "https://raw.githubusercontent.com/blinkospace/blinko/1.8.9/app/public/home.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Blinko's repository at tag 1.8.9 (commit 80e1c4ff), app/public/home.png (2039x890), the picture of its README. GPL-3.0 repository (ASSET-NOTICES.md). Shows the notes page on a computer and a phone. Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo notes only. No passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/blinko/screenshots/assistant.png",
+      "sha256": "sha256:674dec6ce12fbcb2b439fddaaea7a503fc1045e120c4ea3328f5f9ca391efc7c",
+      "source": "https://github.com/blinkospace/blinko",
+      "evidence": "local-capture",
+      "notes": "Blinko's assistant answering about made-up notes. Own capture: upstream's pictures of the assistant show an older version. Blinko 1.8.9, captured 2026-12-27 at 1440x900 on a test installation with a test account. No passwords, tokens, private addresses or personal data."
     }
   ]
 }

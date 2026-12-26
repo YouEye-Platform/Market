@@ -1,0 +1,320 @@
+schema: youeye.app.v1
+id: blinko
+version: 1.8.9
+name: Blinko
+listing:
+  # Tagline and first paragraph from upstream's README and docs (1.8.9).
+  tagline: Catch your ideas before they get away
+  description: Quick notes for thoughts, to-dos and links, with an AI that can write, tag and answer from them, for everyone at home, on your own box.
+  long_description: |
+    Blinko is for the thought you have right now. Type it, press send, and it is a card on your page. Add a tag, a
+    checklist, a photo or a voice recording, or turn it into a longer note later. Notes are plain Markdown.
+
+    **Everyone has their own.** Your notes are yours until you share one: with somebody else in your Blinko, or as a
+    link that you can give a password and an end date. A note shared by link without a password is also in Blinko's
+    public list, which anyone who can open its address can read. Daily Review shows you the cards of the last day again,
+    and a calendar shows how much you write. An admin can get to everyone's notes.
+
+    **AI.** Turn on YouEye AI when you install it, and Blinko's assistant answers with the AI you set up on your box.
+    It can write with you and suggest tags. Switch on the tools beside your question, and it can also find words in
+    your notes and make new ones; a small AI model does this less well. An admin can add other providers in Settings,
+    AI, and that choice stays. Searching by meaning ("AI search", "Knowledge Base Search") needs an embedding model,
+    which YouEye AI doesn't offer yet; an admin can add one from another provider. The normal search always works.
+
+    Sign-in: press "Sign in with" and your YouEye name on Blinko's sign-in page. Your account is made the first time.
+    Admins of your box are admins in Blinko. YouEye also makes one Blinko admin with a password of its own (under the
+    app's credentials), for when YouEye ID is away. Blinko's phone and computer apps sign in with a Blinko name and
+    password: once you have signed in here, an admin can give your account a password in Settings, User List.
+
+    It installs with public access: anyone on your network can open its address, but only people with an account get in.
+
+    Good to know: a Blinko access token (Settings) works for 100 years and can't be taken back, so give it only to things
+    you trust. Somebody who is no longer an admin of your box loses it in Blinko when they next sign in there. Web search
+    by the assistant needs a Tavily key. Plugins come from Blinko's own marketplace on GitHub: an admin adds them, and they
+    run for everyone.
+  release_notes: |
+    First Market release, Blinko 1.8.9: quick notes for everyone at home, with sign-in through YouEye ID and an assistant
+    that answers with YouEye AI.
+  category: productivity
+  tags: [notes, ideas, markdown, to-do, ai]
+  icon: lightbulb
+  icon_file: icon.png
+  screenshots:
+    - path: screenshots/overview.png
+      caption: "Notes as cards on a computer and on a phone, with tags and checklists"
+    - path: screenshots/assistant.png
+      caption: "Asking the assistant about your notes"
+  website: https://blinko.space
+  developer: blinkospace and contributors
+  license: GPL-3.0
+  source_code: https://github.com/blinkospace/blinko
+  support: https://github.com/blinkospace/blinko/issues
+  docs: https://docs.blinko.space
+# Research 2026-12-26 at 1.8.9 (commit 80e1c4ff):
+# - One Node 20 process (server/index.js, a single bundle) serves the page, the API, uploads and the jobs (pg-boss, in the
+#   schema pgboss of the same database). It runs as root. Everything but the files is in PostgreSQL.
+# - Sign-in and AI providers are rows in its database, with no environment for either: youeye.js below writes ours.
+# - The first account ever made is the admin (routerTrpc/user.ts, register); after that, sign-up is off until an admin
+#   turns it on. setup/install.yaml makes that account before the app has an address. Jobs run as account 1, which it is.
+# - Web pages it reads for link previews and file imports must be public addresses (lib/publicHttp.ts); webhooks not.
+# Tag 1.8.9, multi-arch index (linux/amd64, linux/arm64).
+image: docker.io/blinkospace/blinko@sha256:ebbdcc375451570fad37319dea443c062d2a451a45d4f2ee0d98189d4b7615a5
+port: 1111
+# Answers once the server and its jobs are up; the migrations run before that.
+health: {path: /health, timeout: 300}
+# Link previews, plugins, outside AI providers, fonts, the check for new versions.
+internet: true
+database: postgres
+# Uploaded files, the search index of AI search, exports.
+data:
+  - /app/.blinko
+command: [/usr/local/bin/dumb-init, --, /bin/sh, /app/.blinko/youeye/start.sh]
+files:
+  # No JavaScript template literals or shell braces here: they would be read as manifest variables.
+  - path: /app/.blinko/youeye/start.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. The image's start.sh (1.8.9), with youeye.js before and in the
+      # server. Failed migrations stop it instead of starting a server on half a database (seed.js only prints its errors).
+      cd /app || exit 1
+      npx prisma migrate deploy || exit 1
+      node server/seed.js || exit 1
+      node .blinko/youeye/youeye.js || exit 1
+      # The assistant looks through the notes by meaning before it answers, on by default, and without an embedding model
+      # every question ends in an error instead ("No embeddings model config"). So look only when there is one.
+      sed -i -E 's/if\(([A-Za-z0-9_$]+)\)(\{let\{notes:[A-Za-z0-9_$]+,aiContext:[A-Za-z0-9_$]+\}=await )([A-Za-z0-9_$]+)(\.queryVector\()/if(\1\&\&(await \3.globalConfig()).embeddingModelId)\2\3\4/' server/index.js
+      grep -q '\.embeddingModelId){let{notes:' server/index.js || echo 'youeye: this Blinko looks through notes in another way: ask its assistant something'
+      export YOUEYE_SERVER=1
+      exec node -r /app/.blinko/youeye/youeye.js server/index.js
+  - path: /app/.blinko/youeye/youeye.js
+    dir_mode: '0755'
+    template: |
+      // Written by YouEye on every install and update. Runs twice at each start:
+      //   node youeye.js                    after the migrations: our tables, and YouEye ID among Blinko's sign-in providers
+      //   node -r youeye.js server/index.js in the server: whose account a YouEye ID person gets, and YouEye AI
+      // What it keeps is in the schema "youeye" of Blinko's database, so it is in every backup with the accounts.
+      'use strict';
+      const crypto = require('node:crypto');
+      const { isMainThread } = require('node:worker_threads');
+      const inServer = Boolean(process.env.YOUEYE_SERVER);
+      const say = (text) => console.log('youeye: ' + text);
+      // The server has no use for these, and what it starts would inherit them.
+      const take = (name) => { const value = process.env[name] || ''; delete process.env[name]; return value; };
+
+      if (require.main === module || (inServer && isMainThread)) {
+        take('YOUEYE_SERVER');
+        const sso = { discovery: take('YOUEYE_OIDC_DISCOVERY'), id: take('YOUEYE_OIDC_ID'), secret: take('YOUEYE_OIDC_SECRET'), admins: take('YOUEYE_OIDC_ADMINS'), name: take('YOUEYE_ID_NAME') || 'YouEye ID' };
+        const ai = { url: take('YOUEYE_AI_URL'), key: take('YOUEYE_AI_KEY'), model: take('YOUEYE_AI_MODEL') || 'default' };
+        const { PrismaClient } = require('@prisma/client');
+        const at = process.env.DATABASE_URL;
+        const db = new PrismaClient({ datasources: { db: { url: at + (at.includes('?') ? '&' : '?') + 'connection_limit=2' } } });
+        if (inServer) {
+          if (sso.discovery) signIn(db, sso);
+          if (ai.url && ai.key) watchAi(db, ai);
+        } else {
+          prepare(db, sso, ai).then(() => db.$disconnect()).catch((error) => { console.error('youeye: ' + error.message); process.exit(1); });
+        }
+      }
+
+      // --- Before the server -----------------------------------------------------------------------------------------
+      async function prepare(db, sso, ai) {
+        await db.$executeRawUnsafe('CREATE SCHEMA IF NOT EXISTS youeye');
+        await db.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS youeye.people (sub text PRIMARY KEY, account_id integer NOT NULL UNIQUE REFERENCES public.accounts (id) ON DELETE CASCADE)');
+        await db.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS youeye.state (key text PRIMARY KEY, value jsonb NOT NULL)');
+        // Blinko finds the account of somebody who comes back from a provider by its name, and people can change theirs.
+        // With this, nobody can take a name that opens somebody else's account.
+        await db.$executeRawUnsafe('CREATE UNIQUE INDEX IF NOT EXISTS youeye_oauth_name ON public.accounts (name) WHERE "loginType" = \'oauth\'');
+
+        // Our entry in the list an admin sees in Settings, SSO. The others stay; without YouEye ID ours goes. Every key is
+        // needed, spelled so: Blinko checks the list whenever an admin opens a page, and one bad entry hides all settings.
+        const row = await db.config.findFirst({ where: { key: 'oauth2Providers' }, orderBy: { id: 'asc' } });
+        const list = row && row.config && Array.isArray(row.config.value) ? row.config.value : [];
+        const others = list.filter((provider) => !provider || provider.id !== 'youeye');
+        const ours = { id: 'youeye', name: sso.name, icon: '', wellKnown: sso.discovery, scope: 'openid profile email', clientId: sso.id, clientSecret: sso.secret, authorizationUrl: '', tokenUrl: '', userinfoUrl: '' };
+        const config = { type: 'object', value: sso.discovery ? [ours].concat(others) : others };
+        if (row) await db.config.update({ where: { id: row.id }, data: { config } });
+        else if (sso.discovery) await db.config.create({ data: { key: 'oauth2Providers', config } });
+        say(sso.discovery ? 'people sign in with ' + sso.name : 'sign-in with YouEye ID is off');
+
+        if (!ai.url || !ai.key) await setAi(db, ai, false);
+      }
+
+      // --- Sign-in ---------------------------------------------------------------------------------------------------
+      // Blinko's own provider code (routerExpress/auth/config.ts) asks YouEye ID who came back and takes the account of
+      // that name, or makes one, always as a plain user. Its question goes through here: we find or make the person's
+      // account by YouEye ID's own id of them (sub), set its role, and answer with that account's name.
+      // The address for the question is replaced by one that exists nowhere, so it can never be answered without us.
+      function signIn(db, sso) {
+        const ASK = 'http://youeye.invalid/userinfo';
+        const ask = globalThis.fetch;
+        let userinfo = '';
+        globalThis.fetch = async function (input, init) {
+          const url = typeof input === 'string' ? input : String((input && input.url) || input);
+          if (url === sso.discovery) {
+            const answer = await ask(url, { signal: AbortSignal.timeout(15000) });
+            if (!answer.ok) return answer;
+            const document = await answer.json();
+            userinfo = document.userinfo_endpoint;
+            return Response.json(Object.assign({}, document, { userinfo_endpoint: ASK }));
+          }
+          if (url !== ASK) return ask.apply(this, arguments);
+          const answer = await ask(userinfo, { headers: init && init.headers, signal: AbortSignal.timeout(15000) });
+          if (!answer.ok) return answer;
+          const user = await inTurn(await answer.json());
+          return Response.json({ sub: String(user.id), name: user.name, preferred_username: user.name });
+        };
+
+        // One at a time, so two tabs of a new person don't make two accounts.
+        let queue = Promise.resolve();
+        const inTurn = (profile) => {
+          const mine = queue.then(() => account(profile));
+          queue = mine.catch(() => {});
+          return mine;
+        };
+
+        async function freeName(profile) {
+          const name = String(profile.preferred_username || profile.name || '').trim() || 'person';
+          for (let n = 1; ; n++) {
+            const wanted = n === 1 ? name : name + '-' + n;
+            if (!(await db.accounts.findFirst({ where: { name: wanted } }))) return wanted;
+          }
+        }
+
+        async function account(profile) {
+          if (typeof profile.sub !== 'string' || !profile.sub) throw new Error('YouEye ID did not say who this is');
+          const role = sso.admins && [].concat(profile.groups || []).includes(sso.admins) ? 'superadmin' : 'user';
+          const link = await db.$queryRawUnsafe('SELECT account_id FROM youeye.people WHERE sub = $1', profile.sub);
+          let user = link.length ? await db.accounts.findUnique({ where: { id: link[0].account_id } }) : null;
+          if (!user) {
+            const name = await freeName(profile);
+            // A password nobody has: Blinko's start would turn an empty one into the hash of an empty password.
+            const password = 'pbkdf2:' + crypto.randomBytes(16).toString('hex') + ':' + crypto.randomBytes(64).toString('hex');
+            user = await db.$transaction(async (t) => {
+              const made = await t.accounts.create({ data: { name, nickname: String(profile.name || name), password, role, loginType: 'oauth' } });
+              await t.$executeRawUnsafe('INSERT INTO youeye.people (sub, account_id) VALUES ($1, $2)', profile.sub, made.id);
+              return made;
+            });
+            say('account ' + user.id + ' made for a new person');
+          } else if (user.role !== role) {
+            user = await db.accounts.update({ where: { id: user.id }, data: { role } });
+            say('account ' + user.id + ' is now ' + role);
+          }
+          // Blinko looks the account up by this name next.
+          if (!user.name || user.loginType !== 'oauth' || (await db.accounts.count({ where: { name: user.name, loginType: 'oauth' } })) !== 1) throw new Error('account ' + user.id + ' can not be told apart by its name');
+          return user;
+        }
+      }
+
+      // --- YouEye AI -------------------------------------------------------------------------------------------------
+      // Turning AI off for an app restarts nothing, so ask every half minute. Only a clear answer changes anything: a
+      // provider that is away must not take the household's settings with it.
+      function watchAi(db, ai) {
+        const ask = globalThis.fetch;
+        let now = '';
+        let offs = 0;
+        let waiting = true; // for the first answer, and at the first start for the admin that YouEye makes
+        const look = async () => {
+          try {
+            const answer = await ask(ai.url + '/models', { headers: { Authorization: 'Bearer ' + ai.key }, signal: AbortSignal.timeout(10000) });
+            const body = await answer.text();
+            const off = !answer.ok && /installation_disabled|installation_archived|invalid_api_key/.test(body);
+            offs = off ? offs + 1 : 0;
+            const next = answer.ok ? 'on' : offs >= 2 ? 'off' : now;
+            if (next !== now && (await setAi(db, ai, next === 'on')) !== false) now = next;
+            waiting = !now;
+          } catch (error) {
+            offs = 0;
+            if (error.name !== 'TimeoutError' && error.message !== 'fetch failed') console.error('youeye: YouEye AI: ' + error.message);
+          }
+          setTimeout(look, waiting ? 5000 : 30000).unref();
+        };
+        look();
+      }
+
+      // One provider of ours among Blinko's (Settings, AI), known by its id. The household's own are never touched, and
+      // ours stays away once they delete it, until AI is turned off and on again.
+      const MODEL_KEYS = ['mainModelId', 'embeddingModelId', 'voiceModelId', 'rerankModelId', 'imageModelId', 'audioModelId'];
+      async function setAi(db, ai, on) {
+        const rows = await db.$queryRawUnsafe('SELECT value FROM youeye.state WHERE key = \'ai\'');
+        const was = rows.length ? rows[0].value : {};
+        const save = (t, state) => t.$executeRawUnsafe('INSERT INTO youeye.state (key, value) VALUES (\'ai\', $1::jsonb) ON CONFLICT (key) DO UPDATE SET value = excluded.value', JSON.stringify(state));
+        const provider = was.on ? await db.aiProviders.findUnique({ where: { id: was.provider }, include: { models: true } }) : null;
+        // An admin who gave our entry another address made it theirs.
+        const ours = provider && (provider.baseURL === was.url || provider.baseURL === ai.url) ? provider : null;
+
+        if (on && was.on) {
+          if (!ours) return say('YouEye AI was removed in Blinko; left so');
+          if (ours.baseURL === ai.url && ours.apiKey === ai.key) return;
+          await db.$transaction(async (t) => {
+            await t.aiProviders.update({ where: { id: ours.id }, data: { baseURL: ai.url, apiKey: ai.key } });
+            await save(t, { on: true, provider: ours.id, url: ai.url });
+          });
+          return say('YouEye AI brought up to date');
+        }
+        if (on) {
+          // Blinko shows a setting to people who aren't admins only when the row belongs to somebody, and without
+          // mainModelId they get no AI at all. So it belongs to the first admin, whom YouEye makes after the first start.
+          const admin = await db.accounts.findFirst({ where: { role: 'superadmin' }, orderBy: { id: 'asc' } });
+          if (!admin) return false;
+          await db.$transaction(async (t) => {
+            const made = await t.aiProviders.create({ data: { title: 'YouEye AI', provider: 'custom', baseURL: ai.url, apiKey: ai.key } });
+            const model = await t.aiModels.create({ data: { providerId: made.id, title: 'YouEye AI', modelKey: was.model || ai.model, capabilities: { inference: true, tools: true, image: false, imageGeneration: false, video: false, audio: false, embedding: false, rerank: false } } });
+            // The model Blinko answers with, unless an admin chose one.
+            const row = await t.config.findFirst({ where: { key: 'mainModelId' }, orderBy: { id: 'asc' } });
+            const chosen = row && row.config && row.config.value ? await t.aiModels.findUnique({ where: { id: Number(row.config.value) } }) : null;
+            const config = { type: 'number', value: model.id };
+            if (row && !chosen) await t.config.update({ where: { id: row.id }, data: { config, userId: row.userId || admin.id } });
+            if (!row) await t.config.create({ data: { key: 'mainModelId', config, userId: admin.id } });
+            await save(t, { on: true, provider: made.id, url: ai.url });
+          });
+          return say('the assistant answers with YouEye AI');
+        }
+        if (!was.on) return;
+        await db.$transaction(async (t) => {
+          const state = { on: false };
+          if (ours) {
+            const models = new Map(ours.models.map((model) => [model.id, model.modelKey]));
+            for (const row of await t.config.findMany({ where: { key: { in: MODEL_KEYS } } })) {
+              const id = Number(row.config && row.config.value);
+              if (!models.has(id)) continue;
+              if (row.key === 'mainModelId') state.model = models.get(id);
+              await t.config.delete({ where: { id: row.id } });
+            }
+            await t.aiProviders.delete({ where: { id: ours.id } });
+          }
+          await save(t, state);
+        });
+        say('YouEye AI is off for Blinko: its entry is gone');
+      }
+env:
+  DATABASE_URL: ${database.url}
+  # Signs the sessions and access tokens. Without it Blinko makes one and keeps it in its database.
+  JWT_SECRET: ${secret.jwt_secret}
+  # The addresses in RSS feeds.
+  NEXT_PUBLIC_BASE_URL: ${app.url}
+  NEXTAUTH_URL: ${app.url}
+  TZ: ${platform.timezone}
+secrets:
+  jwt_secret: {kind: hex, length: 32}
+  admin_password: {length: 24}
+credentials:
+  - {label: Blinko admin (people sign in with YouEye ID), username: admin, password: admin_password}
+# Access: Blinko has its own sign-in (YouEye ID), so it installs with public access, like every app with one.
+# No app keys (api.auth): Blinko's access tokens can't be taken back (MAINTAINING.md).
+public_access: true
+# YouEye ID through Blinko's own provider list, see youeye.js above. Admins of the box are admins here at every sign-in.
+sso:
+  callback: /api/auth/callback/youeye
+  admin_group: admin
+  env:
+    YOUEYE_ID_NAME: ${identity.name}
+    YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
+    YOUEYE_OIDC_ID: ${sso.client_id}
+    YOUEYE_OIDC_SECRET: ${sso.client_secret}
+    YOUEYE_OIDC_ADMINS: ${sso.admin_group}
+# youeye.js keeps one entry for it in Blinko's AI settings while AI is on for Blinko.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
