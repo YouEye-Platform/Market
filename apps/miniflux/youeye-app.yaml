@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: miniflux
-version: 2.3.7
+version: 2.3.7.1
 name: Miniflux
 listing:
   tagline: A fast, focused feed reader without distractions
@@ -15,11 +15,20 @@ listing:
     Sign-in: everyone signs in with YouEye ID. Members of YouEye ID's admin group are Miniflux admins;
     everyone else is a regular user. The setup account shown under Credentials stays as a recovery admin.
 
+    Your other apps: you can follow feeds from apps on your box, and save articles to Karakeep, Linkwarden or wallabag
+    there (Settings → Integrations). Use the app's web address; the other app needs public access on. If "Can reach
+    devices on your home network" is on for Miniflux, people can use addresses there too.
+
     Miniflux has its own sign-in (YouEye ID, or the admin password YouEye generates), so it installs with public
     access: anyone on your network can reach it, and feed reader apps (Fever, Google Reader and Miniflux API)
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
   release_notes: |
+    **You can link other apps on your box in Miniflux.** Follow a feed from one of them, or save articles to Karakeep,
+    Linkwarden or wallabag (Settings → Integrations), with the app's web address. Until now Miniflux refused those
+    addresses. Same Miniflux 2.3.7.
+
+    From 2.3.7:
     Miniflux 2.3.7 is a security and bug-fix release. Administrator rights that were just taken away can no longer
     come back through a slow account update, another website can't reuse a saved password to change your data, and
     more private addresses are blocked for feeds. After signing in with YouEye ID you return to the page you asked for.
@@ -64,6 +73,13 @@ env:
   ADMIN_USERNAME: admin
   ADMIN_PASSWORD: ${secret.admin_password}
   BASE_URL: ${app.url}
+  # People may follow feeds of, and save articles to, other apps on the box: their addresses are the box's home address,
+  # which Miniflux refuses by default. The owner of YouEye chose this for Miniflux. Each is on or off only
+  # (internal/config/options.go, 2.3.7) and opens loopback too, where only Miniflux itself listens. The box's network
+  # rules keep other home devices and other apps' own networks out of reach unless "Can reach devices on your home
+  # network" is on.
+  FETCHER_ALLOW_PRIVATE_NETWORKS: '1'
+  INTEGRATION_ALLOW_PRIVATE_NETWORKS: '1'
 secrets:
   admin_password: {length: 24}
 # Access: Miniflux has its own sign-in, so it installs with public access: anyone on the household network

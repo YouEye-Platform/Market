@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: opengym
-version: 1.4.7.1
+version: 1.4.7.2
 name: openGym
 listing:
   # Tagline and description from upstream's README and image labels (v1.4.7).
@@ -17,12 +17,21 @@ listing:
 
     AI Coach: optional. An openGym admin can choose a provider in the app's own Admin dashboard.
 
+    Your other apps: each person can have openGym tell another app when a workout is finished, a record falls or a
+    weigh-in is logged (Settings → Integrations → Webhooks), for example a Home Assistant automation on your box. Use
+    the app's https web address; the other app needs public access on.
+
     Sign-in: Sign in with your YouEye account. Members of the YouEye admin group are openGym admins (the
     Admin dashboard in Settings → Account). As upstream, anyone who can open openGym can also make a profile
     with a passkey, or use it as a guest on one device. openGym has its own sign-in, so it installs with
     public access, which the phone apps need. To keep it to people with a YouEye account, turn public access
     off in the install dialog or later in the app's access settings (the phone apps then can't connect).
   release_notes: |
+    **openGym can tell other apps about your training.** Add a webhook in openGym (Settings → Integrations → Webhooks)
+    and it sends a message when you finish a workout, set a record or log your weight, for example to a Home Assistant
+    automation on your box. Same openGym 1.4.7.
+
+    From 1.4.7.1:
     You can now add your own openGym key in YouEye (Settings → Keys and access), so your AI agent can look at your workouts
     and plans. You choose in openGym what the key may see. The steps are shown beside "Add key".
 
@@ -109,6 +118,12 @@ sidecars:
     image: ghcr.io/duartesantos8/opengym-api@sha256:8f66d869af24b6c41cdb847f4ade24a42eae0d415389a6e2a51e9899fd2f4056
     port: 3000
     health: /api/health
+    # The image's CMD (node server.js), after finding the box's own home address: every app on the box is reached at it,
+    # and ALLOWED_PRIVATE_IPS opens exactly that one to people's webhooks (https only) and push addresses
+    # (api/net-guard.js, v1.4.7). INTEGRATIONS_ALLOW_LAN would open the whole home network. The address is looked up
+    # at each start (up to 10 s, the name server comes with DHCP); without an answer openGym starts and keeps refusing
+    # home addresses. Keep it on one line without single quotes or backslashes.
+    command: [/bin/sh, -c, "i=0; box=; while [ -z \"$box\" ] && [ $i -lt 50 ]; do box=$(getent hosts \"$RP_ID\" | cut -d \" \" -f 1); i=$((i+1)); [ -n \"$box\" ] || sleep 0.2; done; export ALLOWED_PRIVATE_IPS=\"$box\"; exec node server.js"]
     # Accounts, passkeys, sessions' secret, every profile's state, uploads (photos and videos of own exercises),
     # coach.json. Upstream's backup is this folder.
     data:
@@ -116,6 +131,8 @@ sidecars:
     env:
       PORT: '3000'
       DATA_DIR: /data
+      # Webhooks are off upstream until the server turns them on; without them openGym can't be linked to another app.
+      INTEGRATIONS: webhook
       # Behind web's nginx, which overwrites X-Forwarded-For with its peer (upstream compose sets the same).
       TRUST_PROXY: '1'
       # Passkeys are bound to this host name; the API refuses requests from another origin (origin.js).

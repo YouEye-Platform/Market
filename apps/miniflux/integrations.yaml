@@ -1,6 +1,6 @@
 # What upstream Miniflux can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.3.7"
-checked: 2026-12-25
+checked: 2026-12-26
 sources:
   - https://miniflux.app/docs/integrations.html
   - https://miniflux.app/docs/configuration.html
@@ -60,6 +60,6 @@ offers:
     how: Prometheus endpoint /metrics (METRICS_COLLECTOR=1)
 notes: |
   Miniflux has no browser, text recognition or yt-dlp; it reads pages with its own fetcher.
-  Miniflux refuses requests to private networks by default: integrations need INTEGRATION_ALLOW_PRIVATE_NETWORKS=1
-  and feeds served by another app on the same network need FETCHER_ALLOW_PRIVATE_NETWORKS=1. Integrations are set
+  Miniflux refuses requests to private networks by default. INTEGRATION_ALLOW_PRIVATE_NETWORKS=1 (integrations) and
+  FETCHER_ALLOW_PRIVATE_NETWORKS=1 (feeds served by another app of the household) are set since 2.3.7.1. Integrations are set
   per user in Settings → Integrations (URL and the other app's API token), not from the environment.

@@ -1,6 +1,6 @@
 # What upstream Ryot can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "10.7.0"
-checked: 2026-12-25
+checked: 2026-12-26
 sources:
   - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/integrations/overview.md
   - https://github.com/IgnisDa/ryot/blob/v10.7.0/apps/docs/src/importing/overview.md
@@ -64,6 +64,8 @@ offers:
   - protocol: webhooks
     how: Sink integration URLs (/_i/<slug>) for Jellyfin, Emby, Plex, Kodi and generic JSON
 notes: |
+  Notification platforms refuse private addresses unless NOTIFICATIONS_ALLOW_PRIVATE_NETWORKS=true, which is set since
+  10.7.0.1; the other integrations have no such check.
   Ryot Pro (a paid key, SERVER_PRO_KEY) gates a few integrations: Jellyfin Push (marks items watched in Jellyfin),
   the YouTube Music yank and the Ryot Browser Extension sink. Jellyfin import and Sink, Audiobookshelf, Komga, Plex,
   Emby, Kodi, Sonarr, Radarr and every notification platform are in the free edition.

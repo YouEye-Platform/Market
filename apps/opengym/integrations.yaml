@@ -1,5 +1,5 @@
 upstream: '1.4.7'
-checked: 2026-12-25
+checked: 2026-12-26
 sources:
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/SELF_HOSTING.md
   - https://github.com/DuarteSantos8/openGym/blob/v1.4.7/docs/AI_COACH.md
@@ -24,13 +24,11 @@ uses:
     decision: declined
     reason: Keep the app's own provider settings; a managed connection should use the compatible endpoint.
   - protocol: webhooks
-    how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks (INTEGRATIONS=webhook, and INTEGRATIONS_ALLOW_LAN=1 for addresses at home).
-    decision: waiting
-    on: Install settings for upstream's opt-in webhook provider.
+    how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks (INTEGRATIONS=webhook, set since 1.4.7.2). Of the addresses at home only the box's own is allowed (ALLOWED_PRIVATE_IPS), over https.
   - app: home-assistant
-    how: A Home Assistant webhook automation can receive openGym events.
+    how: A Home Assistant webhook automation can receive openGym events; each person adds its address themselves (Settings → Integrations).
     decision: waiting
-    on: An opt-in webhook provider and a household-selected automation URL.
+    on: YouEye connections each person makes for themselves
   - protocol: webdav
     how: A phone or browser can back up a profile directly to a WebDAV folder.
     decision: declined

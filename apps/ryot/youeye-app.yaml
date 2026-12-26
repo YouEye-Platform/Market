@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ryot
-version: 10.7.0
+version: 10.7.0.1
 name: Ryot
 listing:
   tagline: Track the books, shows, games and workouts in your life
@@ -30,6 +30,11 @@ listing:
     delete an account), read the logs and run background jobs. Everyone else, YouEye ID accounts included, is a
     normal user: Ryot has no button to make another administrator.
 
+    Your other apps: in Settings → Integrations you can link Sonarr, Radarr, Audiobookshelf or Jellyfin on your box, and
+    in Settings → Notifications you can send Ryot's messages to an address on your box, for example a Home Assistant
+    webhook. Use the app's web address; it must be reachable without the YouEye sign-in page. If "Can reach devices on
+    your home network" is on for Ryot, people can use addresses there too.
+
     Ryot has its own sign-in, so it installs with public access: anyone on your home network (or VPN) can reach its
     sign-in page, and nothing is visible without an account. To keep it to people with a YouEye account, turn public
     access off in the install dialog or later in the app's access settings.
@@ -37,6 +42,10 @@ listing:
     Not set up on this box: exporting your data from Ryot's settings and uploading your own pictures need S3 file
     storage, which Ryot's standard install doesn't include. YouEye's backups keep all of Ryot's data.
   release_notes: |
+    **Ryot's notifications can go to other apps on your box**, for example to a Home Assistant webhook (Settings →
+    Notifications, platform Ntfy, with the app's web address). Until now Ryot refused those addresses. Same Ryot 10.7.0.
+
+    From 10.7.0:
     Privacy and security fixes, so update soon if several people use Ryot:
     - In shared collections, private reviews are visible only to the person who wrote them, and other people appear as
       an ID instead of their login name. Administrators still see all names.
@@ -105,6 +114,13 @@ env:
   TZ: ${platform.timezone}
   # Usage analytics off where the app has a switch.
   DISABLE_TELEMETRY: 'true'
+  # People may send notifications to other apps on the box: their addresses are the box's home address, which Ryot
+  # refuses by default. The owner of YouEye chose this for Ryot. On or off only
+  # (crates/services/notification/src/http.rs, v10.7.0): it opens private addresses with http and https; loopback and
+  # link-local stay refused, redirects are not followed, and a person sees only whether it was sent. Links to Sonarr,
+  # Radarr, Audiobookshelf and the like have no such check. The box's network rules keep other home devices and other
+  # apps' own networks out of reach unless "Can reach devices on your home network" is on.
+  NOTIFICATIONS_ALLOW_PRIVATE_NETWORKS: 'true'
 secrets:
   admin_access_token: {kind: hex, length: 32}
   session_secret: {kind: hex, length: 32}

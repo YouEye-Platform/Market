@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: trek
-version: 5.3.0.2
+version: 5.3.0.3
 name: TREK
 # command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21; api.auth (keys
 # people use themselves) needs 0.11.0.
@@ -30,14 +30,24 @@ listing:
     people write in the chat and the trip it is about (days, places, bookings, costs and lists), and the booking files
     and photos they import. The assistant needs a model that can use tools and starts answering within a minute.
 
+    Your other apps: in TREK you can link apps on your box by their web address, for example your photos in Immich and
+    your documents in Paperless-ngx or Nextcloud. An administrator first turns the feature on in TREK, under Admin →
+    Addons. The other app needs public access on. If "Can reach devices on your home network" is on for TREK, people
+    can link addresses there too.
+
     TREK has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can reach
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
+    **You can link other apps on your box in TREK**, for example your photos in Immich and your documents in
+    Paperless-ngx or Nextcloud. Until now TREK refused their addresses. An administrator turns the feature on in TREK,
+    under Admin → Addons; then use the other app's web address and a key you make there. Same TREK 5.3.0.
+
+    From 5.3.0.2:
     **TREK's trip assistant works with YouEye AI.** Turn AI Settings on for TREK on its page in Settings, Apps. Then an
     administrator turns on the assistant, reading bookings, or both in TREK, under Admin → Addons → AI. The AI gets what
     people write in the chat, the trip it is about, and the booking files they import. If TREK already has an AI
-    connection, it stays. Same TREK 5.3.0.
+    connection, it stays.
 
     From 5.3.0.1:
     YouEye can now make your own TREK key for you when you, a connection or your AI agent needs one. The key only reads:
@@ -231,6 +241,13 @@ env:
   TREK_PLUGINS_ENABLED: 'false'
   # Don't contribute this household's places to the TREK place index.
   TREK_PLACES_CONTRIBUTE: 'off'
+  # People may link other apps on the box (Immich, Paperless-ngx, Nextcloud, AirTrail, an ntfy or webhook address):
+  # their addresses are the box's home address, which TREK refuses by default. The owner of YouEye chose this for TREK.
+  # TREK has no narrower form (server/src/utils/ssrfGuard.ts, v5.3.0): on or off for every private address; loopback,
+  # link-local and cloud metadata stay refused, and link previews in a trip's chat never open a private address. The
+  # box's network rules keep other home devices and other apps' own networks out of reach unless "Can reach devices on
+  # your home network" is on.
+  ALLOW_INTERNAL_NETWORK: 'true'
 secrets:
   encryption_key: {kind: hex, length: 32}
   # TREK's password policy needs upper, lower, digit and a special character: 47 bytes of base64 end in '='.

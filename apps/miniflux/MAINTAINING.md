@@ -20,3 +20,4 @@
 - 2026-12-01: 2.3.6's migration converts the stored API keys and the Fever key to SHA-256 digests. Tested on a test box with keys, feeds and entries: all identical and the old keys still worked. Said in the release notes.
 - 2026-12-01: 2.3.6 caps request bodies at 15 MiB, which limits OPML imports; blocks more private addresses for feeds.
 - `OAUTH2_OIDC_DISCOVERY_ENDPOINT` takes the issuer, not a discovery URL (go-oidc discovers itself), despite its name.
+- 2026-12-26, 2.3.7.1: `FETCHER_ALLOW_PRIVATE_NETWORKS=1` and `INTEGRATION_ALLOW_PRIVATE_NETWORKS=1`, so people can follow feeds of and save articles to other apps on the box (decided for this app; it overrides upstream's default). `FETCHER_ALLOW_PRIVATE_FEED_PROXY` stays off. On updates look for a narrower form (a list of hosts) in `internal/config/options.go`, and keep the metrics endpoint off: these switches open loopback too.

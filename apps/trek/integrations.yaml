@@ -1,6 +1,6 @@
 # What upstream TREK can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "5.3.0"
-checked: 2026-12-25
+checked: 2026-12-26
 sources:
   - https://github.com/liketrek/TREK/blob/v5.3.0/README.md
   - https://github.com/liketrek/TREK/blob/v5.3.0/wiki/Environment-Variables.md
@@ -105,8 +105,9 @@ offers:
 notes: |
   Most integrations are addons an admin switches on under Admin → Addons (Journey with its photo providers, the
   Documents stores, AirTrail, Dawarich, MCP, AI assistant, AI parsing); they ship off. Services on the box's own
-  network (Immich, Paperless-ngx, Nextcloud, AirTrail, an own AI server) also need ALLOW_INTERNAL_NETWORK=true:
-  TREK blocks private addresses otherwise. The AI connection is set inside TREK only (no environment variable), so
+  network (Immich, Paperless-ngx, Nextcloud, AirTrail, an own AI server) need ALLOW_INTERNAL_NETWORK=true, which is set
+  since 5.3.0.3: each person links them by their web address and a key of their own. Loopback stays refused, and so do
+  home addresses in the trip chat's link previews. The AI connection is set inside TREK only (no environment variable), so
   wiring the box's AI needs a setup step through TREK's admin API. Email and the other channels are all off on a
   fresh install, even with SMTP_* set.
   Booking mail import can also read a mailbox over IMAP (MAIL_INGEST_IMAP_*): there is no protocol word for IMAP.
