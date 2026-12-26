@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cliproxyapi
-version: 8.1.37
+version: 8.1.38
 name: CLIProxyAPI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; jobs is 0.6.24, default_access and lan_access 0.6.22.
 requires: {youeye: ">=0.10.0"}
@@ -39,7 +39,9 @@ listing:
     CLIProxyAPI is free, open source software. YouEye is not made or endorsed by its makers or by any AI service named
     here.
   release_notes: |
-    New in the Market: CLIProxyAPI 8.1.37. Its models appear in YouEye AI for the people the app is open to.
+    CLIProxyAPI 8.1.38, a fix release. When Claude refuses a request, tools that use the Responses API are told why.
+    Streamed answers no longer break off when a service labels their parts wrongly. The usage limits shown for a sign-in
+    stay when you turn it off and on again. Your services, keys and sign-ins are kept as they are.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: waypoints
@@ -86,8 +88,8 @@ provides:
   - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8317, scope: service}
 sidecars:
   - name: gateway
-    # eceasy/cli-proxy-api v8.1.37 upstream's own image: linux/amd64, linux/arm64.
-    image: docker.io/eceasy/cli-proxy-api@sha256:d071d69cdb0d59431d70557c028dafd67880b8749c033f3a95d999af8108975f
+    # eceasy/cli-proxy-api v8.1.38 upstream's own image: linux/amd64, linux/arm64.
+    image: docker.io/eceasy/cli-proxy-api@sha256:0d70c7f81244a8a90e9a3925325f9cf26a3b420b76cecf3a65a9d52e80405057
     port: 8317
     health: {path: /healthz, timeout: 120}
     command: [/bin/sh, /youeye/start.sh]
