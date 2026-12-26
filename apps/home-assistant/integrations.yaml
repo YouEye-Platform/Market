@@ -90,8 +90,7 @@ uses:
     decision: declined
     reason: the models of Ollama and LocalAI reach Home Assistant through YouEye AI
   - protocol: openai
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
+    how: YouEye AI as a conversation agent for the voice assistant, through the LiteLLM integration, while AI is on for Home Assistant
   - protocol: mcp
     how: Model Context Protocol integration uses tools of MCP servers in its voice assistants
     decision: waiting

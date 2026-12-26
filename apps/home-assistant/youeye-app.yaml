@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.4
+version: 2026.12.3.5
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -57,6 +57,13 @@ listing:
     Everyone who uses Home Assistant sees what is connected. Mealie shows the plans and lists of the person who made
     the connection. Disconnecting removes only what YouEye added; integrations you set up yourself stay.
 
+    **A voice assistant with YouEye AI.** Turn on AI for Home Assistant in YouEye and it gets a conversation agent
+    called "YouEye AI". Choose it in Home Assistant under Settings → Voice assistants → your assistant → Conversation
+    agent. It answers questions and controls the devices you expose to voice assistants; your assistant stays as it
+    is until you choose it. It uses the default model you chose for Home Assistant in YouEye; if you edit the agent in
+    Home Assistant, pick one of your models there. When you turn AI off, or on again later, restart Home Assistant in
+    YouEye: then only this agent goes or comes back. How good and how quick the answers are depends on your model.
+
     **Other apps in the sidebar.** Apps on your box that offer a page, Zigbee2MQTT first, appear in Home
     Assistant's sidebar by themselves and open inside Home Assistant. YouEye adds each one when both apps are
     installed and removes it with the app; whether only administrators see it is up to that app (Zigbee2MQTT:
@@ -65,13 +72,13 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Home Assistant can show the requests in Seerr: how many wait for approval, are on their way or done, so an
-    automation can tell you when one is waiting. Update Seerr first, then open Home Assistant's Connections in YouEye's
-    Settings and choose Connect. If you already use Seerr's webhook for something else, YouEye leaves it alone, connects
-    nothing and tells you.
+    Your voice assistant can use YouEye AI. Turn on AI for Home Assistant in YouEye, then choose "YouEye AI" as the
+    conversation agent under Settings → Voice assistants in Home Assistant. It answers questions and controls the devices you
+    expose to voice assistants. Nothing changes for the assistant you use now until you choose it. If you turn AI off, or
+    on again later, restart Home Assistant.
 
-    From 2026.12.3.3: connect Sonarr, Radarr, Lidarr, SABnzbd and qBittorrent to see coming episodes and films and what is
-    downloading. Everyone who uses Home Assistant sees what is connected. Your data and settings are kept.
+    From 2026.12.3.4: connect Seerr to see how many requests are waiting. Everyone who uses Home Assistant sees what is
+    connected. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -138,6 +145,7 @@ files:
       # Written by YouEye on every install and update; run by s6-overlay before Home Assistant starts.
       python3 /youeye/trusted-proxy.py
       python3 /youeye/oidc.py
+      python3 /youeye/ai.py
       exit 0
   - path: /youeye/oidc.py
     template: |
@@ -330,6 +338,136 @@ files:
               revoke(refresh)
 
       sys.exit(main(sys.argv[1:]))
+  - path: /youeye/ai.py
+    template: |
+      # Written by YouEye on every install and update. Before Home Assistant starts: one LiteLLM integration (it takes any
+      # OpenAI-compatible server; components/litellm at 2026.12.3) with one conversation agent, "YouEye AI", while the
+      # app's AI Settings are on. A person picks the agent under Settings, Voice assistants; the assistant in use stays.
+      #   - The address and the key come from YOUEYE_AI_URL and YOUEYE_AI_KEY, empty while AI Settings were never on.
+      #     Turning them off later leaves both in place and YouEye AI refuses the key (401 or 403), so this asks it: then
+      #     the integration goes at this start. No answer at all changes nothing.
+      #   - The entry has a fixed id and is written into .storage before Home Assistant reads it, built with Home
+      #     Assistant's own classes, and only while the store has the format this Home Assistant writes (after an update
+      #     that changes the format it is added at the next start). An address or key that changed is put in place.
+      #   - What the household changed on the agent (prompt, model, what it may control) is kept, also while it is off.
+      #     If they delete the integration in Home Assistant, it stays deleted until AI Settings go off and on again.
+      # Never fails the start.
+      import json, os, sys, urllib.error, urllib.request
+
+      STORE = "/config/.storage/core.config_entries"
+      MARK = "/config/.youeye-ai.json"
+      ENTRY_ID = "01YOUEYEAI0000000000000000"
+      AGENT_ID = "01YOUEYEAIAGENT00000000000"
+
+
+      def say(*a):
+          print("youeye: ai:", *a, flush=True)
+
+
+      def env(name):
+          value = os.environ.get(name)
+          if value is None:
+              try:
+                  with open("/run/s6/container_environment/" + name) as f:
+                      value = f.read()
+              except OSError:
+                  value = ""
+          return value.strip()
+
+
+      def answer(url, key):
+          # "on", "off" (the key is refused) or None (no answer).
+          try:
+              req = urllib.request.Request(url.rstrip("/") + "/models", headers={"Authorization": "Bearer " + key})
+              urllib.request.urlopen(req, timeout=8).read()
+              return "on"
+          except urllib.error.HTTPError as e:
+              return "off" if e.code in (401, 403) else None
+          except Exception:
+              return None
+
+
+      def read(path):
+          try:
+              with open(path) as f:
+                  return json.load(f)
+          except (OSError, ValueError):
+              return None
+
+
+      def write(path, doc):
+          tmp = path + ".youeye"
+          fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(doc, f, indent=2)
+          os.replace(tmp, path)
+
+
+      def new_entry(url, key, subentries):
+          from types import MappingProxyType
+          from homeassistant.config_entries import SOURCE_USER, ConfigEntry
+          from homeassistant.helpers import llm
+          if subentries is None:
+              subentries = [{"data": {"model": "default", "prompt": llm.DEFAULT_INSTRUCTIONS_PROMPT, "llm_hass_api": [llm.LLM_API_ASSIST]},
+                             "subentry_id": AGENT_ID, "subentry_type": "conversation", "title": "YouEye AI", "unique_id": None}]
+          entry = ConfigEntry(data={"url": url, "api_key": key}, discovery_keys=MappingProxyType({}), domain="litellm",
+                              entry_id=ENTRY_ID, minor_version=1, options={}, source=SOURCE_USER, subentries_data=subentries,
+                              title="YouEye AI", unique_id=None, version=1)
+          # Through Home Assistant's own JSON, for the types it keeps.
+          from homeassistant.helpers.json import json_bytes
+          return json.loads(json_bytes(entry.as_dict()))
+
+
+      def main():
+          url, key = env("YOUEYE_AI_URL"), env("YOUEYE_AI_KEY")
+          mark = read(MARK) or {}
+          if not (url and key) and not mark.get("on"):
+              return
+          doc = read(STORE)
+          if doc is None:
+              say("Home Assistant has no integrations yet; next start")
+              return
+          listed = doc["data"]["entries"]
+          mine = next((e for e in listed if e.get("entry_id") == ENTRY_ID), None)
+          state = answer(url, key) if url and key else "off"
+          if state is None:
+              say("YouEye AI does not answer; nothing changed")
+              return
+          if state == "off":
+              if mine:
+                  write(MARK, {"on": False, "agents": mine.get("subentries")})
+                  doc["data"]["entries"] = [e for e in listed if e is not mine]
+                  write(STORE, doc)
+                  say("AI Settings are off: integration removed")
+              elif mark.get("on"):
+                  write(MARK, {"on": False, "agents": mark.get("agents")})
+              return
+          if mine:
+              if mine["data"].get("url") != url or mine["data"].get("api_key") != key:
+                  mine["data"].update(url=url, api_key=key)
+                  write(STORE, doc)
+                  say("new address or key put in place")
+              if not mark.get("on"):
+                  write(MARK, {"on": True})
+              return
+          if mark.get("on"):
+              say("the household removed the integration; left so")
+              return
+          from homeassistant.config_entries import STORAGE_VERSION, STORAGE_VERSION_MINOR
+          if (doc.get("version"), doc.get("minor_version")) != (STORAGE_VERSION, STORAGE_VERSION_MINOR):
+              say("Home Assistant converts its integrations first; next start")
+              return
+          listed.append(new_entry(url, key, mark.get("agents")))
+          write(STORE, doc)
+          write(MARK, {"on": True})
+          say("integration added")
+
+
+      try:
+          main()
+      except Exception as e:
+          say("skipped:", type(e).__name__, e)
+      sys.exit(0)
   - path: /youeye/link.py
     template: |
       # Written by YouEye on every install and update. Run by the setup/connect-*.yaml files: adds, changes and removes
@@ -830,6 +968,11 @@ api:
       query: {minimal_response: '1', no_attributes: '1'}
       input:
         filter_entity_id: {type: string, required: true, in: query, description: The entity id}
+# YouEye AI as a conversation agent: /youeye/ai.py adds and removes the integration before each start.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
 connects:
   - app: mosquitto
     name: Mosquitto
