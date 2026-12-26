@@ -20,3 +20,4 @@
 - With the Jellyfin type and no Jellyfin API key, Seerr's settings migration 0002 tries to make one from the admin's Jellyfin token at every start and stops Seerr; the start script writes a placeholder key until Jellyfin is connected.
 - Seerr is restarted after connecting Jellyfin because of an engine bug (the hot-plug DHCP client blocks the next stop); re-check when the engine changes.
 - 2026-11-30: 3.5.2.4 introduced the Sonarr/Radarr connect scripts; 3.5.2.6 makes Jellyfin libraries when missing on connecting.
+- 2026-12-26 (3.5.2.8): `api_key` is handed to connected apps (Home Assistant, which reads the request counts and wants Settings → Notifications → Webhook for itself). Home Assistant's `link.py` reads and writes `/api/v1/settings/notifications/webhook`; re-check its shape on updates.

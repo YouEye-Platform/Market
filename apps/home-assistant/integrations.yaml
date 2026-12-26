@@ -97,9 +97,7 @@ uses:
     decision: waiting
     on: YouEye's agent access for apps on the box
   - app: jellyseerr
-    how: Seerr integration (request counts, new requests as events; it sets Seerr's webhook to Home Assistant)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
+    how: Seerr integration (counts of requests and reported problems; it wants Seerr's webhook for itself)
   - app: karakeep
     how: Karakeep integration (one person's bookmark counts)
     decision: declined

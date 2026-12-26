@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.3
+version: 2026.12.3.4
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -50,6 +50,9 @@ listing:
     - Lidarr: how much is in its queue and the free disk space; sensors for wanted and all albums can be turned on.
     - SABnzbd and qBittorrent: what is downloading and how fast. Buttons pause and resume SABnzbd, and a switch slows
       qBittorrent down.
+    - Seerr: how many requests and problem reports are waiting, being worked on or done, looked up every few
+      minutes. Home Assistant wants Seerr's one webhook for itself, so if you already use it for something else, YouEye
+      leaves yours alone, connects nothing and says so.
 
     Everyone who uses Home Assistant sees what is connected. Mealie shows the plans and lists of the person who made
     the connection. Disconnecting removes only what YouEye added; integrations you set up yourself stay.
@@ -62,14 +65,13 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Home Assistant can show what your media apps are doing. Connect Sonarr and Radarr to see coming episodes and films in
-    its calendar, Lidarr to see its queue, and SABnzbd and qBittorrent to see what is downloading, pause
-    SABnzbd or slow qBittorrent down, also from an automation. Open the app's Connections in YouEye's Settings and choose
-    Connect for each one. Everyone who uses Home Assistant sees what is connected.
+    Home Assistant can show the requests in Seerr: how many wait for approval, are on their way or done, so an
+    automation can tell you when one is waiting. Update Seerr first, then open Home Assistant's Connections in YouEye's
+    Settings and choose Connect. If you already use Seerr's webhook for something else, YouEye leaves it alone, connects
+    nothing and tells you.
 
-    From 2026.12.3.2: connect Mealie to see your meal plans and shopping lists, and Radicale for the family's shared
-    calendars and to-do lists. Sign in to Mealie once first. Connecting Mosquitto no longer replaces an MQTT integration
-    you set up yourself. Your data and settings are kept.
+    From 2026.12.3.3: connect Sonarr, Radarr, Lidarr, SABnzbd and qBittorrent to see coming episodes and films and what is
+    downloading. Everyone who uses Home Assistant sees what is connected. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -879,6 +881,12 @@ connects:
     scope: service
     port: 8080
     setup: setup/connect-qbittorrent.yaml
+  - app: jellyseerr
+    name: Seerr
+    description: "The number of requests and reported problems in Seerr appears in Home Assistant, for everyone who uses it"
+    scope: service
+    port: 5055
+    setup: setup/connect-jellyseerr.yaml
   # Every installed app that provides a page (Zigbee2MQTT) gets a dashboard in the sidebar: a link, so no network
   # path and no approval; made on its own when both apps are installed, removed with the provider.
   - type: page

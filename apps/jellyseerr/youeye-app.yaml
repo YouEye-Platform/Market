@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.7
+version: 3.5.2.8
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; api: (keys and tools for AI agents)
@@ -31,24 +31,20 @@ listing:
     HD-1080p quality profile. Change the profile or folder in Seerr (Settings > Services); YouEye
     keeps your choice when the connection is made again.
 
+    Connect Home Assistant to Seerr in YouEye and it shows how many requests are waiting. It wants
+    Seerr's one webhook (Settings > Notifications > Webhook) for itself, so while you use that for something else, YouEye
+    doesn't connect the two.
+
     Install the media apps you want one at a time and press Connect when YouEye suggests a connection: Seerr to
     Jellyfin, Sonarr and Radarr; Sonarr and Radarr to Prowlarr and to qBittorrent or SABnzbd.
 
     Use it only for content you have the right to download.
   release_notes: |
-    You can now let an AI agent look up requests in Seerr and see what is still waiting or already there. YouEye shows a
-    Seerr admin where to find Seerr's API key.
+    Home Assistant on your box can now be connected to Seerr: it shows how many requests are waiting, on their way or
+    done. Update Home Assistant too, then open its Connections in YouEye's Settings and choose Connect. Same Seerr 3.5.2.
 
-    From 3.5.2.6:
-    Connecting Seerr to Jellyfin now makes sure Jellyfin has its Movies and Shows libraries on the shared media
-    folder, where Radarr and Sonarr save their downloads, and turns them on in Seerr. If Seerr found no libraries
-    before, remove its connection to Jellyfin and connect them again after updating both. Same Seerr 3.5.2.
-
-    From 3.5.2.5: from YouEye 0.6.22 on, each app has a switch, "Can reach devices on your home network", and new
-    installs start with it off unless the app needs the home network. Seerr needs it, so a new install starts with it on and
-    can reach a Jellyfin, Plex, Sonarr or Radarr on another device. Connections to other YouEye apps work either
-    way. Nothing changes for a Seerr you already have: it keeps reaching your home network until you turn the
-    switch off in its settings. Same Seerr 3.5.2.
+    From 3.5.2.7: you can let an AI agent look up requests in Seerr and see what is still waiting or already there. YouEye
+    shows a Seerr admin where to find Seerr's API key.
   category: media
   tags: [media, requests, discovery, jellyfin, plex, emby, arr]
   icon: popcorn
@@ -357,6 +353,8 @@ api:
       path: /api/v1/tv/{tmdb_id}
       input:
         tmdb_id: {type: integer, required: true, in: path, description: The show's TMDB id}
+# How connected apps read this app's API key (${peer.api_key} in their connect setup).
+api_key: {secret: api_key}
 connects:
   - app: jellyfin
     name: Jellyfin

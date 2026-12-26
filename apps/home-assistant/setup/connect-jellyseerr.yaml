@@ -1,0 +1,21 @@
+# Home Assistant → Seerr: the Seerr integration (components/overseerr at 2026.12.3), added by /youeye/link.py with
+# Seerr's API key: counts of requests and issues, read every few minutes. The integration also points Seerr's
+# one webhook at Home Assistant wherever Seerr can reach Home Assistant's own address (on a YouEye box it can't yet:
+# MAINTAINING.md). When that webhook already points somewhere else, link.py sets nothing up and says so.
+# remove: takes the integration away first; the second step empties the webhook again when it is ours, and may fail
+# while Seerr is stopped or going (link.py then still knows the webhook as ours at the next connection).
+schema: youeye.setup.v1
+for: connect:jellyseerr
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", jellyseerr, "${peer.name}", overseerr, "url=${peer.url}", "api_key=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", jellyseerr]
+      timeout: 120
+  - exec:
+      run: [python3, /youeye/link.py, unhook, "${peer.url}", "${peer.api_key}", jellyseerr]
+      allow_failure: true
