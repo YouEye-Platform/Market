@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.108.0
+version: 3.109.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,6 +22,9 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
+    Ghostfolio 3.109.0: a routine update from its makers. YouEye tested updating to it and installing it
+    fresh. The app's release notes say what changed.
+
     Ghostfolio 3.108.0 adds Swedish. When an exchange rate is missing, a transfer between accounts or an activity
     that updates your cash balance is now refused instead of leaving a wrong balance, and a holding's details
     no longer show wrong values in your base currency. The German translation is better, and deleting a stock
@@ -129,8 +132,8 @@ sidecars:
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.108.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:00693f77fe5490b73242bf02db8ef12ef8afa13fafe9b72053f0445238afc46e
+    # 3.109.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:e760ae17f055ccf09810a922edd6d82b0b9a33c0876b0010361c027846d1967e
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:
