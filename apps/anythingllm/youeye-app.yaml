@@ -1,0 +1,435 @@
+schema: youeye.app.v1
+id: anythingllm
+version: 1.21.0
+name: AnythingLLM
+# Connections to an image without a DHCP client (connects: below).
+requires: {youeye: ">=0.6.24"}
+listing:
+  # Tagline and description from upstream's README (v1.21.0).
+  tagline: Chat with your documents, with AI agents that can look things up
+  description: Workspaces that answer from your own files and web pages and name their sources, for everyone at home, on your own box.
+  long_description: |
+    AnythingLLM turns your documents into something you can ask. Make a workspace, add PDFs, Word files, spreadsheets,
+    recordings or web pages, and chat: the answer comes from what you added and shows its sources. Its agents can also
+    search the web, read pages and make files.
+
+    **AI.** Turn on YouEye AI when you install it, and AnythingLLM uses the AI you set up on your box. An admin can choose
+    another provider in its settings (LLM Preference), and that choice stays. Without either, it opens but can't answer.
+    Documents are read and searched on your box. The small model for that is downloaded the first time.
+    A small AI model may answer without looking into your documents. Then set the workspace's Chat mode to Chat.
+
+    **Web search.** Agents search with a public service at first. Install SearXNG from the Market and connect the two,
+    and they search through your own SearXNG instead.
+
+    **Who sees what.** Admins of your box are admins here: they make workspaces, add documents and choose who is in each
+    one. Everyone else first sees an empty page until an admin adds them to a workspace. So let each person sign in once,
+    then open the workspace's settings, Members. To let somebody make their own workspaces and add documents, give them
+    the role Manager or a role of your own (Settings, Admin). Managers can see every workspace and everybody's chats.
+
+    Sign-in: AnythingLLM signs people in with YouEye ID, and there are no passwords. Its invite links and the "Add user"
+    form need a password, so they are no use here. It installs with public access: anyone on your network can open its
+    address, but only people with a YouEye account who may use the app get in. Chat widgets that you put on a web page
+    are open to whoever sees that page. AnythingLLM offers scheduled jobs, its Telegram bot and its Gmail and Outlook
+    skills only without accounts, so they aren't here.
+
+    Good to know: API keys from its settings can read and change every workspace, so give them only to things you trust.
+    Its usage reports to the makers are off. An admin can turn them on in Settings, Privacy & Data.
+  release_notes: |
+    First Market release, AnythingLLM 1.21.0: chat with your own documents, with sign-in through YouEye ID, answers from
+    YouEye AI, and web search through your SearXNG if you have it.
+  category: ai
+  tags: [ai, chat, documents, agents, knowledge base]
+  icon: file-search
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/document-chat.png
+      caption: "A chat about the documents in a workspace, with the sources under the answer"
+    - path: screenshots/documents.png
+      caption: "Adding documents and web pages to a workspace"
+  website: https://anythingllm.com
+  developer: Mintplex Labs Inc. and contributors
+  license: MIT
+  source_code: https://github.com/Mintplex-Labs/anything-llm
+  support: https://github.com/Mintplex-Labs/anything-llm/discussions
+  docs: https://docs.anythingllm.com
+# Tag 1.21.0, multi-arch index (linux/amd64, linux/arm64).
+image: docker.io/mintplexlabs/anythingllm@sha256:7e2815041a52827b60144367091d8d1277548e8ecfb5accd88b1b81f70f26f86
+port: 3001
+# Answers once the server listens; the migrations run before that.
+health: {path: /api/ping, timeout: 300}
+internet: true
+# Everything AnythingLLM keeps: its SQLite database, documents, vectors, downloaded models, and the settings file that
+# start.sh links to where the server expects it.
+data:
+  - /app/server/storage
+command: [/bin/bash, /app/server/storage/youeye/start.sh]
+files:
+  # The image runs as uid 1000 (anythingllm), so the folder must be 0755. No JavaScript template literals or shell
+  # braces here: they would be read as manifest variables.
+  - path: /app/server/storage/youeye/start.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. The image's docker-entrypoint.sh (v1.21.0) with three differences:
+      # - what an admin changes in AnythingLLM's settings is kept: the server writes it to /app/server/.env, which would be
+      #   gone after an update, so that is a link into the app's data;
+      # - youeye.js prepares the settings before the server starts and adds the YouEye ID sign-in to it;
+      # - it passes the stop signal on (upstream's script ignores it), also while the database is being migrated.
+      trap 'exit 0' TERM INT
+      # This folder is root's; what the app writes goes into one of its own.
+      kept=/app/server/storage/youeye-settings/settings.env
+      cd /app/server || exit 1
+      (umask 077; mkdir -p storage/youeye-settings && touch "$kept") || exit 1
+      ln -sfn "$kept" /app/server/.env
+      node prisma/migrate.js || exit 1
+      node storage/youeye/youeye.js prepare || exit 1
+      node storage/youeye/youeye.js server &
+      server=$!
+      # The collector reads files and web pages and has no use for the keys.
+      (cd /app && exec env -u YOUEYE_OIDC_SECRET -u YOUEYE_AI_KEY -u JWT_SECRET -u SIG_KEY -u SIG_SALT node /app/collector/index.js) &
+      collector=$!
+      stopping=
+      trap "stopping=1; kill -TERM $server $collector 2>/dev/null" TERM INT
+      wait -n $server $collector
+      code=$?
+      kill -TERM $server $collector 2>/dev/null
+      wait
+      [ -n "$stopping" ] && exit 0
+      exit $code
+  - path: /app/server/storage/youeye/youeye.js
+    dir_mode: '0755'
+    template: |
+      // Written by YouEye on every install and update. Two jobs:
+      //   node youeye.js prepare   before each start: accounts on, YouEye AI and SearXNG in AnythingLLM's own settings
+      //   node youeye.js server    AnythingLLM's server with the YouEye ID sign-in
+      'use strict';
+      const crypto = require('crypto');
+      const fs = require('fs');
+      const SERVER = '/app/server';
+      const HERE = SERVER + '/storage/youeye-settings';
+      const say = (text) => console.log('youeye: ' + text);
+
+      if (process.argv[2] === 'prepare') prepare();
+      else server();
+
+      // --- Before each start ---------------------------------------------------------------------------------------
+      function prepare() {
+        const { parse } = require(SERVER + '/node_modules/dotenv');
+        const Database = require(SERVER + '/node_modules/better-sqlite3');
+        const db = new Database(SERVER + '/storage/anythingllm.db');
+        const read = (label) => {
+          const row = db.prepare('SELECT value FROM system_settings WHERE label = ?').get(label);
+          return row ? row.value : null;
+        };
+        const write = (label, value) => {
+          if (value === null) db.prepare('DELETE FROM system_settings WHERE label = ?').run(label);
+          else db.prepare('INSERT INTO system_settings (label, value, createdAt, lastUpdatedAt) VALUES (?, ?, ?, ?) ON CONFLICT (label) DO UPDATE SET value = excluded.value, lastUpdatedAt = excluded.lastUpdatedAt').run(label, value, Date.now(), Date.now());
+        };
+        const save = (path, body) => {
+          const file = fs.openSync(path + '.new', 'w', 0o600);
+          fs.writeSync(file, body);
+          fs.fsyncSync(file);
+          fs.closeSync(file);
+          fs.renameSync(path + '.new', path);
+        };
+        const FILE = HERE + '/settings.env';
+        const STATE = HERE + '/state.json';
+        let text = fs.readFileSync(FILE, 'utf8');
+        const saved = parse(text);
+        let state = {};
+        try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (_) { /* first start */ }
+        // One setting in the file, written the way the server writes it (updateENV.js, dumpENV). null takes it out.
+        const set = (name, value) => {
+          text = text.split('\n').filter((line) => line.indexOf(name + '=') !== 0).join('\n').replace(/\n*$/, '\n');
+          if (value === null) delete saved[name];
+          else { text += name + "='" + value + "'\n"; saved[name] = value; }
+        };
+
+        // Accounts instead of one shared session, before anybody can reach the server. Upstream starts open, and the
+        // first visitor would set it up. People come from YouEye ID, so there is no first account to make.
+        if (read('multi_user_mode') !== 'true') write('multi_user_mode', 'true');
+
+        // The usage reports are off until an admin turns them on.
+        if (saved.DISABLE_TELEMETRY === undefined) set('DISABLE_TELEMETRY', 'true');
+
+        // YouEye AI: only while no provider is chosen, or the chosen one is YouEye AI (at this or an earlier address).
+        const ai = { url: process.env.YOUEYE_AI_URL || '', key: process.env.YOUEYE_AI_KEY || '' };
+        const base = saved.GENERIC_OPEN_AI_BASE_PATH;
+        const ours = saved.LLM_PROVIDER === 'generic-openai' && Boolean(base) && (base === ai.url || base === state.ai);
+        if (ai.url && ai.key) {
+          if (!saved.LLM_PROVIDER || ours) {
+            set('LLM_PROVIDER', 'generic-openai');
+            set('GENERIC_OPEN_AI_BASE_PATH', ai.url);
+            set('GENERIC_OPEN_AI_API_KEY', ai.key);
+            // The model and its limits are the household's to change.
+            if (!saved.GENERIC_OPEN_AI_MODEL_PREF) set('GENERIC_OPEN_AI_MODEL_PREF', process.env.YOUEYE_AI_MODEL || 'default');
+            if (!saved.GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT) set('GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT', '32768');
+            if (!saved.GENERIC_OPEN_AI_MAX_TOKENS) set('GENERIC_OPEN_AI_MAX_TOKENS', '4096');
+            state.ai = ai.url;
+            say('answers come from YouEye AI');
+          } else say('the provider chosen in AnythingLLM stays');
+        } else if (state.ai) {
+          if (ours) ['LLM_PROVIDER', 'GENERIC_OPEN_AI_BASE_PATH', 'GENERIC_OPEN_AI_API_KEY'].forEach((name) => set(name, null));
+          delete state.ai;
+        }
+
+        // SearXNG, while it is connected (setup/connect-searxng.yaml writes its address). What was set before comes back
+        // when it is disconnected. A search service an admin picks while it is connected stays.
+        let searxng = null;
+        try { searxng = fs.readFileSync(HERE + '/searxng.url', 'utf8').trim() || null; } catch (_) { /* not connected */ }
+        if (searxng) {
+          if (!state.searxng) {
+            // Saved before anything changes, so that a start cut short here can't lose it.
+            state.searxng = { before: { provider: read('agent_search_provider'), url: saved.AGENT_SEARXNG_API_URL || null } };
+            save(STATE, JSON.stringify(state) + '\n');
+          }
+          if (!state.searxng.url) write('agent_search_provider', 'searxng-engine');
+          state.searxng.url = searxng;
+          set('AGENT_SEARXNG_API_URL', searxng);
+          say('agents search the web with SearXNG');
+        } else if (state.searxng) {
+          if (read('agent_search_provider') === 'searxng-engine') write('agent_search_provider', state.searxng.before.provider);
+          if (state.searxng.url && saved.AGENT_SEARXNG_API_URL === state.searxng.url) set('AGENT_SEARXNG_API_URL', state.searxng.before.url);
+          delete state.searxng;
+        }
+        db.close();
+
+        save(FILE, text);
+        save(STATE, JSON.stringify(state) + '\n');
+      }
+
+      // --- In the server -------------------------------------------------------------------------------------------
+      // AnythingLLM can sign somebody in who comes back with a one-time token from its own API ("Simple SSO",
+      // docs.anythingllm.com/configuration, server/models/temporaryAuthToken.js), but it speaks no OpenID Connect. These
+      // two addresses do that part. Everything after the token is upstream's, also its refusal of suspended accounts.
+      //   /api/youeye/login      sends the browser to YouEye ID (the login page forwards here by itself)
+      //   /api/youeye/callback   checks who came back, finds or makes their account and hands over the token
+      // An account belongs to YouEye ID's own id of the person (sub), kept in system_settings as youeye_id:<sub>. A name
+      // is never enough to get into an account that exists.
+      // Upstream's index.js is loaded from here and not with node's -r: the server's own workers would inherit that.
+      function server() {
+        const env = process.env;
+        const app = { url: env.YOUEYE_APP_URL, discovery: env.YOUEYE_OIDC_DISCOVERY, id: env.YOUEYE_OIDC_ID, secret: env.YOUEYE_OIDC_SECRET, admins: env.YOUEYE_OIDC_ADMINS, name: env.YOUEYE_ID_NAME || 'YouEye ID' };
+        // The server has no use for these, and what it starts (MCP servers get its whole environment) would inherit them.
+        for (const name of Object.keys(env)) if (name.indexOf('YOUEYE_') === 0) delete env[name];
+
+        const Module = require('module');
+        const load = Module._load;
+        let added = false;
+        Module._load = function (request, parent) {
+          const found = load.apply(this, arguments);
+          if (request !== './endpoints/system' || !parent || parent.filename !== SERVER + '/index.js') return found;
+          Module._load = load;
+          return Object.assign({}, found, {
+            systemEndpoints: (router) => { routes(router, app); found.systemEndpoints(router); added = true; },
+          });
+        };
+        require(SERVER + '/index.js');
+        // Without the sign-in nobody could get in, so don't pretend to be up.
+        if (!added) { console.error('youeye: AnythingLLM has changed, the sign-in could not be added'); process.exit(1); }
+      }
+
+      function routes(router, app) {
+        const { User } = require(SERVER + '/models/user');
+        const { TemporaryAuthToken } = require(SERVER + '/models/temporaryAuthToken');
+        const { EventLogs } = require(SERVER + '/models/eventLogs');
+        const prisma = require(SERVER + '/utils/prisma');
+        const CALLBACK = app.url + '/api/youeye/callback';
+        const TRIP = '__Host-youeye-sign-in';   // one sign-in on its way: state, nonce and PKCE verifier
+        const SEEN = '__Host-youeye-signed-in'; // this browser has signed in before
+        const MINE = '__Host-youeye-token';     // the hash of the one-time token this browser was given
+        const random = () => crypto.randomBytes(32).toString('base64url');
+        const sha = (text) => crypto.createHash('sha256').update(String(text)).digest();
+        const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
+        const cookie = (name, value, seconds) => name + '=' + value + '; Path=/; Max-Age=' + seconds + '; HttpOnly; Secure; SameSite=Lax';
+        const cookies = (request) => {
+          const all = {};
+          String(request.headers.cookie || '').split(';').forEach((part) => {
+            const at = part.indexOf('=');
+            if (at > 0) all[part.slice(0, at).trim()] = part.slice(at + 1).trim();
+          });
+          return all;
+        };
+        const html = (text) => String(text).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
+        function page(response, status, title, text) {
+          response.status(status).type('html').send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AnythingLLM</title>'
+            + '<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#f4f4f5,#0e0f0f);color:light-dark(#18181b,#fafafa)}main{max-width:24rem;padding:2rem;text-align:center}h1{font-size:1.375rem;margin:0 0 .5rem}p{margin:0 0 1.5rem;color:light-dark(#52525b,#a1a1aa)}a{display:inline-block;padding:.75rem 1.25rem;border-radius:.5rem;background:light-dark(#18181b,#fafafa);color:light-dark(#fff,#18181b);text-decoration:none;font-weight:600}a:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}</style>'
+            + '<main><h1>' + html(title) + '</h1><p>' + html(text) + '</p><a href="/api/youeye/login?again=1">Sign in with ' + html(app.name) + '</a></main></html>');
+        }
+
+        let known = null;
+        async function provider() {
+          if (known && known.until > Date.now()) return known.document;
+          const answer = await fetch(app.discovery, { signal: AbortSignal.timeout(15000) });
+          if (!answer.ok) throw new Error('discovery answered ' + answer.status);
+          const document = await answer.json();
+          for (const name of ['issuer', 'authorization_endpoint', 'token_endpoint', 'userinfo_endpoint']) if (!document[name]) throw new Error('discovery has no ' + name);
+          known = { document, until: Date.now() + 10 * 60 * 1000 };
+          return document;
+        }
+
+        // Who came back: the code for tokens straight from YouEye ID, the ID token's claims checked, then the profile.
+        async function person(code, trip) {
+          const at = await provider();
+          const answer = await fetch(at.token_endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+            body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: CALLBACK, client_id: app.id, client_secret: app.secret, code_verifier: trip.verifier }).toString(),
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!answer.ok) throw new Error('the token endpoint answered ' + answer.status);
+          const tokens = await answer.json();
+          const claims = JSON.parse(Buffer.from(String(tokens.id_token).split('.')[1], 'base64url').toString('utf8'));
+          const now = Date.now() / 1000;
+          if (claims.iss !== at.issuer) throw new Error('wrong issuer');
+          if (![].concat(claims.aud).includes(app.id)) throw new Error('wrong audience');
+          if (!(claims.exp > now - 60)) throw new Error('expired ID token');
+          if (!claims.nonce || !same(claims.nonce, trip.nonce)) throw new Error('wrong nonce');
+          const info = await fetch(at.userinfo_endpoint, { headers: { Authorization: 'Bearer ' + tokens.access_token }, signal: AbortSignal.timeout(15000) });
+          if (!info.ok) throw new Error('the profile endpoint answered ' + info.status);
+          const profile = await info.json();
+          if (!claims.sub || profile.sub !== claims.sub) throw new Error('wrong person in the profile');
+          return profile;
+        }
+
+        // AnythingLLM's names: 2 to 64 characters, a lowercase letter first (server/models/user.js).
+        async function freeName(profile) {
+          let name = String(profile.preferred_username || profile.name || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9._@-]+/g, '').replace(/^[^a-z]+/, '').slice(0, 56);
+          if (name.length < 2) name = 'person';
+          for (let n = 1; ; n++) {
+            const wanted = n === 1 ? name : name + '-' + n;
+            if (!(await prisma.users.findUnique({ where: { username: wanted } }))) return wanted;
+          }
+        }
+
+        async function account(profile) {
+          const admin = Boolean(app.admins) && [].concat(profile.groups || []).includes(app.admins);
+          const label = 'youeye_id:' + profile.sub;
+          const link = await prisma.system_settings.findUnique({ where: { label } });
+          let user = link ? await prisma.users.findUnique({ where: { id: Number(link.value) } }) : null;
+          if (!user) {
+            // Nobody knows this password, and password sign-in is off.
+            const made = await User.create({ username: await freeName(profile), password: random() + 'aA1!', role: admin ? 'admin' : 'default' });
+            if (!made.user) throw new Error('no account: ' + made.error);
+            user = made.user;
+            await prisma.system_settings.upsert({ where: { label }, update: { value: String(user.id) }, create: { label, value: String(user.id) } });
+            await EventLogs.logEvent('user_created', { userName: user.username, createdBy: app.name }, user.id);
+          } else if (admin !== (user.role === 'admin')) {
+            // Admins follow YouEye. Every other role is AnythingLLM's own and stays.
+            const role = admin ? 'admin' : 'default';
+            const { message } = await User._update(user.id, { role });
+            if (message) throw new Error('no role: ' + message);
+            user.role = role;
+          }
+          return user;
+        }
+        // One at a time, so two tabs of a new person don't make two accounts.
+        let queue = Promise.resolve();
+        const accountInTurn = (profile) => {
+          const mine = queue.then(() => account(profile));
+          queue = mine.catch(() => {});
+          return mine;
+        };
+
+        router.use('/youeye', (_, response, next) => {
+          response.setHeader('Cache-Control', 'no-store');
+          response.setHeader('Referrer-Policy', 'no-referrer');
+          response.setHeader('X-Frame-Options', 'DENY');
+          next();
+        });
+
+        // Upstream takes a one-time token from any browser, and its page then goes wherever the link says, even to a
+        // script. A token somebody else made would open their account here, so only the browser that signed in may use it.
+        router.get('/request-token/sso/simple', (request, response, next) => {
+          const { token } = request.query;
+          const mine = cookies(request)[MINE];
+          if (typeof token === 'string' && token && mine && same(mine, sha(token).toString('hex'))) return next();
+          response.status(401).json({ valid: false, token: null, message: 'This sign-in link is not for this browser. Open AnythingLLM and sign in there.' });
+        });
+
+        router.get('/youeye/login', async (request, response) => {
+          try {
+            // Somebody who signs out lands here at once. Signing them straight back in would undo it.
+            if (cookies(request)[SEEN] && !request.query.again) return page(response, 200, 'You’re signed out', 'Sign in again to go on.');
+            const at = await provider();
+            const trip = { state: random(), nonce: random(), verifier: random() };
+            const to = new URL(at.authorization_endpoint);
+            const wanted = { response_type: 'code', client_id: app.id, redirect_uri: CALLBACK, scope: 'openid email profile groups', state: trip.state, nonce: trip.nonce, code_challenge: sha(trip.verifier).toString('base64url'), code_challenge_method: 'S256' };
+            for (const name of Object.keys(wanted)) to.searchParams.set(name, wanted[name]);
+            response.setHeader('Set-Cookie', cookie(TRIP, trip.state + '.' + trip.nonce + '.' + trip.verifier, 600));
+            response.redirect(302, to.toString());
+          } catch (error) {
+            console.error('youeye: sign-in could not start: ' + error.message);
+            page(response, 502, 'Sign-in isn’t available', app.name + ' didn’t answer. Try again in a minute.');
+          }
+        });
+
+        router.get('/youeye/callback', async (request, response) => {
+          try {
+            const parts = String(cookies(request)[TRIP] || '').split('.');
+            const trip = { state: parts[0], nonce: parts[1], verifier: parts[2] };
+            const over = cookie(TRIP, '', 0);
+            response.setHeader('Set-Cookie', over);
+            const { state, code, error } = request.query;
+            if (parts.length !== 3 || !parts.every(Boolean) || typeof state !== 'string' || !same(state, trip.state)) return page(response, 400, 'That took too long', 'This sign-in is no longer valid. Start again.');
+            if (typeof code !== 'string' || !code) {
+              console.error('youeye: sign-in refused: ' + (typeof error === 'string' ? error : 'no code').replace(/[^\w .-]/g, '').slice(0, 80));
+              return page(response, 403, 'You weren’t signed in', app.name + ' didn’t let you into AnythingLLM. Ask an admin of your box if you should have access.');
+            }
+            const user = await accountInTurn(await person(code, trip));
+            if (user.suspended) return page(response, 403, 'Your account is suspended', 'Ask an AnythingLLM admin to turn it back on.');
+            const { token, error: failed } = await TemporaryAuthToken.issue(user.id);
+            if (!token) throw new Error('no token: ' + failed);
+            response.setHeader('Set-Cookie', [over, cookie(SEEN, '1', 400 * 24 * 3600), cookie(MINE, sha(token).toString('hex'), 600)]);
+            response.redirect(302, '/sso/simple?token=' + encodeURIComponent(token));
+          } catch (problem) {
+            console.error('youeye: sign-in failed: ' + problem.message);
+            page(response, 502, 'Sign-in didn’t work', 'Something went wrong between ' + app.name + ' and AnythingLLM. Try again.');
+          }
+        });
+      }
+env:
+  STORAGE_DIR: /app/server/storage
+  JWT_SECRET: ${secret.jwt_secret}
+  # The password of the mode without accounts, which nobody uses or knows. Without one, the server lets everybody in
+  # whenever it can't read from its database that accounts are on (validatedRequest.js).
+  AUTH_TOKEN: ${secret.auth_token}
+  # Encrypts the keys people save in AnythingLLM (search services, connectors).
+  SIG_KEY: ${secret.sig_key}
+  SIG_SALT: ${secret.sig_salt}
+secrets:
+  jwt_secret: {kind: hex, length: 32}
+  auth_token: {kind: hex, length: 32}
+  sig_key: {kind: hex, length: 32}
+  sig_salt: {kind: hex, length: 32}
+# Access: AnythingLLM has its own sign-in (YouEye ID), so it installs with public access, like every app with one.
+# No app keys (api.auth): AnythingLLM's API keys belong to the whole instance and can act in every workspace.
+public_access: true
+# YouEye ID through upstream's Simple SSO, see youeye.js above. Admins of the box are admins here at every sign-in.
+sso:
+  callback: /api/youeye/callback
+  admin_group: admin
+  env:
+    # Upstream's switches count as on when they are set at all: one-time tokens work, passwords and invites don't, and
+    # the login page forwards to the address.
+    SIMPLE_SSO_ENABLED: 'true'
+    SIMPLE_SSO_NO_LOGIN: 'true'
+    SIMPLE_SSO_NO_LOGIN_REDIRECT: ${app.url}/api/youeye/login
+    YOUEYE_APP_URL: ${app.url}
+    YOUEYE_ID_NAME: ${identity.name}
+    YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
+    YOUEYE_OIDC_ID: ${sso.client_id}
+    YOUEYE_OIDC_SECRET: ${sso.client_secret}
+    YOUEYE_OIDC_ADMINS: ${sso.admin_group}
+# youeye.js puts them into AnythingLLM's own settings, unless the household chose another provider there.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+connects:
+  - app: searxng
+    name: SearXNG
+    description: Agents search the web through your own SearXNG
+    scope: service
+    setup: setup/connect-searxng.yaml

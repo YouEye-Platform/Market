@@ -1,0 +1,25 @@
+schema: youeye.setup.v1
+for: connect:searxng
+# Web search of AnythingLLM's agents through the household's SearXNG.
+#
+# This only leaves the address in the app's data and restarts. youeye.js (the manifest's files:) puts it into AnythingLLM's
+# settings before the server starts, remembers what was set before, and brings that back once the file is gone: the server
+# writes its whole settings file at every change, so nothing else should while it runs.
+# AnythingLLM adds only q and format=json to the address (server/utils/agents/aibitat/plugins/web-browsing.js, v1.21.0);
+# our SearXNG answers JSON and asks for no key. Idempotent.
+steps:
+  - wait: {http: /api/ping, timeout: 300}
+  # SearXNG answers over the connection.
+  - exec:
+      run: [sh, -c, 'for i in $(seq 36); do curl -fsS --max-time 10 "$1/config" >/dev/null 2>&1 && exit 0; sleep 5; done; echo "SearXNG did not answer" >&2; exit 1', sh, '${peer.url}']
+      timeout: 240
+  - exec: {run: [sh, -c, 'printf "%s/search\n" "$1" > /app/server/storage/youeye-settings/searxng.url', sh, '${peer.url}']}
+  - restart: main
+  - wait: {http: /api/ping, timeout: 300}
+  # The server started with it.
+  - exec:
+      run: [sh, -c, 'grep -qxF "AGENT_SEARXNG_API_URL=''$1/search''" /app/server/.env || { echo "AnythingLLM did not take the SearXNG address" >&2; exit 1; }', sh, '${peer.url}']
+# Local steps only, so they also run while SearXNG is being removed.
+remove:
+  - exec: {run: [rm, -f, /app/server/storage/youeye-settings/searxng.url]}
+  - restart: main

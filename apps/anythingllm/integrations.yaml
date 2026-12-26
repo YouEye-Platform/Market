@@ -1,0 +1,76 @@
+# What upstream AnythingLLM can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.21.0"
+checked: 2026-12-26
+sources:
+  - https://github.com/Mintplex-Labs/anything-llm/blob/v1.21.0/docker/.env.example
+  - https://github.com/Mintplex-Labs/anything-llm/blob/v1.21.0/server/utils/helpers/updateENV.js
+  - https://github.com/Mintplex-Labs/anything-llm/tree/v1.21.0/collector/utils/extensions
+  - https://github.com/Mintplex-Labs/anything-llm/tree/v1.21.0/server/utils/agents/aibitat/plugins
+  - https://docs.anythingllm.com/
+uses:
+  - protocol: oidc
+    how: >-
+      Simple SSO (SIMPLE_SSO_ENABLED), one-time sign-in tokens made on the server; it speaks no OpenID Connect itself,
+      the manifest's youeye.js does that part
+  - protocol: openai
+    how: The Generic OpenAI provider (LLM_PROVIDER, GENERIC_OPEN_AI_BASE_PATH)
+  - protocol: ollama
+    how: The Ollama provider (OLLAMA_BASE_PATH)
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; an admin can still choose Ollama in AnythingLLM
+  - protocol: anthropic
+    how: The Anthropic provider (ANTHROPIC_API_KEY)
+    decision: declined
+    reason: it speaks only to Anthropic's own server; the box's AI arrives through the OpenAI-compatible provider
+  - protocol: google-ai
+    how: The Google Gemini provider (GEMINI_API_KEY)
+    decision: declined
+    reason: it speaks only to Google's own server; the box's AI arrives through the OpenAI-compatible provider
+  - app: localai
+    how: >-
+      Embeddings (EMBEDDING_ENGINE), speech to text, read aloud, transcription and pictures from an OpenAI-compatible
+      server, each with its own address and key
+    decision: waiting
+    on: speech and image models in YouEye AI
+  - app: searxng
+    how: Web search of the agents (AGENT_SEARXNG_API_URL)
+  - protocol: mcp
+    how: MCP servers as agent tools (Agent Skills; storage/plugins/anythingllm_mcp_servers.json)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - app: paperless-ngx
+    how: Data connector that copies all documents a token can read into AnythingLLM
+    decision: declined
+    reason: >-
+      Nothing to set up beforehand: whoever imports types the address and their own token each time, and everybody in
+      the workspace can then ask about those documents
+  - app: forgejo
+    how: Data connector for the files of a Gitea repository
+    decision: declined
+    reason: Nothing to set up beforehand; whoever imports types the repository's address and, for a private one, their own token each time
+  - protocol: notifications
+    how: Browser push for finished scheduled jobs, which upstream offers only without accounts; no ntfy or Gotify
+    decision: declined
+    reason: It has only the browser's own push messages, with no setting for another service, and none of them with accounts on
+  - name: Telegram
+    how: A bot that chats with a workspace; upstream offers it only without accounts, so not here
+  - name: Confluence, DrupalWiki, Obsidian, GitHub and GitLab
+    how: Data connectors, with the address and token typed at each import
+  - name: PostgreSQL, MySQL and SQL Server
+    how: Databases the agents may read (Agent Skills, SQL Connector)
+  - name: Gmail, Google Calendar and Outlook
+    how: Agent skills with the household's own app registration; upstream offers them only without accounts, so not here
+  - name: Chroma, Qdrant, Milvus, Weaviate and PGVector
+    how: Another vector database instead of the built-in LanceDB (VECTOR_DB)
+offers:
+  - protocol: api
+    how: REST API for the whole instance, with keys an admin makes (/api/docs)
+  - protocol: openai
+    how: Workspaces as models (/api/v1/openai), with the same keys
+  - name: AnythingLLM browser extension and AnythingLLM Mobile
+    how: Pair with this server from Settings
+  - name: Any web page
+    how: A chat widget for one workspace (Settings, Chat Embed Widgets)
+notes: |
+  Its agents can keep files in a folder of their own (storage/anythingllm-fs). Household folders aren't mounted there: every
+  person who may chat with an agent would read everybody's shared files through it.

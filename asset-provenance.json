@@ -2116,6 +2116,27 @@
       "source": "https://raw.githubusercontent.com/super-productivity/super-productivity/v20.4.0/fastlane/metadata/android/en-US/images/sevenInchScreenshots/3.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Super Productivity's official store screenshots in the repository at tag v20.4.0 (commit a675fd10), fastlane/metadata/android/en-US/images/sevenInchScreenshots/3.png (1920x1200). MIT repository (ASSET-NOTICES.md). Shows the Eisenhower matrix board. Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo tasks only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/anythingllm/icon.svg",
+      "sha256": "sha256:893f9fb0d3543caac4212b17cb2770eb32cff13c6b9f4e886ab56bbea4daa4ee",
+      "source": "https://raw.githubusercontent.com/Mintplex-Labs/anything-llm/v1.21.0/frontend/src/media/illustrations/login-logo.svg",
+      "evidence": "exact-source",
+      "notes": "AnythingLLM's own logo from its sign-in page, copied byte for byte from the repository at tag v1.21.0 (commit 05e3446c); used unmodified and only to identify the app. MIT repository (ASSET-NOTICES.md); no separate trademark policy found."
+    },
+    {
+      "path": "apps/anythingllm/screenshots/document-chat.png",
+      "sha256": "sha256:7423a56593f364cb60052d624c319194f1c205d59eabfca5ff6047c79d5ea66e",
+      "source": "https://raw.githubusercontent.com/Mintplex-Labs/anythingllm-docs/ac208932847dcd280122d82a4d67cd7113d2e78a/public/images/features/ai-agents/ai-agent.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from AnythingLLM's official documentation repository at commit ac208932, public/images/features/ai-agents/ai-agent.png. Shows a chat about the documents of a workspace. MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/anythingllm/screenshots/documents.png",
+      "sha256": "sha256:ebe8c23d18559f50a6db22384a6cc4f8e2d9e1638e300f75fa2085fa0a8848e6",
+      "source": "https://raw.githubusercontent.com/Mintplex-Labs/anythingllm-docs/ac208932847dcd280122d82a4d67cd7113d2e78a/public/images/product/changelog/1.12.1/queue-embedding.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from AnythingLLM's official documentation repository at commit ac208932, public/images/product/changelog/1.12.1/queue-embedding.png. Shows the window that adds documents to a workspace. MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo content only, no passwords, tokens, private addresses or personal data."
     }
   ]
 }
