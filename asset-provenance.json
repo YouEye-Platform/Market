@@ -2235,6 +2235,34 @@
       "source": "https://raw.githubusercontent.com/MODSetter/SurfSense/v2.4.0/www/public/guides/podcast/03-player.webp",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from SurfSense's official documentation pictures at tag v2.4.0. Shows a podcast and its transcript. Apache-2.0 repository (ASSET-NOTICES.md). Reviewed visually 2026-12-27 (YouEye Market curator): demo content from public documents only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/peertube/icon.svg",
+      "sha256": "sha256:eae27c551c564bca382e31a473fa7a1a8eab3338f8873b3f301937e4e495f2e7",
+      "source": "https://raw.githubusercontent.com/Chocobozzz/PeerTube/v9.0.1/client/src/assets/images/logo.svg",
+      "evidence": "exact-source",
+      "notes": "PeerTube's own logo as its web app shows it, copied byte for byte from the repository at tag v9.0.1; used unmodified and only to identify the app. AGPL-3.0 repository (ASSET-NOTICES.md). No separate trademark policy found."
+    },
+    {
+      "path": "apps/peertube/screenshots/watch.png",
+      "sha256": "sha256:ea03ebca34424d644a79ba881f47f076e1e3ae2dde87c51d06f60202b0d52dfe",
+      "source": "https://framagit.org/framasoft/peertube/joinpeertube/-/raw/8597fa848e01f0215d25652d75effde21e84448b/public/img/features/watch.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repository of the official website joinpeertube.org. Shows a video being watched. Reviewed visually 2026-12-27 (YouEye Market curator): upstream's demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/peertube/screenshots/my-videos.png",
+      "sha256": "sha256:58823398c5f5c9d41546ba8525c7f5429c31869de7133de8562dbdd940f92392",
+      "source": "https://framagit.org/framasoft/peertube/documentation/-/raw/d598288b1525314819c448441bfc26d2f78c1ddd/docs/assets/PeerTube_manage_my_videos_global_page.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official documentation. Shows a person's own videos. Reviewed visually 2026-12-27 (YouEye Market curator): upstream's demo content only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/peertube/screenshots/publish.png",
+      "sha256": "sha256:e552073d76849bd6467cbbbb88f16772177ca15669daee8bae9c3c2286817208",
+      "source": "https://framagit.org/framasoft/peertube/documentation/-/raw/d598288b1525314819c448441bfc26d2f78c1ddd/docs/assets/user-upload-video-basic-info.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official documentation. Shows the details of a new video. Reviewed visually 2026-12-27 (YouEye Market curator): upstream's demo content only, no passwords, tokens, private addresses or personal data."
     }
   ]
 }

@@ -1,0 +1,12 @@
+schema: youeye.setup.v1
+for: url-change
+# PeerTube writes its address into every account, channel, video and comment. Upstream's own script for a new address rewrites
+# them (https://docs.joinpeertube.org/maintain/tools, "update-host.js"); it reads the new one from the environment. It refuses
+# when this PeerTube follows others. exec runs as root and the files must stay PeerTube's, hence gosu. The restart makes the
+# running server forget the old address.
+steps:
+  - exec:
+      container: main
+      timeout: 1100
+      run: [env, --chdir=/app, gosu, peertube, node, dist/scripts/update-host.js]
+  - restart: main

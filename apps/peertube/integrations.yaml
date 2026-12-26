@@ -1,0 +1,48 @@
+# What upstream PeerTube can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "9.0.1"
+checked: 2026-12-27
+sources:
+  - https://github.com/Chocobozzz/PeerTube/blob/v9.0.1/config/default.yaml
+  - https://docs.joinpeertube.org/maintain/configuration
+  - https://docs.joinpeertube.org/contribute/plugins
+  - https://framagit.org/framasoft/peertube/official-plugins/-/tree/master/peertube-plugin-auth-openid-connect
+uses:
+  - protocol: oidc
+    how: The official plugin peertube-plugin-auth-openid-connect
+  - protocol: ldap
+    how: The official plugin peertube-plugin-auth-ldap
+    decision: declined
+    reason: people sign in with YouEye ID
+  - protocol: smtp
+    how: Notifications by email, the contact form, password resets (smtp in the configuration)
+  - protocol: s3
+    how: Videos, subtitles and pictures in object storage instead of on the disk (object_storage in the configuration)
+    decision: declined
+    reason: >-
+      videos on the box's own disk are what a household wants; upstream moves existing videos only with a command, so the
+      choice can't be a switch
+  - name: Speech recognition for subtitles
+    how: >-
+      Whisper on the box's processor (video transcription, off at first), or a plugin's own service through the hook
+      filter:transcription.transcriber.result
+    decision: waiting
+    on: speech recognition in YouEye AI
+  - name: PeerTube runner
+    how: Another computer converts the videos (remote runners)
+  - name: yt-dlp
+    how: Imports from other sites and channels, off at first; PeerTube downloads it by itself
+  - name: Other PeerTube sites, Mastodon
+    how: Follow each other over the internet (ActivityPub); needs an address the internet can reach
+offers:
+  - protocol: rss
+    how: Feeds of the newest videos, of a channel and of comments (/feeds/videos.xml), also for podcast apps
+  - protocol: api
+    how: REST API at /api/v1 (https://docs.joinpeertube.org/api-rest-reference.html)
+  - protocol: metrics
+    how: OpenTelemetry metrics for Prometheus on a port of their own (open_telemetry.metrics, off at first)
+  - name: OBS Studio
+    how: Live streams over RTMP on port 1935, once an admin turns live streaming on
+  - name: PeerTube's phone and TV apps
+    how: They open any PeerTube site by its address
+notes: |
+  PeerTube keeps its own copy of every video and has no folder it reads in place, so household folders aren't offered.

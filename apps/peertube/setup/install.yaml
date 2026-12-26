@@ -1,0 +1,23 @@
+schema: youeye.setup.v1
+for: install
+# PeerTube installs its sign-in plugin once it runs (youeye.mjs in the manifest). Wait for it, so that the first visitor
+# finds the sign-in with YouEye ID. A box without internet right now goes on: root can sign in, and the plugin follows.
+steps:
+  - exec:
+      container: main
+      timeout: 300
+      allow_failure: true
+      run:
+        - node
+        - -e
+        - |
+          // Without YouEye ID sign-in there is no plugin to wait for.
+          if (process.argv[1]) (async () => {
+            for (let i = 0; i < 120; i++) {
+              const config = await fetch("http://127.0.0.1:9000/api/v1/config").then((r) => r.json()).catch(() => null);
+              if (config && config.plugin.registeredExternalAuths.length) return;
+              await new Promise((done) => setTimeout(done, 2000));
+            }
+            throw new Error("the sign-in plugin is not there yet");
+          })().catch((error) => { console.error(error.message); process.exit(1); });
+        - ${sso.client_id}

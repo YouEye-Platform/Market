@@ -1,0 +1,374 @@
+schema: youeye.app.v1
+id: peertube
+version: 9.0.1
+name: PeerTube
+# People's own app keys and tools for AI agents (api: below), and the https issuer (sso.public_issuer).
+requires: {youeye: ">=0.11.0"}
+listing:
+  # Tagline and description from https://joinpeertube.org and upstream's README.
+  tagline: Your own video platform
+  description: Upload, watch and share videos at home, with channels, playlists, subtitles and live streams, on your own box.
+  long_description: |
+    PeerTube is a video site of your own. Everyone at home can upload videos, sort them into channels and playlists, add
+    subtitles and chapters, and comment. Videos play in any browser, on phones too, and PeerTube remembers where you
+    stopped.
+
+    **Who sees a video.** You choose it for each video: everyone, only people with the link, only people with an account
+    here, only you, or anyone with a password you set. A public video plays for anyone on your network, without
+    signing in.
+
+    **Uploads take time.** PeerTube converts each upload so that it plays everywhere. That keeps a processor core busy,
+    for a long video perhaps for hours, and the video appears when it is done. Smaller sizes for slow connections are off
+    at first; an admin turns them on under Settings, VOD.
+
+    **Live streams.** An admin turns them on under Settings, Live. Then stream with OBS or a phone app to the address
+    PeerTube shows you. It uses port 1935 of your box.
+
+    **Importing videos.** An admin can let people import videos from a web address, or follow a channel elsewhere. This is
+    off at first. Use it only for content you have the right to download.
+
+    Sign-in: PeerTube signs people in with YouEye ID. Admins of your box are admins here, and YouEye decides this again
+    at each sign-in. Somebody who is no longer an admin of your box stays one here until they sign in again; change
+    their role in PeerTube to end that at once. You can make anyone else a moderator in PeerTube. PeerTube also has an
+    administrator of its own, root, for when YouEye ID is away: its password is under the app's credentials, and its
+    sign-in form is at /login. It installs with public access: anyone on your network can open its address and watch
+    public videos.
+
+    Good to know: PeerTube keeps its own copy of every video, so it doesn't show the films or videos in your household
+    folders. Sites like it can follow each other over the internet; yours can't be followed, because it lives on your home
+    network. Logging out of PeerTube signs you out of YouEye in that browser too. Somebody you take the app away from stays
+    signed in on the devices where they use it: block them in PeerTube to end that at once. When your box can send mail,
+    PeerTube has a contact form: set your own address under Settings, Information, or what visitors write gets lost.
+    PeerTube takes about 400 MB of memory, and about 1 GB while it converts a video.
+  release_notes: |
+    First Market release, PeerTube 9.0.1: your own video platform, with sign-in through YouEye ID.
+  category: media
+  tags: [video, streaming, live, channels, sharing]
+  icon: video
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/watch.png
+      caption: "Watching a video"
+    - path: screenshots/my-videos.png
+      caption: "Your own videos, by channel"
+    - path: screenshots/publish.png
+      caption: "A new video's title, picture, channel and who may see it"
+  website: https://joinpeertube.org
+  developer: Framasoft
+  license: AGPL-3.0
+  source_code: https://github.com/Chocobozzz/PeerTube
+  support: https://framacolibri.org/c/peertube
+  docs: https://docs.joinpeertube.org
+# Research 2026-12-27 at v9.0.1:
+# - Upstream's compose is PeerTube, PostgreSQL, Redis, nginx, certbot and a mail server. PeerTube serves its pages, videos
+#   and websockets itself on 9000, so only the first three are needed; the database is the box's own.
+# - Settings: environment variables beat what an admin saves on the settings pages, which beats production.yaml. So only
+#   what the box decides is in env: here, and defaults an admin may change are in the file below.
+# - No first-visitor admin: the first start makes "root" with PT_INITIAL_ROOT_PASSWORD. Sign-up is off by default.
+# - OpenID Connect comes from the official plugin; see youeye.mjs below.
+# Tag v9.0.1, multi-arch index (linux/amd64, linux/arm64). Upstream rebuilds the newest tag now and then.
+image: docker.io/chocobozzz/peertube@sha256:df206639739d8259311293504de7952332b1b8f122b7f902fd3cd17a4c016a21
+port: 9000
+# Answers once the database is migrated and the first settings are made.
+health: {path: /api/v1/ping, timeout: 600}
+# The sign-in plugin, other plugins and themes, imports, speech recognition models, following other sites.
+internet: true
+# Shared PostgreSQL. PeerTube makes the trusted extensions pg_trgm and unaccent itself.
+database: postgres
+data:
+  # Videos, pictures, subtitles and plugins.
+  - /data
+  # What an admin saves on the settings pages (local-production.json).
+  - {path: /config, kind: config}
+# The image's own start (it drops to the user peertube), with youeye.mjs loaded before PeerTube.
+command: [/usr/local/bin/entrypoint.sh, node, --import, /config/youeye/youeye.mjs, dist/server]
+files:
+  # Defaults an admin may change on PeerTube's settings pages. NODE_CONFIG_DIR below reads this folder before /config, where
+  # the pages save.
+  - path: /config/youeye/production.yaml
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. Change settings in PeerTube itself.
+      admin:
+        # Where the contact form writes, and root's address. A person's own address here would keep them from signing in
+        # with YouEye ID, because PeerTube would take them for root.
+        email: 'root@${app.fqdn}'
+      client:
+        menu:
+          login:
+            # "Login" goes straight to YouEye ID. The page /login still has the form for root.
+            redirect_on_single_external_auth: true
+      security:
+        # PeerTube asks admins for their password before some changes. People who sign in with YouEye ID have none in
+        # PeerTube, so it would refuse them; upstream's answer for that case is to turn the question off.
+        password_confirmation:
+          enabled: false
+  # The image runs PeerTube as uid 999, so the folder must be 0755. No JavaScript template literals here: they would be read
+  # as manifest variables.
+  - path: /config/youeye/youeye.mjs
+    dir_mode: '0755'
+    template: |
+      // Written by YouEye on every install and update. Runs inside PeerTube's own start (node --import), before it:
+      // - gives PeerTube the box's mail settings under its own names;
+      // - installs PeerTube's official OpenID Connect plugin and gives it YouEye ID's settings;
+      // - keeps who is an admin in step with YouEye at each sign-in, which the plugin does only at the first one;
+      // - keeps root's password, which PeerTube writes to its log when it makes that account, out of the log.
+      import fs from 'node:fs';
+      import Module from 'node:module';
+      import { isMainThread } from 'node:worker_threads';
+
+      const PLUGIN = 'peertube-plugin-auth-openid-connect';
+      const VERSION = '2.1.1';
+      const ADMIN = 0, USER = 2;
+      const say = (text) => console.log('[youeye] ' + text);
+      const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000).unref());
+
+      // PeerTube's worker threads load this file too, and need nothing from it.
+      if (isMainThread) start();
+
+      function start() {
+        const env = process.env;
+        const given = {};
+        for (const name of Object.keys(env)) {
+          if (!name.startsWith('YOUEYE_')) continue;
+          given[name.slice(7)] = env[name];
+          delete env[name];
+        }
+        mail(env);
+        hide(env.PT_INITIAL_ROOT_PASSWORD);
+        if (!given.OIDC_ID || !given.OIDC_DISCOVERY) return say('YouEye ID sign-in is off');
+        hookPlugin(given);
+        keepPlugin().catch((error) => say('the sign-in plugin: ' + error.message));
+      }
+
+      // The box writes the SMTP_* names again when its mail changes. Without a host PeerTube sends no mail.
+      function mail(env) {
+        if (env.SMTP_HOST) {
+          env.PEERTUBE_SMTP_HOSTNAME = env.SMTP_HOST;
+          env.PEERTUBE_SMTP_PORT = env.SMTP_PORT;
+          env.PEERTUBE_SMTP_FROM = env.SMTP_FROM;
+          if (env.SMTP_USERNAME) {
+            env.PEERTUBE_SMTP_USERNAME = env.SMTP_USERNAME;
+            env.PEERTUBE_SMTP_PASSWORD = env.SMTP_PASSWORD;
+          }
+          // PeerTube's "tls" means TLS from the first byte, which is port 465; elsewhere it uses STARTTLS when offered.
+          env.PEERTUBE_SMTP_TLS = String(env.SMTP_PORT === '465');
+          env.PEERTUBE_SMTP_DISABLE_STARTTLS = String(['none', 'false'].includes(env.SMTP_TLS));
+        }
+        for (const name of ['HOST', 'PORT', 'FROM', 'USERNAME', 'PASSWORD', 'TLS']) delete env['SMTP_' + name];
+      }
+
+      // PeerTube's log goes to its output and to /data/logs/peertube.log.
+      function hide(secret) {
+        if (!secret) return;
+        const guard = (stream) => {
+          const write = stream.write;
+          stream.write = function (text, ...rest) {
+            return write.call(this, text.includes(secret) ? text.toString().replaceAll(secret, "(in YouEye, under the app's credentials)") : text, ...rest);
+          };
+          return stream;
+        };
+        guard(process.stdout);
+        const open = fs.createWriteStream;
+        fs.createWriteStream = (path, ...rest) => String(path).endsWith('.log') ? guard(open(path, ...rest)) : open(path, ...rest);
+      }
+
+      // PeerTube loads a plugin with require(). When it is the sign-in plugin, its register() gets our settings.
+      function hookPlugin(given) {
+        const load = Module._load;
+        Module._load = function (request, ...rest) {
+          const loaded = load.call(this, request, ...rest);
+          if (typeof request !== 'string' || !request.includes('/' + PLUGIN + '/') || typeof loaded.register !== 'function') return loaded;
+          return { ...loaded, register: (options) => loaded.register(withYouEye(options, given)) };
+        };
+      }
+
+      function withYouEye(options, given) {
+        const ours = {
+          'auth-display-name': given.ID_NAME || 'YouEye ID',
+          'discover-url': given.OIDC_DISCOVERY,
+          'client-id': given.OIDC_ID,
+          'client-secret': given.OIDC_SECRET,
+          'scope': 'openid email profile peertube_role',
+          'username-property': 'preferred_username',
+          'mail-property': 'email',
+          'display-name-property': 'name',
+          'external-id-property': 'sub',
+          'role-property': 'peertube_role',
+          'group-property': '',
+          'allowed-group': '',
+          'signature-algorithm': 'RS256'
+        };
+        const settings = options.settingsManager;
+        return {
+          ...options,
+          settingsManager: {
+            ...settings,
+            getSetting: async (name) => name in ours ? ours[name] : settings.getSetting(name),
+            getSettings: async (names) => {
+              const found = { ...await settings.getSettings(names) };
+              for (const name of names) if (name in ours) found[name] = ours[name];
+              return found;
+            },
+            onSettingsChange: (then) => settings.onSettingsChange((changed) => then({ ...changed, ...ours }))
+          },
+          registerExternalAuth: (auth) => {
+            const registered = options.registerExternalAuth(auth);
+            const { database } = options.peertubeHelpers;
+            return { ...registered, userAuthenticated: async (person) => registered.userAuthenticated(known(person, await taken(person, database))) };
+          }
+        };
+      }
+
+      // PeerTube finds an account by YouEye ID's own id of the person (externalId), so name and address may change.
+      function known(person, addressTaken) {
+        return {
+          ...person,
+          // PeerTube wants a name that ends in a letter, a digit or _.
+          username: person.username.replace(/[.-]+$/, ''),
+          // It also wants an address that nobody else has here. In YouEye people may have none, or share one. Mail to this
+          // one goes nowhere.
+          email: person.email && !addressTaken ? person.email : person.externalId + '@youeye.invalid',
+          // Asked at every sign-in of somebody who has an account. Everything but the admin role stays as it is in PeerTube.
+          userUpdater: ({ fieldName, currentValue, newValue }) => {
+            if (fieldName !== 'role') return currentValue;
+            if (newValue === ADMIN) return ADMIN;
+            return currentValue === ADMIN ? USER : currentValue;
+          }
+        };
+      }
+
+      // Whether somebody else's PeerTube account has this person's address: PeerTube would refuse them.
+      function taken(person, database) {
+        const others = 'SELECT 1 FROM "user" WHERE lower(email) = lower($1) AND ("pluginAuth" IS DISTINCT FROM $2 OR "pluginAuthExternalId" IS DISTINCT FROM $3)';
+        return database.query(others, { bind: [person.email || '', PLUGIN, person.externalId] }).then(([rows]) => rows.length > 0, () => false);
+      }
+
+      // Once PeerTube runs: install the plugin when it is missing or not the version this file was written for. The one in use
+      // stays until the new one is here. Without internet it tries again later, and root can sign in meanwhile.
+      async function keepPlugin() {
+        while (!await fetch('http://127.0.0.1:9000/api/v1/ping').then((answer) => answer.ok, () => false)) await wait(2);
+        const { PluginManager } = await import('/app/dist/core/lib/plugins/plugin-manager.js');
+        const plugins = PluginManager.Instance;
+        while (!plugins.registrationDone) await wait(1);
+        for (let pause = 10; ; pause = Math.min(pause * 2, 600)) {
+          const installed = plugins.getRegisteredPluginOrTheme(PLUGIN);
+          if (installed?.version === VERSION) return say('sign-in plugin ' + installed.version + ' is ready');
+          try {
+            say('installing the sign-in plugin ' + VERSION);
+            const plugin = await plugins.install({ toInstall: PLUGIN, version: VERSION, register: false });
+            if (installed) await plugins.unregister(PLUGIN);
+            await plugins.registerPluginOrTheme(plugin);
+          } catch (error) {
+            say('the sign-in plugin could not be installed, next try in ' + pause + ' seconds: ' + error.message);
+            await wait(pause);
+          }
+        }
+      }
+env:
+  NODE_CONFIG_DIR: /app/config:/app/support/docker/production/config:/config/youeye:/config
+  PEERTUBE_WEBSERVER_HOSTNAME: ${app.fqdn}
+  # Whose word about the visitor's address and https is believed: YouEye's web server, on the app's own network.
+  PEERTUBE_TRUST_PROXY: '["loopback", "${app.network_cidr}"]'
+  PEERTUBE_DB_HOSTNAME: ${database.host}
+  PEERTUBE_DB_PORT: ${database.port}
+  PEERTUBE_DB_NAME: ${database.name}
+  PEERTUBE_DB_USERNAME: ${database.user}
+  PEERTUBE_DB_PASSWORD: ${database.password}
+  PEERTUBE_REDIS_HOSTNAME: ${sidecar.redis.host}
+  PEERTUBE_SECRET: ${secret.peertube_secret}
+  # Used once, when the first start makes the account root.
+  PT_INITIAL_ROOT_PASSWORD: ${secret.root_password}
+secrets:
+  # Signs links to private videos and encrypts two-factor secrets.
+  peertube_secret: {kind: hex, length: 32}
+  root_password: {length: 24}
+credentials:
+  - {label: PeerTube's own administrator, username: root, password: root_password}
+# Live streams from OBS or a phone. Nothing listens until an admin turns live streaming on. An update can't open a new port,
+# so it is here from the start.
+ports:
+  - name: live
+    protocol: tcp
+    container: 1935
+    host: 1935
+    description: Live streams from OBS or a phone (once live streaming is on in PeerTube)
+# Access: PeerTube has its own sign-in (YouEye ID), so it installs with public access, like every app with one.
+public_access: true
+# YouEye ID through the official plugin, see youeye.mjs above. The plugin takes https issuers only.
+sso:
+  callback: /plugins/auth-openid-connect/router/code-cb
+  public_issuer: true
+  # PeerTube's numbers for its roles: 0 is an administrator, 2 a user (1, a moderator, is given in PeerTube).
+  role_claim: {claim: peertube_role, admin_value: '0', default_value: '2'}
+  env:
+    YOUEYE_ID_NAME: ${identity.name}
+    YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
+    YOUEYE_OIDC_ID: ${sso.client_id}
+    YOUEYE_OIDC_SECRET: ${sso.client_secret}
+# The box's mail, for notifications by email and the contact form. youeye.mjs gives it PeerTube's names.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_TLS: ${smtp.security}
+sidecars:
+  # Upstream's compose has Redis 8. Valkey is the same thing under a free licence, as in the other apps of this Market. It holds
+  # the queue of videos to convert and the view counts of the last hour, so it is kept.
+  - name: redis
+    # Tag 9.2.2-alpine, multi-arch index.
+    image: docker.io/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    port: 6379
+    data: [/data]
+    command: [docker-entrypoint.sh, valkey-server, --save, '60', '1', --loglevel, warning]
+# Each person's own key (setup/api-user.yaml).
+api:
+  base: /api/v1
+  spec: none
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        PeerTube has no page for keys, so YouEye makes yours. Open PeerTube once and sign in, then come back and choose
+        Make key.
+      check: /api/v1/users/me
+  tools:
+    - name: search_videos
+      description: >-
+        Search the public videos and those for people with an account here, by words in the title, description or tags. The
+        person's own private ones are in list_my_videos.
+      access: read
+      method: GET
+      path: /api/v1/search/videos
+      query: {count: '15'}
+      input:
+        search: {type: string, required: true, in: query, description: Words to search for}
+    - name: list_my_videos
+      description: List the person's own videos, newest first, with who may see them and how often they were watched.
+      access: read
+      method: GET
+      path: /api/v1/users/me/videos
+      query: {count: '25', sort: '-publishedAt'}
+      input:
+        search: {type: string, in: query, description: Only videos with these words}
+        start: {type: integer, in: query, description: "How many to skip, for the next page"}
+    - name: get_video
+      description: One video's details (description, length, channel, tags, privacy), by its id from the other tools.
+      access: read
+      method: GET
+      path: /api/v1/videos/{id}
+      input:
+        id: {type: string, in: path, description: The video's id or uuid}
+    - name: list_comments
+      description: List the comments under a video, newest first.
+      access: read
+      method: GET
+      path: /api/v1/videos/{id}/comment-threads
+      query: {count: '25', sort: '-createdAt'}
+      input:
+        id: {type: string, in: path, description: The video's id or uuid}
