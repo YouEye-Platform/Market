@@ -1,0 +1,84 @@
+# What upstream Super Productivity can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "20.4.0"
+checked: 2026-12-26
+sources:
+  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/packages/super-sync-server/README.md
+  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/packages/super-sync-server/env.example
+  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/docs/wiki/3.01-API.md
+  - https://github.com/super-productivity/super-productivity/tree/v20.4.0/src/app/features/issue/providers
+  - https://github.com/super-productivity/super-productivity/tree/v20.4.0/packages/plugin-dev
+  - https://super-productivity.com/docs/
+uses:
+  - protocol: smtp
+    how: Mail sign-in links and account recovery of the sync server (SMTP_HOST, …)
+    decision: declined
+    reason: Mail settings open sign-up to everybody who reaches the server and sign people in by mail; accounts made with the setup code or an invite have no mail address
+  - protocol: caldav
+    how: A person adds a CalDAV task list or calendar in the app
+    decision: declined
+    reason: Each person enters their own CalDAV address and password in the app, and they are encrypted when they sync; the server never sees them. From the web app the CalDAV server must also allow its address (CORS)
+  - protocol: ical
+    how: Calendar links whose appointments show in the schedule
+    decision: declined
+    reason: Each person pastes their own calendar links in the app; there is no server-side setting
+  - protocol: webdav
+    how: Sync through a WebDAV folder instead of the sync server
+    decision: declined
+    reason: The app comes with its own sync server, which syncs live and handles changes from several devices; a person can still choose WebDAV in the app
+  - app: forgejo
+    how: Issues of a Forgejo repository as tasks (the Gitea provider, with a person's own access token)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - app: nextcloud
+    how: Deck cards and Tasks lists as tasks, and sync through Nextcloud files, with a person's own app password
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: notifications
+    decision: declined
+    reason: Reminders are the devices' own notifications; the server can't read a task, so it could not send one
+  - protocol: openai
+    decision: declined
+    reason: The app has no setting for an AI server; assistants reach it through its MCP server instead
+  - protocol: anthropic
+    how: The AI Command plugin, with a person's own Anthropic key
+    decision: declined
+    reason: The plugin can only reach api.anthropic.com, so it can't use the box's AI; each person who wants it enters their own key in the app
+  - name: Jira
+    how: Issues as tasks, with worklogs sent back
+  - name: GitHub
+    how: Issues and pull requests as tasks
+  - name: GitLab
+    how: Issues as tasks
+  - name: OpenProject
+    how: Work packages as tasks, with time tracking
+  - name: Redmine
+    how: Issues as tasks, with time tracking
+  - name: Trello
+    how: Cards as tasks
+  - name: Linear
+    how: Issues as tasks
+  - name: ClickUp
+    how: Tasks from a workspace
+  - name: Azure DevOps
+    how: Work items as tasks
+  - name: Plainspace
+    how: Shared spaces for tasks with other people (its own server)
+  - name: Dropbox
+    how: Sync through a Dropbox folder
+  - name: OneDrive
+    how: Sync through a OneDrive folder
+  - name: Google Calendar
+    how: Appointments in the schedule
+  - name: Microsoft To Do
+    how: Importer
+  - name: Todoist
+    how: Importer
+  - name: TickTick
+    how: Importer
+offers:
+  - protocol: mcp
+    how: Agent task capture (/mcp, CAPTURE_CONNECTOR_ENABLED, set in the manifest); create_task with a token each person makes in the app
+notes: |
+  No OpenID Connect or other outside sign-in: accounts are passkeys (or mail links with SMTP). The server stores
+  encrypted operations only, so nothing on the box can read or list a person's tasks. The desktop app has a local API
+  and an MCP server of its own on the person's computer; the box plays no part in them.

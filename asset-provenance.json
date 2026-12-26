@@ -2088,6 +2088,34 @@
       "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.22.0/docs/images/references.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the WordCraft repository at v0.22.0: the sample handbook with a table of contents. Licence: MIT OR Apache-2.0 (storytold/wordcraft). Reviewed visually 2026-12-25 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/super-productivity/icon.svg",
+      "sha256": "sha256:0ed532b673dba36d0a6b0ed0aa78ba81716f0e2007fcef2f8d211bcbe01064ec",
+      "source": "https://raw.githubusercontent.com/super-productivity/super-productivity/v20.4.0/build/icon-mac.svg",
+      "evidence": "exact-source",
+      "notes": "Super Productivity's own app icon, copied byte for byte from the repository at tag v20.4.0 (commit a675fd10), build/icon-mac.svg; used unmodified and only to identify the app. MIT repository (ASSET-NOTICES.md); no separate trademark policy found."
+    },
+    {
+      "path": "apps/super-productivity/screenshots/today.png",
+      "sha256": "sha256:15a47b2f295261e4c89daed744004e98c05f174e038e8b3fb2347485db2c2f20",
+      "source": "https://raw.githubusercontent.com/super-productivity/super-productivity/v20.4.0/fastlane/metadata/android/en-US/images/sevenInchScreenshots/6.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Super Productivity's official store screenshots in the repository at tag v20.4.0 (commit a675fd10), fastlane/metadata/android/en-US/images/sevenInchScreenshots/6.png (1920x1200). MIT repository (ASSET-NOTICES.md). Shows the Today list in the light theme. Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo tasks only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/super-productivity/screenshots/schedule.png",
+      "sha256": "sha256:83eaf9827edd7006576a9c1c87fe5e44a73b0a6ea4287768062ebabc1bc257ab",
+      "source": "https://raw.githubusercontent.com/super-productivity/super-productivity/v20.4.0/fastlane/metadata/android/en-US/images/sevenInchScreenshots/4.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Super Productivity's official store screenshots in the repository at tag v20.4.0 (commit a675fd10), fastlane/metadata/android/en-US/images/sevenInchScreenshots/4.png (1920x1200). MIT repository (ASSET-NOTICES.md). Shows the week schedule. Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo tasks only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/super-productivity/screenshots/eisenhower.png",
+      "sha256": "sha256:9f283e4c2bd1da0cd3d173c5daf106c5cd8b79b81a01940212a28d61e5715e4f",
+      "source": "https://raw.githubusercontent.com/super-productivity/super-productivity/v20.4.0/fastlane/metadata/android/en-US/images/sevenInchScreenshots/3.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Super Productivity's official store screenshots in the repository at tag v20.4.0 (commit a675fd10), fastlane/metadata/android/en-US/images/sevenInchScreenshots/3.png (1920x1200). MIT repository (ASSET-NOTICES.md). Shows the Eisenhower matrix board. Reviewed visually 2026-12-26 (YouEye Market curator): made-up demo tasks only, no passwords, tokens, private addresses or personal data."
     }
   ]
 }

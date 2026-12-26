@@ -1,0 +1,144 @@
+schema: youeye.app.v1
+id: super-productivity
+version: 20.4.0
+name: Super Productivity
+listing:
+  # Tagline and description from upstream's README (v20.4.0).
+  tagline: To-do list, time tracker and daily planner for focused work
+  description: Plan your day, track time per task and take breaks. Tasks sync between your browser, computers and phones through your own box, end-to-end encrypted.
+  long_description: |
+    Super Productivity is a to-do list, time tracker and daily planner for focused personal work. Plan today from
+    projects and tags, put tasks on a schedule, track the time each one takes, use the focus and Pomodoro timers, sort
+    work on boards such as an Eisenhower matrix, and look back with worklogs and summaries. It can also show issues and
+    calendar entries from services you use, such as GitHub, GitLab, Jira, Forgejo (as Gitea) or a CalDAV calendar.
+
+    Your box runs the web app and its sync server (SuperSync, which its makers still call beta). Choose **Open Super
+    Productivity** on the start page. The app works without signing in too, and then keeps everything only in that
+    browser.
+
+    First visit: open the app and enter the setup code from YouEye (Settings → Apps → Super Productivity, "Sign-in it was
+    installed with") to create the owner's account. It signs in with a passkey, not a password.
+
+    More people: the owner makes a personal invite link for each one (Account Settings on the start page; a link works
+    once, for 7 days). Everyone has their own tasks. Nobody can read another person's.
+
+    Sync your devices: open Settings → Sync & Backup, set up sync and sign in. The web app already knows your box. In the
+    desktop, Android and iPhone apps (from super-productivity.com), first press the small server icon next to Not now
+    and enter https://super-productivity.<your site>, or your tasks go to the makers' own server. You choose an encryption
+    password that every one of your devices needs. Nobody can recover it, so write it down.
+
+    AI agents: each person can let their YouEye agent add tasks to their inbox (YouEye Settings → Keys and access). It
+    can't read or change the tasks.
+
+    Good to know: keep your passkey in a password manager that all your devices share. If it is lost, or your box gets a new
+    address, you can't sign in until a box admin makes you a recovery link. It works once, for an hour. On the box's
+    command line: incus exec app-super-productivity -- node /app/dist/scripts/passkey-recovery-link.js <your name>
+
+    Some services don't answer a web page, so connecting them can work only in the desktop and phone apps.
+
+    Sign-in: Super Productivity has its own accounts and no sign-in with YouEye. It installs with public access, so
+    anyone on your network can open the start page, but only invited people get an account. To keep it to people with a
+    YouEye account, turn public access off (the desktop and phone apps then can't sync).
+  release_notes: |
+    First Market release, Super Productivity 20.4.0: the web app and its own sync server on your box, for all your
+    devices, with passkey sign-in and invite links for your household.
+  category: productivity
+  tags: [tasks, to-do, time tracking, planner, pomodoro]
+  icon: list-checks
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/today.png
+      caption: "Today: the tasks you planned, with the time each should take"
+    - path: screenshots/schedule.png
+      caption: "Schedule: your tasks laid out over the week"
+    - path: screenshots/eisenhower.png
+      caption: "Boards: an Eisenhower matrix of what is urgent and important"
+  website: https://super-productivity.com
+  developer: Johannes Millan and contributors
+  license: MIT
+  source_code: https://github.com/super-productivity/super-productivity
+  support: https://github.com/super-productivity/super-productivity/discussions
+  docs: https://super-productivity.com/docs/
+# Upstream's one-container bundle: the SuperSync server (Fastify, Prisma) with the web app of the same release at /app/.
+# Tag v20.4.0-bundle, multi-arch index (linux/amd64, linux/arm64); revision label = tag v20.4.0 (a675fd10).
+image: ghcr.io/super-productivity/supersync@sha256:cecf5114de9a9f706faa970b22a138f4194af0a61799881a37f537de05d15467
+# The per-person key and the MCP server for agents: YouEye 0.11.0.
+requires: {youeye: '>=0.11.0'}
+port: 1900
+# Asks the database too. The first start runs all migrations before the server listens.
+health: {path: /health, timeout: 300}
+database: postgres                # accounts, passkeys, invites and every person's (encrypted) sync data
+# Only for the setup-code script below. The server keeps nothing on disk; upstream reads an operator's own legal texts
+# here, if there are any.
+data:
+  - /app/data
+# The image's CMD with its migrations (RUN_MIGRATIONS_ON_STARTUP), plus -r for the script. exec: node is PID 1 and
+# stops on SIGTERM. Keep the shell argument on one line without single quotes or backslashes.
+command: [/bin/sh, -c, "sh scripts/migrate-deploy.sh || exit 1; exec node -r /app/data/youeye/setup-code.js dist/src/index.js"]
+files:
+  # Without mail the server prints a one-time code for the first account into its log, which a box owner never sees, and
+  # a new one at each start, valid for an hour. This gives it the code YouEye made and shows on the app's page instead.
+  # Everything else about the setup stays upstream's: it is open only while there is no account, and rate-limited.
+  # If a new version changes the module, the script says so in the log and upstream's own code works.
+  # The image runs as uid 1001, so the folder must be 0755. No JavaScript template literals here.
+  - path: /app/data/youeye/setup-code.js
+    dir_mode: '0755'
+    template: |
+      'use strict';
+      const { createHash, timingSafeEqual } = require('crypto');
+      const clean = (text) => String(text).toUpperCase().replace(/[^0-9A-Z]/g, '');
+      const digest = (text) => createHash('sha256').update(text, 'utf8').digest();
+      const code = clean(process.env.YOUEYE_SETUP_CODE || '');
+      delete process.env.YOUEYE_SETUP_CODE;
+      try {
+        if (code.length < 16) throw new Error('no setup code');
+        const upstream = require('/app/dist/src/private-install/setup-code.js');
+        const own = {
+          issueSetupCode: () => 'see this app in YouEye: Settings, Apps',
+          isSetupCodeValid: (input) => timingSafeEqual(digest(clean(input)), digest(code)),
+          clearSetupCode: () => {},
+        };
+        for (const name of Object.keys(own)) {
+          const found = Object.getOwnPropertyDescriptor(upstream, name);
+          if (!found || typeof found.value !== 'function' || !found.writable) throw new Error(name + ' has changed');
+        }
+        Object.assign(upstream, own);
+      } catch (error) {
+        console.warn('YouEye setup code not used, the server makes its own: ' + error.message);
+      }
+env:
+  PUBLIC_URL: ${app.url}
+  # Passkeys are bound to this host name.
+  WEBAUTHN_RP_ID: ${app.fqdn}
+  WEBAUTHN_ORIGIN: ${app.url}
+  WEBAUTHN_RP_NAME: Super Productivity
+  JWT_SECRET: ${secret.jwt_secret}
+  # A small pool: the server is shared by a household, and the database by the box's apps.
+  DATABASE_URL: ${database.url}?sslmode=disable&connection_limit=10&pool_timeout=10
+  # AI assistants may add tasks (/mcp): off upstream until the server turns it on, and then still off for each person
+  # until they turn it on in the app.
+  CAPTURE_CONNECTOR_ENABLED: 'true'
+  YOUEYE_SETUP_CODE: ${secret.setup_code}
+secrets:
+  jwt_secret: {kind: hex, length: 32}
+  setup_code: {kind: hex, length: 8}      # 64 bits as 16 characters somebody types once: only 0-9 and a-f
+credentials:
+  - {label: "Setup code (first visit, creates the owner's account)", username: Setup code, password: setup_code}
+# Own accounts with passkeys; the desktop and phone apps can't pass the YouEye gate.
+public_access: true
+# No smtp: with mail settings the server opens sign-up to everybody and signs in by mail, and accounts made with a setup
+# code or an invite have no mail address.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: manual
+      hint: >-
+        In Super Productivity, set up sync with this server first. Then open Settings → Sync & Backup, press Configure, open
+        AI assistants and press Let AI assistants add tasks. Open Manual tokens for scripts and other clients, type
+        YouEye as the assistant name and press Create token. Copy it now, because it is shown only once. It works for a
+        year.
+  # SuperSync's MCP server (Streamable HTTP): one tool, create_task. It can't read tasks: they are encrypted.
+  mcp:
+    path: /mcp
