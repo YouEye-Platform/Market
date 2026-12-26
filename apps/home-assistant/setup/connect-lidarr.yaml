@@ -1,0 +1,15 @@
+# Home Assistant → Lidarr: the Lidarr integration (components/lidarr at 2026.12.3), added by /youeye/link.py with Lidarr's
+# API key: sensors for the queue and disk space; wanted and all albums start switched off in Home Assistant. Lidarr's
+# integration can't be reconfigured: link.py makes it anew only when the address or the key changed.
+schema: youeye.setup.v1
+for: connect:lidarr
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", lidarr, "${peer.name}", lidarr, "url=${peer.url}", "api_key=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", lidarr]
+      timeout: 120

@@ -1,0 +1,15 @@
+# Home Assistant → SABnzbd: the SABnzbd integration (components/sabnzbd at 2026.12.3), added by /youeye/link.py with
+# SABnzbd's API key: queue, speed and history sensors, and buttons to pause and resume. SABnzbd answers to its IP
+# address whatever its host whitelist holds.
+schema: youeye.setup.v1
+for: connect:sabnzbd
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", sabnzbd, "${peer.name}", sabnzbd, "url=${peer.url}", "api_key=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", sabnzbd]
+      timeout: 120

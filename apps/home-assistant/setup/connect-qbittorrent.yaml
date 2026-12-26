@@ -1,0 +1,16 @@
+# Home Assistant → qBittorrent: the qBittorrent integration (components/qbittorrent at 2026.12.3), added by
+# /youeye/link.py with the WebUI account YouEye made (admin; its password is what qBittorrent hands out as its key):
+# speeds, torrent counts and the switch for the alternative speed limits. The integration can't be reconfigured, so
+# link.py makes it anew only when the address or the password changed.
+schema: youeye.setup.v1
+for: connect:qbittorrent
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", qbittorrent, "${peer.name}", qbittorrent, "url=${peer.url}", username=admin, "password=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", qbittorrent]
+      timeout: 120

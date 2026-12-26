@@ -21,24 +21,14 @@ uses:
     reason: it would show everyone who uses Home Assistant what each person watches
   - app: sonarr
     how: Sonarr integration (calendar of upcoming episodes; queue, wanted and disk space sensors)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - app: radarr
     how: Radarr integration (calendar of releases, movies, queue, disk space)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - app: lidarr
     how: Lidarr integration (queue, wanted, disk space)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - app: qbittorrent
     how: qBittorrent integration (speeds, torrents, alternative speed switch)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - app: sabnzbd
     how: SABnzbd integration (queue, pause and resume)
-    decision: planned
-    when: in Home Assistant's next version, with its connections to other apps
   - app: immich
     how: Immich integration (media source, storage sensors)
     decision: declined

@@ -1,0 +1,16 @@
+# Home Assistant → Sonarr: the Sonarr integration (components/sonarr at 2026.12.3), added by /youeye/link.py with Sonarr's
+# API key: the calendar of coming episodes and a sensor for the next ones; sensors for the queue, wanted episodes and
+# disk space start switched off in Home Assistant. Sonarr's integration can be reconfigured, so a new address or key
+# keeps the entities.
+schema: youeye.setup.v1
+for: connect:sonarr
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", sonarr, "${peer.name}", sonarr, "url=${peer.url}", "api_key=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", sonarr]
+      timeout: 120

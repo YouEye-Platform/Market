@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.2
+version: 2026.12.3.3
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -45,6 +45,11 @@ listing:
       connect it.
     - Radicale: the household's shared calendars and to-do lists. Make a calendar in Radicale first; one you add
       later shows up after Home Assistant restarts.
+    - Sonarr and Radarr: calendars of coming episodes and films. More sensors, such as the queue, are there but
+      switched off; turn on the ones you want on the integration's page in Home Assistant.
+    - Lidarr: how much is in its queue and the free disk space; sensors for wanted and all albums can be turned on.
+    - SABnzbd and qBittorrent: what is downloading and how fast. Buttons pause and resume SABnzbd, and a switch slows
+      qBittorrent down.
 
     Everyone who uses Home Assistant sees what is connected. Mealie shows the plans and lists of the person who made
     the connection. Disconnecting removes only what YouEye added; integrations you set up yourself stay.
@@ -57,13 +62,14 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Home Assistant can show more of your household. Connect Mealie to see your meal plans and shopping lists, and
-    Radicale for the family's shared calendars and to-do lists: open the app's Connections in YouEye's Settings and
-    choose Connect. Everyone who uses Home Assistant sees what is connected, so connect Mealie only if your plans and
-    lists may be seen by all of them, and sign in to Mealie once first.
+    Home Assistant can show what your media apps are doing. Connect Sonarr and Radarr to see coming episodes and films in
+    its calendar, Lidarr to see its queue, and SABnzbd and qBittorrent to see what is downloading, pause
+    SABnzbd or slow qBittorrent down, also from an automation. Open the app's Connections in YouEye's Settings and choose
+    Connect for each one. Everyone who uses Home Assistant sees what is connected.
 
-    Connecting Mosquitto no longer replaces an MQTT integration you set up yourself; it stays as it is, and the
-    connection tells you so. Update Radicale before you connect it. Your data and settings are kept.
+    From 2026.12.3.2: connect Mealie to see your meal plans and shopping lists, and Radicale for the family's shared
+    calendars and to-do lists. Sign in to Mealie once first. Connecting Mosquitto no longer replaces an MQTT integration
+    you set up yourself. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -547,16 +553,46 @@ files:
               save_links(links)
 
 
-      async def rename(token, entry_id, title):
+      async def commands(token, *steps):
+          # WebSocket commands in turn; a step may be made from the answer before it. Returns the last answer.
           import aiohttp
+          result = None
           async with aiohttp.ClientSession() as session:
-              async with session.ws_connect(BASE + "/api/websocket") as ws:
+              async with session.ws_connect(BASE + "/api/websocket", max_msg_size=0) as ws:
                   await ws.receive_json()
                   await ws.send_json({"type": "auth", "access_token": token})
                   await ws.receive_json()
-                  await ws.send_json({"id": 1, "type": "config_entries/update", "entry_id": entry_id, "title": title})
-                  if not (await ws.receive_json()).get("success"):
-                      raise RuntimeError("title refused")
+                  number = 0
+                  for step in steps:
+                      todo = step(result) if callable(step) else step
+                      for command in todo if isinstance(todo, list) else [todo]:
+                          number += 1
+                          await ws.send_json({"id": number, **command})
+                          answer = await ws.receive_json()
+                          if not answer.get("success"):
+                              raise RuntimeError((answer.get("error") or {}).get("message"))
+                          result = answer["result"]
+          return result
+
+
+      def rename(token, domain, entry_id, name):
+          # A new entry has the title its form gave it. SABnzbd's is the address, which its device then has as its name and
+          # every entity in its id (sensor.10_76_7_98_queue). The title becomes the app's name, so does the name of a device
+          # called like the old title, and the entities get the ids that go with it.
+          title = entries(token, domain)[entry_id]["title"]
+          if title == name:
+              return
+          asyncio.run(commands(
+              token,
+              {"type": "config_entries/update", "entry_id": entry_id, "title": name},
+              {"type": "config/device_registry/list"},
+              lambda every: [{"type": "config/device_registry/update", "device_id": d["id"], "name_by_user": name}
+                             for d in every if entry_id in d["config_entries"] and d["name"] == title],
+              {"type": "config/entity_registry/list"},
+              lambda every: {"type": "config/entity_registry/get_automatic_entity_ids",
+                             "entity_ids": [e["entity_id"] for e in every if e.get("config_entry_id") == entry_id]},
+              lambda ids: [{"type": "config/entity_registry/update", "entity_id": old, "new_entity_id": new}
+                           for old, new in ids.items() if new and new != old]))
 
 
       def loaded(token, domain, entry_id, name):
@@ -628,11 +664,11 @@ files:
                                 "To let YouEye set it up, remove it under Settings, Devices & services, then try again")
               raise Problem("Home Assistant did not add the integration for %s: %s" % (name, result))
           keep(result)
-          try:
-              asyncio.run(rename(token, result, name))
-          except Exception as e:
-              say("title not set:", type(e).__name__)
           loaded(token, domain, result, name)
+          try:
+              rename(token, domain, result, name)
+          except Exception as e:
+              say("name not set:", type(e).__name__, e)
           say(domain, "added for", name)
 
 
@@ -813,6 +849,36 @@ connects:
     scope: service
     port: 5232
     setup: setup/connect-radicale.yaml
+  - app: sonarr
+    name: Sonarr
+    description: "Sonarr's calendar of coming episodes appears in Home Assistant, for everyone who uses it"
+    scope: service
+    port: 8989
+    setup: setup/connect-sonarr.yaml
+  - app: radarr
+    name: Radarr
+    description: "Radarr's calendar of film releases appears in Home Assistant, for everyone who uses it"
+    scope: service
+    port: 7878
+    setup: setup/connect-radarr.yaml
+  - app: lidarr
+    name: Lidarr
+    description: "Lidarr's queue and free disk space appear in Home Assistant, for everyone who uses it"
+    scope: service
+    port: 8686
+    setup: setup/connect-lidarr.yaml
+  - app: sabnzbd
+    name: SABnzbd
+    description: Everyone who uses Home Assistant sees what SABnzbd downloads and can pause and resume it
+    scope: service
+    port: 8080
+    setup: setup/connect-sabnzbd.yaml
+  - app: qbittorrent
+    name: qBittorrent
+    description: Everyone who uses Home Assistant sees how fast qBittorrent downloads and can switch its alternative speed limits
+    scope: service
+    port: 8080
+    setup: setup/connect-qbittorrent.yaml
   # Every installed app that provides a page (Zigbee2MQTT) gets a dashboard in the sidebar: a link, so no network
   # path and no approval; made on its own when both apps are installed, removed with the provider.
   - type: page

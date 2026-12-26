@@ -1,0 +1,16 @@
+# Home Assistant → Radarr: the Radarr integration (components/radarr at 2026.12.3), added by /youeye/link.py with Radarr's
+# API key: the calendar of releases, disk space and a health check; sensors for movies and the queue start switched off
+# in Home Assistant. Radarr's integration can't be reconfigured: link.py makes it anew only when the address or the key
+# changed.
+schema: youeye.setup.v1
+for: connect:radarr
+steps:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, set, "${app.url}", "${secret.admin_password}", radarr, "${peer.name}", radarr, "url=${peer.url}", "api_key=${peer.api_key}"]
+      timeout: 300
+remove:
+  - wait: {http: /manifest.json, timeout: 300}
+  - exec:
+      run: [python3, /youeye/link.py, remove, "${app.url}", "${secret.admin_password}", radarr]
+      timeout: 120
