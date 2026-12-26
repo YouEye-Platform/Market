@@ -1,0 +1,478 @@
+schema: youeye.app.v1
+id: subwave
+version: 1.39.0
+# 0.11.0: api.auth and api.tools.
+requires: {youeye: ">=0.11.0"}
+name: SUB/WAVE
+listing:
+  tagline: Your own radio station, with an AI DJ
+  description: Turns the music you own into a radio station for your home, with a DJ that talks between songs and takes requests
+  long_description: |
+    SUB/WAVE plays your own music as a radio station that never stops. Everybody at home tunes in to the same stream,
+    in a browser, a radio app or on a speaker that can open a stream. Between songs an AI DJ says what is playing,
+    mentions the weather and the time, and answers requests: write "something for a rainy evening" and it looks
+    through your library for a song that fits.
+
+    You decide what the station sounds like: plan the week with shows, give every DJ a character and a voice, add
+    jingles, and let songs run into each other in key and tempo. The DJ's voice is made on your own server.
+
+    It needs a music server with your songs in it. When Navidrome or Jellyfin from this Market is installed, connect
+    it on the app's page in YouEye; one is enough. It has no folder of its own: to play the household's Music folder,
+    connect the Navidrome that reads it. For a music server elsewhere on your home network, such as Plex, open
+    Settings, Music source in SUB/WAVE's control room.
+
+    First steps: connect your music server. Then open SUB/WAVE's address with /admin at the end and sign in as admin
+    with the password on the app's page in YouEye, under Credentials. There you name the station and choose its DJ.
+    Set the place for the weather in Settings; at first it is the main city of your time zone (a server set to UTC has
+    none, and the station then gives the weather of Punjab in India).
+
+    Who can do what: anyone on your home network can listen and ask for a song, without signing in. Only the admin
+    sign-in runs the station. It has one admin sign-in and no accounts for people, so it doesn't use YouEye ID.
+
+    The DJ needs an AI. When YouEye AI is on for the app, it uses that; song names, requests and the DJ's
+    instructions are then sent to the AI provider you chose. It uses the AI only while somebody is listening, which
+    you can change in Settings. A small AI model on the server's own processor makes a poorer DJ: it talks, but is
+    often too slow to choose the songs or to understand "something calm". Without an AI the music plays on without
+    the DJ. Asking for a song or an artist by name works either way.
+
+    The first time it has music, it listens to every song once to learn its tempo and key. A large library takes hours
+    or days on a small server, and the station plays meanwhile. Songs you add later play right away. Learning those
+    too, and tagging songs by mood, needs an embedding model, which YouEye AI doesn't offer: set one in Settings, for
+    example from your own Ollama, then turn on "Tag new music every day" on the Library page of the control room.
+
+    It needs an Intel or AMD processor and about 1.5 GB of free memory, downloads about 1.5 GB, and always uses some of
+    the processor, because the stream never stops. For the weather, lyrics and the year of a song it asks public
+    services on the internet. Broadcasting music beyond your home can need a licence.
+  release_notes: |
+    First release in the Market: SUB/WAVE 1.39.0, with YouEye AI for the DJ, connections to Navidrome, Jellyfin and
+    SearXNG, and tools for your AI agents to see what is playing, look for songs and ask for one.
+  category: media
+  tags: [music, radio, dj, streaming, navidrome, jellyfin]
+  icon: radio
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/request-a-song.webp
+      caption: "Ask the DJ for a song, a mood or a memory"
+    - path: screenshots/week-schedule.webp
+      caption: "Plan the week: which show is on, and when"
+    - path: screenshots/dj-personas.webp
+      caption: "Give every DJ a character and a voice"
+  website: https://www.getsubwave.com
+  developer: Perminder Klair
+  license: MIT
+  source_code: https://github.com/perminder-klair/subwave
+  support: https://github.com/perminder-klair/subwave/issues
+  docs: https://www.getsubwave.com/manual
+# 1.39.0, linux/amd64 only. Upstream's all-in-one image: the split one needs the Docker socket.
+image: ghcr.io/perminder-klair/subwave-aio@sha256:0a77454c1fc28b0d50399eea6f7270b7704a4061796fcbd757f6685f1b865162
+port: 80
+# The controller's own answer, through the image's web server; the image's health check asks the same.
+health: {path: /api/health, timeout: 300}
+internet: true
+# Settings takes a music server anywhere on the home network.
+lan_access:
+  reason: Can use a music server elsewhere on your home network, such as Plex.
+data:
+  # Settings, library, listening history, recordings, voices, and YouEye's part in youeye/.
+  - /var/sub-wave
+command: [/bin/sh, /var/sub-wave/youeye/start.sh]
+env:
+  TZ: ${platform.timezone}
+  # Node gives a server 250 ms to take a connection and then gives up on it. Open-Meteo's are further away than that from
+  # some homes, which then have no weather and no places.
+  NODE_OPTIONS: --network-family-autoselection-attempt-timeout=3000
+  # Where YouEye's web server reaches the station from (youeye.mjs, people).
+  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  # The address in link previews and in the links to the stream.
+  SITE_URL: ${app.url}
+  # The one operator. Every page and call that changes something asks for it, the first-run pages too.
+  ADMIN_USER: admin
+  ADMIN_PASS: ${secret.admin_password}
+secrets:
+  admin_password: {length: 24}
+credentials:
+  - {label: Station admin, username: admin, password: admin_password}
+# Access: listening and asking for songs is open by design, running the station has its own sign-in. So it installs with
+# public access: anyone on the household network (LAN/VPN) can listen.
+public_access: true
+# People have no accounts, but an admin can hand out keys. Each person gets one of their own that can look, not change:
+# scope read. Requests need none.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        An admin of the station makes one: in SUB/WAVE's control room (its address with /admin at the end) open
+        Connect, then Pair a device, and choose what it may do. The code it shows is exchanged for the key at
+        /api/pair.
+      check: /api/tokens/me
+  tools:
+    - name: now_playing
+      description: What the household's radio station plays right now, with the show, the DJ, the weather it mentions and how many people listen.
+      access: read
+      method: GET
+      path: /api/now-playing
+    - name: up_next
+      description: The station's state, with the songs that come next, the songs played before and what the DJ said lately.
+      access: read
+      method: GET
+      path: /api/state
+    - name: search_library
+      description: Find songs in the station's music library by words from the title, artist or album.
+      access: read
+      method: GET
+      path: /api/dj/search
+      input:
+        q: {type: string, required: true, in: query, description: "Words from the title, artist or album"}
+        limit: {type: integer, required: false, in: query, description: "How many songs, 20 is a good number, at most 100"}
+        offset: {type: integer, required: false, in: query, description: "How many songs to skip, for the next page"}
+    - name: request_song
+      description: Ask the station's DJ for a song everybody listening will hear. Takes a title and artist, or a mood in plain words. Returns a requestId; ask request_status with it. One request a minute; refused while nobody is listening.
+      access: change
+      method: POST
+      path: /api/request
+      input:
+        text: {type: string, required: true, in: body, description: "The song and artist, or what it should feel like"}
+        name: {type: string, required: false, in: body, description: "Who asks, as the DJ will say it"}
+    - name: request_status
+      description: What became of a request, by its requestId. Shows the song that was chosen, its place in the queue and the DJ's answer.
+      access: read
+      method: GET
+      path: /api/request/{id}
+      input:
+        id: {type: string, required: true, in: path, description: "The requestId from request_song"}
+# Read by youeye.mjs, which keeps it in the station's settings; empty while YouEye AI is off.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+files:
+  # No JavaScript template literals or shell braces here: they would be read as manifest variables.
+  - path: /var/sub-wave/youeye/start.sh
+    mode: '0700'
+    template: |
+      #!/bin/sh
+      # Written by YouEye on every install and update.
+      node /var/sub-wave/youeye/youeye.mjs prepare || exit 1
+      node /var/sub-wave/youeye/youeye.mjs watch &
+      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL
+      exec /usr/local/bin/subwave-supervisor
+  - path: /var/sub-wave/youeye/youeye.mjs
+    mode: '0700'
+    template: |
+      // YouEye's part of SUB/WAVE, written by YouEye on every install and update. It changes the station through the
+      // station's own API, as its admin.
+      //   prepare                              before the station starts: who is asking; a new station counts as set up
+      //   watch                                beside the station: the place for the weather once, and YouEye AI
+      //   navidrome <url> <user> <password>
+      //   jellyfin <url> <token>
+      //   music-off navidrome|jellyfin <url>
+      //   search <url>  |  search-off
+      //   pair                                 prints {"code"} for a key that can look and not change
+      import { createHash } from 'node:crypto';
+      import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+
+      const HOME = '/var/sub-wave';
+      const STATE = HOME + '/youeye/state.json';
+      const STATION = 'http://127.0.0.1:7701';
+      const say = (text) => console.log('youeye: ' + text);
+      const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+      const bare = (url) => String(url || '').trim().replace(/\/+$/, '');
+
+      const read = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return {}; } };
+      const write = (path, value) => {
+        writeFileSync(path + '.youeye', JSON.stringify(value, null, 2), { mode: 0o600 });
+        renameSync(path + '.youeye', path);
+      };
+      const remember = (part) => write(STATE, Object.assign(read(STATE), part));
+
+      async function call(method, path, body) {
+        const answer = await fetch(STATION + path, {
+          method,
+          headers: { Authorization: 'Basic ' + Buffer.from(process.env.ADMIN_USER + ':' + process.env.ADMIN_PASS).toString('base64'), 'Content-Type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: AbortSignal.timeout(120000),
+        });
+        const text = await answer.text();
+        let value = {};
+        try { value = JSON.parse(text); } catch { /* not JSON: the status says enough */ }
+        if (!answer.ok || value.ok === false) throw new Error(method + ' ' + path + ' answered ' + answer.status + ': ' + String(value.error || '').slice(0, 300));
+        return value;
+      }
+
+      // The station's own web server hears everybody through YouEye's and would take the household for one person: one
+      // request a minute for all, and everybody shut out of /admin after somebody's wrong passwords.
+      function people() {
+        const conf = '/etc/caddy/Caddyfile';
+        const text = readFileSync(conf, 'utf8');
+        const from = process.env.YOUEYE_PROXY_NETWORK;
+        if (!from || text.includes('trusted_proxies static')) return;
+        const next = text.replace(/^\tauto_https off$/m, '$&\n\tservers {\n\t\ttrusted_proxies static ' + from + '\n\t}');
+        if (next === text) return say('the web server\'s settings look different; everybody counts as one person');
+        writeFileSync(conf, next);
+      }
+
+      // --- Before the station's first start ---------------------------------------------------------------------------
+      // The station counts as new until its first-run pages were finished, and on a new station those pages offer their
+      // own AI and place, over what YouEye set. So it starts as set up, and the pages (they still open while there is no
+      // music) show what is set. Finishing them would also have asked for the first look at every song: ask here.
+      function prepare() {
+        try { people(); } catch (error) { say(error.message); }
+        mkdirSync(HOME + '/youeye', { recursive: true });
+        if (existsSync(HOME + '/setup-config.json') || existsSync(HOME + '/settings.json')) return;
+        const now = new Date().toISOString();
+        write(HOME + '/setup-config.json', { setupCompletedAt: now, firstAnalysisArmedAt: now });
+      }
+
+      // The station that is on air may be one of several, each with its own folder.
+      function setupFile() {
+        const id = String(read(HOME + '/stations/active.json').activeId || '');
+        const own = HOME + '/stations/' + id;
+        return (/^[a-z0-9][a-z0-9-]*$/.test(id) && existsSync(own) ? own : HOME) + '/setup-config.json';
+      }
+
+      // --- Beside the station -----------------------------------------------------------------------------------------
+      async function watch() {
+        const ai = { url: bare(process.env.YOUEYE_AI_URL), key: process.env.YOUEYE_AI_KEY || '', model: process.env.YOUEYE_AI_MODEL || 'default' };
+        while (!(await fetch(STATION + '/health').then((answer) => answer.ok, () => false))) await sleep(3);
+        let last = '';
+        const failed = (what, error) => {
+          const line = what + ': ' + error.message;
+          if (line !== last) console.error('youeye: ' + line);
+          last = line;
+        };
+        let offs = 0;
+        let placed = false;
+        let heard = false;
+        let set = ''; // what the station was last told: on or off
+        for (let round = 0; ; round++) {
+          if (!placed && round % 4 === 0) placed = await place().catch((error) => failed('the place for the weather', error));
+          if (!heard && round % 4 === 1) heard = await listen().catch((error) => failed('the first look at the songs', error));
+          try {
+            let next = 'off';
+            let mode = ai.mode || 'auto';
+            if (ai.url && ai.key) {
+              const answer = await fetch(ai.url + '/models', { headers: { Authorization: 'Bearer ' + ai.key }, signal: AbortSignal.timeout(10000) });
+              const text = await answer.text();
+              // Only a clear answer turns it off: a provider that is away for a while changes nothing.
+              offs = !answer.ok && /installation_disabled|installation_archived|invalid_api_key/.test(text) ? offs + 1 : 0;
+              next = answer.ok ? 'on' : offs >= 2 ? 'off' : set;
+              if (answer.ok) mode = modeOf(JSON.parse(text));
+            }
+            if (next + mode !== set + (ai.mode || '') || !set) {
+              if (next) await setAi(next === 'on' ? Object.assign(ai, { mode }) : null);
+              set = next;
+              ai.mode = mode;
+            }
+          } catch (error) {
+            offs = 0;
+            failed('YouEye AI', error);
+          }
+          if (!ai.url && set && placed && heard) return;
+          await sleep(30);
+        }
+      }
+
+      // Upstream's place is its author's. Take the main city of the household's time zone instead, once.
+      async function place() {
+        if (read(STATE).place) return true;
+        const { values, serverTimezone } = await call('GET', '/settings');
+        const zone = values.timezone || serverTimezone || '';
+        const city = zone.includes('/') ? zone.split('/').pop().replace(/_/g, ' ') : '';
+        // A box on UTC has no city; it may get its time zone later, so look again at the next start.
+        if (values.weather.locationName === 'Punjab' && !city) return true;
+        if (values.weather.locationName !== 'Punjab') { remember({ place: true }); return true; }
+        const { results } = await call('GET', '/geocode?q=' + encodeURIComponent(city));
+        const found = (results || []).find((result) => result.timezone === zone);
+        if (found) {
+          await call('POST', '/settings', { weather: { lat: found.lat, lng: found.lng, locationName: found.name } });
+          say('the weather is for ' + found.name);
+        }
+        remember({ place: true });
+        return true;
+      }
+
+      // The station listens to all its songs once, which takes a large library days, and forgets about it when it is
+      // restarted meanwhile (an update, a new connection). Then this starts it again; it skips the songs it has heard.
+      let tries = 0;
+      async function listen() {
+        if (read(STATE).heard) return true;
+        if (read(HOME + '/setup-config.json').firstAnalysisArmedAt) return false;
+        const logs = HOME + '/tagger-logs/';
+        const last = (existsSync(logs) ? readdirSync(logs) : []).filter((name) => /-(analyze|tag)\.log$/.test(name)).sort().pop();
+        const end = last ? (readFileSync(logs + last, 'utf8').match(/\[exit (\w+)\]\s*$/) || [])[1] : '0';
+        // Done, or stopped by somebody in the control room.
+        if (end === '0' || /^SIG/.test(end || '')) { remember({ heard: true }); return true; }
+        if ((await call('GET', '/library/tagger')).tagger.running) return false;
+        if (++tries > 5) return true;
+        // Not /tag-library: that one refuses to start without an embedding model, whatever it is asked to do.
+        await call('POST', '/library/analyze', {});
+        say('the station goes on listening to its songs');
+        return false;
+      }
+
+      // The station drives a cloud model and a small one at home in different ways, and can't tell which is behind
+      // YouEye AI's "default". Without a sign of a cloud model it stays with its own way of finding out.
+      function modeOf(list) {
+        const ids = (Array.isArray(list && list.data) ? list.data : []).map((entry) => entry.id || '');
+        const cloud = (id) => /^(?:[\w.-]+\/)?(?:claude|gpt-\d|chatgpt|o\d(?:-|$)|gemini|grok|mistral-|deepseek-(?:chat|reasoner|v\d))/i.test(id);
+        const home = (id) => /:\d+(?:\.\d+)?b/i.test(id); // qwen3:4b
+        return ids.some((id) => cloud(id) && !home(id)) ? 'hosted' : 'auto';
+      }
+
+      // YouEye AI as the DJ's AI, while the household chose no other.
+      async function setAi(ai) {
+        const was = read(STATE).ai || null;
+        if (!ai && !was) return;
+        const print = ai && createHash('sha256').update(ai.key).digest('hex');
+        const { llm } = (await call('GET', '/settings')).values;
+        const ours = was && llm.provider === 'openai-compatible' && bare(llm.baseUrl) === was.url;
+        if (!ai) {
+          if (ours) {
+            await call('POST', '/settings', { llm: { provider: 'ollama', baseUrl: '', apiKey: '', model: '' } });
+            say('YouEye AI is off, so the DJ has no AI');
+          }
+          return remember({ ai: null });
+        }
+        const untouched = llm.provider === 'ollama' && !llm.model;
+        if (was ? !ours : !untouched) return;
+        if (ours && was.url === ai.url && was.print === print && was.mode === ai.mode) return;
+        const next = { provider: 'openai-compatible', baseUrl: ai.url, apiKey: ai.key };
+        // A model or a way of driving it that somebody chose in the station stays.
+        if (!ours || llm.model === was.model) next.model = ai.model;
+        if (!ours || llm.compatibleMode === was.mode) next.compatibleMode = ai.mode;
+        // Upstream's DJ also talks, and pays for it, while nobody listens. Off at first; the household can turn it on.
+        if (!read(STATE).pause) next.pauseWhenEmpty = true;
+        await call('POST', '/settings', { llm: next });
+        remember({ ai: { url: ai.url, model: ai.model, mode: ai.mode, print }, pause: true });
+        say('the DJ uses YouEye AI');
+      }
+
+      // --- Music servers ----------------------------------------------------------------------------------------------
+      // A connected server goes on air when the station has none, or has this one already. Otherwise what plays stays,
+      // and the new one is kept in the station's list (Settings, Music source) to change to. They are never merged here:
+      // Navidrome and Jellyfin often read the same Music folder, and the station would then have every song twice.
+      const direct = (setup) => (setup.navidrome && setup.navidrome.url && setup.navidrome.pass ? setup.navidrome : null);
+      const chosen = (setup) => Object.assign({ mode: 'navidrome', merge: false, sources: [] }, setup.music);
+      const choose = (sources, merge) => call('POST', '/settings/music-source', sources.length ? { mode: 'router', merge: Boolean(merge) && sources.length > 1, sources } : { mode: 'navidrome' });
+      const at = (plugin, url) => (source) => source.plugin === plugin && bare(source.config.url) === url;
+
+      async function navidrome(address, user, pass) {
+        const url = bare(address);
+        const setup = read(setupFile());
+        const now = chosen(setup);
+        if (direct(setup) && bare(setup.navidrome.url) !== url) return say('the station has another Navidrome; left so');
+        await call('POST', '/settings/navidrome/test', { url, user, pass });
+        await call('POST', '/settings/navidrome', { url, user, pass });
+        if (now.mode !== 'router') return say('the station plays from Navidrome');
+        if (!now.sources.length) await choose([]);
+        if (!now.sources.some(at('navidrome', url))) return say('Navidrome is in the station\'s list of music sources');
+        // Somebody merged it with another server: its password there follows.
+        const renew = (source) => (at('navidrome', url)(source) ? Object.assign({}, source, { config: Object.assign({}, source.config, { user, password: pass }) }) : source);
+        await choose(now.sources.map(renew), now.merge);
+      }
+
+      async function jellyfin(address, apiKey) {
+        const url = bare(address);
+        const setup = read(setupFile());
+        const now = chosen(setup);
+        const known = now.sources.concat(now.remembered || []).find((source) => source.plugin === 'jellyfin');
+        if (known && !at('jellyfin', url)(known)) return say('the station has another Jellyfin; left so');
+        // Whose favourites and playlists it reads; somebody may have picked a person in the station.
+        const entry = Object.assign({}, known, { plugin: 'jellyfin', config: Object.assign({ user: 'YouEye Admin' }, known && known.config, { url, apiKey }) });
+        await call('POST', '/settings/music-source/test', { plugin: 'jellyfin', config: entry.config });
+        if (now.mode === 'router' && now.sources.includes(known)) {
+          await choose(now.sources.map((source) => (source === known ? entry : source)), now.merge);
+        } else if (now.mode === 'router' ? now.sources.length : direct(setup)) {
+          // The station reads this file afresh whenever it needs it.
+          now.remembered = (now.remembered || []).filter((source) => source.plugin !== 'jellyfin').concat(entry);
+          if (now.mode !== 'router') now.sources = now.sources.filter((source) => source.plugin !== 'jellyfin');
+          write(setupFile(), Object.assign(setup, { music: now }));
+          return say('Jellyfin is in the station\'s list of music sources');
+        } else {
+          await choose([entry]);
+        }
+        say('the station plays from Jellyfin');
+      }
+
+      // Takes a server away with its password. If it was playing, another one the station knows takes over. What is left of
+      // a Navidrome in the running station goes with the restart that follows.
+      async function musicOff(plugin, address) {
+        const mine = at(plugin, bare(address));
+        const setup = read(setupFile());
+        const now = chosen(setup);
+        const own = Boolean(direct(setup)) && mine({ plugin: 'navidrome', config: setup.navidrome });
+        const others = now.sources.filter((source) => !mine(source));
+        // On Navidrome, the station keeps the servers it played from before in `sources`.
+        const spare = (now.mode === 'router' ? [] : now.sources).concat(now.remembered || []).filter((source) => !mine(source)).slice(0, 1);
+        const wasPlaying = now.mode === 'router' ? others.length < now.sources.length : own;
+        if (wasPlaying) {
+          const next = now.mode === 'router' && others.length ? others : direct(setup) && !own ? [] : spare;
+          await choose(next, now.merge).catch((error) => { say(error.message); return choose([]); });
+        }
+        const after = read(setupFile());
+        if (own) delete after.navidrome;
+        for (const list of ['sources', 'remembered']) {
+          if (after.music && after.music[list]) after.music[list] = after.music[list].filter((source) => !mine(source));
+        }
+        if (after.music && after.music.previous && (after.music.previous.plugins || []).includes(plugin)) delete after.music.previous;
+        write(setupFile(), after);
+      }
+
+      // --- Web search -------------------------------------------------------------------------------------------------
+      async function search(url) {
+        const { search: now } = (await call('GET', '/settings')).values;
+        const was = read(STATE).search || null;
+        const ours = was && now.provider === 'searxng' && bare(now.baseUrl) === was.url;
+        if (!ours && now.provider !== 'duckduckgo') return say('another web search is chosen; left so');
+        await call('POST', '/settings', { search: { provider: 'searxng', baseUrl: bare(url) } });
+        remember({ search: { url: bare(url) } });
+      }
+
+      async function searchOff() {
+        const { search: now } = (await call('GET', '/settings')).values;
+        const was = read(STATE).search || null;
+        if (was && now.provider === 'searxng' && bare(now.baseUrl) === was.url) await call('POST', '/settings', { search: { provider: 'duckduckgo', baseUrl: '' } });
+        remember({ search: null });
+      }
+
+      async function pair() {
+        const { code } = await call('POST', '/tokens/pair', { scopes: ['read'] });
+        console.log(JSON.stringify({ code }));
+      }
+
+      const [command, ...args] = process.argv.slice(2);
+      const commands = { prepare, watch, navidrome, jellyfin, 'music-off': musicOff, search, 'search-off': searchOff, pair };
+      try {
+        await commands[command](...args);
+      } catch (error) {
+        console.error('youeye: ' + error.message);
+        process.exit(1);
+      }
+# Its player in Home Assistant's sidebar, for everyone.
+provides:
+  - type: page
+    description: The radio player, shown inside Home Assistant
+    page: {title: SUB/WAVE, icon: "mdi:radio", audience: everyone}
+connects:
+  - app: navidrome
+    name: Navidrome
+    description: SUB/WAVE plays the music in Navidrome
+    scope: service
+    port: 4533
+    setup: setup/connect-navidrome.yaml
+  - app: jellyfin
+    name: Jellyfin
+    description: SUB/WAVE plays the music in Jellyfin; if it already plays from another server, you can change to Jellyfin in its settings
+    scope: service
+    port: 8096
+    setup: setup/connect-jellyfin.yaml
+  - app: searxng
+    name: SearXNG
+    description: The DJ looks things up on the web with your SearXNG
+    scope: service
+    port: 8080
+    setup: setup/connect-searxng.yaml

@@ -1,0 +1,15 @@
+# The DJ's web search (its web-search skill, and facts for requests) through the household's SearXNG instead of
+# DuckDuckGo. Another search service that somebody chose in the station stays. Idempotent.
+schema: youeye.setup.v1
+for: connect:searxng
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 120
+      run: [node, /var/sub-wave/youeye/youeye.mjs, search, "${peer.url}"]
+# Local steps only, so they also run while SearXNG is being removed.
+remove:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 120
+      run: [node, /var/sub-wave/youeye/youeye.mjs, search-off]

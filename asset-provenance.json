@@ -2179,6 +2179,34 @@
       "source": "https://www.fizzy.do/assets/images/features-02.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Fizzy's official website, retrieved 2026-12-27. Shows the setting that moves untouched cards to Not now. Copyright 37signals LLC; used only to show the app. Reviewed visually 2026-12-27 (YouEye Market curator): no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/subwave/icon.svg",
+      "sha256": "sha256:a6de3f6fae266c887419f192df010fd081cdf3428ba16c59891cc69c349f0740",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.39.0/web/lib/discMark.js",
+      "evidence": "project-reference",
+      "notes": "SUB/WAVE's disc mark, the shapes and colours its own code draws for the favicon and install icons at v1.39.0, written out as an SVG without the dark plate. Licence: MIT (perminder-klair/subwave)."
+    },
+    {
+      "path": "apps/subwave/screenshots/dj-personas.webp",
+      "sha256": "sha256:b4bb6f9ab4c5ed7958e487b23f3ee3bcb4eb2b8e837fabde3b30cf38ab1e8008",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.39.0/web/public/screenshots/admin-personas.webp",
+      "evidence": "exact-source",
+      "notes": "Official picture of the DJ personas page from the v1.39.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+    },
+    {
+      "path": "apps/subwave/screenshots/request-a-song.webp",
+      "sha256": "sha256:cbd7b4c0a42f1dfdf854634e5ab2ebb190f49c7c12e5832be14ba8480fb9262c",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.39.0/web/public/screenshots/player-request-song.webp",
+      "evidence": "exact-source",
+      "notes": "Official picture of the request form on a phone from the v1.39.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+    },
+    {
+      "path": "apps/subwave/screenshots/week-schedule.webp",
+      "sha256": "sha256:5ea30d2e7555f53d103115bd6a8d06d8ae4ffe6ad2c23abc3b0078a6a84fa62e",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.39.0/web/public/screenshots/admin-schedule.webp",
+      "evidence": "exact-source",
+      "notes": "Official picture of the week's schedule from the v1.39.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
     }
   ]
 }

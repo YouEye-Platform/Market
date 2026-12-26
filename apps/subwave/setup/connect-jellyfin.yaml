@@ -1,0 +1,25 @@
+# Jellyfin becomes the station's music server when it has none; when another one plays already, it goes into the
+# station's list (Settings, Music source) and what plays stays: two servers over the same music would give every song
+# twice. Jellyfin's api_key is its "YouEye Admin" password; the station takes an access token (router/src/sources/jellyfin
+# at 1.39.0), so this signs in with a device id of its own. Signing in again replaces the token, and the station's entry
+# is updated with it. Idempotent.
+schema: youeye.setup.v1
+for: connect:jellyfin
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - http:
+      target: peer
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="SUB/WAVE", Device="YouEye", DeviceId="youeye-subwave", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${peer.api_key}"}
+      save: {token: AccessToken}
+  - exec:
+      timeout: 240
+      run: [node, /var/sub-wave/youeye/youeye.mjs, jellyfin, "${peer.url}", "${vars.token}"]
+remove:
+  - exec:
+      timeout: 240
+      run: [node, /var/sub-wave/youeye/youeye.mjs, music-off, jellyfin, "${peer.url}"]
+  - restart: main

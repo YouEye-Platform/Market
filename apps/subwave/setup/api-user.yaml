@@ -1,0 +1,39 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own key to the station, when that person (or a connection or an agent acting for them) needs one.
+# SUB/WAVE has no accounts for people, but its admin hands out tokens (controller/src/routes/access.ts at 1.39.0): a
+# six-digit code with what the token may do, exchanged for the token. This asks for the scope "read": it sees what the
+# admin pages show about the music, never the settings, and changes nothing. Asking for a song needs no token at all.
+# The token carries the person's name: an admin sees it in SUB/WAVE under Connect, Paired devices, and can revoke it.
+# Only one code is open at a time, so two people at the very same moment may have to try again.
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 60
+      run: [node, /var/sub-wave/youeye/youeye.mjs, pair]
+      save: {code: code}
+  - http:
+      method: POST
+      path: /api/pair
+      body: {code: "${vars.code}", name: "YouEye: ${person.username}"}
+      save: {made: token, id: id}
+  # The new token must answer as itself before YouEye keeps it.
+  - http:
+      method: GET
+      path: /api/tokens/me
+      headers:
+        Authorization: Bearer ${vars.made}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.id}']}
+# Removing the person's key in YouEye (or the person) revokes exactly this token.
+remove:
+  - http:
+      method: DELETE
+      path: /api/tokens/me
+      headers:
+        Authorization: Bearer ${vault.key}
+      allow_failure: true

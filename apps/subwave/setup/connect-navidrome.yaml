@@ -1,0 +1,16 @@
+# Navidrome becomes the station's music server when it has none; when another one plays already, it goes into the
+# station's list (Settings, Music source) and what plays stays. youeye.mjs in the manifest does it, through the station's
+# own API. The station signs in as Navidrome's administrator admin (its password is Navidrome's api_key), who sees every
+# library. It only reads: telling Navidrome what was played is off in SUB/WAVE until somebody turns it on. Idempotent.
+schema: youeye.setup.v1
+for: connect:navidrome
+steps:
+  - wait: {http: /api/health, timeout: 300}
+  - exec:
+      timeout: 240
+      run: [node, /var/sub-wave/youeye/youeye.mjs, navidrome, "${peer.url}", admin, "${peer.api_key}"]
+remove:
+  - exec:
+      timeout: 240
+      run: [node, /var/sub-wave/youeye/youeye.mjs, music-off, navidrome, "${peer.url}"]
+  - restart: main

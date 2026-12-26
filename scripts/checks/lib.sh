@@ -69,7 +69,7 @@ sqlite_snapshot() {
 import hashlib, sqlite3, sys
 db, skip = sys.argv[1], set(sys.argv[2:])
 c = sqlite3.connect(db)
-tables = [r[0] for r in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
+tables = [r[0] for r in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and sql not like 'create virtual%' order by name")]
 print(f"sqlite tables {len(tables)}")
 for t in tables:
     rows = c.execute(f'select * from "{t}"').fetchall()

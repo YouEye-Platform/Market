@@ -1,0 +1,60 @@
+# What upstream SUB/WAVE can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.39.0"
+checked: 2026-12-27
+sources:
+  - https://github.com/perminder-klair/subwave/blob/v1.39.0/README.md
+  - https://github.com/perminder-klair/subwave/tree/v1.39.0/docs
+  - https://github.com/perminder-klair/subwave/tree/v1.39.0/router/src/sources
+  - https://github.com/perminder-klair/subwave/blob/v1.39.0/controller/src/schemas/settings.ts
+uses:
+  - app: navidrome
+    how: Music source (Settings, Music source); songs, playlists and favourites over the Subsonic API
+  - app: jellyfin
+    how: Music source through its own router (Settings, Music source); songs, playlists and favourites
+  - app: searxng
+    how: The DJ's web search (Settings, search.provider searxng)
+  - app: audiomuse-ai
+    how: Songs that sound alike for the DJ's picks, through Navidrome's sonicSimilarity
+    decision: declined
+    reason: it comes through Navidrome, whose own connection to AudioMuse-AI answers for it; the station never talks to AudioMuse-AI itself
+  - protocol: openai
+    how: The DJ's AI (Settings, llm.provider openai-compatible); also voices and embeddings from a server of that kind
+  - protocol: ollama
+    how: The same through Ollama (llm.provider ollama)
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; an admin can still choose Ollama in Settings
+  - protocol: anthropic
+    how: The same through Anthropic (llm.provider anthropic)
+    decision: declined
+    reason: the station takes one AI, and YouEye AI is wired through the OpenAI-compatible one
+  - protocol: google-ai
+    how: The same through Google Gemini (llm.provider google)
+    decision: declined
+    reason: the station takes one AI, and YouEye AI is wired through the OpenAI-compatible one
+  - protocol: subsonic
+    how: Any OpenSubsonic server, as Navidrome (Settings, Music source)
+  - protocol: webhooks
+    how: Calls an address on events, such as a new song or a request (Connect, Webhooks); an admin adds one in the control room
+  - name: Plex
+    how: Music source through its own router (Settings, Music source)
+  - name: Last.fm
+    how: Scrobbling, and facts about artists with an API key
+  - name: ListenBrainz
+    how: Scrobbling, also to a server with the same API, such as Koito
+  - name: Open-Meteo, LRCLIB, MusicBrainz
+    how: Weather and places, lyrics, and the year of a song; public services without an account
+offers:
+  - protocol: api
+    how: HTTP API at /api with tokens an admin hands out (Connect)
+  - protocol: mcp
+    how: MCP server at /api/mcp, with the same tokens
+  - protocol: page
+    how: The player, to listen and ask for songs
+  - name: Radio apps and speakers
+    how: MP3 and Opus streams (/stream.mp3), for anything that opens an internet radio address
+  - name: SUB/WAVE's own players
+    how: Apps for iPhone, iPad, Android, macOS, Windows and Linux, by the station's address
+notes: |
+  Upstream has files that ask for a song from a Home Assistant dashboard or by voice (docs/homeassistant). They go into
+  Home Assistant's own configuration files, which belong to the household, so YouEye doesn't add them.
+  No sign-in with OpenID Connect, no mail, MQTT, S3 or push notifications upstream.
