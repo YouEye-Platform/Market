@@ -43,7 +43,7 @@ uses:
 offers:
   - protocol: api
     how: REST API with client API tokens (pairing codes for devices); YouEye makes each person their own (setup/api-user.yaml) for AI agents (api.tools)
-  - protocol: webdav
+  - name: RetroArch
     how: RetroArch cloud sync of saves and states over WebDAV
   - name: Playnite
     how: Official Playnite plugin imports the library

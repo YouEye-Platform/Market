@@ -35,12 +35,10 @@ steps:
   # The suite calls Nextcloud by its connection address: make it a trusted domain (index 20; url-change uses 0 and 1).
   - exec:
       run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:system:set', trusted_domains, '20', '--value=${self.host}']
-  # The public address of the suite, for the browser. A connect file gets no peer public URL yet, so it is built from
-  # Nextcloud's own name: https://onlyoffice.<box domain>/, the suite's DEFAULT address (a changed subdomain is not
-  # followed). Moves to a typed connection (type: office-onlyoffice) with the peer's public URL when the engine has
-  # them.
+  # The public address of the suite, for the browser: its real one, whatever it was given at its install. YouEye runs
+  # this file again after the box's domain changes, because it uses that variable.
   - exec:
-      run: [sh, -c, 'd=$(printf %s "$1" | cut -d. -f2-); exec runuser -u www-data -- php /var/www/html/occ config:app:set onlyoffice DocumentServerUrl --type=string --value="https://onlyoffice.$d/"', sh, '${app.fqdn}']
+      run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:set', onlyoffice, DocumentServerUrl, --type=string, '--value=${peer.public_url}/']
   - exec:
       run: [runuser, -u, www-data, --, php, /var/www/html/occ, 'config:app:set', onlyoffice, DocumentServerInternalUrl, --type=string, '--value=${peer.url}/']
   - exec:

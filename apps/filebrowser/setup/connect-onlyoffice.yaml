@@ -11,9 +11,9 @@ for: connect:onlyoffice
 #
 # Three network paths (all upstream v2.0.2-stable, backend/internal/web/onlyOffice.go):
 # - browser -> suite: integrations.office.url, the suite's public https address. FileBrowser adds its origin to its
-#   script-src CSP (static.go:60-90) and the frontend loads api.js from it. A connect file gets no public address of
-#   the peer before YouEye 0.6.24 (${peer.public_url}), so it is built from FileBrowser's own name, as Nextcloud's
-#   connect-onlyoffice.yaml does: https://onlyoffice.<box domain>, the suite's DEFAULT address.
+#   script-src CSP (static.go:60-90) and the frontend loads api.js from it. It is ${peer.public_url}, the suite's real
+#   address whatever it was given at its install; YouEye runs this file again after the box's domain changes, because
+#   it uses that variable.
 # - suite -> FileBrowser (document download and save callback): http.internalUrl, else http.externalUrl
 #   (onlyOfficeFileBrowserBaseURL, onlyOffice.go:321-346). externalUrl is the public name, which apps can't call
 #   (app egress ACL), so http.internalUrl = ${self.url}, FileBrowser's address on the connection NIC; the NIC's ACL
@@ -30,21 +30,20 @@ steps:
       run: [sh, -c, 'for i in $(seq 120); do curl -fsS --max-time 5 "$1/healthcheck" 2>/dev/null | grep -q true && exit 0; sleep 5; done; echo "ONLYOFFICE Docs did not answer its health check" >&2; exit 1', sh, '${peer.url}']
       timeout: 660
   # Read by FileBrowser (uid 1000) through the command: launcher; 0600, its owner. Written whole, then renamed.
-  # Values: two http://10.x.x.x:port addresses, a DNS name and a hex secret, so single quotes are safe.
+  # Values: two http://10.x.x.x:port addresses, an https address and a hex secret, so single quotes are safe.
   - exec:
       run:
         - sh
         - -c
         - |
           set -e
-          d=$(printf %s "$1" | cut -d. -f2-)
           f=/home/filebrowser/config/onlyoffice.env
           umask 077
-          printf "YOUEYE_FB_INTERNAL_URL='%s'\nYOUEYE_OFFICE_URL='%s'\nYOUEYE_OFFICE_INTERNAL_URL='%s'\nFILEBROWSER_ONLYOFFICE_SECRET='%s'\n" "$2" "https://onlyoffice.$d" "$3" "$4" > "$f.new"
+          printf "YOUEYE_FB_INTERNAL_URL='%s'\nYOUEYE_OFFICE_URL='%s'\nYOUEYE_OFFICE_INTERNAL_URL='%s'\nFILEBROWSER_ONLYOFFICE_SECRET='%s'\n" "$2" "$1" "$3" "$4" > "$f.new"
           chown 1000:1000 "$f.new"
           mv -f "$f.new" "$f"
         - sh
-        - '${app.fqdn}'
+        - '${peer.public_url}'
         - '${self.url}'
         - '${peer.url}'
         - '${peer.api_key}'
@@ -53,7 +52,7 @@ steps:
   - wait: {http: /health, timeout: 180}
   # The settings took: the page's CSP (index handler, no sign-in needed; static.go:52) names the suite's origin.
   - exec:
-      run: [sh, -c, 'd=$(printf %s "$1" | cut -d. -f2-); curl -fsS --max-time 10 -D - -o /dev/null http://127.0.0.1:8080/ | grep -i "^content-security-policy:" | grep -qF "https://onlyoffice.$d" || { echo "FileBrowser did not load the ONLYOFFICE settings" >&2; exit 1; }', sh, '${app.fqdn}']
+      run: [sh, -c, 'curl -fsS --max-time 10 -D - -o /dev/null http://127.0.0.1:8080/ | grep -i "^content-security-policy:" | grep -qF "$1" || { echo "FileBrowser did not load the ONLYOFFICE settings" >&2; exit 1; }', sh, '${peer.public_url}']
 # Local steps only, so they also run while the suite is being removed. Documents stay plain files in FileBrowser.
 remove:
   - exec:

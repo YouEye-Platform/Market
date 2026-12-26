@@ -13,7 +13,7 @@
 ## Updating
 - `setup/install.yaml` makes the single admin account through the setup API, closes setup and proves the API key. The key is the generated `api_key`, set by env `CLEANUPARR_API_KEY`: 64 hex characters or the app doesn't start (`ApiKeyConfigProvider.cs`), written onto the account when it is made (`AuthController.cs`) and at every start (`ConfiguredApiKeyApplier.cs`); `POST /api/account/api-key/regenerate` answers 409 while it is set. Re-check those three files on a bump.
 - Every cleaner stays off, as upstream ships it. Sonarr, Radarr, Lidarr, qBittorrent and SABnzbd connect to it and update their own entry in place (ids kept).
-- OIDC needs an https issuer and makes any signed-in OIDC user admin unless one subject is set, so no YouEye ID sign-in. Leave "Disable auth for local addresses" off.
+- No YouEye ID sign-in: Cleanuparr has a single admin account, and its OIDC makes any signed-in user that admin unless one subject is set (`sso.public_issuer` would give it the https issuer it asks for, so that is not the reason). Leave "Disable auth for local addresses" off.
 
 ## Gotchas and past incidents
 - 2026-12-24: 2.11.5 has one migration in `events.db` (`AddJobRunTypeStartedAtIndex`: `ix_job_runs_type` becomes `ix_job_runs_type_started_at`); no rows change. The job history is `job_runs` in `events.db`.

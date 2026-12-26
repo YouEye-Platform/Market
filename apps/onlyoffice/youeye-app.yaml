@@ -24,7 +24,6 @@ listing:
     and desktop apps. Approving the connection replaces any ONLYOFFICE settings made by hand in Nextcloud; removing
     it turns Nextcloud's ONLYOFFICE app off again (before YouEye 0.6.20, remove the connection first and then
     ONLYOFFICE Docs; otherwise Nextcloud keeps sending documents to the removed editor until you connect it again).
-    The connection expects ONLYOFFICE Docs at its default address, https://onlyoffice.<your site>.
 
     ONLYOFFICE Docs installs with public access: anyone on your home network or VPN can reach it, as Nextcloud's
     phone and desktop apps and share-link guests need. No document of yours opens or saves without a token from Drive

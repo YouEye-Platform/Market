@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 # FileBrowser Quantum (gtsteffaniak/filebrowser), not the original filebrowser/filebrowser, which is a different project.
 id: filebrowser
-version: 2.0.2.2
+version: 2.0.2.3
 name: FileBrowser Quantum
 # api.auth (keys people use themselves) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
@@ -32,13 +32,18 @@ listing:
 
     Office documents: install ONLYOFFICE Docs and connect it on FileBrowser's page. Word, Excel and PowerPoint
     files then open in its editor and save back to FileBrowser, also from share links, for people with the right
-    to change the file. The connection expects ONLYOFFICE Docs at its usual address, https://onlyoffice.<your site>.
+    to change the file.
 
     FileBrowser has its own sign-in (YouEye ID, or the admin password YouEye generates), so it installs with
     public access: anyone on your network can reach the sign-in page and open share links, and WebDAV works.
     To keep it to people with a YouEye account instead, turn public access off in the install dialog or later in
     the app's access settings (share links and WebDAV then stop working for anyone without a YouEye sign-in).
   release_notes: |
+    Documents open in ONLYOFFICE Docs whatever its address is, also when you gave it another one at its install, and
+    FileBrowser follows by itself when your box gets a new address. If documents don't open today, open FileBrowser's
+    Connections in YouEye, disconnect ONLYOFFICE Docs and connect it again.
+
+    From 2.0.2.2:
     You can now add your own FileBrowser token in YouEye (Settings > Keys and access), so your AI agent can find files and
     look through folders for you. The steps are shown beside "Add key"; an admin has to allow you to make tokens first.
 
@@ -150,7 +155,7 @@ files:
           internalUrl: $YOUEYE_OFFICE_INTERNAL_URL
 # Access: FileBrowser has its own sign-in (YouEye ID or the generated admin password; no sign-up, no first-visitor
 # admin), so it installs with public access: anyone on the household network (LAN/VPN) can reach it, protected by
-# the app (owner rule 2026-11-24, "YouEye lives on the LAN; apps behave like upstream").
+# the app (YouEye's rule, "YouEye lives on the LAN; apps behave like upstream").
 public_access: true
 credentials:
   - {label: Admin Account (set again from YouEye at every start), username: admin, password: admin_password}

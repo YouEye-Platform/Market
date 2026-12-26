@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4.3
+version: 35.0.4.4
 # Per-person app passwords and Drive need YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
 name: Nextcloud
@@ -31,6 +31,11 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    Documents open in ONLYOFFICE Docs whatever its address is, also when you gave it another one at its install, and
+    Nextcloud follows by itself when your box gets a new address. If documents don't open today, open Nextcloud's
+    Connections in YouEye, disconnect ONLYOFFICE Docs and connect it again.
+
+    From 35.0.4.3:
     Draw diagrams in Nextcloud with your own draw.io: connect the two and YouEye adds Nextcloud's Draw.io app, so
     diagrams open on your box instead of a public website. Use the + button in Files to make one. If you already use
     another draw.io server in Nextcloud, it stays.

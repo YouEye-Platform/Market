@@ -94,8 +94,8 @@ secrets:
   # 32 bytes = 64 hex characters, the only shape Cleanuparr takes (env: CLEANUPARR_API_KEY, above). The connected
   # apps call Cleanuparr's API with it.
   api_key: {kind: hex, length: 32}
-# Own login (single admin, made at install before the app's address exists). Its OIDC sign-in needs an https issuer
-# (OidcConfig.Validate) and makes any signed-in OIDC user the admin unless one subject is set, so no YouEye ID
+# Own login (single admin, made at install before the app's address exists). Its OIDC sign-in has only that one
+# account: it makes any signed-in OIDC user the admin unless one subject is set, so no YouEye ID
 # for now. Leave "Disable auth for local addresses" off: behind YouEye every request comes from a private address.
 public_access: true
 credentials:

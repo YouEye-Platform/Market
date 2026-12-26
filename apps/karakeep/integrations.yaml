@@ -13,7 +13,7 @@ uses:
   - protocol: oidc
     how: OAuth / OpenID Connect sign-in (OAUTH_WELLKNOWN_URL, OAUTH_CLIENT_ID)
   - protocol: openai
-    how: AI tagging and summaries (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL); off by default are reading text in pictures (OCR_USE_LLM), a chat about the bookmarks (CHAT_ENABLED) and, with another server than OpenAI, embeddings (EMBEDDING_ENABLE_AUTO_INDEXING)
+    how: AI tagging and summaries (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL); off by default are reading text in pictures (OCR_USE_LLM) and, with another server than OpenAI, embeddings (EMBEDDING_ENABLE_AUTO_INDEXING)
   - protocol: ollama
     how: Local inference (OLLAMA_BASE_URL)
     decision: declined
@@ -55,6 +55,8 @@ offers:
   - name: SingleFile
     how: The browser extension uploads full-page archives as bookmarks
 notes: |
+  CHAT_ENABLED does nothing in 0.36.0: the setting and its tables are there, but no page or endpoint uses them, and
+  upstream took it out of its docs. Look again when a release announces a chat about the bookmarks.
   Built in, no other app needed: text recognition in pictures (tesseract.js, OCR_LANGS) and video downloads with yt-dlp
   (off by default, CRAWLER_VIDEO_DOWNLOAD).
   The MCP server is a separate program run next to the AI client (npx or its own image), not a route of the web app.

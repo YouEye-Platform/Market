@@ -9,9 +9,9 @@ uses:
   - app: searxng
     how: SearXNG provider, web/image/news/video search and suggestions over SearXNG's JSON API through the UI gateway
   - name: Whoogle
-    how: Named in the manifest's connections; no Whoogle provider in the code yet
-    decision: waiting
-    on: a Whoogle search provider in Search (only SearXNG is implemented)
+    how: Named in the manifest's connections; no Whoogle provider in the code
+    decision: declined
+    reason: Whoogle's upstream ended it in July 2026, it no longer returns results
 notes: |
   The generic search-engine connection takes any app that provides that type; today only SearXNG does, and the
   code speaks only SearXNG's API (search and autocompleter). What Search offers is YouEye's own native-app surfaces
