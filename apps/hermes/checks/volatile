@@ -1,0 +1,5 @@
+# Files Hermes replaces itself, inside /opt/data (MAINTAINING.md)
+# A copy of each provider plugin per process, under a new name at every start (providers/plugin_reload.py)
+runtime/provider-plugins/
+# The newest 5 good copies of config.yaml (hermes_cli/config_backups.py)
+backups/config/

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3.3
+version: 1.0.3.4
 name: Hermes Agent
 # sso.public_issuer, and an update that gives an installed copy its sign-in, are 0.11.0 (default_access and the
 # home-network switch it relies on are older).
@@ -41,9 +41,11 @@ listing:
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    **Hermes can search the web through your SearXNG.** If you have SearXNG from the Market, YouEye now offers to connect
-    the two: Hermes's searches then go through your own search page instead of a free search service. If you chose a
-    search service in Hermes yourself, your choice stays. Disconnect them and Hermes searches as it did before.
+    **Every agent can use YouEye AI.** If you made more agents in Hermes, only the first one could use the models from
+    YouEye AI; the others answered every message with "rejected your API key". Now they all can, the ones you already
+    have too. Keys you gave an agent for other providers stay as they are.
+
+    From 1.0.3.3: Hermes can search the web through your SearXNG, once you connect the two in YouEye.
 
     Hermes itself stays at version 1.0.3, and your sessions, memories, skills and files stay as they are. If you come
     from a version older than 1.0.3.2: the user `admin` and its password are gone, and Hermes opens with your YouEye
@@ -113,7 +115,8 @@ sso:
     HERMES_DASHBOARD_OIDC_CLIENT_SECRET: ${sso.client_secret}
 ai:
   env:
-    # Read by /youeye/start.sh into a named provider `youeye`; empty while AI Settings are off. Hermes's own
+    # Read by /youeye/start.sh into a named provider `youeye` and the managed .env every agent gets its key from;
+    # empty while AI Settings are off. Hermes's own
     # OPENAI_BASE_URL is only for its `openai-api` provider (Responses API), so the provider is written instead.
     YOUEYE_AI_BASE_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
@@ -125,6 +128,9 @@ files:
       # /opt/data/config.yaml and Hermes can't change them (root-owned, outside its data). The file is rebuilt
       # from the container's env at every start, so a new address, network or AI setting arrives with the
       # restart YouEye does then. Everything else (models, tools, messaging) stays the owner's, in Hermes.
+      # /etc/hermes/.env is the managed scope's keys. Hermes runs every agent in one process and lets only the
+      # default one read that process's environment, so another agent finds the YouEye AI key only here
+      # (agent/secret_scope.py, build_profile_secret_scope). It holds that one name: an agent's other keys stay its own.
       umask 022
       # Only system folders: this runs as root, before Hermes starts.
       PATH=/usr/sbin:/usr/bin:/sbin:/bin
@@ -149,6 +155,14 @@ files:
           echo "    default_model: default"
         fi
       } > "$f" && mv "$f" /etc/hermes/config.yaml
+      # Readable by Hermes (GID 10000), not by others; a new file each time, so its owner and mode are never older.
+      e=/etc/hermes/.env.youeye
+      rm -f "$e"
+      if [ -n "$YOUEYE_AI_BASE_URL" ] && [ -n "$YOUEYE_AI_KEY" ]; then
+        (umask 077 && echo "YOUEYE_AI_KEY='$YOUEYE_AI_KEY'" > "$e") && chown 0:10000 "$e" && chmod 0640 "$e" && mv "$e" /etc/hermes/.env
+      else
+        rm -f /etc/hermes/.env
+      fi
       exit 0
   - path: /youeye/searxng.sh
     template: |

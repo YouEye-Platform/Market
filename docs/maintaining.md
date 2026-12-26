@@ -42,6 +42,9 @@ Scripts for a claimed YouEye **test** box, run from a machine that reaches it ov
 | `checks/snapshot.sh <box-ip>` | prints a stable reading of the app's data: row counts and hashes, file hashes, never secrets | 0 |
 | `checks/verify.sh <box-ip>` | optional: app-specific checks after an update or a fresh install | 0 = pass; the output says why |
 
+`checks/volatile` (optional, not a script): paths or globs inside the app's data volumes, one per line, whose files the
+app itself replaces, so the runner's generic "data intact" check doesn't miss them. `#` starts a comment.
+
 - The runner takes a snapshot before the update and after it and compares them. A line that begins with `~ ` is a
   reading an update may change (a migration table, a table the app rewrites at every start): shown, not compared.
   Any other difference fails the update and sends it to a person.
