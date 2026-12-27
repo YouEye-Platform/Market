@@ -1,10 +1,10 @@
 # What upstream Stirling PDF can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "3.6.2"
-checked: 2026-12-25
+upstream: "3.6.3"
+checked: 2026-12-27
 sources:
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/app/core/src/main/resources/settings.yml.template
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/app/proprietary/src/main/java/stirling/software/proprietary/security/filter/EnterpriseEndpointFilter.java
-  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.2/engine/LICENSE
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.3/app/core/src/main/resources/settings.yml.template
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.3/app/proprietary/src/main/java/stirling/software/proprietary/security/filter/EnterpriseEndpointFilter.java
+  - https://github.com/Stirling-Tools/Stirling-PDF/blob/v3.6.3/engine/LICENSE
   - https://docs.stirlingpdf.com/
 uses:
   - protocol: oidc

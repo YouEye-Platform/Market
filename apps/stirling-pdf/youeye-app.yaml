@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stirling-pdf
-version: 3.6.2.1
+version: 3.6.3
 requires: { youeye: ">=0.11.0" }   # per-person app keys; the command's quotes reach the container exactly from 0.6.21
 name: Stirling PDF
 listing:
@@ -17,15 +17,18 @@ listing:
     upload work. To keep it to people with a YouEye account instead, turn public access off in the install
     dialog or later in the app's access settings.
   release_notes: |
-    You can now add your own Stirling PDF key in YouEye (Settings → Keys and access), for connections and scripts that work
-    on PDFs as you. The steps are shown beside "Add key".
+    Stirling PDF 3.6.3 lets you set the colour and width of an annotation before you draw it, and new text in the text
+    editor matches the document's font and size. PDF to Excel can put all tables on one sheet, one sheet per page or
+    one per table. Large PDFs need less memory in the viewer. Forms can be filled in with Thai, Cyrillic, Chinese and
+    Arabic text, and Split returns the right pages when the page numbers are not in order. Admins can see
+    when each person was last active. Your accounts and settings stay as they are.
 
-    From 3.6.2:
-    Stirling PDF 3.6.2 adds a reading-order mode and font embedding to the accessibility editor, and a
-    reworked Repair that recovers more broken files. Merge can add a table of contents page, and the
-    text editor keeps the real names of fonts that a PDF does not embed. PDF to Excel and CSV no
-    longer drop tables with coloured rows. Thumbnails now show Japanese, Chinese, Korean and Arabic text.
-    Your accounts and settings stay as they are.
+    If you use Stirling PDF from your own scripts: the call `/api/v1/security/redact` is gone, use
+    `/api/v1/security/redact-execute` instead (its request looks different). Automatic redaction now answers with
+    an error when it can't remove the text completely.
+
+    Since 3.6.2.1 you can add your own Stirling PDF key in YouEye (Settings → Keys and access), for connections and
+    scripts that work on PDFs as you. The steps are shown beside "Add key".
 
     Since 3.5.0.1 Stirling PDF uses your box's mail settings (Settings → Mail) when the box has them.
 
@@ -46,8 +49,8 @@ listing:
   source_code: https://github.com/Stirling-Tools/Stirling-PDF
   support: https://github.com/Stirling-Tools/Stirling-PDF/issues
   docs: https://docs.stirlingpdf.com/
-# 3.6.2, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/stirlingtools/stirling-pdf@sha256:0f41c2a866925e049394adcc1cd00347501038ee30cacddf4b3a74fb0aae9660
+# 3.6.3, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/stirlingtools/stirling-pdf@sha256:140fb187a1a4d6b3fc2d10713c24c52eced6f0898743ce277a77d14ca57d8667
 port: 8080
 health: /api/v1/info/status
 internet: true
