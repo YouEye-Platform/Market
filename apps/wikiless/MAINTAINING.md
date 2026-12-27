@@ -15,6 +15,7 @@
 - The app has no sign-in of its own and stays behind the YouEye gate.
 
 ## Gotchas and past incidents
+- 2026-12-27: upstream build 42ae264 only adds a funding file to the repository; every image layer is byte-identical to the build before, only the labels (date, commit) differ. Shipped as 2026.12.27 so the pin stays on the tagged build, because a registry may delete untagged digests. Compare the layers' `diff_ids` first: when they are all the same, the app cannot have changed.
 - 2026-12-23: upstream build 0c684c2 only moves the base image from Node.js 26.15.0 to 26.15.1; no app change, same image configuration. Shipped as 2026.12.23.
 - 2026-12-22: upstream build 2f72996 adds Dracula themes and optional settings for instance name, operator links, About page and Redis socket or database (`WIKILESS_*`, `REDIS_SOCKET`, `REDIS_DB`; README). All stay unset here. The image configuration is unchanged; the page cache keys changed, which an update empties anyway. Shipped as 2026.12.21.
 - 2026-12-18: upstream build 6d7adff updates Got to 16.3.2 to fix its build. The runtime configuration is unchanged. Shipped as 2026.12.17.
