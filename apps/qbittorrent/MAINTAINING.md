@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/qbittorrent/qBittorrent; image: `docker.io/qbittorrentofficial/qbittorrent-nox`, built by the qBittorrent team (https://github.com/qbittorrent/docker-qbittorrent-nox; the official image, decisions rule 27). Tags `<qBittorrent version>-<build>` (`5.3.1-1`); `alpha` is a weekly development build, never pin it. The repository has no git tags: the image's revision label names the commit.
-- Versions: up to 5.3.1.490.3 the fourth part was linuxserver.io's build number (`ls490`). The move to the official image needed a higher one, so 5.3.1's official build `-1` is `5.3.1.1001`; a rebuild of it is `5.3.1.1001.N`. From the next qBittorrent release on: the upstream version plus the image build (`5.3.2-1` → `5.3.2.1`), `.N` for a YouEye rebuild.
+- Versions: up to 5.3.1.490.3 the fourth part was linuxserver.io's build number (`ls490`). The move to the official image needed a higher one, so 5.3.1's official build `-1` is `5.3.1.1001`; a rebuild of it is `5.3.1.1001.N`. Since 5.3.2: the upstream version plus the image build (`5.3.2-1` → `5.3.2.1`), `.N` for a YouEye rebuild. The image comes about half a day after the release, and no tag is the bare version: look for `<version>-<build>`, not the `-lt1-` ones (the older libtorrent 1.2).
 - Release notes: https://github.com/qbittorrent/qBittorrent/releases
 
 ## Data that matters
@@ -19,6 +19,7 @@
 - No subnet whitelist bypass: the WebUI keeps its own password.
 
 ## Gotchas and past incidents
+- 2026-12-27 (5.3.2.1): a bug-fix release on a newer libtorrent 2.1.3 build; entrypoint, settings and data formats unchanged. An automatic look-up found no image, because the tag carries the build number.
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Tools → Options → WebUI → API Key (`src/webui/www/private/views/preferences.html`), is read as a bearer token (`src/webui/webapplication.cpp`) and a wrong one gets 403; `list_torrents` keeps `private=false`, because `magnet_uri` and `tracker` hold the passkey of private trackers.
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-12-09 (5.3.1.1001): moved from linuxserver.io's image to the official one (rule 27). The profile layout differs (`config/` and `data/` under `/config/qBittorrent`); the start script copies the old layout once, so torrents and settings carry over. The owner accepted a fresh start if that had failed.

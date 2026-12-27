@@ -8,5 +8,5 @@ https://raw.githubusercontent.com/qbittorrent/qBittorrent/release-5.3.0/dist/uni
 
 Both screenshots are our own captures on YouEye test boxes with demo data only (no personal data or credentials):
 the WebUI sign-in page, and the transfer list at qBittorrent 5.3.0 (linuxserver 5.3.0_v2.1.2-ls488, 2026-11-24) with
-two legal Debian 13.8.0 netinst torrents. qBittorrent 5.3.1 (a bug-fix release) leaves both views unchanged. UI
+two legal Debian 13.8.0 netinst torrents. qBittorrent 5.3.1 and 5.3.2 (bug-fix releases) leave both views unchanged. UI
 attributed to the qBittorrent project under GPL-3.0-or-later. Exact hashes are in asset-provenance.json.
