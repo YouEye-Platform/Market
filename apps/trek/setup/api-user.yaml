@@ -3,10 +3,10 @@ for: api-user
 # Makes one person's own TREK API key, when that person (or a connection or an agent acting for them) needs one.
 # TREK makes keys only for the person who is signed in; an admin can list and delete other people's keys, but not make
 # one. So the key is made in TREK's own database, the way TREK makes one (server/src/nest/tokens/token.service.ts
-# createToken at v5.3.0): "trek_" and 48 random hex characters, stored in mcp_tokens as its SHA-256 (hex) with its
+# createToken at v5.3.1): "trek_" and 48 random hex characters, stored in mcp_tokens as its SHA-256 (hex) with its
 # first 13 characters, kind "api" and scope_mode "all". Such a key opens TREK's public API (/api/v1), which only
 # reads. The step uses the image's own better-sqlite3, as user node like the server (setup/install.yaml does the
-# same), and waits up to 5 seconds for the running server's lock. Written from TREK 5.3.0's source; every update
+# same), and waits up to 5 seconds for the running server's lock. Written from TREK 5.3.0's source, unchanged in 5.3.1; every update
 # re-checks it (MAINTAINING.md).
 # The person is found by their YouEye ID subject, which TREK keeps as the user's oidc_sub from their first YouEye ID
 # sign-in. Someone who never signed in to TREK has no account yet: the step fails with that reason. Any failure keeps

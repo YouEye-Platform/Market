@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: trek
-version: 5.3.0.3
+version: 5.3.1
 name: TREK
 # command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21; api.auth (keys
 # people use themselves) needs 0.11.0.
@@ -39,30 +39,31 @@ listing:
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    **You can link other apps on your box in TREK**, for example your photos in Immich and your documents in
-    Paperless-ngx or Nextcloud. Until now TREK refused their addresses. An administrator turns the feature on in TREK,
-    under Admin → Addons; then use the other app's web address and a key you make there. Same TREK 5.3.0.
+    **TREK 5.3.1 closes six security gaps and fixes more than 70 faults.** Changing an account's email address now
+    asks for its TREK password (people who sign in with YouEye ID need none), and TREK's "Require two-factor
+    authentication" now also covers file downloads and AI assistants connected to TREK. If you turned that on, let
+    everyone set up their second factor first.
+
+    New: every leg on the day's map has its own colour, a long tour can be split into stages, several GPX tracks can
+    become one tour, and new places can stay out of the day's route until you add them. Fixed, among others: changes
+    made offline no longer disappear from the screen, place search on the phone fills in the place again, the trip PDF
+    shows each visit's own time, and booking mails with large totals in yen or won are read. The update adds two columns
+    to TREK's database on its first start; your trips, places, bookings and files stay as they are.
+
+    From 5.3.0.3:
+    You can link other apps on your box in TREK, for example your photos in Immich and your documents in Paperless-ngx
+    or Nextcloud. An administrator turns the feature on in TREK, under Admin → Addons; then use the other app's web
+    address and a key you make there.
 
     From 5.3.0.2:
-    **TREK's trip assistant works with YouEye AI.** Turn AI Settings on for TREK on its page in Settings, Apps. Then an
+    TREK's trip assistant works with YouEye AI. Turn AI Settings on for TREK on its page in Settings, Apps. Then an
     administrator turns on the assistant, reading bookings, or both in TREK, under Admin → Addons → AI. The AI gets what
     people write in the chat, the trip it is about, and the booking files they import. If TREK already has an AI
     connection, it stays.
 
     From 5.3.0.1:
-    YouEye can now make your own TREK key for you when you, a connection or your AI agent needs one. The key only reads:
+    YouEye can make your own TREK key for you when you, a connection or your AI agent needs one. The key only reads:
     with it your agent can look up your trips, places, bookings and bucket list.
-
-    From 5.3.0:
-    TREK 5.3.0 closes 19 security gaps: a sign-in kept with a browser cookie can no longer be used by another site to
-    change your trips, a passkey-only second factor can no longer be skipped with a password reset, single sign-on
-    links an existing account only when the email matches exactly, trip photo originals go only to trip members,
-    Journey uploads must be real pictures or videos, backups are for their owner only, and several fixes for plugins
-    (turned off here) and MCP connections for AI assistants. New: collections are now Places you can keep and reuse across
-    trips, a 3D globe in the Atlas, Journey share links with comments and followers, custom trip tags and a redesigned
-    phone layout. The update adds new tables and columns to TREK's database on its first start and corrects two
-    stored codes (Bahrain flight times, South Dakota visits); your trips, places, bookings and files are kept. TREK
-    makes its own copy of the database before it changes it.
   category: home
   tags: [travel, trips, planning, maps, family]
   icon: plane
@@ -78,15 +79,15 @@ listing:
   source_code: https://github.com/liketrek/TREK
   support: https://github.com/liketrek/TREK/issues
   docs: https://github.com/liketrek/TREK/wiki
-# 5.3.0, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/mauriceboe/trek@sha256:f65ad939cf6edc8528b5648bd065e554b252fc23a0664494fb891ecddceccf7d
+# 5.3.1, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/mauriceboe/trek@sha256:80696f66e6df61a52632dfaac8f6b73053c6186943adb7e3d173de2af96669c7
 port: 3000
 # 200 only after a database ping; migrations run before it.
 health: {path: /api/health/ready, timeout: 180}
 internet: true
 # The image's entrypoint (dumb-init -- /usr/local/bin/trek-entrypoint), run by a shell that maps the box's mail into
 # TREK's names first. TREK reads SMTP_HOST/PORT/USER/PASS/FROM, and each one set in the env wins over the same field
-# in Admin → Notifications (server/src/nest/common/app-settings.registry.ts, v5.3.0). The smtp: env below uses the
+# in Admin → Notifications (server/src/nest/common/app-settings.registry.ts, v5.3.1). The smtp: env below uses the
 # names the Control Panel writes again when the owner changes the box's mail (SMTP_USERNAME, SMTP_PASSWORD), so a
 # change reaches TREK at its restart. Without box mail SMTP_HOST is unset, and SMTP_PORT (always set, 587) is
 # dropped, so a mail server the household set up in TREK itself keeps its own port.
@@ -127,7 +128,7 @@ files:
     template: |
       // Written by YouEye on every install and update; run by ai.sh beside it as user node: "on" or "off".
       // TREK keeps one AI connection for everyone in ai_connections (scope instance, no user) and reads it at every use
-      // (server/src/nest/ai-connections at v5.3.0). It is written here the way AiConnectionsRepository.save does, with the
+      // (server/src/nest/ai-connections at v5.3.1). It is written here the way AiConnectionsRepository.save does, with the
       // key sealed the way apiKeyCrypto.ts does.
       //   - on: adds it only when there is none. One the household made stays. Ours gets a new address or key.
       //   - off: removes ours and nothing else, and remembers the model chosen for it.
@@ -243,7 +244,7 @@ env:
   TREK_PLACES_CONTRIBUTE: 'off'
   # People may link other apps on the box (Immich, Paperless-ngx, Nextcloud, AirTrail, an ntfy or webhook address):
   # their addresses are the box's home address, which TREK refuses by default. The owner of YouEye chose this for TREK.
-  # TREK has no narrower form (server/src/utils/ssrfGuard.ts, v5.3.0): on or off for every private address; loopback,
+  # TREK has no narrower form (server/src/utils/ssrfGuard.ts, v5.3.1): on or off for every private address; loopback,
   # link-local and cloud metadata stay refused, and link previews in a trip's chat never open a private address. The
   # box's network rules keep other home devices and other apps' own networks out of reach unless "Can reach devices on
   # your home network" is on.
@@ -308,7 +309,7 @@ api:
       access: read
       method: GET
       path: /api/v1/bucket-list
-# Admin: OIDC_ADMIN_CLAIM/VALUE promote and demote at every sign-in (oidc.service.ts, 5.3.0). TREK makes the first
+# Admin: OIDC_ADMIN_CLAIM/VALUE promote and demote at every sign-in (oidc.service.ts, 5.3.1). TREK makes the first
 # account on a fresh instance admin whatever its claims, so setup/install.yaml creates a recovery admin before the
 # route exists, with upstream's reset-admin.js (from 5.3.0 OIDC_ONLY refuses even the first password registration).
 sso:
