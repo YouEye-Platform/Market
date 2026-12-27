@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.23.1
+version: 6.7.24
 name: Firefly III
 # ${app.network_cidr} (TRUSTED_PROXIES) needs YouEye 0.6.15.
 requires: { youeye: ">=0.11.0" }   # per-person app keys and agents' tools
@@ -28,15 +28,16 @@ listing:
     bank needs the separate Firefly III Data Importer and a bank-data service of your choice (GoCardless, SimpleFIN,
     Salt Edge); neither is part of this app. Firefly III doesn't send email in YouEye (messages go to its log).
   release_notes: |
-    You can now add your own Firefly III key in YouEye (Settings → Keys and access), so your AI agent can look up your
-    accounts and transactions. The steps are shown beside "Add key".
+    Security: stricter checking of two-factor sign-in codes, and a webhook to a server that doesn't answer is given
+    up after 10 seconds.
 
-    From 6.7.23:
-    Firefly III 6.7.17 fixes registration: invites work again, and so does sign-up when the owner turns it on in
-    Administration (6.7.16 answered "Registration is currently not available"). Also: the sign-in page loads again
-    on setups where it failed with "Route [debug] not defined", the link edit form is fully translated, the account
-    list shows its edit button only on hover, and subscriptions have an experimental new overview. No database
-    migration: your accounts, transactions and attachments stay as they are.
+    You can now choose on the dashboard which charts and lists it shows. Also fixed: moving through
+    years in the yearly view, changing the dates after paging through an account's transactions, the calendar preview
+    of recurring transactions (it was a day off), and transaction fields that had a value but were hidden.
+
+    Firefly III 6.7.24 itself shows an error after you save a transaction when webhooks are turned on. Your copy
+    already has the developers' fix for that. No database migration: your accounts, transactions and attachments stay
+    as they are.
   category: productivity
   tags: [finance, budget, money, accounting]
   icon: wallet
@@ -50,8 +51,8 @@ listing:
   source_code: https://github.com/firefly-iii/firefly-iii
   support: https://github.com/firefly-iii/firefly-iii/discussions
   docs: https://docs.firefly-iii.org
-# version-6.7.17, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
-image: docker.io/fireflyiii/core@sha256:7dcdf25e2cbed5370c4e42ddd641835f04e30fd11818befc88a3831b08214613
+# version-6.7.24, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
+image: docker.io/fireflyiii/core@sha256:86e8bc9be181fb36f038d262b5246ba21e4dc350238096609ccb9f2dd33ea46b
 port: 8080
 # OK 200 only when Firefly's database answers (HealthcheckController: User::count()); no login involved.
 health: {path: /health, timeout: 300}
@@ -73,7 +74,16 @@ data:
 command: [/init, /bin/sh, -c, 'while true; do php /var/www/html/artisan firefly-iii:cron; sleep 3600; done']
 env:
   # The stage-2 hook (s6-overlay rc.init: word-split, no shell). env -C: entrypoint.sh calls "php artisan" relative.
-  S6_STAGE2_HOOK: env -C /var/www/html docker-php-serversideup-entrypoint php-fpm -v
+  # The php -r word (no spaces in it) first puts upstream's fix for 6.7.24 into the app, then becomes the image's
+  # entrypoint: SendsWebhookMessages says HAVING attempts <= 2 on a SELECT alias, which PostgreSQL refuses, so with
+  # webhooks on every saved transaction ends in an error (upstream issue 13562, fixed after 6.7.24). It must run here:
+  # the start-up commands use the same query, and PHP's opcache never reads a changed file again. It changes nothing
+  # once the file has the fix. When upstream releases it, go back to
+  # "env -C /var/www/html docker-php-serversideup-entrypoint php-fpm -v".
+  S6_STAGE2_HOOK: >-
+    env -C /var/www/html php -r
+    $f="app/Listeners/Model/Webhook/SendsWebhookMessages.php";file_put_contents($f,str_replace("having('attempts',","having(DB::raw('COUNT(webhook_attempts.id)'),",file_get_contents($f)));pcntl_exec("/usr/local/bin/docker-php-serversideup-entrypoint",array_slice($argv,1));
+    php-fpm -v
   APP_ENV: production
   APP_KEY: ${secret.app_key}            # exactly 32 characters (.env.example); encrypts DB fields, never changes
   APP_URL: ${app.url}
