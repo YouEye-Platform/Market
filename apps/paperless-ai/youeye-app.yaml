@@ -1,0 +1,170 @@
+schema: youeye.app.v1
+id: paperless-ai
+version: 4.12.0
+name: Paperless-AI
+# A connection with a person's own key, people's keys and agent tools are 0.11.0; default_access is 0.6.22.
+requires: {youeye: ">=0.11.0"}
+# With Paperless-ngx connected there is one view for everybody: each person who gets in sees and changes every document
+# the connected account can see. So a new install is "Only me" unless the installer chooses everyone.
+default_access: owner
+listing:
+  tagline: Files your documents and answers questions about them
+  description: Gives scanned documents a title, tags and a date with AI, and answers questions about your whole archive.
+  long_description: |
+    Paperless-AI reads your documents and fills in what you would type yourself: title, sender, type, date and tags. Then
+    you can ask about everything you have, like "What was my last electricity bill?", and the answer shows which document
+    it came from.
+
+    **With Paperless-ngx or on its own.** Connect it to Paperless-ngx from the Market and it works on the documents you
+    already have there. Open Paperless-ngx once and sign in before you connect the two. Without Paperless-ngx, it keeps an
+    archive of its own: upload files, or let it collect them from an e-mail account. You choose this in the first setup.
+    You can move from Paperless-ngx to its own archive later, but not the other way.
+
+    **Who sees what.** Connected to Paperless-ngx, it works with the account of the person who made the connection, and
+    everyone who can open Paperless-AI sees and changes the same documents. So it starts as "Only me": share it only with
+    people who may see everything in it. In its own archive you can make a library for each person and decide who gets in.
+
+    **The first visit.** A short setup asks where your documents are and what the AI may change. With Paperless-ngx, the
+    AI then goes through all of them unless you choose otherwise in the step "Processing". You can limit it to
+    documents with a certain tag, or start it by hand. It keeps a history, and you can take back what it changed.
+
+    **AI.** Turn on YouEye AI when you install it and it is already filled in. The text of each document goes to the AI
+    you chose. To use another provider, turn YouEye AI off for this app and choose one in Settings. Searching by meaning
+    runs on your box, with a small model it downloads once (120 MB).
+
+    Sign-in: people use their YouEye account, and YouEye admins are admins here too. There is also an admin account
+    with a password, under the app's credentials, for when YouEye ID is away. It installs with public access: anyone on
+    your network can open its sign-in page, but only people with the app in YouEye or that password get in.
+
+    Good to know: reading scans with its own text recognition and turning Office files into PDFs are off at first. Turn
+    them on in Settings; each downloads what it needs and takes 1 GB of memory or more while it works.
+  release_notes: |
+    First Market release, Paperless-AI 4.12.0: titles, tags and dates for your documents, and answers with their sources.
+    It signs in with YouEye ID, uses YouEye AI, and works on your Paperless-ngx documents once you connect the two.
+  category: ai
+  tags: [ai, documents, paperless, ocr, search, archive]
+  icon: file-search
+  icon_file: icon.png
+  screenshots:
+    - path: screenshots/ask.png
+      caption: "A question about the archive, answered with the documents it came from"
+    - path: screenshots/review.png
+      caption: "What the AI suggests for a document, to check before saving"
+    - path: screenshots/documents.png
+      caption: "All documents, with the tags, senders and types the AI filled in"
+    - path: screenshots/dashboard.png
+      caption: "The dashboard: how much is organised and what is still to do"
+  website: https://github.com/clusterzx/paperless-ai
+  developer: clusterzx and contributors
+  license: MIT
+  source_code: https://github.com/clusterzx/paperless-ai
+  support: https://github.com/clusterzx/paperless-ai/issues
+  docs: https://github.com/clusterzx/paperless-ai/blob/main/docs/guide/README.md
+# Research 2026-12-27 at v4.12.0:
+# - One Node process (Fastify) with SQLite; it handles SIGTERM itself. Runs as root in the container.
+# - Settings are in /app/data/config.json. A variable from the environment wins over them and locks its field in
+#   Settings; an empty one counts as not set (src/server/config/legacy.ts).
+# - PAPERLESS_AI_ADMIN_* makes the first admin at a start without accounts, and never changes one afterwards
+#   (src/server/firstAccount.ts). Without it the first visitor would make that account. The setup wizard is left to
+#   the first admin who signs in: they decide what the AI may process.
+# Tag 4.12.0, amd64 and arm64. (4.12.0-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
+image: docker.io/clusterzx/paperless-ai@sha256:7b2e0ebbcb908eeaf8565786fba6ed6490c440bdfdb5845ff5e1a527285fb9cd
+port: 3000
+# 200 once the database is open, also before the setup; 503 when the database fails.
+health: /health
+# The search model, text recognition models and the Office converter are downloaded on first use; e-mail accounts,
+# workflow requests, other AI providers.
+internet: true
+# config.json, paperless-ai.db, index.db (the search index), library/ (its own archive's files), models/, backups/, and
+# youeye/ with our script.
+data:
+  - /app/data
+# The image's own start, with two additions: the connection to Paperless-ngx is read from a file
+# (setup/connect-paperless-ngx.yaml writes it; without the file nothing is connected), and youeye.mjs (below) is loaded
+# first.
+command: [node, --env-file-if-exists=/app/data/youeye-paperless-ngx.env, --import=/app/data/youeye/youeye.mjs, /app/dist/server/index.js]
+files:
+  # No JavaScript template literals here: they would be read as manifest variables.
+  - path: /app/data/youeye/youeye.mjs
+    template: |
+      // Written by YouEye on every install and update. Paperless-AI's OpenID Connect library percent-encodes the client id
+      // and secret before it sends them (RFC 6749, 2.3.1), and YouEye ID compares them as they come, so every sign-in was
+      // refused. Requests to YouEye ID, and only those, carry them plain. This stays right once YouEye ID decodes them:
+      // its ids and secrets have no character that decoding would change.
+      const issuer = process.env.OIDC_ISSUER;
+      if (issuer) {
+        const home = new URL(issuer).origin, send = globalThis.fetch;
+        globalThis.fetch = (input, init) => {
+          const headers = new Headers(init?.headers), basic = /^Basic (.+)$/.exec(headers.get('authorization') ?? '')?.[1];
+          if (!basic || new URL(input?.url ?? input).origin !== home) return send(input, init);
+          headers.set('authorization', 'Basic ' + btoa(atob(basic).split(':').map(decodeURIComponent).join(':')));
+          return send(input, { ...init, headers });
+        };
+      }
+env:
+  TZ: ${platform.timezone}
+  # The box's web server is the only way in; its word about https and the visitor's address counts.
+  TRUST_PROXY: ${app.network_cidr}
+  PAPERLESS_AI_URL: ${app.url}
+  PAPERLESS_AI_ADMIN_USERNAME: youeye-admin
+  PAPERLESS_AI_ADMIN_PASSWORD: ${secret.admin_password}
+secrets:
+  admin_password: {length: 24}
+credentials:
+  - {label: Admin account (only for when YouEye ID is away; a password changed in Paperless-AI isn't shown here), username: youeye-admin, password: admin_password}
+# Access: Paperless-AI has its own sign-in, so it installs with public access, like every app with one.
+public_access: true
+sso:
+  callback: /api/auth/oidc/callback
+  env:
+    OIDC_ENABLED: 'true'
+    OIDC_ISSUER: ${sso.issuer}
+    OIDC_CLIENT_ID: ${sso.client_id}
+    OIDC_CLIENT_SECRET: ${sso.client_secret}
+    OIDC_SCOPES: openid profile email groups
+    OIDC_BUTTON_LABEL: Sign in with ${identity.name}
+    # Checked at every sign-in: YouEye admins are admins, everybody else is a member.
+    OIDC_ADMIN_GROUPS: ${sso.admin_group}
+    # Signing out ends the session here only. Upstream would return from YouEye ID to /login, and YouEye ID returns
+    # people only to an app's front page.
+    OIDC_PROVIDER_LOGOUT: 'false'
+# E-mails that workflows send. ${smtp.security} is starttls or none, both words Paperless-AI knows.
+smtp:
+  env:
+    PAPERLESS_AI_SMTP_HOST: ${smtp.host}
+    PAPERLESS_AI_SMTP_PORT: ${smtp.port}
+    PAPERLESS_AI_SMTP_SECURITY: ${smtp.security}
+    PAPERLESS_AI_SMTP_USER: ${smtp.user}
+    PAPERLESS_AI_SMTP_PASSWORD: ${smtp.password}
+    PAPERLESS_AI_SMTP_FROM: ${smtp.from}
+# "custom" is Paperless-AI's word for any OpenAI-compatible provider. While YouEye AI is on, these fields are locked in
+# Settings. The search model stays the local one: YouEye AI has no models for that.
+ai:
+  env:
+    AI_PROVIDER: custom
+    CUSTOM_BASE_URL: ${ai.openai_base_url}
+    CUSTOM_API_KEY: ${ai.api_key}
+    CUSTOM_MODEL: ${ai.default_model}
+# A person's own key, for connections and AI agents. YouEye makes it (setup/api-user.yaml).
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In Paperless-AI open Settings, then API keys, and press New key. Choose the starting point "AI agent, reading",
+        or tick what the key may do (agents need MCP), press Create key and copy it.
+      check: /api/notifications
+  # Paperless-AI's own MCP server (Streamable HTTP, always on), called with the same key. Its tools say which only read.
+  mcp:
+    path: /mcp
+connects:
+  - app: paperless-ngx
+    name: Paperless-ngx
+    description: The AI files your Paperless-ngx documents. Everyone who can open Paperless-AI sees them all.
+    # The connecting person's own Paperless-ngx token: the app sees and changes what that person may.
+    key: person
+    setup: setup/connect-paperless-ngx.yaml
+    port: 8000

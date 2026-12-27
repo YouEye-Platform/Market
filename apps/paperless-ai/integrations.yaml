@@ -1,0 +1,63 @@
+# What upstream Paperless-AI can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "4.12.0"
+checked: 2026-12-27
+sources:
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/configuration.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/intake.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/mcp.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/ocr.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/calendar.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/src/server/config/legacy.ts
+uses:
+  - protocol: oidc
+    how: Its own OpenID Connect sign-in (OIDC_*), admins by group
+  - protocol: smtp
+    how: E-mails that workflows send (PAPERLESS_AI_SMTP_*)
+  - protocol: openai
+    how: The "custom" AI provider (AI_PROVIDER, CUSTOM_BASE_URL, CUSTOM_API_KEY, CUSTOM_MODEL)
+  - app: localai
+    how: Embeddings and a vision model that reads scans, each from an OpenAI-compatible server (RAG_EMBEDDING_*, OCR_VISION_*)
+    decision: waiting
+    on: search and vision models in YouEye AI
+  - protocol: ollama
+    how: The Ollama provider (OLLAMA_API_URL), also for embeddings and for reading scans with a vision model
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; an admin can still choose Ollama in Paperless-AI
+  - protocol: anthropic
+    how: The Anthropic provider, also with another address (ANTHROPIC_BASE_URL)
+    decision: declined
+    reason: the box's AI arrives through the OpenAI-compatible provider
+  - app: paperless-ngx
+    how: Reads and files the documents of a Paperless-ngx account (PAPERLESS_API_URL, PAPERLESS_API_TOKEN)
+  - protocol: webhooks
+    how: The HTTP request step of a workflow (public addresses only at first, PAPERLESS_AI_WORKFLOW_HTTP_ACCESS), and a call when a backup fails
+  - protocol: notifications
+    how: Only messages inside the app and e-mails; no ntfy, Gotify or Apprise
+    decision: declined
+    reason: It has no setting for a push service
+  - name: Mailboxes (IMAP), Microsoft and Google
+    how: Collects documents from e-mail accounts into its own archive (Libraries, E-mail)
+offers:
+  - protocol: api
+    how: Its own REST API with personal keys (/api-docs); YouEye makes each person their key (setup/api-user.yaml)
+  - protocol: mcp
+    how: MCP server at /mcp (Streamable HTTP) with personal keys; YouEye offers its tools to people's AI agents (api.mcp)
+  - protocol: webhooks
+    how: /api/webhook/document analyses one document at once (personal key), and each workflow can have an address of its own
+  - protocol: ical
+    how: Appointments and deadlines found in documents, as a private calendar link per person (off at first)
+    decision: declined
+    reason: each person makes their own link in Paperless-AI once the calendar is on, and adds it in their calendar app
+  - protocol: webdav
+    how: An inbox for scanners and phones at /dav/inbox/ (its own archive only); it takes files and lists none
+  - protocol: page
+    decision: declined
+    reason: it lets only its own site frame it (frame-ancestors 'self')
+  - name: Swift Paperless and Paperless Mobile
+    how: Phone apps made for Paperless-ngx work with its own archive at /ngx, with a key from Settings, API keys
+  - name: Paperless-AI browser extension
+    how: Chats about the open document, with a key
+notes: |
+  Household folders are not offered: a watch folder imports every file put into it and removes it from there.
+  With Paperless-ngx connected there is one view for everybody, the connected account's. Libraries with members exist
+  only in its own archive.

@@ -47,8 +47,6 @@ offers:
     how: Android app over the API
   - name: Swift Paperless
     how: iOS and iPadOS app over the API
-  - name: paperless-ai
-    how: Tags and classifies documents with an LLM through the API
   - name: paperless-gpt
     how: Titles, tags and OCR with an LLM through the API
   - name: paperless-mcp
@@ -63,3 +61,6 @@ notes: |
   AI settings can also be set in the Application Configuration page, where each filled field wins over its variable.
   With AI on, opening a document that has an inbox tag asks for AI suggestions by itself (each person's settings
   auto-suggest and suggestion source, on and AI by default), which sends the document's text to the model.
+  Paperless-AI's connection covers what Paperless-ngx could set up itself: remote text recognition
+  (PAPERLESS_REMOTE_OCR_*) would stop every scan while Paperless-AI is stopped, and a workflow webhook would have
+  documents analysed that the household told Paperless-AI to leave alone.

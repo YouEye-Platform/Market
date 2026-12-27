@@ -1,0 +1,39 @@
+schema: youeye.setup.v1
+for: connect:paperless-ngx
+# Points Paperless-AI at the household's Paperless-ngx with the token of the person who made the connection.
+#
+# Paperless-AI reads the address and the token from its environment (PAPERLESS_API_URL, PAPERLESS_API_TOKEN;
+# src/server/config/legacy.ts, v4.12.0). They go into a file in its data that the manifest's command: hands to Node at
+# the start. A file and not its settings API, because that needs an admin's session, and because what was set there
+# before comes back once the file is gone. PAPERLESS_PUBLIC_URL is the address for links people open in the browser.
+# Runs again when the token or an address changes. Idempotent.
+steps:
+  - wait: {http: /health, timeout: 180}
+  # Paperless-ngx takes the token. A refused one (401) makes YouEye get the person's token again.
+  - http:
+      target: peer
+      method: GET
+      path: /api/documents/?page_size=1&fields=id
+      headers: {Authorization: 'Token ${peer.api_key}'}
+  # Written whole, then renamed; only root can read it.
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const { renameSync, writeFileSync } = require("node:fs");
+          const [url, token, publicUrl] = process.argv.slice(1);
+          const file = "/app/data/youeye-paperless-ngx.env";
+          const line = (name, value) => name + "=" + JSON.stringify(value) + "\n";
+          writeFileSync(file + ".new", line("PAPERLESS_API_URL", url) + line("PAPERLESS_API_TOKEN", token) + line("PAPERLESS_PUBLIC_URL", publicUrl), { mode: 0o600 });
+          renameSync(file + ".new", file);
+        - ${peer.url}
+        - ${peer.api_key}
+        - ${peer.public_url}
+  # The environment is read only at the start.
+  - restart: main
+  - wait: {http: /health, timeout: 180}
+# Local steps only, so they also run while Paperless-ngx is being removed.
+remove:
+  - exec: {run: [rm, -f, /app/data/youeye-paperless-ngx.env, /app/data/youeye-paperless-ngx.env.new]}
+  - restart: main
