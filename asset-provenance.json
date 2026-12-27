@@ -1938,30 +1938,30 @@
     {
       "path": "apps/deckcraft/icon.svg",
       "sha256": "sha256:23eedc47e14cea6f4cc6724b13aec3e668e4e0177f6cee1f072f428385e0e6dd",
-      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/assets/app-icon/hicolor/scalable/apps/ai.storyteller.deckcraft.svg",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.21.0/assets/app-icon/hicolor/scalable/apps/ai.storyteller.deckcraft.svg",
       "evidence": "exact-source",
-      "notes": "DeckCraft's own icon at v0.20.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/deckcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+      "notes": "DeckCraft's own icon at v0.21.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/deckcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
     },
     {
       "path": "apps/deckcraft/screenshots/editor.png",
       "sha256": "sha256:45ef129dcc26f3ce829cc8f30879e5547afc6f29054f9abff13e4e1a2cb04350",
-      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/editor.png",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.21.0/docs/images/editor.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the built-in sample presentation. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.21.0: the built-in sample presentation. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-27 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     },
     {
       "path": "apps/deckcraft/screenshots/sorter.png",
       "sha256": "sha256:e0f6d1e03d6b55d3c3e33670a4dab02ad19666feec76829c064c7e697db8dc45",
-      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/slide-sorter.png",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.21.0/docs/images/slide-sorter.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the built-in sample presentation in the slide sorter. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.21.0: the built-in sample presentation in the slide sorter. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-27 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     },
     {
       "path": "apps/deckcraft/screenshots/format.png",
       "sha256": "sha256:32e99f6023e32d0faff01cb641feb8fd5737ff57ef4f9a18d38eb4acb4a71b6b",
-      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.20.0/docs/images/format-pane.png",
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.21.0/docs/images/format-pane.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the DeckCraft repository at v0.20.0: the sample presentation with the Format Shape pane. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-24 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+      "notes": "Copied byte for byte from the DeckCraft repository at v0.21.0: the sample presentation with the Format Shape pane. Licence: MIT OR Apache-2.0 (storytold/deckcraft). Reviewed visually 2026-12-27 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     },
     {
       "path": "apps/cadcraft/icon.png",

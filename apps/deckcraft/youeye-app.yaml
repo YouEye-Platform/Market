@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: deckcraft
-version: 0.20.0.2
+version: 0.21.0
 # opens: (Drive opens files here) and backup: false are 0.11.0.
 requires: { youeye: ">=0.11.0" }
 name: DeckCraft
@@ -12,7 +12,8 @@ listing:
     presentations, and look through one after editing it here.
 
     DeckCraft makes slide shows: themes and layouts, shapes, pictures, tables, charts, transitions and animations,
-    speaker notes, and a full screen show with a presenter view. It exports to PDF and pictures.
+    speaker notes, and a full screen show with a presenter view. It exports to PDF and pictures. Its menus are in
+    English, German, French or Spanish, following your browser's language.
 
     **With Drive.** Once this app is installed, PowerPoint presentations in Drive (.pptx) can open here: choose Open
     with in the file's menu, or make it the app for that file type. Your changes are saved back to the same file as you
@@ -23,14 +24,15 @@ listing:
     can be lost.
 
     **What can change in a file.** DeckCraft writes the whole presentation again when it saves. Slides, text, pictures,
-    tables, charts, diagrams, animations and speaker notes stay; the file's properties and preview picture are lost.
+    tables, charts, diagrams, animations and speaker notes stay; the file's properties and preview picture are lost, and
+    a comment on a shape becomes a comment on its slide.
 
     **On its own.** Open DeckCraft from your dashboard to start a new presentation or open one from your device, and
     save it as a file on your device. To keep it in Drive, upload it there and open it from Drive. DeckCraft stores
     nothing on your YouEye itself.
 
     **What it needs.** It is made for a computer with a mouse and keyboard, in a current browser; on a phone it is hard
-    to use. The first opening loads about 15 MB from your YouEye; later ones start from the browser's cache. It draws
+    to use. The first opening loads about 27 MB from your YouEye; later ones start from the browser's cache. It draws
     everything with the graphics chip, so a computer without graphics acceleration is slow.
 
     **Signing in.** DeckCraft has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
@@ -39,8 +41,11 @@ listing:
     DeckCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made
     or endorsed by the ArtCraft team.
   release_notes: |
-    Fixed: a change made just before you go back to Drive is now kept, also just after an automatic save. DeckCraft
-    itself is still 0.20.0, an alpha version. Needs YouEye 0.11.
+    New: menus in German, French and Spanish, following your browser's language, and smaller PDF exports at a lower
+    resolution. More of a PowerPoint file stays as it was: charts with removed series labels, picture bullets, empty
+    text styles. Animated GIFs play every frame, tables grow with the slide size, and Undo after an automatic correction
+    takes back only the correction. The first opening loads about 27 MB, before it was 15. Still an alpha version. Needs
+    YouEye 0.11.
   category: productivity
   tags: [presentation, slides, pptx, office, slideshow, alpha]
   icon: presentation
@@ -55,11 +60,11 @@ listing:
   source_code: https://github.com/storytold/deckcraft
   support: https://github.com/storytold/deckcraft/issues
   docs: https://github.com/storytold/deckcraft#readme
-# Caddy 2.11.9 (= 2 and latest, 2026-12-26), Docker index: linux/amd64, linux/arm64 and more. DeckCraft publishes no image,
+# Caddy 2.11.9 (= 2 and latest, 2026-12-27), Docker index: linux/amd64, linux/arm64 and more. DeckCraft publishes no image,
 # only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
 image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 port: 8080
-# Answers only once the build is downloaded, checked and served; the time is for the download (about 14 MB, 38 MB unpacked).
+# Answers only once the build is downloaded, checked and served; the time is for the download (about 26 MB, 80 MB unpacked).
 health: {path: /index.html, timeout: 900}
 # The download from the project's GitHub release, at the first start of each version.
 internet: true
@@ -76,9 +81,9 @@ files:
       # Downloads the official web build once, checks it against the SHA-256 of the release, then serves it. A start that finds
       # the build already there needs no internet.
       set -u
-      name=deckcraft-web-0.20.0
-      sum=43df09982a8472b7abf3519b9018c049f3b5024e77f7983ed7fd9644860e0551
-      url=https://github.com/storytold/deckcraft/releases/download/v0.20.0/$name.zip
+      name=deckcraft-web-0.21.0
+      sum=d23f0dc62b087b09fbed2c8cecd2428117efda5f81abfc7efac32fb8e168ef62
+      url=https://github.com/storytold/deckcraft/releases/download/v0.21.0/$name.zip
       trap 'exit 143' TERM INT
       cd /srv/app || exit 1
       if [ -f "$sum/.complete" ]; then
