@@ -88,3 +88,8 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   Models + Endpoints became Model Management (the listing says so); upstream has no newer picture of the Add Model form,
   whose fields are the same, so the screenshot stays. The per-person key recipe is unchanged.
   1.114.2's `scim_settings.attribute_mapping.userName` is missing from 1.115.0 and returns in 1.116.0.
+- 2026-12-27: v1.115.1 `sha256:77a58296…` passed keyless verification (cosign). Fix release: 27 commits, no Prisma schema
+  or migration change, the same image config and entrypoint; nothing changed in `ui_sso.py`, the key and user endpoints
+  the per-person key recipe uses, or the pages the listing describes. The SCIM user name mapping is back. Upstream's
+  action item (the bundled PgBouncer refuses empty passwords) doesn't apply: we don't turn PgBouncer on, and
+  `${database.url}` has a password.

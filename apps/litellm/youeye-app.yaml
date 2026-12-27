@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.115.0
+version: 1.115.1
 name: LiteLLM
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
 requires: {youeye: ">=0.11.0"}
@@ -25,27 +25,24 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
-    LiteLLM 1.115.0 is a large release: about 90 additions and more than 200 fixes. Your models, provider keys, virtual
-    keys, people and spend stay as they are; the update adds tables and columns to the database for the new features.
-
-    New:
-    - A new Chat that saves each person's conversations in LiteLLM, so they are there in any browser. Off until an admin
-      turns on "Use the new Chat" in Admin Settings → UI Settings.
-    - A virtual key can be limited to some networks (Allowed IPs).
-    - Pages (HTML or Markdown) that AI tools publish through LiteLLM's MCP gateway. Off until an admin turns them on.
-    - Newer models and prices, among them GPT-6.3 Astra, GLM 5.4 and Gemini Nano Banana 3.
-    - Models + Endpoints in the menu is now called Model Management, with Add Model as a button at the top right.
+    LiteLLM 1.115.1 is a small fix release. Your models, provider keys, virtual keys, people and spend stay as they are.
 
     Fixed:
-    - Spend is recorded when a program disconnects before the first part of the answer.
-    - Changing a model through the API no longer drops its saved settings, such as guardrails and time limits.
-    - Fallback models set for a model are used in their order again, and wildcard models with their own address are listed again.
-    - Someone who isn't an admin can no longer set the "slow down when over budget" option on a new user.
+    - Claude models no longer stop with "Invalid signature in thinking block" when they think again after writing text and
+      then use a tool. This applies to Anthropic, AWS Bedrock and the Responses API.
+    - A saved model with a daily reset time or a provider affinity header can be changed, blocked and deleted again.
+    - Fireworks answers keep their FireRouter details on every kind of request.
 
-    Good to know:
+    New:
+    - Logs sent to Azure Storage can go into a folder per team and key.
+    - The Entra ID user sync (SCIM) setting that maps user names, missing from 1.115.0, is back.
+
+    Updating from 1.114.2 or earlier, this also brings 1.115.0:
+    - A new Chat that saves each person's conversations in LiteLLM. Off until an admin turns on "Use the new Chat" in
+      Admin Settings → UI Settings.
+    - A virtual key can be limited to some networks (Allowed IPs), and there are newer models and prices.
+    - Models + Endpoints in the menu is now called Model Management, with Add Model as a button at the top right.
     - `gpt-astra-latest` now means GPT-6.3 Astra. For Pro mode or ultrafast, use `gpt-6.2-astra` by name.
-    - The Entra ID user sync (SCIM) setting that maps user names, new in 1.114.2, is not in 1.115.0; upstream brings it
-      back in 1.116.0. It matters only if you set it up yourself.
 
     Updating from 1.114.1 or earlier: spend reconciliation and prompt cache alerts, two experimental cost features, are
     off unless their `LITELLM_ENABLE_EXPERIMENTAL_*` setting is on. From 1.114.0 or earlier: this update also brings
@@ -65,9 +62,9 @@ listing:
   source_code: https://github.com/BerriAI/litellm
   support: https://github.com/BerriAI/litellm/issues
   docs: https://docs.litellm.ai/docs/proxy/quick_start
-# v1.115.0, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
+# v1.115.1, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
 # new digest with cosign before pinning it (MAINTAINING.md); never the latest, main-* or *-database tags.
-image: ghcr.io/berriai/litellm@sha256:985c86adab944dc7d8dc88ff8a1b8d325c221b196c965ab1747f29eb5a33fc07
+image: ghcr.io/berriai/litellm@sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110
 port: 4000
 # The port opens only after the database migrations (prisma migrate deploy) at start; readiness answers 200 with
 # db: connected, and 503 while the database doesn't answer.
