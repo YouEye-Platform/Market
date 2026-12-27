@@ -1734,15 +1734,15 @@
     },
     {
       "path": "apps/webtop/screenshots/ubuntu-xfce-amd64.png",
-      "sha256": "sha256:0339fd09d9d4192c48689e234bbf2b65b30f2cbc90237dd20f87814ab495ae50",
-      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-e3522475-ls18/amd64-ubuntu-xfce-e3522475-ls18.png",
+      "sha256": "sha256:b2ef0d3c9dda8ff00ff7ce5b5750110764874eb6fae846cbffd599adc67a7d6a",
+      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-7687af21-ls19/amd64-ubuntu-xfce-7687af21-ls19.png",
       "evidence": "exact-source",
       "notes": "LinuxServer’s published amd64 CI desktop screenshot for this release."
     },
     {
       "path": "apps/webtop/screenshots/ubuntu-xfce-arm64.png",
-      "sha256": "sha256:0752592e2a399d68d3b7ce0d4c1ab2a0cc9f4bdbf6b3bc00a9366e204fc22fba",
-      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-e3522475-ls18/arm64v8-ubuntu-xfce-e3522475-ls18.png",
+      "sha256": "sha256:f62d01b83ea6b186b5913887d1f6b52c1b7985fb7dc4db02550f0fd7b498a96c",
+      "source": "https://ci-tests.linuxserver.io/linuxserver/webtop/ubuntu-xfce-7687af21-ls19/arm64v8-ubuntu-xfce-7687af21-ls19.png",
       "evidence": "exact-source",
       "notes": "LinuxServer’s published arm64 CI desktop screenshot for this release."
     },

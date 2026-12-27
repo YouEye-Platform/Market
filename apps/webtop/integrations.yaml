@@ -1,8 +1,8 @@
-upstream: ubuntu-xfce-e3522475-ls18
-checked: 2026-12-25
+upstream: ubuntu-xfce-7687af21-ls19
+checked: 2026-12-27
 sources:
-  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-e3522475-ls18/README.md
-  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-e3522475-ls18/Dockerfile
+  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-7687af21-ls19/README.md
+  - https://github.com/linuxserver/docker-webtop/blob/ubuntu-xfce-7687af21-ls19/Dockerfile
   - https://docs.linuxserver.io/images/docker-webtop/
 uses: []
 offers: []
