@@ -1,14 +1,14 @@
 # SearXNG presentation assets
 
-The icon is the unmodified SearXNG favicon from revision `83df62b08fba75f8bc54de31e44a105291cbd125`:
-https://raw.githubusercontent.com/searxng/searxng/83df62b08fba75f8bc54de31e44a105291cbd125/searx/static/themes/simple/img/favicon.svg
+The icon is the unmodified SearXNG favicon from revision `34c191342322802232b0769e07c3bf5c48e22a93`:
+https://raw.githubusercontent.com/searxng/searxng/34c191342322802232b0769e07c3bf5c48e22a93/searx/static/themes/simple/img/favicon.svg
 
 It identifies SearXNG. No trademark endorsement is claimed.
 
 The two existing screenshots are local repository acceptance captures of
 SearXNG 2026.8.12, rather than current-version test evidence. The application
 source is https://github.com/searxng/searxng; its licence is AGPL-3.0-or-later:
-https://github.com/searxng/searxng/blob/83df62b08fba75f8bc54de31e44a105291cbd125/LICENSE.
+https://github.com/searxng/searxng/blob/34c191342322802232b0769e07c3bf5c48e22a93/LICENSE.
 No application binaries are distributed by this catalog.
 
 Full-resolution review on 2026-10-23 found an empty search home and search

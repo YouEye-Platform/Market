@@ -1,5 +1,5 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.23-83df62b08"
+upstream: "2026.12.26-34c191342"
 checked: 2026-12-25
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
