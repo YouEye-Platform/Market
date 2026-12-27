@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.2.0
+version: 6.2.1
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -24,15 +24,22 @@ listing:
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
   release_notes: |
-    Wallos 6.2.0. The columns of the subscription list stay aligned when a subscription has no payment method. Apps
-    that work with Wallos can now offer its sign-up themselves, under the same rules as the sign-up page: it stays
-    closed until the administrator opens it. 6.2.0 changes nothing in your data. Since 6.1: new accounts start with
-    logo backgrounds removed, and a payment-method icon that can't be saved is reported instead of leaving a missing
-    picture. Since 6.0: export and import of your data on the profile page, a fuller API, and sign-in from the Wallos
-    mobile app through the browser. Coming from Wallos 5, the update converts the database once at start:
-    subscriptions gain the billing day they renew on, a table for mobile-app sign-in codes is added, "No category" is
-    removed from subscriptions that have another category, and the weekly cost history keeps one record per day (the
-    doubled jobs had written two). Your data stays.
+    Wallos 6.2.1, a security release. Changing the email address, replacing the API key and turning two-factor
+    sign-in on or off now ask for the account's current Wallos password, so somebody who gets hold of an open session
+    can't take the account over. "Stay logged in" ends after 30 days on the server too. Addresses for webhooks and
+    mail servers are checked more strictly. The reminder before a cancellation date reaches the right person on every
+    channel.
+
+    What changes for you: an account made by signing in with YouEye ID has no Wallos password, so it can no longer
+    change its email address in Wallos, replace its API key or turn on Wallos' own two-factor sign-in, until it sets
+    a password with "Reset password" on the profile page (shown when the box can send mail). Everything else works as
+    before. If somebody's reminders go out through a mail server on your home network, the administrator must list
+    that server in the Webhook Allowlist and turn on "Allow standard users to use the Webhook Allowlist" (both under
+    Security settings); mail servers on the internet need nothing. 6.2.1 changes nothing in your data.
+
+    Coming from Wallos 5, the update converts the database once at start: subscriptions gain the billing day they
+    renew on, a table for mobile-app sign-in codes is added, "No category" is removed from subscriptions that have
+    another category, and the weekly cost history keeps one record per day. Your data stays.
   category: productivity
   tags: [finance, subscriptions, budget, bills, reminders]
   icon: wallet
@@ -47,8 +54,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 6.2.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:2bafb54e0068af7a7841a4d88769c485ae6d155c4b7fcfcf3f1086dfb6621842
+# 6.2.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:4a1307d062877f39b741844dcd9b2ea33aaf7a9abf33590ecc0c72a186377225
 port: 80
 # Static 200 from nginx + php-fpm (upstream's own HEALTHCHECK). /login.php would touch the database but fetches the
 # OIDC discovery document on every load; setup/install.yaml waits on /registration.php, which needs the database.

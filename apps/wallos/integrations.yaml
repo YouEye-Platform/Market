@@ -1,12 +1,12 @@
 # What upstream Wallos can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "6.2.0"
-checked: 2026-12-25
+upstream: "6.2.1"
+checked: 2026-12-27
 sources:
-  - https://github.com/ellite/Wallos/blob/v6.2.0/README.md
-  - https://github.com/ellite/Wallos/tree/v6.2.0/endpoints/notifications
-  - https://github.com/ellite/Wallos/blob/v6.2.0/includes/ai_client.php
+  - https://github.com/ellite/Wallos/blob/v6.2.1/README.md
+  - https://github.com/ellite/Wallos/tree/v6.2.1/endpoints/notifications
+  - https://github.com/ellite/Wallos/blob/v6.2.1/includes/ai_client.php
   - https://api.wallosapp.com/
-  - https://github.com/ellite/Wallos/blob/v6.2.0/includes/http_client.php
+  - https://github.com/ellite/Wallos/blob/v6.2.1/includes/http_client.php
 uses:
   - protocol: oidc
     how: OIDC/OAuth sign-in (admin page or OIDC_* environment variables)
@@ -44,8 +44,9 @@ offers:
 notes: |
   Wallos refuses webhook, ntfy, OIDC and AI addresses on private networks unless their host is in the admin's
   SSRF allowlist (Security settings, or SSRF_ALLOWLIST, which replaces the whole list), as YouEye ID's back channel
-  shows. Its own SMTP check refuses only loopback and link-local hosts (validate_smtp_host), so a mail relay on the
-  household network works. The box's mail reaches it through WALLOS_SMTP_* (host, user, password, from; env wins and
+  shows. Its check of a person's own mail server (validate_smtp_host) refuses private addresses the same way: a relay on
+  the household network must be in that list and, since 6.2.1, for anyone but the administrator "Allow standard users to
+  use the Webhook Allowlist" must be on. The box's mail reaches it through WALLOS_SMTP_* (host, user, password, from; env wins and
   shows read-only on the admin page; port and encryption stay Wallos' own, 587 and STARTTLS by default). Its
   verification and reset mail jobs send only with a user and a password. The AI provider is set per user in the
   database: wiring the box's AI means a setup step that writes it.
