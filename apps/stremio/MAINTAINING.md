@@ -10,7 +10,7 @@
 - `/root/.stremio-server`: `server-settings.json` (cache size, transcoding profile, network settings). The torrent cache is outside it, in `/var/cache/stremio/stremio-cache` on the container's own disk (made by `command:`, chosen with the server's `cacheRoot` setting in `setup/gpu.yaml`, which also runs after updates), so it is not in backups and an update empties it.
 - `downloads` and `downloads-assets` there (from server 4.25.2) stay empty: the server's downloader is only reachable when `SERVER_IPC_KEY` is set, which Stremio's desktop app does and this image doesn't. If a version switches it on, move them out of the data folder, or films land in the backups.
 - The web player keeps the household's add-ons and library in each browser (or in their Stremio account), not on the box.
-- Checks: none beyond the generic checks.
+- Checks: `checks/verify.sh` (a conversion, the cache folder, no downloads in the data folder); the data itself needs no more than the generic checks.
 
 ## Updating
 - `command:` makes `/run/nginx` (Incus mounts an empty `/run`; nginx's pid file is compiled to `/run/nginx/nginx.pid`) and the cache folder, then runs the image's `stremio-web-service-run.sh` from `/srv/stremio-server` (it uses relative paths). Check the script name and folder on every bump.
