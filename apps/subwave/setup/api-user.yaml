@@ -1,7 +1,7 @@
 schema: youeye.setup.v1
 for: api-user
 # Makes one person's own key to the station, when that person (or a connection or an agent acting for them) needs one.
-# SUB/WAVE has no accounts for people, but its admin hands out tokens (controller/src/routes/access.ts at 1.39.0): a
+# SUB/WAVE has no accounts for people, but its admin hands out tokens (controller/src/routes/access.ts at 1.40.0): a
 # six-digit code with what the token may do, exchanged for the token. This asks for the scope "read": it sees what the
 # admin pages show about the music, never the settings, and changes nothing. Asking for a song needs no token at all.
 # The token carries the person's name: an admin sees it in SUB/WAVE under Connect, Paired devices, and can revoke it.

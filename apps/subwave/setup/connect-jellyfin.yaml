@@ -1,7 +1,7 @@
 # Jellyfin becomes the station's music server when it has none; when another one plays already, it goes into the
 # station's list (Settings, Music source) and what plays stays: two servers over the same music would give every song
 # twice. Jellyfin's api_key is its "YouEye Admin" password; the station takes an access token (router/src/sources/jellyfin
-# at 1.39.0), so this signs in with a device id of its own. Signing in again replaces the token, and the station's entry
+# at 1.40.0), so this signs in with a device id of its own. Signing in again replaces the token, and the station's entry
 # is updated with it. Idempotent.
 schema: youeye.setup.v1
 for: connect:jellyfin

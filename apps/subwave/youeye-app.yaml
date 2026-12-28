@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: subwave
-version: 1.39.0
+version: 1.40.0
 # 0.11.0: api.auth and api.tools.
 requires: {youeye: ">=0.11.0"}
 name: SUB/WAVE
@@ -44,8 +44,13 @@ listing:
     the processor, because the stream never stops. For the weather, lyrics and the year of a song it asks public
     services on the internet. Broadcasting music beyond your home can need a licence.
   release_notes: |
-    First release in the Market: SUB/WAVE 1.39.0, with YouEye AI for the DJ, connections to Navidrome, Jellyfin and
-    SearXNG, and tools for your AI agents to see what is playing, look for songs and ask for one.
+    SUB/WAVE 1.40.0. A "Stop speech" button ends what the DJ is saying while the song plays on. The station keeps
+    playlists of its own, whatever music server you use. On the week's schedule you can undo, redo and copy a whole day,
+    and the control room now fits a phone.
+
+    The DJ finds more of the songs people ask for. Skipping a song no longer cuts off what the DJ is saying, and a like
+    counts for the song you are still hearing. The tempo of songs is measured more exactly. Your settings, songs and
+    history are kept.
   category: media
   tags: [music, radio, dj, streaming, navidrome, jellyfin]
   icon: radio
@@ -56,15 +61,15 @@ listing:
     - path: screenshots/week-schedule.webp
       caption: "Plan the week: which show is on, and when"
     - path: screenshots/dj-personas.webp
-      caption: "Give every DJ a character and a voice"
+      caption: "Give every DJ a name, a character and a way to mix"
   website: https://www.getsubwave.com
   developer: Perminder Klair
   license: MIT
   source_code: https://github.com/perminder-klair/subwave
   support: https://github.com/perminder-klair/subwave/issues
   docs: https://www.getsubwave.com/manual
-# 1.39.0, linux/amd64 only. Upstream's all-in-one image: the split one needs the Docker socket.
-image: ghcr.io/perminder-klair/subwave-aio@sha256:0a77454c1fc28b0d50399eea6f7270b7704a4061796fcbd757f6685f1b865162
+# 1.40.0, linux/amd64 only. Upstream's all-in-one image: the split one needs the Docker socket.
+image: ghcr.io/perminder-klair/subwave-aio@sha256:f9702979ecb4b6a0465dec07c6c7074bc44db394864ddeaea0ebcc8a63121792
 port: 80
 # The controller's own answer, through the image's web server; the image's health check asks the same.
 health: {path: /api/health, timeout: 300}
