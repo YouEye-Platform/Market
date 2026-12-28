@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stremio
-version: 1.3.20
+version: 1.3.20.1
 name: Stremio
 # listing.how_to_connect needs YouEye 0.6.21; gpu: needs 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -24,8 +24,12 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
-    Stremio 1.3.20: a routine update from its makers. YouEye tested updating to it and installing it
-    fresh. The app's release notes say what changed.
+    Stremio 1.3.20.1: the new streaming server keeps its cache in the place meant for it again, and writes no error for
+    every request.
+
+    Stremio 1.3.20: a newer streaming server, 4.25.2 (it was 4.20.16). Your server settings are kept; the cache of
+    what you watched starts empty, as with every update. The web player is still 6.3.2, which came with 1.3.19:
+    picture-in-picture, rows on the home page you can scroll sideways, and an audio delay for each speaker or headset.
 
     Stremio in the Market: the web player 6.2.0 and streaming server 4.20.16, in the stremio-docker image 1.3.18.
   how_to_connect: >
@@ -47,17 +51,17 @@ listing:
   source_code: https://github.com/tsaridas/stremio-docker
   support: https://github.com/tsaridas/stremio-docker/issues
   docs: https://github.com/tsaridas/stremio-docker#readme
-# v1.3.18, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, ppc64le). A community image (MIT): Stremio publishes
+# v1.3.20, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, ppc64le). A community image (MIT): Stremio publishes
 # only its streaming server as an image (docker.io/stremio/server), and its web player only as source and a zip, so
-# this image, which builds the official web player (Stremio/stremio-web v6.2.0) and runs the official server
-# (4.20.16) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
+# this image, which builds the official web player (Stremio/stremio-web v6.3.2) and runs the official server
+# (4.25.2) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
 image: docker.io/tsaridas/stremio-docker@sha256:bc41e098985466e63e44a5ffed3da0af015de15cd26775a4fd42b191fe463f51
 # The image's own start script (nginx on 8080 in front of the server on 11470), with two things first:
 # - /run/nginx for nginx's pid file (Incus mounts an empty /run);
-# - the torrent cache (up to 2 GB by default, set in the player) on the container's own disk instead of the data
-#   volume, so backups don't carry it: /root/.stremio-server/stremio-cache is a link to /var/cache/stremio. An
-#   update starts with an empty cache.
-command: [/bin/sh, -c, "mkdir -p /run/nginx /var/cache/stremio /root/.stremio-server && { [ -e /root/.stremio-server/stremio-cache ] || ln -s /var/cache/stremio /root/.stremio-server/stremio-cache; } && cd /srv/stremio-server && exec ./stremio-web-service-run.sh"]
+# - /var/cache/stremio, on the container's own disk, for the torrent cache (up to 2 GB by default, set in the player),
+#   so backups don't carry it and an update starts with an empty cache. setup/gpu.yaml points the server there
+#   (cacheRoot). Up to 1.3.20 stremio-cache in the data folder was a link to it; servers from 4.25 refuse a link.
+command: [/bin/sh, -c, "mkdir -p /run/nginx /var/cache/stremio && { [ ! -L /root/.stremio-server/stremio-cache ] || rm /root/.stremio-server/stremio-cache; } && cd /srv/stremio-server && exec ./stremio-web-service-run.sh"]
 port: 8080
 # nginx passes /heartbeat to the server: 200 only while both run (502 while the server is down). /stats.json would
 # get the web player's page, 200 even with the server dead.
@@ -65,10 +69,11 @@ health: {path: /heartbeat, timeout: 180}
 # Add-ons, Stremio's account API, the torrents and streams people play.
 internet: true
 # The box's GPU for transcoding (VA-API on the render node the server expects, /dev/dri/renderD128; Intel and AMD
-# drivers are in the amd64 image). setup/gpu.yaml turns the server's hardware transcoding on with it.
+# drivers are in the amd64 image). setup/gpu.yaml turns the server's hardware transcoding on with it, and sets the
+# cache folder on every box, with or without a GPU.
 gpu: {use: [video]}
 data:
-  # server-settings.json (cache size, transcoding, network settings); the cache is linked out (command: above).
+  # server-settings.json (cache size, transcoding, network settings); the cache is elsewhere (command: above).
   - {path: /root/.stremio-server, kind: config}
 env:
   # Plain HTTP on 8080 behind YouEye's HTTPS: no IPADDRESS, DOMAIN, CERT_FILE, USERNAME or PASSWORD (those switch on

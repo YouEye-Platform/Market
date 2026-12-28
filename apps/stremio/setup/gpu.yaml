@@ -7,8 +7,14 @@ for: gpu
 # work, which fails this file and leaves the setting as it was), then VA-API on /dev/dri/renderD128 is chosen for both
 # vendors (the qsv profile needs the i915 kernel driver). Without one: back to the processor. POST /settings merges
 # the keys it is given into server-settings.json; the server reads them for each transcode, so no restart.
+# The first step has nothing to do with the GPU: it puts the torrent cache in /var/cache/stremio (made by command:),
+# outside the data folder. It is here because only this file runs after an update as well as an install.
 steps:
   - wait: {http: /heartbeat, timeout: 180}
+  - http:
+      method: POST
+      path: /settings
+      body: {cacheRoot: /var/cache/stremio}
   - http:
       method: GET
       path: /hwaccel-profiler
