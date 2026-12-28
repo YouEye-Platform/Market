@@ -37,6 +37,21 @@ fresh-install, Scout, persistence, and repository acceptance gates.
   Reddit access method and complete real home, subreddit, post, and comment journeys
   from a clean YouEye install and after a supported restart.
 
+## TeslaMate
+
+- Left out: 2026-12-28. It was never listed, so no box has it from the Market.
+- Version looked at: 4.6.0
+- Reason: the project's trademark policy (`TRADEMARK.md`, 2026-09-23, sections 4 and 5)
+  forbids providing the software to others, changed or unchanged, under its name or
+  with its logos without the project's written consent. App ids and subdomains with
+  the name are covered too. The free code license (AGPL-3.0-or-later) gives no right
+  to the name. A household may still run it for its own cars with the project's own
+  guide.
+- Acceptance outcome: not built, not installed. From its source alone it looked
+  suitable.
+- Re-entry gate: written consent from the project for a listing in this Market, or a
+  policy that allows one. The app then needs a full review as a new app.
+
 ## Whoogle
 
 - Delisted: 2026-08-14
