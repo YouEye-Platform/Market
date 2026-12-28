@@ -2298,6 +2298,27 @@
       "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.12.0/docs/screenshots/dashboard.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.12.0. Shows the dashboard. The picture says v4.5.0; MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-27 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/vert/icon.jpg",
+      "sha256": "sha256:cc18db8aef74d3bcad9260479f3342218fa9781bf520d5b209f15813dc99145a",
+      "source": "https://raw.githubusercontent.com/VERT-sh/VERT/9d2c9d8c24769d379a51baf09dc14fa34debffe5/static/lettermark.jpg",
+      "evidence": "exact-source",
+      "notes": "VERT's own app icon (the black V on pink from its web manifest), copied byte for byte from the repo at commit 9d2c9d8. Upstream has no vector of the square mark (Logo.svelte is the wide word mark). AGPL-3.0 repository; no separate trademark or branding policy found. Used unmodified to identify the application, no endorsement claimed."
+    },
+    {
+      "path": "apps/vert/screenshots/home.png",
+      "sha256": "sha256:72a879aae0a98705091923792bbd6f9addf3c6c922aae3af8a23b9b2534a8a3b",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the pinned image with this app's own settings, light theme, page only, no personal content), because upstream's picture of this page (docs/images/screenshot-home.png) shows an older version that says videos are converted on its makers' servers."
+    },
+    {
+      "path": "apps/vert/screenshots/convert.png",
+      "sha256": "sha256:61b8182296524be0491f86ef436713b83f20afd9249b8d6fe331c597ce762ee4",
+      "source": "https://raw.githubusercontent.com/VERT-sh/VERT/9d2c9d8c24769d379a51baf09dc14fa34debffe5/docs/images/screenshot-convert.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at commit 9d2c9d8. Licence: AGPL-3.0 (VERT-sh/VERT). Files waiting to be converted; caption from the picture. Reviewed visually 2026-12-27 (YouEye Market curator)."
     }
   ]
 }

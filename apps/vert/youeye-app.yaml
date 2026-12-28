@@ -1,0 +1,159 @@
+schema: youeye.app.v1
+id: vert
+version: 2026.11.21
+name: VERT
+listing:
+  tagline: Convert pictures, sound, documents and video without sending them away
+  description: A file converter that works in your browser, and on your own YouEye for the videos a browser can't do
+  long_description: |
+    VERT turns files into other formats: more than 250 of them, from HEIC, WebP, SVG and camera RAW pictures to MP3,
+    FLAC and MIDI, Word, Markdown and EPUB, and MP4, MKV, WebM and GIF. Drop one file or a hundred, pick the new
+    format, and save the results one by one or as a ZIP. Each file has its own settings, such as quality, size, bit
+    rate or codec, and in VERT's Settings you choose the formats and file names you want every time.
+
+    **Where your files go.** Pictures, sound and documents are converted inside your browser and never leave your
+    device. Many videos are too. A video the browser can't convert goes to your own YouEye, which converts it and
+    deletes it once you have the result, or after an hour. VERT asks first, under the
+    title "External server warning": that server is your YouEye. VERT keeps no files and no history.
+
+    **The makers' servers.** VERT's makers run public servers for video. They are still in VERT's Settings, under
+    Video conversion, as "Auto (recommended)", "Falkenstein, Germany" and "Washington, USA". Pick one of those and your
+    videos are uploaded to them; "Custom" with this app's own address is what YouEye sets up. The choice belongs to each
+    browser.
+
+    **Good to know.** Videos on your YouEye are converted by its processor, not its graphics chip. A long video can
+    take a while and keeps the box busy, so convert big ones a few at a time, and leave the page open until they are
+    done. VERT doesn't do PDF or old Word files (.doc).
+
+    **Signing in.** VERT has no accounts of its own, so it stays behind YouEye's sign-in: only people you give access
+    to can open it. Its About page loads the list of contributors from GitHub, and a donation form from Stripe if you
+    press "Pay now"; the rest of the app works without the internet.
+  release_notes: |
+    First release in the YouEye Market: VERT as of 21 November 2026, with its video converter running on your YouEye.
+  category: utilities
+  tags: [converter, images, video, audio, documents, heic, mp3, ffmpeg]
+  icon: refresh-cw
+  icon_file: icon.jpg
+  screenshots:
+    - {path: screenshots/home.png, caption: "The start page: drop files anywhere, and see which kinds are converted where"}
+    - {path: screenshots/convert.png, caption: "Files waiting to be converted, each with its new format"}
+  website: https://vert.sh
+  developer: VERT contributors
+  license: AGPL-3.0
+  source_code: https://github.com/VERT-sh/VERT
+  support: https://github.com/VERT-sh/VERT/issues
+  docs: https://github.com/VERT-sh/VERT/tree/main/docs
+# Commit 9d2c9d8 (= latest, sha-9d2c9d8, 2026-11-21), multi-arch index (linux/amd64, linux/arm64). VERT has no releases or
+# version numbers: ours is the date of the image's commit. A static site on nginx:stable-alpine, runs as root.
+image: ghcr.io/vert-sh/vert@sha256:67cc0ecfcc81ea6c0c7dd730582acc1093cd2e97a96f365fa5b69d7bc0edbd8b
+port: 80
+health: /
+# The site is only files, and the video converter works on what it is sent. The browser does everything else.
+internet: false
+data:
+  # Only the two files below: VERT stores nothing.
+  - {path: /youeye, kind: config}
+command: [/bin/sh, /youeye/start.sh]
+files:
+  - path: /youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      # nginx asks for the video converter's address at each request, so it needs this container's name server, which is
+      # there a moment after the start.
+      i=0
+      until grep -q '^nameserver [0-9]' /etc/resolv.conf || [ $i -ge 50 ]; do i=$((i+1)); sleep 0.2; done
+      server=$(sed -n '/^nameserver [0-9.]*$/s/^nameserver //p' /etc/resolv.conf | head -n 1)
+      sed "s/NAMESERVER/$server/" /youeye/nginx.conf > /tmp/nginx.conf
+      exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+  # The image's own site (nginx/default.conf), with three additions:
+  # - The video converter under /api/, so it has the app's own address and sign-in.
+  # - A few lines in every page that make it the browser's converter. Upstream builds the address of the makers' public
+  #   servers into the image (PUB_VERTD_URL), and "Auto", the default, picks one of them, so videos would leave the house.
+  #   The lines fill in VERT's own saved settings before VERT reads them, and only what the person has not chosen:
+  #   vertdInstance (which server) while there is none, vertdURL while it is upstream's. Until VERT has read them it asks the
+  #   public servers how fast they are (the Settings page does), so those calls are refused while "Custom" is chosen.
+  # - The isolation headers VERT's service worker adds, from the first visit on: without them its fast image engine
+  #   (libvips) stays off until the page is loaded again.
+  - path: /youeye/nginx.conf
+    template: |
+      worker_processes auto;
+      error_log /dev/stderr warn;
+      pid /tmp/nginx.pid;
+      events { worker_connections 1024; }
+      http {
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        access_log off;
+        sendfile on;
+        server_tokens off;
+        map $http_upgrade $connection_upgrade { default upgrade; '' ''; }
+        server {
+          listen 80;
+          listen [::]:80;
+          root /usr/share/nginx/html;
+          index index.html;
+          absolute_redirect off;
+          add_header X-Frame-Options "SAMEORIGIN" always;
+          add_header X-Content-Type-Options "nosniff" always;
+          add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+          add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+          add_header Cross-Origin-Opener-Policy "same-origin" always;
+          add_header Cross-Origin-Embedder-Policy "require-corp" always;
+          add_header Cross-Origin-Resource-Policy "cross-origin" always;
+          location / {
+            try_files $uri $uri/ /index.html;
+            sub_filter '<head>' '<head><script>
+            (function () {
+              try {
+                var own = "https://vertd.vert.sh", store = localStorage, plain = window.fetch;
+                var settings = JSON.parse(store.getItem("settings") || "{}") || {};
+                if (!store.getItem("vertdInstance")) store.setItem("vertdInstance", JSON.stringify({ type: "custom" }));
+                if (!settings.vertdURL || settings.vertdURL === own) {
+                  settings.vertdURL = location.origin;
+                  store.setItem("settings", JSON.stringify(settings));
+                }
+                window.fetch = function (what) {
+                  var host = new URL(what && what.url || what, location.href).hostname;
+                  var chosen = JSON.parse(store.getItem("vertdInstance") || "{}").type;
+                  if (host.endsWith("vertd.vert.sh") && (!chosen || chosen === "custom")) return Promise.reject(new TypeError("not chosen"));
+                  return plain.apply(this, arguments);
+                };
+              } catch (e) { console.error(e); }
+            })();
+            </script>';
+          }
+          error_page 404 /index.html;
+          location /api/ {
+            resolver NAMESERVER valid=10s ipv6=off;
+            set $converter http://${sidecar.vertd.host}:24153;
+            proxy_pass $converter;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            # Videos go straight through, whatever their size, and a conversion may be silent for long.
+            client_max_body_size 0;
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_read_timeout 6h;
+            proxy_send_timeout 6h;
+          }
+        }
+      }
+sidecars:
+  # vertd, VERT's video converter (FFmpeg behind a small server). Commit 9bf1ea2 (= latest, sha-9bf1ea2, 2026-10-19),
+  # multi-arch index (linux/amd64, linux/arm64). Uploads and results stay in the container: each is deleted when the browser
+  # has the result or after an hour, and all of them at a start.
+  - name: vertd
+    image: ghcr.io/vert-sh/vertd@sha256:40df09f0a103ace50c1852cfee71ef72375908f7f49c9f386b4696092e98a5c9
+    port: 24153
+    health: /api/version
+    env:
+      # The processor. Without this vertd looks for a graphics chip through Vulkan, which the container does not have.
+      VERTD_FORCE_GPU: cpu
+      # Other websites can't use the converter from a visitor's browser.
+      CORS_ORIGINS: ${app.url}
+# Access: no accounts and no sign-in of its own, in either part, so it stays behind the YouEye gate (no public_access).
+# ADMIN_PASSWORD, WEBHOOK_URL and PUBLIC_URL stay unset: they are for collecting failed videos for vertd's developers.

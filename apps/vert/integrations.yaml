@@ -1,0 +1,16 @@
+# What upstream VERT can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "9d2c9d8 (2026-11-21)"
+checked: 2026-12-27
+sources:
+  - https://github.com/VERT-sh/VERT/tree/9d2c9d8/docs
+  - https://github.com/VERT-sh/vertd/blob/9bf1ea2/README.md
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: no accounts in VERT or vertd; it stays behind the YouEye sign-in
+offers: []
+notes: |
+  A static site that converts in the browser, and vertd for the videos a browser can't do. No accounts, nothing stored, no
+  plugins and no way to hand it a file from another app by address. vertd's API (upload, then a WebSocket) is made for VERT
+  and is not documented for others, so it is not offered. vertd can report failed videos to a Discord webhook (WEBHOOK_URL)
+  with a copy kept for its developers; that stays off.
