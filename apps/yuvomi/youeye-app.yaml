@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.101.1
+version: 2.103.0
 name: Yuvomi
 # lan_access (0.6.22), per-person app keys and agents' tools (0.11.0).
 requires: {youeye: ">=0.11.0"}
@@ -30,18 +30,20 @@ listing:
     app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Yuvomi 2.101.1 gives recipes their own field for the preparation, takes a cooked recipe's ingredients out of the
-    pantry in one step, estimates what your shopping will cost, and lets a repeating budget entry end on a date. Your
-    account page lists recent changes to how you sign in, and admins are told when a nightly backup fails.
+    Yuvomi 2.103.0 lets the budget month start on payday, gives a medication a last day, groups a budget month by day,
+    and lets each child choose the reward they are saving for. An admin can put a member's overview and menu back to the
+    standard layout, and a passkey with fingerprint, face or PIN, added after two-factor sign-in was turned on, no longer
+    asks for the code as well.
 
-    It also fixes repeating budget payments that were doubled or lost, and tightens what limited API tokens can reach.
-    After 25 wrong passwords in 15 minutes an account's password sign-in pauses for up to 15 minutes; YouEye ID still works.
+    It also fixes many small faults in the calendar, tasks, pantry and shared costs, and tightens sign-in: a session you
+    ended stays ended, and connections to calendar, contact and document servers are checked every time.
 
-    The update converts your data once: a pantry item you linked to a recipe ingredient now counts for that ingredient in
-    every recipe. Where two recipes linked the same ingredient to different items, the link made last is kept. Clearing a
-    task's due date now also removes its reminders.
-
-    New in 2.100.0.1: YouEye can make your own Yuvomi key when you, a connection or your AI agent needs one.
+    Good to know:
+    - A birthday you imported from a contact and never changed now follows the date in that contact.
+    - The Apple Calendar connection uploads only events the whole family can see. Private events stay in Yuvomi.
+    - After a password reset, calendar feeds get a new address: copy it from the settings and subscribe again.
+    - A calendar, contact or document server on the internet that forwards to a name in your home no longer works; enter
+      its home address in the account instead.
   category: productivity
   tags: [family, planner, calendar, tasks, budget, meals, shopping]
   icon: house-heart
@@ -56,8 +58,8 @@ listing:
   source_code: https://github.com/ulsklyc/yuvomi
   support: https://github.com/ulsklyc/yuvomi/issues
   docs: https://github.com/ulsklyc/yuvomi/tree/main/docs
-# 2.101.1, multi-arch index (linux/amd64, linux/arm64), built by upstream
-image: ghcr.io/ulsklyc/yuvomi@sha256:9dd5d4a54eecacbfc528b03034e29d5ce080450a661b8fcd419d3eb70881268e
+# 2.103.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
+image: ghcr.io/ulsklyc/yuvomi@sha256:d14e0581cddd23bbe3edc93e4a0aa0c89420c319507f4319ce77b47d63aa2672
 port: 3000
 # /readyz answers 200 only once the database is open, migrated and /data writable (503 with a reason otherwise); the
 # server listens only after the migrations ran. /health would answer the SPA's HTML to a browser Accept header.
@@ -154,7 +156,8 @@ sso:
     # used: this is YouEye ID's public per-app discovery document (HTTPS, public endpoints; the box CA is trusted
     # through NODE_EXTRA_CA_CERTS). A URL containing /.well-known/ is fetched as is and skips openid-client's
     # issuer comparison (performDiscovery), so the http issuer that YouEye ID names in the document and in its
-    # tokens is what ID tokens are checked against.
+    # tokens is what ID tokens are checked against. Yuvomi keeps that issuer with each account (users.oidc_provider)
+    # and a later release refuses another one; it has no box address in it, so a new box address changes nothing.
     OIDC_ISSUER: ${identity.external_url}/application/o/${sso.slug}/.well-known/openid-configuration
     OIDC_CLIENT_ID: ${sso.client_id}
     OIDC_CLIENT_SECRET: ${sso.client_secret}
