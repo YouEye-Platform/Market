@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stremio
-version: 1.3.19
+version: 1.3.20
 name: Stremio
 # listing.how_to_connect needs YouEye 0.6.21; gpu: needs 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -24,6 +24,9 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    Stremio 1.3.20: a routine update from its makers. YouEye tested updating to it and installing it
+    fresh. The app's release notes say what changed.
+
     Stremio in the Market: the web player 6.2.0 and streaming server 4.20.16, in the stremio-docker image 1.3.18.
   how_to_connect: >
     In a Stremio app on your TV, phone or computer, open Settings, then Streaming, and set the streaming server URL
@@ -48,7 +51,7 @@ listing:
 # only its streaming server as an image (docker.io/stremio/server), and its web player only as source and a zip, so
 # this image, which builds the official web player (Stremio/stremio-web v6.2.0) and runs the official server
 # (4.20.16) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
-image: docker.io/tsaridas/stremio-docker@sha256:df8b51be80c26e21594682847819e493c8d89f5788a3c84897c14f34c9fbfbd8
+image: docker.io/tsaridas/stremio-docker@sha256:bc41e098985466e63e44a5ffed3da0af015de15cd26775a4fd42b191fe463f51
 # The image's own start script (nginx on 8080 in front of the server on 11470), with two things first:
 # - /run/nginx for nginx's pid file (Incus mounts an empty /run);
 # - the torrent cache (up to 2 GB by default, set in the player) on the container's own disk instead of the data
