@@ -1,14 +1,14 @@
 # What upstream AIOStreams can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.39.3"
-checked: 2026-12-27
+upstream: "2.39.4"
+checked: 2026-12-30
 sources:
-  - https://github.com/Viren070/AIOStreams/blob/v2.39.3/.env.sample
-  - https://github.com/Viren070/AIOStreams/tree/v2.39.3/packages/core/src/config/schema
-  - https://github.com/Viren070/AIOStreams/blob/v2.39.3/packages/docs/content/docs/guides/sso.mdx
-  - https://github.com/Viren070/AIOStreams/blob/v2.39.3/packages/docs/content/docs/guides/qbittorrent.mdx
-  - https://github.com/Viren070/AIOStreams/blob/v2.39.3/packages/docs/content/docs/guides/sonarr-radarr.mdx
-  - https://github.com/Viren070/AIOStreams/tree/v2.39.3/packages/core/src/presets
-  - https://github.com/Viren070/AIOStreams/blob/v2.39.3/packages/docs/content/docs/guides/usenet.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.4/.env.sample
+  - https://github.com/Viren070/AIOStreams/tree/v2.39.4/packages/core/src/config/schema
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.4/packages/docs/content/docs/guides/sso.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.4/packages/docs/content/docs/guides/qbittorrent.mdx
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.4/packages/docs/content/docs/guides/sonarr-radarr.mdx
+  - https://github.com/Viren070/AIOStreams/tree/v2.39.4/packages/core/src/presets
+  - https://github.com/Viren070/AIOStreams/blob/v2.39.4/packages/docs/content/docs/guides/usenet.mdx
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in for the dashboard and the configure page, permissions from the groups claim
