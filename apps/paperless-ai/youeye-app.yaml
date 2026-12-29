@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ai
-version: 4.12.0
+version: 4.13.1
 name: Paperless-AI
 # A connection with a person's own key, people's keys and agent tools are 0.11.0; default_access is 0.6.22.
 requires: {youeye: ">=0.11.0"}
@@ -18,7 +18,8 @@ listing:
     **With Paperless-ngx or on its own.** Connect it to Paperless-ngx from the Market and it works on the documents you
     already have there. Open Paperless-ngx once and sign in before you connect the two. Without Paperless-ngx, it keeps an
     archive of its own: upload files, or let it collect them from an e-mail account. You choose this in the first setup.
-    You can move from Paperless-ngx to its own archive later, but not the other way.
+    You can move from Paperless-ngx to its own archive later, but not the other way. Paperless-AI is a project of its own,
+    not made by the Paperless-ngx team.
 
     **Who sees what.** Connected to Paperless-ngx, it works with the account of the person who made the connection, and
     everyone who can open Paperless-AI sees and changes the same documents. So it starts as "Only me": share it only with
@@ -39,8 +40,21 @@ listing:
     Good to know: reading scans with its own text recognition and turning Office files into PDFs are off at first. Turn
     them on in Settings; each downloads what it needs and takes 1 GB of memory or more while it works.
   release_notes: |
-    First Market release, Paperless-AI 4.12.0: titles, tags and dates for your documents, and answers with their sources.
-    It signs in with YouEye ID, uses YouEye AI, and works on your Paperless-ngx documents once you connect the two.
+    **Paperless-AI 4.13.1.** What is new for you:
+
+    - Paperless-AI also speaks French.
+    - In the list of documents, choose whether a document needs any of the chosen tags or all of them. Every filter in use
+      stands above the list, and Shift+click selects a range.
+    - Saved views can be renamed, hidden and deleted.
+    - "Ask your archive" takes instructions of your own for how it searches (Settings, Ask your archive).
+    - The settings say where your documents' text goes: this server, your network or the internet.
+
+    **If you use its own archive:** a damaged file no longer makes a backup useless, and going back to an older backup
+    keeps the files of newer documents. A mail server that drops the connection no longer stops Paperless-AI. Search finds
+    words with an apostrophe.
+
+    The update adjusts its database by itself and keeps your documents, settings and history. If a backup on a schedule was
+    missed, it is made five minutes after the start.
   category: ai
   tags: [ai, documents, paperless, ocr, search, archive]
   icon: file-search
@@ -60,15 +74,15 @@ listing:
   source_code: https://github.com/clusterzx/paperless-ai
   support: https://github.com/clusterzx/paperless-ai/issues
   docs: https://github.com/clusterzx/paperless-ai/blob/main/docs/guide/README.md
-# Research 2026-12-27 at v4.12.0:
+# Research 2026-12-27 at v4.12.0, compared again at v4.13.1:
 # - One Node process (Fastify) with SQLite; it handles SIGTERM itself. Runs as root in the container.
 # - Settings are in /app/data/config.json. A variable from the environment wins over them and locks its field in
 #   Settings; an empty one counts as not set (src/server/config/legacy.ts).
 # - PAPERLESS_AI_ADMIN_* makes the first admin at a start without accounts, and never changes one afterwards
 #   (src/server/firstAccount.ts). Without it the first visitor would make that account. The setup wizard is left to
 #   the first admin who signs in: they decide what the AI may process.
-# Tag 4.12.0, amd64 and arm64. (4.12.0-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
-image: docker.io/clusterzx/paperless-ai@sha256:7b2e0ebbcb908eeaf8565786fba6ed6490c440bdfdb5845ff5e1a527285fb9cd
+# Tag 4.13.1, amd64 and arm64. (4.13.1-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
+image: docker.io/clusterzx/paperless-ai@sha256:6f8af41aa7dfd05ada62101ea409d7ebaa222b058e8a51f5eeaa79aa0eb6b293
 port: 3000
 # 200 once the database is open, also before the setup; 503 when the database fails.
 health: /health

@@ -1,13 +1,13 @@
 # What upstream Paperless-AI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "4.12.0"
-checked: 2026-12-27
+upstream: "4.13.1"
+checked: 2026-12-30
 sources:
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/configuration.md
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/intake.md
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/mcp.md
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/ocr.md
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/docs/guide/calendar.md
-  - https://github.com/clusterzx/paperless-ai/blob/v4.12.0/src/server/config/legacy.ts
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/docs/guide/configuration.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/docs/guide/intake.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/docs/guide/mcp.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/docs/guide/ocr.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/docs/guide/calendar.md
+  - https://github.com/clusterzx/paperless-ai/blob/v4.13.1/src/server/config/legacy.ts
 uses:
   - protocol: oidc
     how: Its own OpenID Connect sign-in (OIDC_*), admins by group

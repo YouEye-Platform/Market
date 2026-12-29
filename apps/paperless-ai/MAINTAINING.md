@@ -25,3 +25,4 @@
 - 2026-12-27: the setup wizard is left to the first admin. With everything in the environment upstream skips it and starts on all documents at once.
 - 2026-12-27: after Paperless-ngx is disconnected, the search index keeps the text of its documents until the next connection or until the app is removed with its data.
 - 2026-12-27: without a mail relay on the box, `PAPERLESS_AI_SMTP_PORT` (587) and `_SECURITY` (none) are still set and lock those two fields in Settings: mail goes through the relay in YouEye's settings, not through a server of the app's own.
+- 2026-12-30 (4.13.1): two migrations. 33 builds the table of e-mail accounts again: test an update with an e-mail account in the app's own archive. 32 adds the table `lib_pending_pdfs`, so the number of tables in `checks/snapshot.sh` goes up by one. From here on a missed scheduled backup is made five minutes after the start.
