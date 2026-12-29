@@ -21,7 +21,12 @@ Do not create tags, releases, artifacts, images or other binaries from this repo
    ```bash
    YOUEYE_ROOT=<YouEye checkout> npm test        # catalog tests and a full build
    YOUEYE_ROOT=<YouEye checkout> npm run build   # the market into out/, every problem listed
+   npm run check:pins                            # every pinned image is still served by its registry
    ```
+
+   Registries delete images: run `npm run check:pins` again right before a merge into `main`. When a project rebuilt
+   the same version and the old image is gone, pin the new digest and add `.N` to the app's version (`1.12.3.2`), so
+   installed copies get it too.
 
 5. Push to `dev`. Never reset or force-push `dev` or `main` to an older commit: boxes refuse a market whose
    `sequence` (the commit time) is lower than the one they have, so an older state never reaches them. Undo with a

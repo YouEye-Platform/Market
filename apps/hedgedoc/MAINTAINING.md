@@ -18,5 +18,6 @@
 ## Gotchas and past incidents
 - 2026-12-02: guest notes were switched back on as upstream ships them.
 - 1.12.3 added `Users.profileProvider` and unique e-mails: YouEye ID accounts get `oauth2` at their next sign-in, on the same account.
-- A digest pinned on quay.io was once deleted upstream, and the install failed with `manifest unknown`. Check the digest exists (`skopeo inspect --raw`) before publishing.
+- quay.io deletes an image once no tag points to it, and upstream rebuilds a released version when its Node.js base changes. It happened twice; every new install then fails with `manifest unknown`. Run `npm run check:pins` before every push to `main`; when the digest is gone and there is no newer release, pin the rebuilt one as `.N`.
+- 2026-12-16: 1.12.3 rebuilt (`9e5b57ef…` to `32f8b20b…`: only the `node:24.22.3-trixie-slim` base moved), shipped as 1.12.3.2.
 - The logo needs permission from upstream, so the listing uses a neutral icon.

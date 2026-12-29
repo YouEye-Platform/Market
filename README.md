@@ -74,6 +74,7 @@ refuses to write anything when one check fails. Use Node 24 and point `YOUEYE_RO
 ```bash
 YOUEYE_ROOT=../YouEye npm test        # catalog tests, including a full build (twice, byte for byte)
 YOUEYE_ROOT=../YouEye npm run build   # writes the static market and its website into out/
+npm run check:pins                    # every pinned image is still downloadable (asks the registries; no YouEye checkout)
 ```
 
 The output depends only on the repository content and the commit. Third-party manifest versions and OCI digests are
