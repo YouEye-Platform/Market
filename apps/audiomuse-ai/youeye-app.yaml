@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: audiomuse-ai
-version: 3.8.4
+version: 3.9.0
 # 0.11.0: api.auth and api.tools. (0.6.24: YouEye brings a connection's network card up in an image without a DHCP
 # client; this image has none.)
 requires: {youeye: ">=0.11.0"}
@@ -31,8 +31,12 @@ listing:
 
     It installs open to everyone on your home network, who see its sign-in page.
   release_notes: |
-    First release in the Market: AudioMuse-AI 3.8.4, with YouEye ID, YouEye AI for Instant Playlist, and connections
-    to Navidrome and Jellyfin.
+    Listening to songs that have no written lyrics is about three times as fast, and songs nobody sings in are no
+    longer given made-up words. Your songs do not need a new analysis.
+
+    In Song Alchemy you can open a saved anchor again and change what is in it. An anchor made from a playlist follows
+    that playlist: add or remove songs in your music app, and its radio changes at its next run. Anchors you saved
+    before this update work as before; make them again to get this.
   category: media
   tags: [music, playlists, recommendations, navidrome, jellyfin]
   icon: audio-lines
@@ -50,8 +54,8 @@ listing:
   source_code: https://github.com/NeptuneHub/AudioMuse-AI
   support: https://github.com/NeptuneHub/AudioMuse-AI/issues
   docs: https://github.com/NeptuneHub/AudioMuse-AI/tree/main/docs
-# 3.8.4, multi-arch index (linux/amd64, linux/arm64). The processor image; upstream also has -nvidia and -noavx2.
-image: ghcr.io/neptunehub/audiomuse-ai@sha256:567ee9eef893c5fe1a3b9a56de1de117d7b50a4c767f55448d609cbfacaac2e4
+# 3.9.0, multi-arch index (linux/amd64, linux/arm64). The processor image; upstream also has -nvidia and -noavx2.
+image: ghcr.io/neptunehub/audiomuse-ai@sha256:74f7865bccef118a128f89ae80d7beedf7ebb0e24db69646964f5f02cc1c07cf
 port: 8000
 # Plain liveness, but it is served only once the app was loaded, which opens the database and updates its tables first.
 health: {path: /api/health, timeout: 300}

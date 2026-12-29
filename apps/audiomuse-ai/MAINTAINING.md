@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/NeptuneHub/AudioMuse-AI; image: `ghcr.io/neptunehub/audiomuse-ai` (built by upstream; `-nvidia` and `-noavx2` are other builds, not used)
-- Versions: semver (3.8.4), releases every week or two; ours is the same, plus `.N` for a YouEye rebuild of the same one
+- Versions: semver (3.9.0), releases every week or two; ours is the same, plus `.N` for a YouEye rebuild of the same one
 - Release notes: https://github.com/NeptuneHub/AudioMuse-AI/releases
 
 ## Data that matters
@@ -26,3 +26,4 @@
 - 2026-12-26, app keys: `provision: manual`. The app has one API token, which acts as an administrator; people have none of their own (`app_auth.py` at 3.8.4). Look again when an update adds tokens for people.
 - It needs AVX2 on Intel and AMD; `start.sh` says so in the log and stops. The manifest format has no field for it, so the listing says it.
 - Turning sign-in with YouEye ID off needs an active administrator with a password (`count_local_admin_users`), so `audiomuse-admin` must stay.
+- 2026-12-30, 3.9.0: a new lyrics model in place of Whisper; no database change and no new analysis. The app keeps every setting it saved at its first start, so a changed default reaches new installs only (`LYRICS_MUSICNN_SKIP`, now `false`). With less than 1.5 GB of free memory (`LYRICS_STUDENT_MIN_FREE_RAM_GB`) the lyrics model is not loaded and the song is stored as instrumental, with only an error in the log (`lyrics student not loaded`), until an admin opens No voice songs on the dashboard, clears the list and runs the analysis again. To test the model use a recording with real singing (the log says `somebody sings: 0.96`); made tones score 0.01 to 0.02, and on a copy that saved `LYRICS_MUSICNN_SKIP` as `True` they never reach it.
