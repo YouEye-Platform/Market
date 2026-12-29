@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: pangolin
-version: 1.22.2
+version: 1.23.0
 name: Pangolin
 requires: { youeye: ">=0.10.0" }
 listing:
@@ -15,7 +15,10 @@ listing:
     Install the Pangolin client on each phone or computer and sign in to the same organization. Open your box's
     apps at their usual addresses. Use a private resource to keep access limited to your Pangolin devices.
     A public Pangolin resource opens access from the internet.
-  release_notes: Adds Pangolin to Away from home.
+  release_notes: |-
+    - Connects from networks that only have IPv6.
+    - Your devices can still connect after the Pangolin server's address changes, without a restart.
+    - Keeps running when the server sends a key it can't use.
   category: away-from-home
   tags: [vpn, remote-access, pangolin, wireguard]
   icon: globe-lock
@@ -31,8 +34,8 @@ listing:
   source_code: https://github.com/fosrl/newt
   support: https://github.com/fosrl/newt/issues
   docs: https://docs.pangolin.net
-# Newt 1.22.2, multi-arch index; userspace WireGuard: no device and no capabilities
-image: docker.io/fosrl/newt@sha256:811c1b8c383f344b60e9a264bcc4b087496de9b4a56637e7fc78e3b43c587f34
+# Newt 1.23.0, multi-arch index; userspace WireGuard: no device and no capabilities
+image: docker.io/fosrl/newt@sha256:15e689ad40b9cfea2794430303805b6019ffe946e8be836945b5adb5082dbc56
 internet: true
 command: [sh, -c, "rm -f /tmp/healthy && exec newt"]
 health: { command: [sh, -c, pidof newt] }
