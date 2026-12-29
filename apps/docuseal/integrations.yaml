@@ -14,6 +14,13 @@ uses:
     how: SMTP settings (SMTP_* env or Settings → Email) for signing requests and completion e-mails
   - protocol: webhooks
     how: Webhooks on form, submission and template events (Settings → Webhooks)
+  - protocol: notifications
+    how: By email, or through a webhook (Settings → Webhooks) for chosen events such as a completed form
+    decision: declined
+    reason: >-
+      the webhook's body has no text to show (event_type, timestamp and data, lib/send_webhook_request.rb) and it is
+      set only on its page, not by an API. An admin can enter YouEye's webhook address there by hand with their own
+      words at its end (?title=…&message=…)
   - protocol: s3
     how: Files on S3-compatible storage (S3_ATTACHMENTS_BUCKET, S3_ENDPOINT or Settings → Storage)
     decision: waiting

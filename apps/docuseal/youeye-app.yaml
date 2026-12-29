@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: docuseal
-version: 3.4.4.1
+version: 3.4.5
 # 0.6.20: an update generates a secret the new release declares, so installed copies get admin_password.
 # 0.11.0: api.auth (keys people use themselves).
 requires: {youeye: ">=0.11.0"}
@@ -14,13 +14,15 @@ listing:
     form builder, multiple signature types, email notifications, API access, and audit
     trails.
   release_notes: |
-    You can now add your DocuSeal key in YouEye (Settings > Keys and access), so your AI agent can look up templates and
+    DocuSeal 3.4.5 finds the form fields in a document you upload more accurately and needs less memory for it. Fields
+    land in the right place on PDFs with cropped pages. When you check a signed PDF, DocuSeal now notices if the
+    signer's certificate was changed afterwards. You can also cancel when it asks for a PDF's password.
+    The update keeps your documents, accounts and signing links.
+
+    From 3.4.4.1:
+    You can add your DocuSeal key in YouEye (Settings > Keys and access), so your AI agent can look up templates and
     see which documents are still waiting for a signature. The steps are shown beside "Add key".
 
-    From 3.4.4:
-    DocuSeal 3.4.4 fixes document signing in the mobile app and keeps names, titles and
-    form answers that contain formatting characters as plain text in custom emails.
-    The update adds one database index and keeps your documents and accounts.
     New installs use DocuSeal's own sign-in on the LAN so recipients can open signing
     links. Turn on Only YouEye users in Access to put the app behind the YouEye gate.
     On a new install, find your DocuSeal administrator sign-in (admin@home.arpa) under
@@ -40,8 +42,8 @@ listing:
   source_code: https://github.com/docusealco/docuseal
   support: https://github.com/docusealco/docuseal/issues
   docs: https://www.docuseal.com/docs
-# 3.4.4, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/docuseal/docuseal@sha256:50775ac082f1abcea36460c52a88a7bf7fab3624c47cf74acb9754699f65c0dd
+# 3.4.5, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/docuseal/docuseal@sha256:6656895f8a5cb2c260844a823b7ed6159fc8e641eaf72f81a518d89f8d636de2
 port: 3000
 health: {path: /up, timeout: 300}
 internet: true
