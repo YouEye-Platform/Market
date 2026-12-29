@@ -1,0 +1,91 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Calibre-Web sync password, when that person (or an agent acting for them) needs a key.
+# Calibre-Web Automated has no API keys: a sync password is what it makes for a reading app, one per device, each
+# removable alone. With the person's Calibre-Web name it opens the OPDS catalogue (cps/usermanagement.py) and KOReader
+# sync, never the web page. Only the signed-in person can make one in the app, so it is made in the app's own database
+# the way the app does it (cps/progress_syncing/sync_password.py add_sync_password at v5.0.0): 16 random letters,
+# stored in kosync_app_password as the SHA-256 (hex) of their MD5 (hex). The step runs as the app's own user and waits
+# up to 10 seconds for the running app's lock. Every update re-checks it (MAINTAINING.md).
+# The person is found by their YouEye ID subject, which Calibre-Web keeps from their first YouEye ID sign-in. Someone
+# who never signed in has no account yet, and sync passwords work only while an admin has KOReader sync on: both fail
+# with the reason. Any failure keeps nothing, and YouEye offers "Add key" with the hint in api.auth.
+# It is called "YouEye": the person sees it in Calibre-Web under KOReader sync → Your devices and can remove it there.
+# Running this again (Make a new one) replaces it; passwords the person made themself stay.
+steps:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - s6-setuidgid
+        - abc
+        - python3
+        - -I
+        - -c
+        - |
+          import hashlib, json, secrets, sqlite3, sys
+          from datetime import datetime, timezone
+          sub = sys.argv[1]
+          PERSON = ("SELECT u.id, u.name FROM flask_dance_oauth o JOIN user u ON u.id = o.user_id "
+                    "JOIN oauthProvider p ON CAST(p.id AS TEXT) = o.provider "
+                    "WHERE p.provider_name = 'generic' AND o.provider_user_id = ?")
+          try:
+              cwa = sqlite3.connect('file:/config/cwa.db?mode=ro', uri=True, timeout=10)
+              on = cwa.execute('SELECT koreader_sync_enabled FROM cwa_settings').fetchone()
+              cwa.close()
+              if not on or not on[0]:
+                  raise Exception('KOReader sync is off in Calibre-Web, and keys work only while it is on: an admin turns it on there under Settings, KOReader')
+              db = sqlite3.connect('file:/config/app.db?mode=rw', uri=True, timeout=10, isolation_level=None)
+              db.execute('BEGIN IMMEDIATE')
+              people = set(db.execute(PERSON, (sub,)).fetchall())
+              if len(people) != 1:
+                  raise Exception('This person has no Calibre-Web account yet: they open Calibre-Web once and sign in with YouEye ID, then YouEye can make their key')
+              user_id, name = people.pop()
+              # The app makes this table when it first needs it, with these columns.
+              db.execute('CREATE TABLE IF NOT EXISTS kosync_app_password (id INTEGER NOT NULL, user_id INTEGER NOT NULL, '
+                         'name VARCHAR NOT NULL, key_hash VARCHAR NOT NULL, created TIMESTAMP, last_used TIMESTAMP, '
+                         'last_device VARCHAR, last_device_id VARCHAR, PRIMARY KEY (id), '
+                         'FOREIGN KEY(user_id) REFERENCES user (id) ON DELETE CASCADE, UNIQUE (key_hash))')
+              db.execute('CREATE INDEX IF NOT EXISTS ix_kosync_app_password_user_id ON kosync_app_password (user_id)')
+              key = ''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz') for _ in range(16))
+              stored = hashlib.sha256(hashlib.md5(key.encode()).hexdigest().encode()).hexdigest()
+              db.execute("DELETE FROM kosync_app_password WHERE name = 'YouEye' AND user_id = ?", (user_id,))
+              db.execute("INSERT INTO kosync_app_password (user_id, name, key_hash, created) VALUES (?, 'YouEye', ?, ?)",
+                         (user_id, stored, datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')))
+              db.execute('COMMIT')
+              # Whose password the app will take it for: read back the way its own check finds it.
+              owner = db.execute('SELECT o.provider_user_id FROM kosync_app_password k JOIN flask_dance_oauth o ON o.user_id = k.user_id '
+                                 'WHERE k.key_hash = ? AND o.provider_user_id = ?', (stored, sub)).fetchone()
+              print(json.dumps({'key': key, 'user': name, 'owner': owner[0] if owner else ''}))
+          except Exception as e:
+              sys.exit(str(e))
+        - ${person.sub}
+      save: {made: key, user: user, owner: owner}
+  # YouEye signs in as this Calibre-Web name (it can differ from the YouEye user name).
+  - keep: {into: vault, name: user, value: '${vars.user}'}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.sub}']}
+# Removing the person's key in YouEye (or the person) deletes the sync password YouEye made; their own ones stay.
+remove:
+  - exec:
+      container: main
+      timeout: 60
+      run:
+        - s6-setuidgid
+        - abc
+        - python3
+        - -I
+        - -c
+        - |
+          import sqlite3, sys
+          try:
+              db = sqlite3.connect('file:/config/app.db?mode=rw', uri=True, timeout=10)
+              with db:
+                  db.execute("DELETE FROM kosync_app_password WHERE name = 'YouEye' AND user_id IN "
+                             "(SELECT user_id FROM flask_dance_oauth WHERE provider_user_id = ?)", (sys.argv[1],))
+          except Exception as e:
+              sys.exit(str(e))
+        - ${person.sub}

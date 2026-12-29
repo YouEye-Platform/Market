@@ -103,24 +103,45 @@
     },
     {
       "path": "apps/calibre-web-automated/icon.svg",
-      "sha256": "sha256:ec361e7c3dfd36483a69b6875a5e6a79155637079f8c8f1512d9ceb7cba84781",
-      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v4.0.8/cps/static/img/cwa-logo-round.svg",
+      "sha256": "sha256:3ed34c05fb2c24b72366b1d42efabe28c9376aae96db8d439508baaa7a4342f3",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/CWA-logo-round-dark.svg",
       "evidence": "exact-source",
-      "notes": "Calibre-Web Automated's own logo (round CW Automated mark), copied byte for byte from the repo at tag v4.0.8 (cps/static/img/cwa-logo-round.svg, same bytes as README_images/cwa-logo-round-light.svg). Licence: GPL-3.0-or-later repository (pyproject.toml GPLv3+); no trademark or branding file. Replaces cps/static/icon.svg, the teal C inherited from Calibre-Web (2026-11-24)."
+      "notes": "Calibre-Web Automated's own logo since 5.0 (two books and a moon on a shelf), copied byte for byte from the repo at tag v5.0.0. Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). No trademark or branding file."
     },
     {
-      "path": "apps/calibre-web-automated/screenshots/book-details.png",
-      "sha256": "sha256:15fab2b7cdffaa63b24e3aa4eda7d7f39b51d629862388442a9738fde65f269f",
-      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v4.0.8/README_images/new-book-details-page.png",
+      "path": "apps/calibre-web-automated/screenshots/book.webp",
+      "sha256": "sha256:d350c80824f10b4cdf68499c4331281de5a7b941737eebe390272f5eb3e273a7",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/5.0/book.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/crocodilestick/Calibre-Web-Automated/blob/v4.0.8/README.md. Licence: GPL-3.0 (crocodilestick/Calibre-Web-Automated). README at tag links blob/main/README_images/new-book-details-page.png?raw=true; fetched pinned to tag v4.0.8. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the README of tag v5.0.0: its book page picture. Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). Looked at 2026-12-30."
     },
     {
-      "path": "apps/calibre-web-automated/screenshots/server-stats.png",
-      "sha256": "sha256:26f50e6de46264e4635453b1e2905d2720ffff7333049642922ca6db995bebe5",
-      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v4.0.8/README_images/cwa-server-stats-page.png",
+      "path": "apps/calibre-web-automated/screenshots/library.webp",
+      "sha256": "sha256:b7dc216958b68f24a711f57450a60ed9479d34c2ecb15f40df60d2b292920032",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/5.0/library.webp",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from https://github.com/crocodilestick/Calibre-Web-Automated/tree/v4.0.8/README_images. Licence: GPL-3.0 (crocodilestick/Calibre-Web-Automated). Present in README_images at tag but not embedded in the README (README shows this feature as a 12.9 MB GIF); caption from file name. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
+      "notes": "Copied byte for byte from the README of tag v5.0.0: its library picture, at the top of the README. Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). Looked at 2026-12-30."
+    },
+    {
+      "path": "apps/calibre-web-automated/screenshots/metadata-manager.webp",
+      "sha256": "sha256:e6ca354d08b9b470371342d9a64f9ed1ee17f3e69a0be2a591603600372a824c",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/5.0/metadata-manager.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the README of tag v5.0.0: its metadata manager picture. Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). Looked at 2026-12-30."
+    },
+    {
+      "path": "apps/calibre-web-automated/screenshots/phone-library.webp",
+      "sha256": "sha256:10718c00477c50c6f51d6c6158c024d1a3c8a789d8b01cb00a54ff96544a0ddc",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/5.0/phone-library.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the README of tag v5.0.0: its picture of the library on a phone. Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). Looked at 2026-12-30."
+    },
+    {
+      "path": "apps/calibre-web-automated/screenshots/reader.webp",
+      "sha256": "sha256:aa11e10e4bd493531e23c5e1b3b3510896e4c43df77ffeae4ac367682393fd51",
+      "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/5.0/reader.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the README of tag v5.0.0: its web reader picture (Alice in Wonderland, public domain). Licence: GPL-3.0-or-later (crocodilestick/Calibre-Web-Automated). Looked at 2026-12-30."
     },
     {
       "path": "apps/docuseal/icon.svg",

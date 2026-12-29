@@ -1,61 +1,83 @@
 schema: youeye.app.v1
 id: calibre-web-automated
-version: 4.0.8.1
+version: 5.0.0
 name: Calibre-Web Automated
 listing:
   tagline: Your ebook library, organised for you
-  description: Ebook library manager with automatic import and conversion
+  description: Ebook library with automatic import, conversion and a web reader
   long_description: |
-    Calibre-Web Automated is an ebook library manager built on Calibre: drop books into its import folder and it
-    adds them to the library, removes duplicates, converts them to EPUB, fixes common EPUB problems and fills in
-    covers and metadata. Read in the browser, download in the format your e-reader needs, and keep shelves per
-    person.
+    Calibre-Web Automated is a home for your ebooks, built on Calibre. Drop books into its import folder or upload them
+    in the browser: it adds them to the library, converts them to EPUB, repairs common EPUB problems, finds duplicates
+    and fills in covers and details. Read in the browser with highlights and notes, download in the format your
+    e-reader needs, and keep your own shelves, or shelves that fill themselves from a search you save.
+
+    E-readers: Kobo sync, KOReader sync and the OPDS catalogue bring the library, your reading place and your
+    highlights to your devices. KOReader sync is on from the start; an admin turns on Kobo sync in the settings.
+    These need the e-reader to reach the app directly, so they work only while the app has public access (below).
+
+    Several people: everyone has their own shelves, reading state and highlights. Each person can also have a library of
+    their own, children an account that sees only the libraries you choose, and an admin can approve new books first.
 
     Next to Kavita: Kavita is a reader for comics, manga and books you already have; Calibre-Web Automated
     manages and converts an ebook library of its own, so it doesn't show your household's Books folder; Kavita does.
-    Kobo sync, OPDS and KOReader sync need the e-reader to reach the app directly, so they work only while the app has
-    public access (below).
 
-    Sign-in: everyone signs in with YouEye ID. Members of YouEye ID's admin group are Calibre-Web admins (admins
-    created at their first sign-in tick their own reading and download rights in their profile). Book metadata is
-    fetched from ibdb.dev, Google Books and the Deutsche Nationalbibliothek when you ask for it.
+    Sign-in: everyone signs in with YouEye ID. Members of YouEye ID's admin group are Calibre-Web admins. A new
+    admin first gives their own account the rights to read and download books, under Settings → Users; everyone else has
+    them from the start.
+
+    Book details come from Google Books, Amazon, Kobo, Apple Books, IBDb and ComicVine, and from Hardcover with your own
+    key. Once a day the app asks its maker's website whether a new version is out; an admin can turn that off under
+    Settings → Updates (new versions come through YouEye).
 
     Calibre-Web Automated has its own sign-in (YouEye ID, or the recovery admin password YouEye generates), so
-    it installs with public access: anyone on your network can reach it, and OPDS readers and, once an admin
-    turns them on, Kobo and KOReader sync work. To keep it to people with a YouEye account instead, turn public
-    access off in the install dialog or later in the app's access settings.
+    it installs with public access: anyone on your network can reach it, and e-readers and reading apps work.
+    To keep it to people with a YouEye account instead, turn public access off in the install dialog or later in the
+    app's access settings.
   release_notes: |
-    You can now add your own Calibre-Web password in YouEye, so an AI agent you allow can search the ebook library and see
-    your shelves. YouEye shows you where to set it.
+    Calibre-Web Automated 5.0 has a completely new web app: your books on shelves, one search for everything, a new
+    reader with highlights and notes, and pages that work well on a phone. Imports are faster, and the app starts and
+    stops in seconds.
 
-    From 4.0.8:
-    Calibre-Web Automated 4.0.8 is the first version in the YouEye Market: automatic import, conversion and
-    metadata for your ebook library, with a web reader, signed in with YouEye ID.
-
-    New installs are reachable by anyone on your network, because the app has its own sign-in; on an installed
-    copy, turn on public access in the app's access settings if you want that.
+    - Your library, accounts, shelves, reading state and settings come along. The update adds to the app's
+      databases and leaves your books as they are; nothing has to be moved by hand. It turns on the nightly copy of
+      each book's details into the book's folder. Making a backup in YouEye first is still a good idea.
+    - The old pages are gone. Bookmarks to them open the matching new page, and e-readers stay connected.
+    - A library for each person: nothing changes until an admin answers the question in Settings → Libraries.
+    - YouEye can now make your key for reading apps and AI agents itself. An admin turns on KOReader sync once, in
+      Calibre-Web under Settings → KOReader. A password you added to YouEye before keeps working.
+    - Admins can edit names, series and tags across the whole library in one place, and check new books before
+      everyone sees them.
   category: media
   tags: [ebooks, books, library, calibre, reading]
   icon: book-open
   icon_file: icon.svg
   screenshots:
-    - path: screenshots/book-details.png
-      caption: "Book details with cover, metadata and description"
-    - path: screenshots/server-stats.png
-      caption: "Admin: import, conversion and fix statistics"
-  website: https://github.com/crocodilestick/Calibre-Web-Automated
+    - path: screenshots/library.webp
+      caption: "The library: your books as spines on wooden shelves"
+    - path: screenshots/book.webp
+      caption: "A book's page, with its formats and the rest of its series"
+    - path: screenshots/reader.webp
+      caption: "Reading in the browser, two pages side by side"
+    - path: screenshots/metadata-manager.webp
+      caption: "Admin: rename and merge tags, series and publishers across every book"
+    - path: screenshots/phone-library.webp
+      caption: "The library on a phone"
+  website: https://calibre-web-automated.org
   developer: crocodilestick and Calibre-Web contributors
   license: GPL-3.0-or-later
   source_code: https://github.com/crocodilestick/Calibre-Web-Automated
   support: https://github.com/crocodilestick/Calibre-Web-Automated/issues
-  docs: https://github.com/crocodilestick/Calibre-Web-Automated/wiki
-# v4.0.8, multi-arch index (linux/amd64, linux/arm64)
-image: docker.io/crocodilestick/calibre-web-automated@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679
+  docs: https://calibre-web-automated.org/docs/
+# v5.0.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/crocodilestick/calibre-web-automated@sha256:96b653d693a644ef3d6daae5705b363df7db859ba0cc9c486467ee0c96262dec
 # api: (keys and tools for AI agents) needs YouEye 0.11.0.
 requires: {youeye: ">=0.11.0"}
+# The image's own entrypoint, unchanged. It is written here because an update keeps the start command of the image the
+# app was installed with: 4.x started with /init (s6), which 5.0 keeps only as a fallback for one more release.
+command: [/usr/local/bin/cwa-entrypoint]
 port: 8083
-# 200 only when the Calibre library (metadata.db) opens. Each new container re-runs Calibre's post-install, so the
-# first start (and every update) is slow.
+# 200 only when the Calibre library (metadata.db) opens. Starts in seconds since 5.0; the long timeout stays for slow
+# disks and big libraries.
 health: {path: /health, timeout: 600}
 internet: true
 data:
@@ -74,29 +96,31 @@ secrets:
   # characters ending in '=' (and has no ':', which `cps.py -s user:password` splits on).
   admin_password: {kind: key, length: 47}
 # Access: Calibre-Web Automated has its own sign-in, so it installs with public access: anyone on the household
-# network (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24,
+# network (LAN/VPN) can reach it, protected by the app (YouEye's rule,
 # "YouEye lives on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without
 # access to the app.
 public_access: true
 credentials:
   - {label: Recovery admin (password sign-in is off while YouEye ID sign-in is on), username: _youeye, password: admin_password}
-# Calibre-Web has no API keys. Its OPDS catalogue for reading apps takes the person's Calibre-Web name and password as
-# HTTP Basic, also while password sign-in on the web page is off (cps/usermanagement.py). An account made by YouEye ID
-# has the person's YouEye user name and no password, so the person sets one on their profile (the hint); with YouEye ID
-# on it opens only OPDS and e-reader sync, not the web page. The feeds show what the person may see, as XML.
+# Calibre-Web has no API keys. Its OPDS catalogue for reading apps takes the person's Calibre-Web name with a sync
+# password (one per reading app, KOReader sync page) or the account's password as HTTP Basic, also while password
+# sign-in on the web page is off (cps/usermanagement.py). An account made by YouEye ID has no password and can't set
+# one (cps/api/profile.py asks for the current one), so YouEye makes the person a sync password
+# (setup/api-user.yaml). It opens only OPDS and e-reader sync, and only while KOReader sync is on (setup/install.yaml).
+# The feeds show what the person may see, as XML. The newer /api/v1 takes only the browser's session.
 api:
   base: /opds
   auth:
     - id: own
       principal: user
       scheme: basic
-      provision: manual
+      provision: setup
       hint: >-
-        In Calibre-Web, click your name (top right), type a new Password and press Save. It needs a capital and a small
-        letter, a number and a special character. Paste the same password here. If your e-reader or reading app already
-        uses one, paste that instead: a new password would sign it out.
+        In Calibre-Web, click your name (bottom left), then Set up KOReader sync, and open Without the plugin. Type
+        "YouEye" as the device name, press Create sync password and paste the password here: it is shown only once. If
+        the page says KOReader sync is turned off, an admin turns it on under Settings → KOReader first.
       check: /opds/stats
-  # The tools an AI agent may call with the person's password. The answers are OPDS feeds (XML), but library_stats.
+  # The tools an AI agent may call with the person's key. The answers are OPDS feeds (XML), but library_stats.
   tools:
     - name: search_books
       description: Search the ebook library by title, author, series, tag or publisher; returns titles, authors and descriptions.

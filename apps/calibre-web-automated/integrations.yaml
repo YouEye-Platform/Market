@@ -1,40 +1,44 @@
 # What upstream Calibre-Web Automated can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "4.0.8"
-checked: 2026-12-25
+upstream: "5.0.0"
+checked: 2026-12-30
 sources:
-  - https://github.com/crocodilestick/Calibre-Web-Automated/blob/v4.0.8/README.md
-  - https://github.com/crocodilestick/Calibre-Web-Automated/tree/v4.0.8/cps/services
-  - https://github.com/janeczku/calibre-web/wiki/LDAP-Login
-  - https://github.com/janeczku/calibre-web/wiki/Setup-Mailserver
+  - https://github.com/crocodilestick/Calibre-Web-Automated/blob/v5.0.0/README.md
+  - https://github.com/crocodilestick/Calibre-Web-Automated/tree/v5.0.0/cps/services
+  - https://calibre-web-automated.org/docs/settings/integrations/
+  - https://calibre-web-automated.org/docs/settings/email/
+  - https://calibre-web-automated.org/docs/security/ldap/
+  - https://calibre-web-automated.org/library-api/
 uses:
   - protocol: oidc
-    how: Generic OAuth / OpenID Connect provider (Admin → Edit Basic Configuration → Feature Configuration)
+    how: Generic OAuth / OpenID Connect provider (Settings → Sign-in)
   - protocol: smtp
-    how: SMTP mail server for Send to eReader (Admin → Edit E-mail Server Settings)
+    how: SMTP mail server for Send to eReader (Settings → Email server)
     decision: declined
-    reason: Calibre-Web keeps its mail server in its database (Admin → Edit E-mail Server Settings, password encrypted); no environment variable
+    reason: Calibre-Web keeps its mail server in its database (Settings → Email server, password encrypted); no environment variable
   - protocol: ldap
-    how: LDAP login (Admin → Edit Basic Configuration → Feature Configuration)
-  - name: Hardcover
-    how: Metadata provider and reading progress sync (HARDCOVER_TOKEN, or the token in the settings)
-  - name: Goodreads
-    how: Author information (Goodreads API key)
+    how: LDAP login (Settings → Sign-in)
   - protocol: notifications
-    decision: declined
-    reason: no upstream notifications yet (Telegram, Gotify and ntfy are on its roadmap)
+    how: Telegram, ntfy and, for admins, Apprise (Settings → Integrations); each person picks an ntfy topic of their own
+    decision: waiting
+    on: YouEye notifications (YouEye 0.14.0)
+  - name: Shelfmark
+    how: Finds and downloads books people ask for (Settings → Integrations, Library API)
+  - name: Hardcover
+    how: Metadata provider, series news and reading progress sync (HARDCOVER_TOKEN, or the token in the settings)
   - name: Google Drive
-    how: Keeps the Calibre library in a Google Drive folder (Admin → Edit Calibre Database Configuration)
+    how: Keeps the Calibre library in a Google Drive folder
   - name: ComicVine
-    how: Metadata provider (also Google Books, Amazon, Douban, DNB, IBDb and others)
+    how: Metadata provider (also Google Books, Amazon, Kobo, Apple Books, IBDb, and more from a community catalogue)
 offers:
   - protocol: opds
     how: OPDS catalog (/opds)
   - name: KOReader
-    how: Built-in KOReader progress sync (KOSync, plugin from /kosync)
+    how: Built-in KOReader progress sync (KOSync), with a plugin for highlights and notes
+  - name: Readest
+    how: Syncs highlights, notes, bookmarks and progress
   - name: Kobo
-    how: Kobo e-readers sync the library and reading state (Kobo sync)
-  - name: Shelfmark
-    how: Book search and download app that saves into the ingest folder
+    how: Kobo e-readers sync the library, reading state and highlights (Kobo sync)
 notes: |
-  The ingest folder (/cwa-book-ingest) imports any book dropped there and deletes the file, so it stays the app's own:
-  the household's Books folder isn't connected to it (MAINTAINING.md). Calibre-Web has no documented API of its own.
+  The ingest folder (/cwa-book-ingest) imports any book dropped there and deletes the file, and the originals folder
+  (/config/originals, new in 5.0) copies what it finds, so both stay the app's own: the household's Books folder isn't
+  connected to it (MAINTAINING.md). Its JSON API (/api/v1) takes only the browser's session, no key.
