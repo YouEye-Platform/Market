@@ -1,9 +1,9 @@
-upstream: "0.86.0"
+upstream: "0.86.1"
 checked: 2026-12-26
 sources:
   - https://docs.netbird.io/about-netbird/how-netbird-works
   - https://docs.netbird.io/manage/networks
-  - https://github.com/netbirdio/netbird/blob/v0.86.0/client/iface/netstack/env.go
+  - https://github.com/netbirdio/netbird/blob/v0.86.1/client/iface/netstack/env.go
 uses:
   - name: NetBird Management
     how: A NetBird Cloud account or self-hosted management server enrolls the routing peer
