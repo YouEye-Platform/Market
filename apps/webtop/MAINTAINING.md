@@ -11,3 +11,4 @@
 - Pin `ghcr.io/linuxserver/webtop`, never `lscr.io/…`. `lscr.io` forwards to ghcr.io (same digests), but its sign-in token comes from ghcr.io, and YouEye's updater refuses a token host that differs from the registry ("OCI token authority does not match registry"). A fresh install from `lscr.io` works, so only an update test shows it.
 - 2026-12-22, 0.0.18 (`ls18`): moved from `lscr.io` to `ghcr.io`; package updates and Selkies 2.3.1, same image configuration, nothing in `/config` converts.
 - 2026-12-27, 0.0.19 (`ls19`): a rebuild with one changed package (libcaca, a security fix) and a change to the Wayland start script. YouEye runs the X11 desktop (`/defaults/startwm.sh`), so that script is not used. Same image configuration.
+- 2026-12-30, 0.0.20 (`ls20`): a rebuild with Ubuntu security updates only (glibc, krb5, expat, shadow, liberror-perl) and a newer Go behind a bundled program. Same Selkies 2.3.1, same image configuration.
