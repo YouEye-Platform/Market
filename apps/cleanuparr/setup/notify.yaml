@@ -1,0 +1,65 @@
+# Cleanuparr → YouEye's notifications, for admins: a connected app (Sonarr, Radarr, …) or a download client that
+# can't be reached, and when it is back. One provider called "YouEye notifications" under Settings, Notifications; the
+# household's own stay as they are. Off: strikes, removed downloads, cleaning, categories, searches.
+#
+# Upstream (v2.11.5):
+# - Api/Features/Notifications/Controllers/NotificationProvidersController.cs: a list ({providers: […]}), POST and PUT
+#   {type}, DELETE by id. Saving sends no test message (that is …/test), a PUT keeps the id, a name is unique.
+# - Its ntfy client posts JSON with the topic to the server URL as it is, with the token as Bearer (NtfyProxy.cs). The
+#   topic "youeye" names nobody, so the message goes to the admins (notify: in the manifest). Priority High shows as a
+#   warning in YouEye.
+# - Every 5 minutes it checks the apps and clients (HealthCheckBackgroundService.cs) and tells of a change only, not at
+#   every check. One switch covers "can't be reached" and "is back".
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /health, timeout: 300}
+  # Ours, when it is there: a new address, the same id.
+  - http:
+      method: PUT
+      path: /api/configuration/notification_providers/ntfy/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/configuration/notification_providers
+        items: providers
+        where: {name: YouEye notifications, type: Ntfy}
+      body:
+        name: YouEye notifications
+        isEnabled: true
+        includeImages: false
+        onArrUnreachable: true
+        onDownloadClientUnreachable: true
+        serverUrl: ${notify.ntfy_url}
+        topics: [youeye]
+        authenticationType: AccessToken
+        accessToken: ${notify.token}
+        priority: High
+        tags: []
+      save: {provider: id}
+  - http:
+      method: POST
+      path: /api/configuration/notification_providers/ntfy
+      headers: {X-Api-Key: '${secret.api_key}'}
+      if: {empty: '${vars.provider}'}
+      body:
+        name: YouEye notifications
+        isEnabled: true
+        includeImages: false
+        onArrUnreachable: true
+        onDownloadClientUnreachable: true
+        serverUrl: ${notify.ntfy_url}
+        topics: [youeye]
+        authenticationType: AccessToken
+        accessToken: ${notify.token}
+        priority: High
+        tags: []
+remove:
+  - wait: {http: /health, timeout: 300}
+  - http:
+      method: DELETE
+      path: /api/configuration/notification_providers/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/configuration/notification_providers
+        items: providers
+        where: {name: YouEye notifications, type: Ntfy}

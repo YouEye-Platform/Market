@@ -1,0 +1,64 @@
+# Chaptarr → YouEye's notifications, for admins:
+# errors of its health checks (System, Status) and downloads it could not import.
+# One connection called "YouEye notifications" under Settings, Connect; the household's own stay as they are.
+# Off: warnings, grabs, imports, upgrades and updates.
+#
+# Upstream (v0.9.1000):
+# - Gotify, not ntfy: at this version only Chaptarr's Gotify sends import failures (Notifications/Gotify/Gotify.cs
+#   OnImportFailure; Ntfy/Ntfy.cs has none). It posts a form to <server>/message?token= and keeps the server's path
+#   (GotifyProxy.cs). Priority 8 (High) shows as a warning in YouEye.
+# - Chaptarr sends a test message whenever it creates a connection with an event switched on, even with ?forceSave=true
+#   (Provider/ProviderControllerBase.cs CreateProvider); it doesn't when it changes one with ?forceSave=true
+#   (UpdateProvider). So the connection is made without events first and gets them in a second call: no test message at
+#   the install, at a new address or at a repeat, and the connection keeps its id.
+# - A name is unique, so there is never a second one.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /ping, timeout: 300}
+  # Ours, when it is there.
+  - http:
+      method: GET
+      path: /api/v1/notification/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/v1/notification
+        where: {name: YouEye notifications, implementation: Gotify}
+      save: {ours: $}
+  - http:
+      method: POST
+      path: /api/v1/notification
+      headers: {X-Api-Key: '${secret.api_key}'}
+      if: {empty: '${vars.ours.id}'}
+      body:
+        name: YouEye notifications
+        implementation: Gotify
+        configContract: GotifySettings
+        tags: []
+        fields:
+          - {name: server, value: '${notify.gotify_url}'}
+          - {name: appToken, value: '${notify.token}'}
+          - {name: priority, value: 8}
+      save: {ours: $}
+  - http:
+      method: PUT
+      path: /api/v1/notification/${vars.ours.id}?forceSave=true
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body_from: ours
+      set:
+        onHealthIssue: true
+        includeHealthWarnings: false
+        onImportFailure: true
+        fields:
+          - {name: server, value: '${notify.gotify_url}'}
+          - {name: appToken, value: '${notify.token}'}
+          - {name: priority, value: 8}
+remove:
+  - wait: {http: /ping, timeout: 300}
+  - http:
+      method: DELETE
+      path: /api/v1/notification/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/v1/notification
+        where: {name: YouEye notifications, implementation: Gotify}

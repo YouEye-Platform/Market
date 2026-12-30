@@ -15,6 +15,8 @@ uses:
     reason: people sign in with YouEye ID
   - protocol: smtp
     how: Notifications by email, the contact form, password resets (smtp in the configuration)
+  - protocol: notifications
+    how: No push service of its own; YouEye reads each person's own list (/api/v1/users/me/notifications, with their key)
   - protocol: s3
     how: Videos, subtitles and pictures in object storage instead of on the disk (object_storage in the configuration)
     decision: declined

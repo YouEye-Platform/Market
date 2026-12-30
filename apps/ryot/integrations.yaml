@@ -18,9 +18,9 @@ uses:
     decision: waiting
     on: implicit TLS (port 465) in the box's mail settings
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Discord, Telegram, Pushover, Pushbullet and Pushsafer (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy, Gotify, Apprise, Discord, Telegram, Pushover, Pushbullet and Pushsafer (Settings → Notifications), each person their own
+    decision: declined
+    reason: each person enters their own YouEye address in Ryot (Settings → Notifications → Ntfy); YouEye has nothing to set up for it
   - protocol: s3
     how: File storage for picture uploads and exports (FILE_STORAGE_S3_* variables)
     decision: waiting

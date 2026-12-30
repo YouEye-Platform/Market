@@ -17,8 +17,8 @@ uses:
     reason: Homebox mails only password resets, and the install signs in with YouEye ID only (no local passwords)
   - protocol: notifications
     how: Maintenance reminders through Shoutrrr notifier URLs (ntfy, Gotify, Pushover, Matrix, generic webhook, …), per person
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: each person enters their own YouEye address in Homebox (Collection → Notifiers); YouEye has nothing to set up for it
   - protocol: s3
     how: S3-compatible storage for attachments (HBOX_STORAGE_CONN_STRING s3://…)
     decision: waiting

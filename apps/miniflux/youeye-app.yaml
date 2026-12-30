@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: miniflux
-version: 2.3.7.1
+version: 2.3.7.2
 name: Miniflux
 listing:
   tagline: A fast, focused feed reader without distractions
@@ -23,7 +23,21 @@ listing:
     access: anyone on your network can reach it, and feed reader apps (Fever, Google Reader and Miniflux API)
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
+
+    New articles in YouEye: Miniflux can tell you when a feed you choose has something new. An admin first turns on
+    Notifications in YouEye (Settings, Apps, Miniflux, Connections, Notifications). Then you make your own address:
+    Settings, Apps, Miniflux, Notifications, "Make my address". In Miniflux, open Settings, Integrations, Ntfy: tick
+    "Push entries to ntfy", type any word as the topic, enter the ntfy server from YouEye as the Ntfy URL and the
+    token as the Ntfy API token, and tick "Use internal links on click", so a message opens the article in Miniflux.
+    Then edit each feed you want to hear about and tick "Push entries to ntfy" there too. Choose feeds with few
+    articles: each article is a message. What arrives there reaches only you. After a restore or a new install the
+    address can be another one: enter it again.
   release_notes: |
+    **New articles of the feeds you choose can come to you in YouEye.** Each person enters an address of their own
+    in Miniflux, under Settings, Integrations, Ntfy, and picks the feeds; the steps are in the app's description.
+    Same Miniflux 2.3.7.
+
+    From 2.3.7.1:
     **You can link other apps on your box in Miniflux.** Follow a feed from one of them, or save articles to Karakeep,
     Linkwarden or wallabag (Settings → Integrations), with the app's web address. Until now Miniflux refused those
     addresses. Same Miniflux 2.3.7.
@@ -60,8 +74,8 @@ listing:
   docs: https://miniflux.app/docs/
 # 2.3.7, multi-arch index (linux/amd64, linux/arm/v6, linux/arm/v7, linux/arm64, linux/riscv64)
 image: docker.io/miniflux/miniflux@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a
-# api: (keys and tools for AI agents) needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# api: (keys and tools for AI agents) needs YouEye 0.11.0, a person's own notification address 0.14.0.
+requires: {youeye: ">=0.14.0"}
 port: 8080
 health: /healthcheck
 internet: true

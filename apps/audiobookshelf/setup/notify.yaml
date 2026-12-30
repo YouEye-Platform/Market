@@ -1,0 +1,178 @@
+# Audiobookshelf → YouEye's notifications, through Audiobookshelf's own (Settings → Notifications): it hands its messages
+# to an "Apprise API" server, and YouEye takes them at such an address (PATCH and POST /api/notifications,
+# server/controllers/NotificationController.js at v3.0.1).
+#
+# - An entry's own address is YouEye's too. YouEye looks only at its path and what follows the "?"; "youeye" stands where
+#   a host has to be, so the entries stay right when the box's address for apps changes.
+# - A failed backup and a feed Audiobookshelf stopped checking go to the admins (?audience=admins). A new episode names
+#   nobody: Audiobookshelf sends it without the podcast's id, so YouEye can't ask who may open that podcast
+#   (server/objects/Notification.js getApprisePayload sends urls, title and body only). It goes to whomever an admin
+#   chose for such messages; until then that is the admins too (notify: in the manifest).
+# - onRSSFeedFailed stays out: it comes with every failed check, onRSSFeedDisabled once at the end.
+# - An Apprise server of the household's own stays: the file stops at /YouEye-stopped/…, and YouEye shows that.
+#   YouEye's own address is known by its token and the box's address for apps, which the backup entry keeps in
+#   "libraryId" (Audiobookshelf stores that field and never reads it): it can change with a restore.
+# - An entry that is there is left as it is, so an admin can switch it off or word it differently.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /healthcheck, timeout: 240}
+  - http:
+      method: POST
+      path: /login
+      body:
+        username: admin
+        password: ${secret.admin_password}
+      save: {token: user.accessToken}
+  # "id" is only a value that is never empty, to remember a yes with.
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      save: {settings: settings, url: settings.appriseApiUrl, yes: settings.id}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {equals: ["${vars.url}", "${notify.apprise_api_url}/notify"]}
+      save: {ours: settings.id}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onBackupFailed}}
+      if: {equals: ["${vars.url}", "${item.libraryId}/apprise/${notify.token}/notify"]}
+      save: {ours: settings.id}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {not_empty: "${vars.url}"}
+      save: {used: settings.id}
+  - http:
+      method: GET
+      path: /YouEye-stopped/Audiobookshelf-already-uses-another-Apprise-server
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {equals: ["${vars.used}|${vars.ours}", "${vars.yes}|"]}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onPodcastEpisodeDownloaded, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}"}}
+      save: {episode: settings.id}
+  - http:
+      method: POST
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {empty: "${vars.episode}"}
+      body:
+        eventName: onPodcastEpisodeDownloaded
+        urls: ["json://youeye/api/apps/v1/notify/webhook/${notify.token}"]
+        titleTemplate: "{{podcastTitle}}"
+        bodyTemplate: "New episode: {{episodeTitle}}\n${app.url}/audiobookshelf/library/{{libraryId}}/item/{{libraryItemId}}"
+        type: info
+        enabled: true
+        libraryId: null
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onBackupFailed, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"}}
+      save: {backup: settings.id}
+  - http:
+      method: POST
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {empty: "${vars.backup}"}
+      body:
+        eventName: onBackupFailed
+        urls: ["json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"]
+        titleTemplate: "Audiobookshelf could not make its backup"
+        bodyTemplate: "{{errorMsg}}\n${app.url}/audiobookshelf/settings/backups"
+        type: failure
+        enabled: true
+        libraryId: "${notify.url}"
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onRSSFeedDisabled, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"}}
+      save: {feed: settings.id}
+  - http:
+      method: POST
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {empty: "${vars.feed}"}
+      body:
+        eventName: onRSSFeedDisabled
+        urls: ["json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"]
+        titleTemplate: "Podcast feed switched off: {{title}}"
+        bodyTemplate: "Audiobookshelf stopped looking for new episodes after {{numFailed}} failed tries."
+        type: warning
+        enabled: true
+        libraryId: null
+  - http:
+      method: PATCH
+      path: /api/notifications/${item.id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onBackupFailed, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"}}
+      if: {not_equals: ["${item.libraryId}", "${notify.url}"]}
+      body: {id: "${item.id}", libraryId: "${notify.url}"}
+  # The two limits go along: Audiobookshelf puts its defaults in for what is missing.
+  - http:
+      method: PATCH
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      body_from: settings
+      set: {appriseApiUrl: "${notify.apprise_api_url}/notify"}
+remove:
+  # Takes our entries out, and the server address when it is still YouEye's.
+  - wait: {http: /healthcheck, timeout: 240}
+  - http:
+      method: POST
+      path: /login
+      body:
+        username: admin
+        password: ${secret.admin_password}
+      save: {token: user.accessToken}
+  # "id" is only a value that is never empty, to remember a yes with.
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      save: {settings: settings, url: settings.appriseApiUrl, yes: settings.id}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {equals: ["${vars.url}", "${notify.apprise_api_url}/notify"]}
+      save: {ours: settings.id}
+  - http:
+      method: GET
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onBackupFailed}}
+      if: {equals: ["${vars.url}", "${item.libraryId}/apprise/${notify.token}/notify"]}
+      save: {ours: settings.id}
+  - http:
+      method: DELETE
+      path: /api/notifications/${item.id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onPodcastEpisodeDownloaded, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}"}}
+  - http:
+      method: DELETE
+      path: /api/notifications/${item.id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onBackupFailed, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"}}
+  - http:
+      method: DELETE
+      path: /api/notifications/${item.id}
+      headers: {Authorization: "Bearer ${vars.token}"}
+      for_each: {path: /api/notifications, items: settings.notifications, where: {eventName: onRSSFeedDisabled, urls.0: "json://youeye/api/apps/v1/notify/webhook/${notify.token}?audience=admins"}}
+  - http:
+      method: PATCH
+      path: /api/notifications
+      headers: {Authorization: "Bearer ${vars.token}"}
+      if: {not_empty: "${vars.ours}"}
+      body_from: settings
+      set: {appriseApiUrl: ''}

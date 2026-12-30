@@ -7,7 +7,7 @@
 
 ## Data that matters
 - All in `/app/server/storage`: `anythingllm.db` (SQLite: accounts, workspaces, chats, settings), `documents/`, `lancedb/` (vectors), `models/` (downloaded, can come again), `youeye-settings/settings.env` (what an admin changed in the settings, with keys; mode 0600).
-- `youeye-settings/state.json` says what YouEye put into those settings: the address of YouEye AI and what web search was before SearXNG.
+- `youeye-settings/state.json` says what YouEye put into those settings: the address of YouEye AI (`ai`, `jobs`), the search model for documents (`search`) and what web search was before SearXNG.
 - Checks: `checks/snapshot.sh`.
 
 ## Updating
@@ -17,7 +17,10 @@
 - User ids must never be used twice (`AUTOINCREMENT` in the migrations): a link to a deleted account would otherwise open somebody else's.
 - The first start must leave `web-browsing` on (`migrateWebBrowsingToDefault`): never mark the onboarding as done before it.
 
+- YouEye AI's other jobs (`youeye.js prepare`, from 1.21.0.2; 1.21.0.1 was only on a test market; while YouEye AI is turned off its key is refused, `prepare` asks for that at the start and takes these jobs out, so the built-in Whisper reads recordings again): compare the names in `KEY_MAPPING` of `updateENV.js` for `STT_*`, `WHISPER_*`, `TTS_*`, `IMAGE_GEN_*` and `EMBEDDING_*`, the kinds `generic-openai` and `localai` (pictures; take a generic kind when upstream gets one, LocalAI's can't change an attached picture), and what `handleVectorStoreReset` resets.
+
 ## Gotchas and past incidents
+- 2026-12-29 (1.21.0.2): a new search model for documents empties every workspace upstream, so `prepare` puts YouEye AI's in only while `document_vectors`, `workspace_documents`, `vector-cache/` and `lancedb/` are empty, and never takes out one that has read documents. After "Use another search model" in YouEye, an admin also has to pick it in AnythingLLM (Settings, Embedder).
 - 2026-12-26 (1.21.0), app keys: none. AnythingLLM's API keys belong to the instance: each can read every workspace and chat as anybody, so YouEye can't give a person their own.
 - 2026-12-26: `GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT` is 4096 without a setting, which leaves no room for documents and agent tools.
 - 2026-12-26: the server treats `SIMPLE_SSO_*` as on when they are set at all, also to `false`.

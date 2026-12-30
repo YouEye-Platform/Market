@@ -34,8 +34,8 @@ uses:
     reason: the Gemini translator calls Google's own address with no setting for another server, so it can't use the box's AI
   - protocol: notifications
     how: Apprise URLs (ntfy, Gotify, Pushover and many others) on downloads and upgrades (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: it sends one message for every subtitle it downloads or replaces, with no choice of events (bazarr/app/notifier.py); an admin who wants them enters the app's Apprise address from YouEye by hand
   - protocol: smtp
     how: An Apprise mailto URL with the SMTP server's address (Settings → Notifications)
     decision: declined

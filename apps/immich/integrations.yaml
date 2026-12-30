@@ -17,8 +17,6 @@ uses:
     how: Email notifications for new accounts and shared albums (Administration → Settings → Notification Settings)
   - protocol: notifications
     how: Apprise (since 4.0) through an Apprise API server the admin sets, with each person's own addresses such as ntfy or Gotify (Administration → Settings → Notification Settings)
-    decision: waiting
-    on: YouEye notifications
   - protocol: openai
     decision: declined
     reason: smart search, faces and OCR run in Immich's own machine-learning container; no setting for an outside AI API

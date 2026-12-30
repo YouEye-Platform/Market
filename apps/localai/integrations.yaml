@@ -14,6 +14,8 @@ uses:
     how: OpenID Connect sign-in (LOCALAI_OIDC_ISSUER, LOCALAI_OIDC_CLIENT_ID, LOCALAI_OIDC_CLIENT_SECRET); no groups claim
   - protocol: smtp
     how: Password reset and invite emails (LOCALAI_SMTP_*)
+  - protocol: notifications
+    how: YouEye reads each person's own list (/api/notifications, with the key they added); LocalAI's own channels refuse private addresses
   - protocol: s3
     how: File storage when it runs on several computers (LOCALAI_STORAGE_URL, LOCALAI_STORAGE_BUCKET)
     decision: waiting

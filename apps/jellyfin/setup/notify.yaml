@@ -1,0 +1,152 @@
+# Jellyfin → YouEye's notifications: a message for each new film, episode, album and video, through Jellyfin's own Webhook
+# plugin. YouEye then asks Jellyfin, as each person, who may see it (notify.items in the manifest).
+#
+# The plugin, its installation and its configuration are explained in connect-mosquitto.yaml, which uses the same plugin
+# with its MQTT destination; the two files write different lists and never touch each other's.
+# - This one owns the plugin's "Generic Form" list (GenericFormOptions, Destinations/GenericForm, v22): the setup engine
+#   replaces a whole list, and this is the kind a household uses least (Discord, Gotify, Generic, … stay untouched).
+#   When the list holds a destination that isn't ours, the file stops before writing, and YouEye shows that.
+#   The plugin sends the template's JSON object as form fields, which YouEye's webhook address takes.
+# - Template (base64, Handlebars) is this, on one line. json_encode (Helpers/HandlebarsFunctionHelpers.cs) keeps a name with
+#   a quote or a backslash inside its field; it fails on a missing value, so if_exist goes around it:
+#     {"title":"{{#if_exist SeriesName}}{{json_encode SeriesName}}{{#if_exist SeasonNumber00}} S{{SeasonNumber00}}{{/if_exist}}{{#if_exist EpisodeNumber00}}E{{EpisodeNumber00}}{{/if_exist}} · {{/if_exist}}{{#if_exist Name}}{{json_encode Name}}{{else}}?{{/if_exist}}{{#if_equals ItemType "Movie"}}{{#if_exist Year}} ({{Year}}){{/if_exist}}{{/if_equals}}","message":"New in the library","group":"New in the library","item":"{{ItemId}}","link":"/web/#/details?id={{ItemId}}&serverId={{ServerId}}"}
+#   The group is one for everything: a season, or the first scan of a full library, becomes one message.
+# - To change it: edit the line above, encode it with base64 without line breaks, and put it into Template.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-notify", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Remembers whether the Webhook plugin is loaded and active (one item or none; the request itself only reads
+  # the server id, a value that is never empty).
+  - http:
+      method: GET
+      path: /System/Info/Public
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins, where: {Name: Webhook, Status: Active}}
+      save: {webhook: Id}
+  - http:
+      method: POST
+      path: /Packages/Installed/Webhook?assemblyGuid=71552a5a-5c5c-4350-a2ae-ebe451a30173&repositoryUrl=https%3A%2F%2Frepo.jellyfin.org%2Ffiles%2Fplugin%2Fmanifest.json
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      if: {empty: "${vars.webhook}"}
+  - http:
+      method: POST
+      path: /System/Restart
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      if: {empty: "${vars.webhook}"}
+      allow_failure: true
+  # The restart takes a moment to begin; until then the old process still answers (sso.yaml).
+  - sleep: 10
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-notify", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  # Stops here when the plugin has a form destination that isn't ours (see above). Fails too (404 on the list)
+  # when the plugin didn't load.
+  - http:
+      method: GET
+      path: /YouEye-stopped/Webhook-has-other-form-destinations
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration, items: GenericFormOptions}
+      if: {not_equals: ["${item.WebhookName}", "YouEye: Notifications"]}
+  - http:
+      method: GET
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      save: {config: $}
+  - http:
+      method: POST
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      body_from: config
+      set:
+        GenericFormOptions:
+          - WebhookName: "YouEye: Notifications"
+            EnableWebhook: true
+            WebhookUri: "${notify.webhook_url}"
+            NotificationTypes: [ItemAdded]
+            EnableMovies: true
+            EnableEpisodes: true
+            EnableSeries: false
+            EnableSeasons: false
+            EnableAlbums: true
+            EnableSongs: false
+            EnableVideos: true
+            SendAllProperties: false
+            TrimWhitespace: true
+            SkipEmptyMessageBody: true
+            Template: eyJ0aXRsZSI6Int7I2lmX2V4aXN0IFNlcmllc05hbWV9fXt7anNvbl9lbmNvZGUgU2VyaWVzTmFtZX19e3sjaWZfZXhpc3QgU2Vhc29uTnVtYmVyMDB9fSBTe3tTZWFzb25OdW1iZXIwMH19e3svaWZfZXhpc3R9fXt7I2lmX2V4aXN0IEVwaXNvZGVOdW1iZXIwMH19RXt7RXBpc29kZU51bWJlcjAwfX17ey9pZl9leGlzdH19IMK3IHt7L2lmX2V4aXN0fX17eyNpZl9leGlzdCBOYW1lfX17e2pzb25fZW5jb2RlIE5hbWV9fXt7ZWxzZX19P3t7L2lmX2V4aXN0fX17eyNpZl9lcXVhbHMgSXRlbVR5cGUgIk1vdmllIn19e3sjaWZfZXhpc3QgWWVhcn19ICh7e1llYXJ9fSl7ey9pZl9leGlzdH19e3svaWZfZXF1YWxzfX0iLCJtZXNzYWdlIjoiTmV3IGluIHRoZSBsaWJyYXJ5IiwiZ3JvdXAiOiJOZXcgaW4gdGhlIGxpYnJhcnkiLCJpdGVtIjoie3tJdGVtSWR9fSIsImxpbmsiOiIvd2ViLyMvZGV0YWlscz9pZD17e0l0ZW1JZH19JnNlcnZlcklkPXt7U2VydmVySWR9fSJ9
+            UserFilter: []
+            Headers: []
+            Fields: []
+  # Starts the plugin's "Webhook Item Added Notifier" (Key WebhookItemAdded, every 30 s;
+  # Notifiers/ItemAddedNotifier/ItemAddedScheduledTask.cs). New items wait in its queue until it runs, and Jellyfin
+  # first runs an interval task that has never run an hour after its start (a task with no last result: now + 1 h,
+  # ScheduledTasks/Triggers/IntervalTrigger.cs:44, v12.4), so a new plugin would publish nothing for an hour. A run
+  # by hand doesn't move that timer; setting the task's triggers does (ScheduledTaskWorker.cs:186-210 reloads them
+  # with the last result: the next run 30 s after it). So: run it once, then set its own trigger again, unchanged.
+  # Seen on test boxes: without it nothing for 20 minutes; with only the run, the queue sent once and then nothing.
+  - http:
+      method: POST
+      path: /ScheduledTasks/Running/${item.Id}
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /ScheduledTasks, where: {Key: WebhookItemAdded}}
+      allow_failure: true
+  - sleep: 3
+  - http:
+      method: POST
+      path: /ScheduledTasks/${item.Id}/Triggers
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /ScheduledTasks, where: {Key: WebhookItemAdded}}
+      body: [{Type: IntervalTrigger, IntervalTicks: 300000000}]
+      allow_failure: true
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true
+remove:
+  # Takes our destination out and leaves the plugin installed (the household may use its other destinations;
+  # uninstalling needs a restart). With a form destination of the household's own in the list, the guard stops
+  # and ours stays (logged): its address is no longer taken.
+  - wait: {http: /Branding/Configuration, timeout: 240}
+  - http:
+      method: POST
+      path: /Users/AuthenticateByName
+      headers:
+        Authorization: MediaBrowser Client="YouEye", Device="Server", DeviceId="youeye-notify", Version="1.0.0"
+      body: {Username: YouEye Admin, Pw: "${secret.admin_password}"}
+      save: {token: AccessToken}
+  - http:
+      method: GET
+      path: /YouEye-stopped/Webhook-has-other-form-destinations
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      for_each: {path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration, items: GenericFormOptions}
+      if: {not_equals: ["${item.WebhookName}", "YouEye: Notifications"]}
+  - http:
+      method: GET
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      save: {config: $}
+  - http:
+      method: POST
+      path: /Plugins/71552a5a-5c5c-4350-a2ae-ebe451a30173/Configuration
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      body_from: config
+      set: {GenericFormOptions: []}
+  - http:
+      method: POST
+      path: /Sessions/Logout
+      headers: {Authorization: 'MediaBrowser Token="${vars.token}"'}
+      allow_failure: true

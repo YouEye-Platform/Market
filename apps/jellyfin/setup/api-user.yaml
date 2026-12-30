@@ -80,6 +80,12 @@ steps:
       name: key
       value: MediaBrowser Token="${vars.token}"
       if: {equals: ['${vars.owner}', '${vars.user}']}
+  # The app's own id of the person, for messages that name people by it.
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
 # Removing or replacing the person's key in YouEye (or removing the person) signs this one token out; the person's
 # other devices stay signed in.
 remove:

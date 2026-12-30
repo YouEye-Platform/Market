@@ -47,9 +47,7 @@ uses:
     decision: declined
     reason: the Email connection lives only in Lidarr's database (Settings → Connect); no environment variable
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy connection for health errors and failed imports (setup/notify.yaml); also Gotify, Apprise, Pushover and others (Settings → Connect)
   - protocol: webhooks
     how: Webhook connection on grab, import, retag and health events (Settings → Connect)
   - protocol: oidc

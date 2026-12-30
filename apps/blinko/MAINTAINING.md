@@ -6,7 +6,7 @@
 - Release notes: https://github.com/blinkospace/blinko/releases
 
 ## Data that matters
-- PostgreSQL database `blinko`: everything but the files. Schema `pgboss` holds its jobs; schema `youeye` is ours: `people` (YouEye ID's `sub` → account) and `state` (which AI provider is ours).
+- PostgreSQL database `blinko`: everything but the files. Schema `pgboss` holds its jobs; schema `youeye` is ours: `people` (YouEye ID's `sub` → account) and `state` (which AI provider and models are ours).
 - `/app/.blinko/files`: uploads. `/app/.blinko/vector`: the index of AI search (can be rebuilt in Settings, AI).
 - Checks: `checks/snapshot.sh`.
 
@@ -19,7 +19,11 @@
 - `start.sh` changes one condition in `server/index.js` (upstream: `completions` in `server/aiServer/index.ts`), so that a question works without an embedding model. When upstream's text has changed, the log says `this Blinko looks through notes in another way`: ask the assistant something, and drop the change once upstream answers by itself.
 - `tests/blinko-sign-in.spec.mjs` runs it against stand-ins; it can't see a change upstream, so sign in as an admin and as somebody else on a test box, and turn YouEye AI off and on.
 
+- Search and speech models of YouEye AI (`setJobs` in `youeye.js`, from 1.8.9.2): compare `getAiModelConfig` and `rebuildVectorIndex` in `aiModelFactory.ts` (`config.embeddingDimensions` of a model), `RebuildProgress` in `server/jobs/rebuildEmbeddingJob.ts` (the row `rebuild-embedding-progress` in `cache`, the queue `rebuildEmbedding` in `pgboss`), `transcribeAudio` in `aiServer/index.ts` (needs the capability `audio`), and whether something uses `imageModelId` or `rerankModelId` by now.
+
 ## Gotchas and past incidents
+- 2026-12-29 (1.8.9.2): the changed condition in `start.sh` stays: it goes by `embeddingModelId`, so with a search model the assistant looks through the notes as upstream meant, and without one it still answers. With a model but no index every question fails, so `youeye.js` starts the rebuild in the same step that sets the model. It measures the vector's length first, because upstream guesses it from the name (any `bge…` is 768, and an unknown name is refused).
+- 2026-12-30 (1.8.9.4): with a search model Blinko also reads attachments, and `loadFileContent` (`server/aiServer/index.ts`) gives every file that isn't PDF, Word, text or CSV to LangChain's `UnstructuredLoader`, which posts it to `api.unstructured.io`. `UNSTRUCTURED_API_URL` in the manifest points it at a port of the app itself that nothing listens on. On updates check that `node_modules/@langchain/community/dist/document_loaders/fs/unstructured.cjs` still reads that variable, and upload a sound file: the log must not name `api.unstructured.io`.
 - 2026-12-26 (1.8.9), app keys: none. An access token is a signed text good for 100 years: making a new one doesn't end the old one, and nothing in Blinko can.
 - 2026-12-26: a session (30 days) and an access token carry the role they were made with. Somebody who stops being an admin of the box loses it here at the next sign-in, but a session or token from before keeps it until it ends. Deleting the account doesn't end it either: Blinko reads the role from the token and never looks the account up.
 - 2026-12-26: `config.list` checks the whole `oauth2Providers` list (`shared/lib/types.ts`, `ZOAuth2ProviderSchema`) for every admin: one missing or misspelt key in our entry and no admin sees any setting. The spec checks the keys.

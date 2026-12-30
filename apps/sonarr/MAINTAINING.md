@@ -15,6 +15,7 @@
 - Sonarr seeds that user only while its Users table is empty and then deletes the values (`UserService`, `ConfigFileProvider.DeleteOldValues`), so the account is created once and later changes are kept. Re-read both at the new version.
 - `X-Api-Key` keeps working whatever the login, so connect files, Prowlarr and Bazarr work; `/ping` is anonymous (health).
 - Connect files: Prowlarr, qBittorrent, Jellyfin, Cleanuparr (in `setup/`).
+- Notifications (`setup/notify.yaml`, YouEye 0.14.0): one ntfy connection "YouEye notifications", for health errors (not warnings) and "manual interaction required". Saving with an event on sends a test message at a create, never at an update with `forceSave=true`, so it is made without events and gets them in a second call. On updates compare `NzbDrone.Core/Notifications/Ntfy` (the events, the address, the token) and `CreateProvider`/`UpdateProvider` in `Provider(s)/ProviderControllerBase.cs`.
 
 ## Gotchas and past incidents
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v3/system/status` answers 401 to a wrong one; the tools use `/api/v3` series lookup, calendar, queue and wanted/missing.

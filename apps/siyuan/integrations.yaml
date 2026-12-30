@@ -1,6 +1,6 @@
 # What upstream SiYuan can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.9.1"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://github.com/siyuan-note/siyuan/blob/v3.9.1/kernel/conf/ai.go
   - https://github.com/siyuan-note/siyuan/blob/v3.9.1/app/src/config/tabs/ai/aiProviderPresets.ts
@@ -16,7 +16,7 @@ sources:
   - https://github.com/siyuan-note/siyuan-chrome
 uses:
   - protocol: openai
-    how: AI providers with a custom base URL (Settings → AI; SIYUAN_OPENAI_API_* on first start), also for embeddings and pictures
+    how: AI providers with a custom base URL (Settings → AI; SIYUAN_OPENAI_API_* on first start), also for embeddings and pictures, which a person sets there themselves (see notes)
   - protocol: anthropic
     how: Custom AI provider with the Anthropic Messages protocol
   - protocol: google-ai
@@ -46,6 +46,8 @@ uses:
     how: Web search of its AI agent (Settings → AI; ai.web.searchProvider takes only Exa)
   - name: Reranking server
     how: Better order of AI search results from a server with a rerank API (ai.rerank.endpoint)
+    decision: declined
+    reason: SiYuan takes it only in its own settings, and it only sorts search by meaning, which is off by default
   - protocol: proxy
     how: Its own internet traffic through a proxy (system.networkProxy)
 offers:
@@ -64,4 +66,9 @@ offers:
 notes: |
   The publish service (read-only sharing of chosen documents, Basic auth accounts) listens on its own port (6808
   by default), which the manifest does not expose. The AI agent's web search uses Exa only (no SearXNG setting).
+  YouEye's models for search by meaning, pictures and re-ranking are not wired. SiYuan reads AI settings from the
+  environment only at its first start (ApplyAIEnvironment, conf/ai.go; model/conf.go), so a copy already installed
+  never sees them. Pictures and re-ranking have no variable at all. SIYUAN_OPENAI_EMBEDDING_* fills in the search
+  model but leaves it switched off (conf/ai.go, `Enabled` is not set). /api/setting/setAI replaces the whole AI
+  section, the household's own providers included. Look again when SiYuan reads them at every start.
   No webhooks, RSS or push notifications in 3.9.1. SiYuan's own cloud sync is a paid SiYuan service.

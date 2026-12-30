@@ -1,8 +1,8 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4.5
-# Per-person app passwords and Drive need YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+version: 35.0.4.6
+# Per-person app passwords and Drive need YouEye 0.11.0, notifications 0.14.0.
+requires: {youeye: ">=0.14.0"}
 name: Nextcloud
 listing:
   tagline: Your files, contacts and calendars at home
@@ -26,8 +26,9 @@ listing:
 
     AI: with AI Settings on for Nextcloud (in the install dialog, or later on its page in Settings, Apps), YouEye adds
     Nextcloud's Assistant and the app that connects it to YouEye AI, both from Nextcloud's app store. The Assistant can
-    chat, summarize, translate, rewrite and proofread texts, and describe pictures. The AI gets the text, the chat, the
-    file or the picture a person gives the Assistant, and nothing else from Nextcloud.
+    chat, summarize, translate, rewrite and proofread texts, and describe pictures. With models for them in YouEye AI it
+    also makes and changes pictures, turns recordings into text or subtitles, and reads texts aloud. The AI gets the
+    text, the chat, the file, the picture or the recording a person gives the Assistant, and nothing else from Nextcloud.
 
     Nextcloud has its own sign-in (YouEye ID; the desktop and phone apps use app passwords; the
     local admin, password under the app's credentials, at /login?direct=1), so it installs with
@@ -36,6 +37,18 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    **Nextcloud's notifications come to you in YouEye.** Mentions in comments, calendar reminders and everything else
+    in Nextcloud's bell also appear in YouEye's notifications, each person's own and nobody else's. A shared file rings the
+    bell only for people who chose in Nextcloud to accept shares themselves.
+    After this update, an admin turns it on under Settings, Apps, Nextcloud, Connections, Notifications. On a new
+    install it is on.
+
+    **The Assistant makes pictures, writes down recordings and reads aloud.** With models for these in YouEye AI, the
+    Assistant can make and change pictures, turn a recording into text or subtitles, translate speech, and read a text
+    aloud. If the Assistant already works with YouEye AI, it stays as it is until an admin switches these on in
+    Nextcloud's AI settings in YouEye. AI services you set up in Nextcloud yourself stay. Same Nextcloud 35.0.4.
+
+    From 35.0.4.5:
     **Nextcloud's Assistant works with YouEye AI.** Turn AI Settings on for Nextcloud on its page in Settings, Apps, and a
     minute later the Assistant is in Nextcloud's top bar: chat, summarize, translate, rewrite and proofread. The AI gets
     the text, the chat, the file or the picture a person gives the Assistant. AI services you set up in Nextcloud
@@ -167,6 +180,8 @@ files:
       // uses the app's own class, ServicesService.
       //   - on: turns on the two apps, from Nextcloud's app store when they are missing, and adds one service "YouEye AI"
       //     for texts and for reading pictures. Later starts only bring its address and key up to date.
+      //   - pictures, speech to text and reading aloud: each is added to that service while YouEye AI has a model for it
+      //     and nobody chose one there, and taken out again when the model is gone, unless somebody changed it.
       //   - off: removes that service, remembers what the household changed on it, and turns off again the apps this
       //     turned on that have nothing left to do. Other services, people's own keys and chats stay.
       //   - What the household removes or turns off itself while AI is on stays so until AI is turned off and on again.
@@ -185,6 +200,8 @@ files:
 
       const APPS = ['integration_openai', 'assistant'];
       const SECRETS = ['id', 'url', 'api_key', 'basic_user', 'basic_password'];
+      // The jobs besides text, by their name in ServiceConfig (<job>_enabled, <job>_models).
+      const JOBS = ['image' => 'YOUEYE_AI_IMAGE_MODEL', 'stt' => 'YOUEYE_AI_STT_MODEL', 'tts' => 'YOUEYE_AI_TTS_MODEL'];
 
       function say(string $text): void {
           echo 'youeye: ai: ' . $text . PHP_EOL;
@@ -213,6 +230,38 @@ files:
           return Server::get(ServicesService::class);
       }
 
+      // Still as YouEye left it: on, with the one model YouEye gave it.
+      function untouched(array $service, string $job, array $jobs): bool {
+          return isset($jobs[$job]) && $service[$job . '_enabled'] && $service[$job . '_models'] === [$jobs[$job]];
+      }
+
+      // Adds and takes out the jobs besides text; answers with those YouEye set ({job: model}).
+      function jobs(string $id, array $jobs): array {
+          $service = services()->getService($id)->jsonSerialize();
+          $new = [];
+          foreach (JOBS as $job => $name) {
+              $model = getenv($name) ?: '';
+              if ($model !== '' && !isset($jobs[$job]) && $service[$job . '_models'] === []) {
+                  $new += [$job . '_enabled' => true, $job . '_models' => [$model]];
+                  if ($job === 'tts' && $service['tts_voices'] === OCA\OpenAi\AppInfo\Application::DEFAULT_SPEECH_VOICES) {
+                      $voice = getenv('YOUEYE_AI_TTS_VOICE') ?: 'default';
+                      $new += ['tts_voices' => [$voice], 'default_tts_voice' => $voice];
+                  }
+                  $jobs[$job] = $model;
+              } elseif ($model === '' && isset($jobs[$job])) {
+                  if (untouched($service, $job, $jobs)) {
+                      $new += [$job . '_enabled' => false, $job . '_models' => []];
+                  }
+                  unset($jobs[$job]);
+              }
+          }
+          if ($new !== []) {
+              services()->updateService($id, $new);
+              say('jobs besides text: ' . (implode(', ', array_keys($jobs)) ?: 'none'));
+          }
+          return $jobs;
+      }
+
       function on(): int {
           $mark = mark();
           $apps = Server::get(IAppManager::class);
@@ -224,10 +273,14 @@ files:
               $service = services()->getService($mark['service']);
               if ($service === null) {
                   say('the household removed the service; left so');
-              } elseif ($service->getUrl() !== getenv('YOUEYE_AI_URL') || $service->getApiKey() !== getenv('YOUEYE_AI_KEY')) {
+                  return 0;
+              }
+              if ($service->getUrl() !== getenv('YOUEYE_AI_URL') || $service->getApiKey() !== getenv('YOUEYE_AI_KEY')) {
                   services()->updateService($mark['service'], ['url' => getenv('YOUEYE_AI_URL'), 'api_key' => getenv('YOUEYE_AI_KEY')]);
                   say('new address or key put in place');
               }
+              $mark['jobs'] = jobs($mark['service'], $mark['jobs'] ?? []);
+              mark($mark);
               return 0;
           }
           foreach (APPS as $app) {
@@ -272,6 +325,7 @@ files:
               'url' => $url, 'api_key' => $key]);
           mark(['on' => true, 'service' => $service->getId(), 'apps' => $mark['apps'] ?? []]);
           say('service added');
+          mark(['jobs' => jobs($service->getId(), [])] + mark());
           return 0;
       }
 
@@ -283,12 +337,19 @@ files:
           if (Server::get(IAppManager::class)->isEnabledForAnyone('integration_openai')) {
               $service = services()->getService($mark['service']);
               if ($service !== null) {
-                  $mark['kept'] = array_filter(array_diff_key($service->jsonSerialize(), array_flip(SECRETS)), fn ($v) => $v !== null);
+                  $kept = array_diff_key($service->jsonSerialize(), array_flip(SECRETS));
+                  foreach (array_keys(JOBS) as $job) {
+                      if (untouched($kept, $job, $mark['jobs'] ?? [])) {
+                          $kept = [$job . '_enabled' => false, $job . '_models' => []] + $kept;
+                      }
+                  }
+                  $mark['kept'] = array_filter($kept, fn ($v) => $v !== null);
                   services()->deleteService($mark['service']);
                   say('AI is off for Nextcloud: service removed');
               }
           }
           $mark['on'] = false;
+          unset($mark['jobs']);
           mark($mark);
           return again('tidy');
       }
@@ -376,6 +437,17 @@ drive:
     user: ${vault.user}
     write: true
     open: /apps/files/files?dir={dir}
+# Each person's own notifications (the bell), read with their app password: Nextcloud sends them only to its own apps.
+# The notifications app comes with the image; it answers 204 without a body while no app of Nextcloud can notify.
+notify:
+  inbox:
+    path: /ocs/v2.php/apps/notifications/api/v2/notifications?format=json
+    headers: {OCS-APIRequest: 'true'}
+    list: ocs.data
+    id: notification_id
+    title: '{subject}'
+    message: '{message}'
+    link: '{link}'
 smtp:
   env:
     SMTP_HOST: ${smtp.host}
@@ -389,6 +461,11 @@ ai:
   env:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
+    # Each is empty while YouEye AI has no model for that job.
+    YOUEYE_AI_IMAGE_MODEL: ${ai.image_model}
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
 # Office suites: by app id, because a connection by type can't carry a setup file yet; the suites also provide
 # types office-onlyoffice and office-wopi for when it can (then: type: office-wopi). Each setup file installs and
 # configures one Nextcloud app (onlyoffice, richdocuments). Both connected: both apps stay enabled and both editors

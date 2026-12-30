@@ -1,6 +1,6 @@
 # What upstream Open WebUI can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.14.3"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/config.py
   - https://github.com/open-webui/open-webui/blob/v0.14.3/backend/open_webui/main.py
@@ -12,7 +12,9 @@ uses:
   - protocol: oidc
     how: OAuth / OpenID Connect sign-in with role management (OPENID_PROVIDER_URL)
   - protocol: openai
-    how: OpenAI-compatible connections with a custom base URL (chat, task model, embeddings, speech and images have their own base URLs)
+    how: >-
+      OpenAI-compatible connections with a custom base URL; speech to text, read aloud, pictures, embeddings and
+      re-ranking (RERANKING_ENGINE=external) each with an address, key and model of their own, all on YouEye AI
   - protocol: ollama
     how: Ollama connections (OLLAMA_BASE_URL)
     decision: declined
@@ -33,8 +35,10 @@ uses:
     how: Admin webhook on new sign-ups (WEBHOOK_URL) and per-user notification webhooks
   - protocol: notifications
     how: Notification targets are webhooks only (Slack, Discord, Teams, Google Chat or any URL); no ntfy or Gotify type
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: >-
+      it sends no webhook to an address on the box unless page reading may open every private address too
+      (utils/webhook.py, ENABLE_LOCAL_WEB_FETCH), and each person sets up their own
   - protocol: s3
     how: S3 storage for uploaded files (STORAGE_PROVIDER=s3)
     decision: waiting
@@ -50,8 +54,8 @@ uses:
       Speech to text (AUDIO_STT_OPENAI_API_BASE_URL), read aloud (AUDIO_TTS_OPENAI_API_BASE_URL), pictures
       (IMAGES_OPENAI_API_BASE_URL) and embeddings (EMBEDDING_OPENAI_API_BASE_URL) from an OpenAI-compatible server,
       each with its own key and model name
-    decision: waiting
-    on: speech and image models in YouEye AI
+    decision: declined
+    reason: the Market's LocalAI serves YouEye AI, and this app reaches its models there through the openai entry
   - protocol: caldav
     how: Each person adds their own CalDAV calendars, with their own user name and password (Calendar; ENABLE_CALENDAR_CALDAV)
     decision: waiting

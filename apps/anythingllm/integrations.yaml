@@ -1,6 +1,6 @@
 # What upstream AnythingLLM can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.21.0"
-checked: 2026-12-26
+checked: 2026-12-29
 sources:
   - https://github.com/Mintplex-Labs/anything-llm/blob/v1.21.0/docker/.env.example
   - https://github.com/Mintplex-Labs/anything-llm/blob/v1.21.0/server/utils/helpers/updateENV.js
@@ -13,7 +13,10 @@ uses:
       Simple SSO (SIMPLE_SSO_ENABLED), one-time sign-in tokens made on the server; it speaks no OpenID Connect itself,
       the manifest's youeye.js does that part
   - protocol: openai
-    how: The Generic OpenAI provider (LLM_PROVIDER, GENERIC_OPEN_AI_BASE_PATH)
+    how: >-
+      The Generic OpenAI provider (LLM_PROVIDER, GENERIC_OPEN_AI_BASE_PATH), and one of its own for each other job: speech
+      to text (STT_PROVIDER), recordings (WHISPER_PROVIDER), read aloud (TTS_PROVIDER), pictures (IMAGE_GEN_PROVIDER,
+      through its LocalAI kind) and searching documents (EMBEDDING_ENGINE, only while no document was read yet)
   - protocol: ollama
     how: The Ollama provider (OLLAMA_BASE_PATH)
     decision: declined
@@ -30,8 +33,8 @@ uses:
     how: >-
       Embeddings (EMBEDDING_ENGINE), speech to text, read aloud, transcription and pictures from an OpenAI-compatible
       server, each with its own address and key
-    decision: waiting
-    on: speech and image models in YouEye AI
+    decision: declined
+    reason: YouEye AI serves LocalAI's models for all of these jobs; an admin can still give AnythingLLM LocalAI's own address
   - app: searxng
     how: Web search of the agents (AGENT_SEARXNG_API_URL)
   - protocol: mcp

@@ -1,6 +1,6 @@
 # What upstream SUB/WAVE can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.40.0"
-checked: 2026-12-28
+checked: 2026-12-29
 sources:
   - https://github.com/perminder-klair/subwave/blob/v1.40.0/README.md
   - https://github.com/perminder-klair/subwave/tree/v1.40.0/docs
@@ -18,7 +18,7 @@ uses:
     decision: declined
     reason: it comes through Navidrome, whose own connection to AudioMuse-AI answers for it; the station never talks to AudioMuse-AI itself
   - protocol: openai
-    how: The DJ's AI (Settings, llm.provider openai-compatible); also voices and embeddings from a server of that kind
+    how: YouEye AI as the DJ's AI (Settings, llm.provider openai-compatible), as its voice (tts.cloud) and for tagging songs and finding those that are alike (embedding)
   - protocol: ollama
     how: The same through Ollama (llm.provider ollama)
     decision: declined
@@ -34,7 +34,7 @@ uses:
   - protocol: subsonic
     how: Any OpenSubsonic server, as Navidrome (Settings, Music source)
   - protocol: webhooks
-    how: Calls an address on events, such as a new song or a request (Connect, Webhooks); an admin adds one in the control room
+    how: Calls an address on events, such as a new song or a request (Connect, Webhooks); an admin adds one in the control room. Not used for notifications in YouEye, because every event is something the station does all day (songs, speech, requests, likes) and none tells of a problem or is for one person
   - name: Plex
     how: Music source through its own router (Settings, Music source)
   - name: Last.fm

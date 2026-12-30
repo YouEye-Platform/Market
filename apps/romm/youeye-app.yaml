@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: romm
-version: 5.5.2.1
+version: 5.5.2.2
 name: RomM
-# api: (keys and tools for AI agents) needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# api: (keys and tools for AI agents) needs YouEye 0.11.0, notify 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Scan, enrich, browse and play your ROM collection
   description: Self-hosted ROM manager and player for 400+ platforms
@@ -29,6 +29,12 @@ listing:
     page, and RomM's companion apps can connect. To keep it to people with a YouEye account instead, turn public
     access off in the install dialog or later in the app's access settings.
   release_notes: |
+    **RomM's notifications come to you in YouEye.** A finished library scan, a failed task or a game that is ready on your
+    device also appears in YouEye's notifications, for the person it is about.
+    After this update, an admin turns it on under Settings, Apps, RomM, Connections, Notifications. On a new
+    install it is on. Same RomM 5.5.2.
+
+    From 5.5.2.1:
     YouEye can now make your own RomM key, so an AI agent you allow can search your games and look at your
     collections. It sees only what you can see in RomM.
 
@@ -176,6 +182,28 @@ sso:
     OIDC_CLAIM_ROLES: groups
     OIDC_ROLE_ADMIN: ${sso.admin_group}
     OIDC_ROLE_VIEWER: '*'
+# Each person's own notifications, read with their token (scope me.read). RomM's own kinds carry values instead of a
+# title (frontend src/utils/notifications, backend models/notification.py NotificationKind); every other kind brings
+# its title. RomM's channels (Apprise, webhook) stay for the household's own use.
+notify:
+  inbox:
+    path: /api/notifications
+    id: id
+    when: {read_at: null}
+    kind: kind
+    titles:
+      scan_completed: Library scan completed
+      scan_failed: Library scan failed
+      task_completed: '{data.title}: completed'
+      task_failed: '{data.title}: failed'
+      streaming_session_ended: 'Streaming ended: {data.rom_name}'
+      channel_disabled: 'Notification channel turned off: {data.name}'
+      device_install_completed: '{data.rom_name} is on {data.device_name}'
+      device_install_failed: '{data.rom_name} could not be installed on {data.device_name}'
+      role_changed: 'Your role in RomM changed: {data.role}'
+    title: '{title}'
+    message: '{body}{data.error}{data.reason}'
+    link: '{link}'
 smtp:
   env:
     SMTP_HOST: ${smtp.host}

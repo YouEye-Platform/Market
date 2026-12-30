@@ -1,6 +1,6 @@
 # What upstream Blinko can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.8.9"
-checked: 2026-12-26
+checked: 2026-12-29
 sources:
   - https://docs.blinko.space/en/settings/sso.md
   - https://docs.blinko.space/en/settings/webhook.md
@@ -13,7 +13,7 @@ uses:
   - protocol: oidc
     how: A custom OAuth2 provider with its discovery address (Settings → SSO), a row in its database that youeye.js writes
   - protocol: openai
-    how: AI providers with their own address (Settings → AI), rows in its database; youeye.js keeps one for YouEye AI
+    how: AI providers with their own address (Settings → AI), rows in its database; youeye.js keeps one for YouEye AI, with a model for the assistant, for search by meaning (embeddingModelId) and for voice recordings (voiceModelId). Its settings for picture and re-ranking models are used by nothing in 1.8.9
   - protocol: ollama
     how: The Ollama provider (Settings → AI)
     decision: declined
@@ -28,8 +28,8 @@ uses:
     reason: it speaks only to Google's own server; the box's AI arrives through the openai entry
   - app: localai
     how: Embedding, voice and picture models from an OpenAI-compatible provider (Settings → AI)
-    decision: waiting
-    on: embedding, speech and image models in YouEye AI
+    decision: declined
+    reason: YouEye AI serves LocalAI's models through the openai entry; an admin can still add LocalAI in Blinko
   - protocol: mcp
     how: MCP servers whose tools the assistant may use (Settings → AI → MCP)
     decision: waiting

@@ -1,0 +1,95 @@
+# Lets Wallos reach YouEye's notifications. In Wallos each person enters the address of their own notifications
+# (Settings → Notifications); this file only opens the way, with Wallos' own admin API.
+#
+# Wallos sends nothing to a private address unless "host:port" is in the administrator's Webhook Allowlist, and for
+# anyone but the administrator only while "Allow standard users to use the Webhook Allowlist" is on
+# (includes/ssrf_helper.php at 6.2.1). So: YouEye's notification address goes into the list, beside what is there, and
+# the switch goes on. The switch counts for the whole list: people may then send to the household's other entries too.
+# Not SSRF_ALLOWLIST: it would replace the administrator's own list.
+# - The administrator signs in with the password under the app's credentials (POST /api/users/login.php). Changed in
+#   Wallos, or with two-factor sign-in, the file stops there ("the response has no api_key").
+# - Wallos' API answers 200 to everything, so the list is read again at the end.
+# - After a restore the box's address for apps can be another one: it is added, and the old one stays in the list.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /health.php, timeout: 240}
+  - http:
+      method: POST
+      path: /api/users/login.php
+      body: {username: admin, password: "${secret.admin_password}"}
+      save: {key: api_key}
+  - http:
+      method: POST
+      path: /api/admin/get_admin_settings.php
+      form: {api_key: "${vars.key}"}
+      save: {list: admin_settings.local_webhook_notifications_allowlist}
+  - exec:
+      run:
+        - php
+        - -r
+        - >-
+          $list = array_values(array_filter(array_map('trim', explode(',', $argv[1])), 'strlen'));
+          $url = parse_url($argv[2]);
+          $own = $url['host'] . ':' . $url['port'];
+          if (!in_array($own, $list, true)) $list[] = $own;
+          echo json_encode(['list' => implode(',', $list)]);
+        - --
+        - "${vars.list}"
+        - "${notify.url}"
+      save: {wanted: list}
+  - http:
+      method: POST
+      path: /api/admin/set_admin_settings.php
+      form:
+        api_key: "${vars.key}"
+        local_webhook_notifications_allowlist: "${vars.wanted}"
+        allow_standard_users_local_webhooks: '1'
+  - http:
+      method: POST
+      path: /api/admin/get_admin_settings.php
+      form: {api_key: "${vars.key}"}
+      save:
+        list: admin_settings.local_webhook_notifications_allowlist
+        everyone: admin_settings.allow_standard_users_local_webhooks
+  - http:
+      method: GET
+      path: /YouEye-stopped/Wallos-did-not-save-the-allowlist
+      if: {not_equals: ["${vars.list}|${vars.everyone}", "${vars.wanted}|1"]}
+remove:
+  # Takes our entry out. The switch goes off only when no address of the household's is left that it could be for
+  # (id.youeye:3002 is YouEye ID's, from setup/install.yaml).
+  - wait: {http: /health.php, timeout: 240}
+  - http:
+      method: POST
+      path: /api/users/login.php
+      body: {username: admin, password: "${secret.admin_password}"}
+      save: {key: api_key}
+  - http:
+      method: POST
+      path: /api/admin/get_admin_settings.php
+      form: {api_key: "${vars.key}"}
+      save:
+        list: admin_settings.local_webhook_notifications_allowlist
+        everyone: admin_settings.allow_standard_users_local_webhooks
+  - exec:
+      run:
+        - php
+        - -r
+        - >-
+          $list = array_filter(array_map('trim', explode(',', $argv[1])), 'strlen');
+          $url = parse_url($argv[2]);
+          $list = array_values(array_diff($list, [$url['host'] . ':' . $url['port']]));
+          echo json_encode(['list' => implode(',', $list), 'everyone' => array_diff($list, ['id.youeye:3002']) ? $argv[3] : '0']);
+        - --
+        - "${vars.list}"
+        - "${notify.url}"
+        - "${vars.everyone}"
+      save: {wanted: list, everyone: everyone}
+  - http:
+      method: POST
+      path: /api/admin/set_admin_settings.php
+      form:
+        api_key: "${vars.key}"
+        local_webhook_notifications_allowlist: "${vars.wanted}"
+        allow_standard_users_local_webhooks: "${vars.everyone}"

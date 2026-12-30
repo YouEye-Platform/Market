@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: localai
-version: 5.3.1.1
+version: 5.3.1.2
 name: LocalAI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# notify: 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Runs AI models on your box, chosen from its own page
   description: LocalAI runs open AI models for chat, images, speech and embeddings on your box, with its own page to pick them
@@ -26,6 +27,12 @@ listing:
     LocalAI is the LocalAI project's open-source software (MIT). This listing is not made or endorsed by the project,
     and shows a plain icon, not LocalAI's logo.
   release_notes: |
+    **LocalAI's notifications come to you in YouEye**, once you have added your own LocalAI key in YouEye: what is in LocalAI's
+    bell then also appears in YouEye's notifications.
+    After this update, an admin turns it on under Settings, Apps, LocalAI, Connections, Notifications. On a new
+    install it is on. Same LocalAI 5.3.1.
+
+    From 5.3.1.1:
     LocalAI's chat can search the web through SearXNG: connect the two and questions that need fresh facts are looked up
     with your own search engine instead of public search pages. A search address you set yourself in LocalAI stays.
 
@@ -130,6 +137,16 @@ sso:
     LOCALAI_OIDC_ISSUER: ${sso.issuer}
     LOCALAI_OIDC_CLIENT_ID: ${sso.client_id}
     LOCALAI_OIDC_CLIENT_SECRET: ${sso.client_secret}
+# Each person's own notifications, read with the key they pasted (YouEye can't make one, see api above). LocalAI's own
+# channels (ntfy, webhook) refuse an address on the box.
+notify:
+  inbox:
+    path: /api/notifications?unread=1&limit=50
+    list: notifications
+    id: id
+    title: '{title}'
+    message: '{body}'
+    link: '{link}'
 smtp:
   env:
     # Password resets and invites. ${smtp.security} is starttls or none, both LocalAI words (it also knows tls).

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ryot
-version: 10.7.4
+version: 10.7.4.1
 name: Ryot
 listing:
   tagline: Track the books, shows, games and workouts in your life
@@ -41,7 +41,19 @@ listing:
 
     Not set up on this box: exporting your data from Ryot's settings and uploading your own pictures need S3 file
     storage, which Ryot's standard install doesn't include. YouEye's backups keep all of Ryot's data.
+
+    Ryot's messages in YouEye: new episodes, release dates and other news about what you track. An admin first turns
+    on Notifications in YouEye (Settings, Apps, Ryot, Connections, Notifications). Then you make your own address:
+    Settings, Apps, Ryot, Notifications, "Make my address". In Ryot, open Settings, Notifications, add Ntfy: any
+    word as the topic, the ntfy server from YouEye as the server URL and the token as the access token. All kinds of
+    messages are on at first; edit the entry to turn off those you don't want. What arrives there reaches only you.
+    After a restore or a new install the address can be another one: enter it again.
   release_notes: |
+    **Ryot's messages can come to you in YouEye**, for example when a show you follow has a new episode. Each person
+    enters an address of their own in Ryot, under Settings, Notifications; the steps are in the app's description.
+    Same Ryot 10.7.4.
+
+    From 10.7.4:
     **Security fixes, so update soon.** Until now a signed-in person could make Ryot's import read files from inside the
     app that were not theirs. An import now takes only a file that the same person uploaded.
 
@@ -93,8 +105,8 @@ listing:
 #   server. Upstream default kept: the GraphQL playground at /backend/graphql is on.
 # v10.7.4, multi-arch OCI index (linux/amd64, linux/arm64)
 image: docker.io/ignisda/ryot@sha256:3fb34d00ba3c7f8bb30d8f169195cd30d6215a6f80a1d24677ba0bf00a1796b6
-# api: (keys and tools for AI agents) needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# api: (keys and tools for AI agents) needs YouEye 0.11.0, a person's own notification address 0.14.0.
+requires: {youeye: ">=0.14.0"}
 port: 8000
 # Caddy's /health includes the frontend (/actions) and the backend (/backend/config): it fails until both run. The
 # first start runs every migration and loads the exercise library.

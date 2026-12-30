@@ -47,11 +47,17 @@ steps:
       path: /api/users/me
       headers:
         X-Api-Key: ${vars.made}
-      save: {owner: oauthId}
+      save: {owner: oauthId, user_id: id}
   - keep:
       into: vault
       name: key
       value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.sub}']}
+  # The app's own id of the person, for messages that name people by it.
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user_id}
       if: {equals: ['${vars.owner}', '${person.sub}']}
 # Removing the person's key in YouEye (or the person) deletes the key YouEye made in Immich; keys the person made
 # themself stay.

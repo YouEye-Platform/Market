@@ -15,6 +15,7 @@
 - Never template `app.ini`: the entrypoint writes every `FORGEJO__<section>__<key>` variable into it at each start, and Forgejo writes its generated secrets there.
 - `SECRET_KEY` is generated and must never change after install (it encrypts 2FA and sign-in source secrets).
 - Registration, public repositories and local sign-in stay at Forgejo's defaults. SSH is off: git over HTTPS with an access token.
+- Notifications (`notify.inbox`, YouEye 0.14.0): YouEye reads `/api/v1/notifications` with each person's token. On updates compare `routers/api/v1/notify/user.go` and `services/convert/notification.go`: `id`, `unread`, `updated_at` (newer when the thread gets another comment), `subject.title`, `subject.html_url`, `repository.full_name`.
 
 ## Gotchas and past incidents
 - Always: the install creates the admin `youeye-admin` through the CLI as the `git` user (the CLI refuses root); `admin` is a reserved name. It runs once: the create command is not idempotent.

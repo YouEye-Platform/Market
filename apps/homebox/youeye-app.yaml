@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: homebox
-version: 0.27.1.1
+version: 0.27.1.2
 name: Homebox
 listing:
   tagline: Know what you own, where it is and when its warranty ends
@@ -17,7 +17,18 @@ listing:
     Homebox has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can reach
     it, and QR labels open on any phone, and API keys work for scripts. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
+
+    Maintenance reminders in YouEye: Homebox can tell you each morning what is scheduled for that day. An admin
+    first turns on Notifications in YouEye (Settings, Apps, Homebox, Connections, Notifications). Then you make your
+    own address: Settings, Apps, Homebox, Notifications, "Make my address". In Homebox, open your collection,
+    Notifiers, and create one. Its URL is the Webhook address from YouEye with "generic+" in front and
+    "?template=json" at the end, so it starts with generic+http://. Press Test, then save. What arrives there
+    reaches only you. After a restore or a new install the address can be another one: enter it again.
   release_notes: |
+    **Homebox's maintenance reminders can come to you in YouEye.** Each person enters an address of their own in
+    Homebox, under Notifiers; the steps are in the app's description. Same Homebox 0.27.1.
+
+    From 0.27.1.1:
     You can now add your own Homebox key in YouEye (Settings → Keys and access), so your AI agent can look up what you own
     and where it is. The steps are shown beside "Add key".
 
@@ -44,7 +55,8 @@ listing:
   docs: https://homebox.software/en/
 # 0.27.1, multi-arch index (linux/amd64, linux/arm64). The maintained fork; hay-kot/homebox is archived.
 image: ghcr.io/sysadminsmedia/homebox@sha256:9d0b64776c694f018c0ca06faf52105a33ca376024f46bb58e6ab0e2b728bb61
-requires: {youeye: '>=0.11.0'}
+# api.auth (keys people use themselves) needs YouEye 0.11.0, a person's own notification address 0.14.0.
+requires: {youeye: '>=0.14.0'}
 port: 7745
 # Upstream's own health check; unauthenticated JSON, answered once the database is migrated.
 health: /api/v1/status
@@ -70,7 +82,7 @@ secrets:
 # no admin role at all (IsSuperuser is never set and has no UI), so there is nothing to map: "no mapping".
 # Local login and registration are off, so there is no first-visitor window and no bootstrap account.
 # Access: Homebox has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true

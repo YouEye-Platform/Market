@@ -59,11 +59,17 @@ steps:
       path: /api/v1/user
       headers:
         Authorization: token ${vars.made}
-      save: {owner: login_name}
+      save: {owner: login_name, user_id: id}
   - keep:
       into: vault
       name: key
       value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${person.sub}']}
+  # The app's own id of the person, for messages that name people by it.
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user_id}
       if: {equals: ['${vars.owner}', '${person.sub}']}
 # Removing the person's key in YouEye (or the person) deletes the token YouEye made in Forgejo; tokens the person made
 # themself stay. An account that is gone took its tokens with it.

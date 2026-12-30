@@ -34,8 +34,8 @@ uses:
     reason: Profilarr ships with its AI feature switched off, and it would only write change descriptions for people who edit a profile database
   - protocol: notifications
     how: ntfy, Discord and Telegram notifiers for sync, upgrade, rename and backup jobs (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: Profilarr 2.3 adds a notifier only through the form of its settings page; its API (/api/v1) has no call for it. An admin can add an ntfy notifier there by hand with YouEye's address
   - protocol: webhooks
     how: Webhook notifier with the raw job payload
   - name: HTTP proxy

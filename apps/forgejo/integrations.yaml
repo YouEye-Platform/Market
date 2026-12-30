@@ -18,9 +18,7 @@ uses:
   - protocol: webhooks
     how: Repository, organization and system webhooks (Forgejo, Gitea or Gogs JSON, Matrix, Slack, Discord, Telegram, Teams and others)
   - protocol: notifications
-    how: Chat webhooks only; no ntfy or Gotify webhook type
-    decision: waiting
-    on: YouEye notifications
+    how: YouEye reads each person's own list (/api/v1/notifications, with their token); Forgejo itself has chat webhooks only
   - protocol: s3
     how: MINIO storage type for attachments, LFS, packages, avatars and Actions artifacts ([storage])
     decision: waiting

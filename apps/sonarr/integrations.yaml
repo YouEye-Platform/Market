@@ -32,9 +32,7 @@ uses:
     decision: declined
     reason: the Email connection lives only in Sonarr's database (Settings → Connect); no environment variable
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Connect)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy connection for health errors and downloads that need a manual import (setup/notify.yaml); also Gotify, Apprise, Pushover and others (Settings → Connect)
   - protocol: webhooks
     how: Webhook connection on grab, import, rename and health events (Settings → Connect)
   - protocol: oidc

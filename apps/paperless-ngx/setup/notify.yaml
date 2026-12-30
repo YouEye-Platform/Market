@@ -1,0 +1,84 @@
+schema: youeye.setup.v1
+for: notify
+# "Document added" goes to YouEye: one workflow named "YouEye notifications", seen under Workflows in Paperless-ngx.
+# - The message names the document's owner, who alone gets it. A document without an owner (from the consume folder, say)
+#   names no one: YouEye then tells the people chosen under "Messages that name no one", at first the admins
+#   (notify: in the manifest), who are Paperless-ngx superusers and may see every document.
+# - It is sent as to an ntfy server, as JSON (documents/workflows/webhooks.py, v3.6.3), with the token in a header:
+#   Paperless-ngx writes the address of every webhook to its log, so a token must not be part of it. Its task log
+#   (celery.log, level DEBUG in settings/__init__.py) holds the header too, as for every webhook with one: only admins
+#   can read that log, and they see the header in the workflow as well.
+# - It runs last (order), so an owner or a title that the household's own workflows give is in the message.
+# - Once it is there only its address and token are renewed. What an admin changed in it (off, only some tags, other
+#   words) stays, and so does every other workflow.
+# There is no admin login to call the API with (setup/api-user.yaml), so this is Paperless-ngx's own Django code, run in
+# the container as the paperless user.
+steps:
+  - exec:
+      run:
+        - runuser
+        - -u
+        - paperless
+        - --
+        - python3
+        - -c
+        - |
+          import os, sys
+          sys.path.insert(0, '/usr/src/paperless/src')
+          os.chdir('/usr/src/paperless/src')
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'paperless.settings')
+          import django
+          django.setup()
+          from django.db import transaction
+          from documents.models import Workflow, WorkflowAction, WorkflowActionWebhook, WorkflowTrigger
+          name, path, url, token = sys.argv[1:5]
+          headers = {'Authorization': 'Bearer ' + token}
+          with transaction.atomic():
+              flow = Workflow.objects.filter(name=name).first()
+              if flow:
+                  for action in flow.actions.filter(webhook__url__contains=path).select_related('webhook'):
+                      action.webhook.url = url
+                      action.webhook.headers = {**(action.webhook.headers or {}), **headers}
+                      action.webhook.save()
+              else:
+                  webhook = WorkflowActionWebhook.objects.create(
+                      url=url, headers=headers, use_params=True, as_json=True, include_document=False,
+                      params={'topic': 'youeye', 'to': '{{ owner_username }}', 'title': 'New document', 'message': '{{ doc_title }}', 'click': '{{ doc_url }}'})
+                  flow = Workflow.objects.create(name=name, order=1000)
+                  flow.triggers.add(WorkflowTrigger.objects.create(type=WorkflowTrigger.WorkflowTriggerType.DOCUMENT_ADDED))
+                  flow.actions.add(WorkflowAction.objects.create(type=WorkflowAction.WorkflowActionType.WEBHOOK, webhook=webhook))
+        - YouEye notifications
+        - /api/apps/v1/notify/
+        - ${notify.ntfy_url}
+        - ${notify.token}
+      timeout: 120
+remove:
+  - exec:
+      run:
+        - runuser
+        - -u
+        - paperless
+        - --
+        - python3
+        - -c
+        - |
+          import os, sys
+          sys.path.insert(0, '/usr/src/paperless/src')
+          os.chdir('/usr/src/paperless/src')
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'paperless.settings')
+          import django
+          django.setup()
+          from django.db import transaction
+          from documents.models import Workflow
+          name, path = sys.argv[1:3]
+          with transaction.atomic():
+              for flow in Workflow.objects.filter(name=name, actions__webhook__url__contains=path).distinct():
+                  # A trigger or an action another workflow uses too stays.
+                  parts = [part for part in [*flow.triggers.all(), *flow.actions.all()] if part.workflows.count() == 1]
+                  webhooks = [part.webhook for part in parts if getattr(part, 'webhook', None)]
+                  flow.delete()
+                  for part in parts + webhooks:
+                      part.delete()
+        - YouEye notifications
+        - /api/apps/v1/notify/
+      timeout: 120

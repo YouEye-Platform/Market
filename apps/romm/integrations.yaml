@@ -17,9 +17,7 @@ uses:
   - protocol: smtp
     how: Mail for password resets, invitations and Email notification channels (SMTP_*)
   - protocol: notifications
-    how: Apprise notification channels (admins), per user (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: YouEye reads each person's own list (/api/notifications, with their token); RomM also has Apprise channels (admins), per user (Settings → Notifications)
   - protocol: webhooks
     how: Webhook notification channel
   - name: IGDB

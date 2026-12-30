@@ -37,7 +37,7 @@ uses:
     decision: waiting
     on: apps on the box reaching each other by their public address; one address serves the browser's sign-in and the server's calls
   - protocol: openai
-    how: OpenAI and LocalAI integration app (integration_openai) with YouEye AI as one of its services, used by the Nextcloud Assistant for text and for reading pictures; added by a script beside Nextcloud while AI is on
+    how: OpenAI and LocalAI integration app (integration_openai) with YouEye AI as one of its services, used by the Nextcloud Assistant for text, for reading, making and changing pictures, for speech to text and for reading aloud; added by a script beside Nextcloud while AI is on
   - protocol: ollama
     decision: declined
     reason: Nextcloud reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -66,9 +66,7 @@ uses:
     decision: waiting
     on: YouEye's agent access for apps on the box
   - protocol: notifications
-    how: Nextcloud sends push only to its own clients; no ntfy or Gotify target upstream
-    decision: declined
-    reason: no upstream way to send its notifications to another push service
+    how: YouEye reads each person's own list (the notifications app's API, with their app password); Nextcloud itself sends push only to its own clients
   - protocol: proxy
     how: Outgoing requests of the server (proxy, proxyuserpwd and proxyexclude in config.php)
   - name: Imaginary

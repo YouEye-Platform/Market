@@ -11,9 +11,7 @@ sources:
   - https://changedetection.io/docs/api_v1/index.html
 uses:
   - protocol: notifications
-    how: Apprise URLs (ntfy://, gotify://, apprise:// and many more) per watch, tag or globally
-    decision: waiting
-    on: YouEye notifications
+    how: Apprise json:// address of YouEye in the global list (setup/notify.yaml); also ntfy://, gotify://, apprise:// and many more per watch, tag or globally
   - protocol: smtp
     how: Apprise mailto:// notification URL (Settings → Notifications)
     decision: declined

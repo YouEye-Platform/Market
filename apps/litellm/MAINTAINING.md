@@ -43,6 +43,7 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   mapping), the user limit and migrations that drop data.
 - Test as an update with a model and a virtual key: `checks/snapshot.sh` before and after, the key still answers
   `/v1/chat/completions`, `/health/readiness` shows `db: connected`.
+- Notifications (`setup/notify.yaml`, YouEye 0.14.0): Slack-style alerts (`{"text": …}`) for `budget_alerts` and `outage_alerts` to YouEye's webhook address, saved as `alerting`, `alert_types` and `alert_to_webhook_url` through `/config/field/update`. On updates compare `integrations/SlackAlerting/slack_alerting.py` (the payload, when an outage counts), `AlertType` and the three `/config/field/*` calls, whose answer for an unset field ("is not set", 400) the file reads. Its `webhook` alerts have no readable text.
 
 ## Gotchas and past incidents
 - 2026-12-13: first release. Upstream's docs screenshots moved to the `litellm-docs` repository; the old

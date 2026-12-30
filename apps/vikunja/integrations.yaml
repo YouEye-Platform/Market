@@ -24,8 +24,7 @@ uses:
     decision: waiting
     on: box storage over S3
   - protocol: notifications
-    decision: declined
-    reason: Vikunja sends reminders only by email, in the app and through its webhooks; no ntfy, Gotify or Apprise target upstream
+    how: YouEye reads each person's own list (/api/v1/notifications, with their token); Vikunja itself has no ntfy, Gotify or Apprise target
   - protocol: openai
     decision: declined
     reason: Vikunja has no AI feature of its own; AI assistants reach it through its MCP server instead

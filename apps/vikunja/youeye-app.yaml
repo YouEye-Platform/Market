@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: vikunja
-version: 2.9.1.1
+version: 2.9.1.2
 name: Vikunja
 listing:
   tagline: The flexible task manager you control
@@ -18,7 +18,18 @@ listing:
     Vikunja has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can reach
     it, and calendar apps (CalDAV) and Vikunja's apps with a token work. To keep it to people with a YouEye
     account instead, turn public access off in the install dialog or later in the app's access settings.
+
+    Reminders in YouEye: your reminders, the tasks somebody assigns to you, comments and mentions come to your
+    notifications in YouEye. Add your Vikunja key there first (Settings, Keys and access; the steps are shown beside
+    "Add key"): YouEye reads your list in Vikunja with it, every two minutes. Vikunja's summary of overdue tasks
+    comes only by email.
   release_notes: |
+    **Your Vikunja reminders come to you in YouEye**, and so do tasks assigned to you, comments and mentions. Only
+    you get yours. It needs your own Vikunja key in YouEye (Settings, Keys and access). After this update, an admin
+    turns it on under Settings, Apps, Vikunja, Connections, Notifications. On a new install it is on. Same Vikunja
+    2.9.1.
+
+    From 2.9.1.1:
     You can now add your own Vikunja key in YouEye (Settings → Keys and access), so your AI agent can look up your
     projects and tasks and, if you allow changes, add and update them. The steps are shown beside "Add key".
 
@@ -52,7 +63,8 @@ listing:
   docs: https://vikunja.io/docs/
 # 2.9.1, multi-arch index (linux/amd64, linux/arm, linux/arm64)
 image: docker.io/vikunja/vikunja@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
-requires: {youeye: '>=0.11.0'}
+# api.auth (keys people use themselves) needs YouEye 0.11.0, notify: 0.14.0.
+requires: {youeye: '>=0.14.0'}
 port: 3456
 health: /api/v1/info
 internet: true
@@ -93,6 +105,22 @@ smtp:
 # A person's own Vikunja API token, made by them in Vikunja and pasted into YouEye. YouEye can't make it: Vikunja makes
 # a token only for the person who is signed in (pkg/models/api_tokens.go), has no command for it (pkg/cmd/user.go), and
 # its image holds nothing but the vikunja binary, so there is no tool to write one to the database with.
+# Each person's own list in Vikunja, read with their key (GET /api/v1/notifications, newest first; pkg/models/
+# notifications_database.go leaves out what they can no longer open). Not its webhooks: their body has no text YouEye can
+# show ({event_name, time, data}). Left out: created and deleted tasks, new projects and team members (task.created,
+# task.deleted, project.created, team.member.added). Vikunja doesn't keep its overdue summaries in the list.
+notify:
+  inbox:
+    path: /api/v1/notifications?per_page=50
+    id: id
+    kind: name
+    titles:
+      task.reminder: 'Reminder: {notification.task.title}'
+      task.assigned: 'Task assigned to {notification.assignee.username}: {notification.task.title}'
+      task.comment: '{notification.doer.username} commented on {notification.task.title}'
+      task.mentioned: '{notification.doer.username} mentioned you in {notification.task.title}'
+    message: "{notification.project.title}\n{notification.comment.comment}"
+    link: '/tasks/{notification.task.id}'
 api:
   auth:
     - id: own

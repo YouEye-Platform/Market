@@ -16,7 +16,8 @@
 - `youeye.rb` becomes a Rails initializer at each start. It uses, so compare: `Authentication` (`start_new_session_for`, `terminate_session`, `after_authentication_url`, `disallow_account_scope`, `allow_unauthenticated_access`), `SessionsController#new` with `@authentication_options` and `app/views/sessions/new.html.erb`, `JoinCodesController#new`, `Account.accepting_signups?`, `Account.create_with_owner` (`make_account` does the same without an owner), `User::Role`, `User#deactivate`, `Identity`'s associations, and the CSS classes of the sign-in page. A renamed controller or model stops the start, and the update rolls back; a changed page doesn't, so sign in as an admin and as somebody else on a test box.
 - Nobody may sign up: `Account.accepting_signups?` must stay the only switch in `SignupsController` and `SessionsController`.
 - `setup/api-user.yaml` makes a personal access token with Fizzy's models, like `app/controllers/my/access_tokens_controller.rb`. Make one on the test box.
-- `/1` in `api.tools` is the first account (`Account::ExternalIdSequence` starts at 1).
+- `notify.inbox` reads `/1/notifications.json` (`app/views/notifications/_notification.json.jbuilder` and `notification/*/_body.json.jbuilder`): `id`, `read`, `title`, `body`, `card.number`. A renamed field silences it without an error, so comment on a card as a second person on the test box.
+- `/1` in `api.tools` and `notify.inbox` is the first account (`Account::ExternalIdSequence` starts at 1).
 
 ## Gotchas and past incidents
 - 2026-12-27: `SMTP_TLS` means TLS from the first byte in Fizzy (port 465), and STARTTLS in the box's own names. `start.sh` translates.

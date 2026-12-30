@@ -1,0 +1,68 @@
+# Prowlarr → YouEye's notifications, for admins:
+# errors of its health checks (System, Status).
+# One connection called "YouEye notifications" under Settings, Notifications; the household's own stay as they are.
+# Off: warnings, grabs and updates.
+#
+# Upstream (v3.1.0.5799):
+# - ntfy: it posts to <server URL>/<topic> and keeps the server URL's path, with the token as Bearer (Notifications/Ntfy/
+#   NtfyProxy.cs). The topic "youeye" names nobody, so the message goes to the admins (notify: in the manifest).
+#   Priority 4 (High) shows as a warning in YouEye.
+# - Prowlarr sends a test message whenever it creates a connection with an event switched on, even with ?forceSave=true
+#   (Provider/ProviderControllerBase.cs CreateProvider); it doesn't when it changes one with ?forceSave=true
+#   (UpdateProvider). So the connection is made without events first and gets them in a second call: no test message at
+#   the install, at a new address or at a repeat, and the connection keeps its id.
+# - `tags` has to be there, empty: without the field it is null, and sending fails (NtfyProxy.cs: Tags.Any()).
+# - A name is unique, so there is never a second one.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /ping, timeout: 180}
+  # Ours, when it is there.
+  - http:
+      method: GET
+      path: /api/v1/notification/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/v1/notification
+        where: {name: YouEye notifications, implementation: Ntfy}
+      save: {ours: $}
+  - http:
+      method: POST
+      path: /api/v1/notification
+      headers: {X-Api-Key: '${secret.api_key}'}
+      if: {empty: '${vars.ours.id}'}
+      body:
+        name: YouEye notifications
+        implementation: Ntfy
+        configContract: NtfySettings
+        tags: []
+        fields:
+          - {name: serverUrl, value: '${notify.ntfy_url}'}
+          - {name: accessToken, value: '${notify.token}'}
+          - {name: topics, value: [youeye]}
+          - {name: tags, value: []}
+          - {name: priority, value: 4}
+      save: {ours: $}
+  - http:
+      method: PUT
+      path: /api/v1/notification/${vars.ours.id}?forceSave=true
+      headers: {X-Api-Key: '${secret.api_key}'}
+      body_from: ours
+      set:
+        onHealthIssue: true
+        includeHealthWarnings: false
+        fields:
+          - {name: serverUrl, value: '${notify.ntfy_url}'}
+          - {name: accessToken, value: '${notify.token}'}
+          - {name: topics, value: [youeye]}
+          - {name: tags, value: []}
+          - {name: priority, value: 4}
+remove:
+  - wait: {http: /ping, timeout: 180}
+  - http:
+      method: DELETE
+      path: /api/v1/notification/${item.id}
+      headers: {X-Api-Key: '${secret.api_key}'}
+      for_each:
+        path: /api/v1/notification
+        where: {name: YouEye notifications, implementation: Ntfy}

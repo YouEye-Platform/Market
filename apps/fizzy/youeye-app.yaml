@@ -1,10 +1,10 @@
 schema: youeye.app.v1
 id: fizzy
 # Upstream publishes no version numbers, only an image per commit: this is the date of the commit.
-version: 2026.12.25
+version: 2026.12.25.3
 name: Fizzy
 # People's own app keys and tools for AI agents (api: below).
-requires: {youeye: ">=0.11.0"}
+requires: {youeye: ">=0.14.0"}
 listing:
   # Tagline and description from https://www.fizzy.do and upstream's README.
   tagline: Kanban as it should be, not as it has been
@@ -18,7 +18,8 @@ listing:
     settings. You can also give a board a public link, for anyone on your network.
 
     **Notifications.** Fizzy tells you what's new in its own menu, and on your phone or computer when you turn that on in
-    the notification settings. If your box can send mail, it also sends summaries by email.
+    the notification settings. If your box can send mail, it also sends summaries by email. YouEye can show them too, to
+    each person their own.
 
     Sign-in: Fizzy signs people in with YouEye ID, and you can add a passkey in your profile. The first admin of your box
     to open Fizzy owns the account, other admins of your box are admins here, and everyone else is a member. YouEye decides
@@ -35,6 +36,12 @@ listing:
     their access in YouEye, then remove them in Fizzy's account settings. Webhooks can't reach other apps on your box,
     because Fizzy refuses addresses on a home network.
   release_notes: |
+    **Fizzy's notifications come to you in YouEye.** New comments, mentions, and cards given to you or moved also appear in
+    YouEye's notifications, each person's own and nobody else's.
+    After this update, an admin turns it on under Settings, Apps, Fizzy, Connections, Notifications. On a new install it
+    is on. Same Fizzy.
+
+    From 2026.12.25:
     First Market release: Fizzy as of 25 December 2026, with sign-in through YouEye ID.
   category: productivity
   tags: [kanban, boards, tasks, projects]
@@ -447,6 +454,20 @@ sso:
     YOUEYE_OIDC_ID: ${sso.client_id}
     YOUEYE_OIDC_SECRET: ${sso.client_secret}
     YOUEYE_OIDC_ADMINS: ${sso.admin_group}
+# Each person's own notifications, read with their key (setup/api-user.yaml): Fizzy pushes only to browsers, and its
+# webhooks refuse home addresses. Fizzy keeps one entry per person and card (app/models/notifier.rb): news about the same
+# card brings the same id back unread with other words, so the words say whether it is news. The same words about one
+# card are told once.
+notify:
+  inbox:
+    path: /1/notifications.json
+    id: id
+    changed: body
+    when: {read: false}
+    title: '{title}'
+    message: '{body}'
+    # Fizzy's own links carry the address it was asked at, which only the box knows.
+    link: /1/cards/{card.number}
 # The box's mail, for email codes, invites and summaries. start.sh gives it Fizzy's names.
 smtp:
   env:

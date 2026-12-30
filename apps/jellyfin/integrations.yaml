@@ -26,8 +26,6 @@ uses:
     how: Webhook plugin, generic destinations on playback, new items and user events
   - protocol: notifications
     how: Webhook plugin, Gotify, Pushover and Pushbullet destinations
-    decision: waiting
-    on: YouEye notifications
   - name: OpenSubtitles.com
     how: Open Subtitles plugin downloads subtitles
   - name: Trakt

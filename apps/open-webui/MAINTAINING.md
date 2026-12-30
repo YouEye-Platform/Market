@@ -50,3 +50,17 @@
   403 `reauthentication_required`. Don't set `ENABLE_REAUTHENTICATION=false` for it. Once YouEye ID sends `auth_time`: `provision: manual`,
   with `ENABLE_API_KEYS` and `USER_PERMISSIONS_FEATURES_API_KEYS` on (upstream's default is off).
 - 2026-12-25, 0.14.3.1 and 0.14.3.2 (same image): connects to SearXNG for web search. The connection writes `ENABLE_WEB_SEARCH`, `WEB_SEARCH_ENGINE` and `SEARXNG_QUERY_URL` (the names are in `backend/open_webui/config.py`; check them on every minor version) and restarts the app. The check reads the environment of the app's own process: process 1 in the container is Incus's, whose environment never shows it.
+- 2026-12-29, 0.14.3.4 (same image; 0.14.3.3 was only on a test market): YouEye AI's speech, picture, re-ranking and search models. `data/youeye/ai.env` (from `files:`,
+  loaded by `command:`) sets the engine, address and key of a job only when its model variable has a value. On every version
+  compare the names in `backend/open_webui/config.py` (`AUDIO_STT_*`, `AUDIO_TTS_*`, `IMAGES_*`, `IMAGE_*`, `RERANKING_*`,
+  `EXTERNAL_RERANKER_*`, `EMBEDDING_*`) and that an image request still leaves out an empty size and, for a model matching
+  `IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN`, `response_format` (`routers/images.py`).
+- AI turned off in YouEye: the app keeps every variable, YouEye AI refuses its key (403 `installation_disabled`) and YouEye restarts
+  it. `data/youeye/ai-off.py` asks at the start and `ai.env` then takes our models out, so voice notes are written down by the built-in
+  Whisper again instead of failing.
+- Search model: `data/youeye/embedding.py` allows YouEye AI's embedding model only while nothing is indexed, or when most of the
+  index has other vectors than the image's own model (384 numbers: an admin chose another one and pressed Reindex), and
+  remembers it in `data/youeye/embedding-model`. It reads the table `collections` of `vector_db/chroma.sqlite3`: check it when
+  chromadb moves, and `OWN` when the image's default model changes. A new model that also has 384 numbers looks like the old
+  one; then write its name into `data/youeye/embedding-model` by hand. Never tell anyone to press "Reset vector storage":
+  it deletes the knowledge bases.

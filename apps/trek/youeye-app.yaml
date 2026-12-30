@@ -1,10 +1,10 @@
 schema: youeye.app.v1
 id: trek
-version: 5.3.1
+version: 5.3.1.1
 name: TREK
 # command: is an sh -c line with double quotes, which reaches the container exactly from YouEye 0.6.21; api.auth (keys
-# people use themselves) needs 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# people use themselves) needs 0.11.0, a person's own notification address 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Plan trips together, from the first idea to the packing list
   description: Travel planner for the household
@@ -38,7 +38,20 @@ listing:
     TREK has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can reach
     it, and trip links and calendar feeds work. To keep it to people with a YouEye account
     instead, turn public access off in the install dialog or later in the app's access settings.
+
+    TREK's messages in YouEye: trip invitations, changed bookings, flights, trip reminders and to-dos that are due.
+    An admin first turns on Notifications in YouEye (Settings, Apps, TREK, Connections, Notifications). Then you
+    make your own address: Settings, Apps, TREK, Notifications, "Make my address". In TREK, an administrator turns
+    on Ntfy once, under Admin, Notifications. Then each person opens Settings, Notifications, Ntfy: any word as the
+    topic, the ntfy server from YouEye as the server URL and the token as the access token; press Test, then Save.
+    There you also choose which messages you want. What arrives there reaches only you. After a restore or a new
+    install the address can be another one: enter it again.
   release_notes: |
+    **TREK's messages can come to you in YouEye**: invitations, booking changes, flights and reminders. Each person
+    enters an address of their own in TREK, under Settings, Notifications, Ntfy; the steps are in the app's
+    description. Same TREK 5.3.1.
+
+    From 5.3.1:
     **TREK 5.3.1 closes six security gaps and fixes more than 70 faults.** Changing an account's email address now
     asks for its TREK password (people who sign in with YouEye ID need none), and TREK's "Require two-factor
     authentication" now also covers file downloads and AI assistants connected to TREK. If you turned that on, let

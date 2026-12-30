@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: surfsense
-version: 2.4.0
+version: 2.4.0.1
 name: SurfSense
-# Connections to an image without a DHCP client (connects: below); default_access is 0.6.22.
-requires: {youeye: ">=0.6.24"}
+# 0.14.0: YouEye AI's models for pictures and speech.
+requires: {youeye: ">=0.14.0"}
 # Upstream: "one person uses SurfSense, from as many devices as they like". Everybody who gets in shares one library, so
 # a new install is "Only me" unless the installer chooses everyone.
 default_access: owner
@@ -25,8 +25,11 @@ listing:
     You can add other providers in Settings, or download a small model that runs on your box. "Basic (Q&A)" works with a
     small model, which may leave out the links. The "Agentic" mode, where the AI works through a task by itself, needs a
     capable one that reads at least 32,000 tokens at once. A model in the Ollama app usually reads only 4,000.
-    Reading, searching and podcast voices run on your box, and so does turning recordings into text, once you download
-    a model for it in Settings. What you ask, and the passages that go with it, go to the AI you chose.
+    With an image model in YouEye AI, SurfSense also draws comics, infographics and other pictures, and changes them.
+    With a speech model that has at least two voices, YouEye AI speaks the podcasts.
+    Reading and searching run on your box, and so does turning recordings into text, once you download a model for it in
+    Settings. Podcasts are spoken on your box too, unless YouEye AI speaks them. What you ask, and the passages that go
+    with it, go to the AI you chose.
 
     **The first visit.** A short setup asks which model searches your documents. The one that comes with SurfSense is
     made for English. For other languages choose one of the others there: it can't be changed later.
@@ -44,7 +47,15 @@ listing:
     speaks a podcast. It is a large download (1.5 GB). It asks before it contacts a new website or service, except from the small programs its AI writes to make
     Office files. It runs on Intel and AMD processors only.
   release_notes: |
-    First Market release, SurfSense 2.4.0: ask your own documents and get answers with sources, with sign-in through
+    **Pictures and podcast voices from YouEye AI.** With an image model in YouEye AI, SurfSense can draw comics,
+    infographics and other pictures, and change them. With a speech model, YouEye AI can speak your podcasts, if that
+    model has at least two voices, one for each speaker.
+
+    If YouEye AI is already on for SurfSense, nothing changes until an admin switches the new jobs on in SurfSense's AI
+    settings in YouEye. A model you chose yourself in SurfSense stays, and you can choose another at any time in
+    Settings, Models. Your documents, chats and settings are kept.
+
+    From 2.4.0: First Market release, SurfSense 2.4.0: ask your own documents and get answers with sources, with sign-in through
     YouEye ID, answers from YouEye AI, and web search through your SearXNG if you have it.
   category: ai
   tags: [ai, documents, research, chat, notebook, podcast]
@@ -320,6 +331,10 @@ files:
 
       const AI = { url: (given.AI_URL || '').replace(/\/+$/, ''), key: given.AI_KEY || '', model: given.AI_MODEL || 'default' };
       const mark = sha(AI.key).toString('hex');
+      // Jobs besides chat, each with an empty name while YouEye AI has no model for it. Not here: video, which nothing in
+      // SurfSense 2.4.0 makes; speech to text and the search model, which SurfSense only runs itself
+      // (modules/llm/selectable.py LOCAL_ONLY, modules/embedding).
+      const JOBS = { image_gen: given.AI_IMAGE_MODEL || '', image_edit: given.AI_IMAGE_MODEL || '', audio_gen: given.AI_TTS_MODEL || '' };
       const KINDS = ['text_gen', 'image_gen', 'image_edit', 'video_gen', 'audio_gen'];
       let refusals = 0;
       // true: on; false: turned off in YouEye; null: can't tell now (no answer, a provider that is away), so change nothing.
@@ -332,6 +347,88 @@ files:
         refusals = off ? refusals + 1 : 0;
         return refusals > 1 ? false : null;
       }
+      const chosen = (kind) => api('GET', '/llm/selection/' + kind, undefined, true);
+      const choose = (kind, name) => api('PUT', '/llm/selection/' + kind, { provider: 'openai_compatible', connection_id: state.ai.id, name, allow_unlisted: true });
+      const chooseLocal = (kind, name) => api('PUT', '/llm/selection/' + kind, { provider: 'audiocpp', name });
+      // state.ai.jobs has an entry for each job that was offered: `name` if we chose it, `before` the voice it replaced.
+      const isOurs = (now, job) => Boolean(now && job && job.name && now.connection_id === state.ai.id && now.name === job.name);
+      // SurfSense fills an empty place for voices with the one it comes with, at every start (modules/llm/default_voice.py).
+      // So that one is nobody's choice.
+      async function isShippedVoice(kind, now) {
+        if (kind !== 'audio_gen' || !now || now.provider !== 'audiocpp') return false;
+        const rows = (await api('GET', '/llm/catalog/local')).rows;
+        return rows.some((row) => row.builds.some((build) => build.bundled && build.installed_as === now.name));
+      }
+      async function voiceNames() {
+        const reply = await fetch(AI.url + '/audio/voices', { headers: { Authorization: 'Bearer ' + AI.key }, signal: AbortSignal.timeout(15000) }).catch(() => null);
+        const list = reply && reply.ok ? await reply.json().catch(() => null) : null;
+        const all = Array.isArray(list) ? list : (list && (list.voices || list.data)) || [];
+        const names = all.map((voice) => (typeof voice === 'string' ? voice : voice && (voice.id || voice.name)));
+        return Array.from(new Set(names.filter((name) => typeof name === 'string' && name && name.length <= 100 && name !== 'default')));
+      }
+      const skipped = new Set(); // not possible now; looked at again at the next start
+      async function offer(kind) {
+        const now = await chosen(kind);
+        const job = {};
+        if (now && now.connection_id === state.ai.id && now.name === JOBS[kind]) job.name = now.name; // a start that was cut short here
+        else if (!now || await isShippedVoice(kind, now)) {
+          // A podcast has a voice for each speaker (modules/artifacts/podcast/brief.py validated).
+          const voices = kind === 'audio_gen' ? await voiceNames() : [];
+          if (kind === 'audio_gen' && voices.length < 2) {
+            skipped.add(kind);
+            return say('YouEye AI names fewer than two voices, so podcasts keep the voices they have');
+          }
+          job.name = JOBS[kind];
+          if (now) job.before = now.name;
+          await choose(kind, job.name);
+          if (kind === 'audio_gen') {
+            // SurfSense reads the server's list itself. When it can't, it only offers voices that were added, and it lets
+            // each say a line first (modules/llm/voices/router.py).
+            try {
+              const roster = await api('GET', '/llm/selection/audio_gen/voices');
+              if (!roster.voices.length) for (const voice of voices.slice(0, 2)) await api('POST', '/llm/selection/audio_gen/voices', { voice });
+            } catch (error) {
+              skipped.add(kind);
+              if (job.before) await chooseLocal(kind, job.before);
+              throw error;
+            }
+          }
+        }
+        state.ai.jobs = Object.assign({}, state.ai.jobs, { [kind]: job });
+        save();
+        if (job.name) say('YouEye AI is chosen for ' + kind);
+      }
+      // Takes our entry out. That empties every choice made through it; what somebody chose comes back with YouEye AI.
+      async function takeOut() {
+        state.choices = {};
+        for (const kind of KINDS) {
+          const now = await chosen(kind);
+          if (!now || now.connection_id !== state.ai.id) continue;
+          const job = (state.ai.jobs || {})[kind];
+          if (!isOurs(now, job)) state.choices[kind] = now.name;
+          if (job && job.before) await chooseLocal(kind, job.before).catch(() => say('the voice from before is gone'));
+        }
+        save();
+        await api('DELETE', '/llm/connections/' + state.ai.id);
+      }
+      // A job YouEye AI no longer has a model for. SurfSense can change a choice but not empty it, so then our entry goes
+      // and comes back.
+      async function dropJobs() {
+        let again = false;
+        for (const kind of Object.keys(state.ai.jobs || {})) {
+          if (JOBS[kind]) continue;
+          const job = state.ai.jobs[kind];
+          if (isOurs(await chosen(kind), job)) {
+            if (job.before) await chooseLocal(kind, job.before).catch(() => { again = true; });
+            else again = true;
+          }
+          if (again) break;
+          delete state.ai.jobs[kind];
+          save();
+        }
+        if (again) { await takeOut(); delete state.ai; save(); }
+        return again;
+      }
       async function keepAi() {
         const on = await aiIsOn();
         if (on === null || (!on && !state.ai)) return;
@@ -340,16 +437,7 @@ files:
         // elsewhere is theirs. The new address is there after a start that was cut short.
         const mine = all.find((one) => state.ai && one.id === state.ai.id && (one.base_url === state.ai.url || one.base_url === AI.url));
         if (!on) {
-          if (mine) {
-            // Deleting it empties every choice made through it; they come back with YouEye AI.
-            state.choices = {};
-            for (const kind of KINDS) {
-              const chosen = await api('GET', '/llm/selection/' + kind, undefined, true);
-              if (chosen && chosen.connection_id === mine.id) state.choices[kind] = chosen.name;
-            }
-            save();
-            await api('DELETE', '/llm/connections/' + mine.id);
-          }
+          if (mine) await takeOut();
           delete state.ai;
           save();
           return say('YouEye AI is off');
@@ -371,16 +459,22 @@ files:
           Object.assign(state.ai, { url: AI.url, key: mark });
           save();
         }
+        if (await dropJobs()) return keepAi();
         // Chosen for chats once, or what was chosen before it was turned off, and only while nothing else is.
         if (!state.ai.offered) {
           const choices = Object.assign({ text_gen: AI.model }, state.choices);
           for (const kind of Object.keys(choices)) {
-            if (await api('GET', '/llm/selection/' + kind, undefined, true)) continue;
-            await api('PUT', '/llm/selection/' + kind, { provider: 'openai_compatible', connection_id: state.ai.id, name: choices[kind], allow_unlisted: true });
+            const now = await chosen(kind);
+            if (now && !await isShippedVoice(kind, now)) continue;
+            await choose(kind, choices[kind]);
+            if (now) state.ai.jobs = Object.assign({}, state.ai.jobs, { [kind]: { before: now.name } });
           }
           state.ai.offered = true;
           delete state.choices;
           save();
+        }
+        for (const kind of Object.keys(JOBS)) {
+          if (JOBS[kind] && !(state.ai.jobs || {})[kind] && !skipped.has(kind)) await offer(kind);
         }
       }
 
@@ -451,6 +545,8 @@ ai:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
     YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_IMAGE_MODEL: ${ai.image_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
 connects:
   - app: searxng
     name: SearXNG

@@ -15,7 +15,7 @@ uses:
   - protocol: notifications
     how: Per-person Telegram, Pushover and Discord targets, push to the mobile apps (Donetick Bridge or FCM)
     decision: waiting
-    on: YouEye notifications
+    on: an ntfy or Gotify target for each person in Donetick, or a readable text in its circle webhook. 0.1.89 sends every task event to one address for the circle, as data without a text, with no way to pick only the reminders
   - protocol: webhooks
     how: Circle webhook URL that receives task events (set by the circle admin, PUT /api/v1/users/webhook)
   - protocol: s3

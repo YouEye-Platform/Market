@@ -14,9 +14,7 @@ uses:
   - protocol: smtp
     how: Password reset, invitations, the email notification channel and mailing a shopping list (EMAIL_SMTP_* variables, each locks its field in Settings → Household → Email)
   - protocol: notifications
-    how: Household notification channels ntfy and Gotify, besides Web Push to the installed app (Settings)
-    decision: waiting
-    on: YouEye notifications
+    how: YouEye reads each person's own due reminders (/api/v1/reminders/pending, with their key); Yuvomi itself has household channels (ntfy, Gotify) and Web Push to the installed app
   - protocol: webhooks
     how: Generic webhook channel with a bearer token and a payload template (Settings)
   - protocol: caldav

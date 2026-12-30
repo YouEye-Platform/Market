@@ -9,3 +9,5 @@ steps:
   - wait: {http: /api/health, timeout: 600}
   - exec: {run: [/command/s6-setuidgid, hermes, /opt/hermes/.venv/bin/hermes, config, set, model.provider, "custom:youeye"]}
   - exec: {run: [/command/s6-setuidgid, hermes, /opt/hermes/.venv/bin/hermes, config, set, model.default, default]}
+  # Speech and pictures: the first start came before there was a config.yaml. Repeated by every start.
+  - exec: {run: [/bin/sh, /youeye/ai.sh], timeout: 300}

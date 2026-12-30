@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: immich
-version: 4.0.1
+version: 4.0.1.1
 name: Immich
 listing:
   tagline: Self-hosted photo and video backup
@@ -14,6 +14,14 @@ listing:
     shared albums open for others. To keep it to people with a YouEye account instead, turn public access off in
     the install dialog or later in the app's access settings.
   release_notes: |
+    **Album invitations come to you in YouEye.** When someone shares an album with you or adds photos to one, it appears in
+    YouEye's notifications, for you alone. Immich's emails about the same are turned off for people who get them in
+    YouEye; each person can turn them on again in Immich under Account Settings, Notifications. If you set up your own
+    Apprise server or addresses in Immich, they stay as they are.
+    After this update, an admin turns it on under Settings, Apps, Immich, Connections, Notifications. On a new
+    install it is on. Same Immich 4.0.1.
+
+    From 4.0.1:
     Immich 4.0.1, a new major version. New: sign in with a passkey, notifications through Apprise, HDR previews and
     FUTO Backups, a cloud backup you can turn on (free for now; FUTO plans to charge for it from 2027).
 
@@ -86,8 +94,8 @@ image: ghcr.io/immich-app/immich-server@sha256:f77527b0defb6cb2a031913d654664096
 command: [tini, --, /bin/bash, /data/youeye/start.sh]
 # The box's GPU for video transcoding (setup/gpu.yaml sets ffmpeg.accel: qsv on Intel, vaapi on AMD).
 gpu: {use: [video]}
-# Per-person app keys, agents' tools and Drive: YouEye 0.11.0.
-requires: {youeye: '>=0.11.0'}
+# Per-person app keys, agents' tools and Drive: YouEye 0.11.0. Notifications: 0.14.0.
+requires: {youeye: '>=0.14.0'}
 port: 2283
 health: {path: /api/server/ping, timeout: 180}
 internet: true
@@ -120,6 +128,12 @@ smtp:
     SMTP_USERNAME: ${smtp.user}
     SMTP_PASSWORD: ${smtp.password}
     SMTP_FROM: ${smtp.from}
+# YouEye as Immich's Apprise server; empty while the notifications are off in YouEye. start.sh hands it over
+# (IMMICH_CONFIG_NOTIFICATIONS_APPRISE_*) unless the household saved its own. Each person's own address is set in their
+# Immich settings by setup/notify-user.yaml, so an album invitation reaches only the person invited.
+notify:
+  env:
+    YOUEYE_APPRISE_URL: ${notify.apprise_api_url}
 files:
   # In /data, the app's only storage (an update can't add another); Immich reads only its own folders there.
   # settings.cjs runs before Immich at every start. Reads Immich's saved settings (system_metadata, key system-config: only what
@@ -161,8 +175,9 @@ files:
         const words = [];
         if (env.SMTP_HOST && !saved.notifications?.smtp?.transport?.host) {
           words.push('mail');
-          if (!saved.server?.externalDomain) words.push('address');
         }
+        if (env.YOUEYE_APPRISE_URL && !saved.notifications?.apprise?.url) words.push('apprise');
+        if (words.length && !saved.server?.externalDomain) words.push('address');
         console.log(words.join(' '));
       })().catch((error) => { say('settings not read: ' + error.message); process.exit(1); });
   - path: /data/youeye/start.sh
@@ -184,9 +199,14 @@ files:
         # 465 is TLS from the first byte; other ports start plain and switch to TLS when the server offers it.
         [ "$SMTP_PORT" = 465 ] && export IMMICH_CONFIG_NOTIFICATIONS_SMTP_TRANSPORT_SECURE=true
       esac
-      # The links in the emails.
+      case " $words " in *' apprise '*)
+        echo 'YouEye: notifications go to YouEye'
+        export IMMICH_CONFIG_NOTIFICATIONS_APPRISE_ENABLED=true
+        export IMMICH_CONFIG_NOTIFICATIONS_APPRISE_URL="$YOUEYE_APPRISE_URL"
+      esac
+      # The links in the emails and notifications.
       case " $words " in *' address '*) export IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN="$YOUEYE_APP_URL" ;; esac
-      unset SMTP_HOST SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM
+      unset SMTP_HOST SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM YOUEYE_APPRISE_URL
       exec start.sh
 secrets:
   admin_password: {length: 24}

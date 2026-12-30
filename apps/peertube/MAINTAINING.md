@@ -23,6 +23,7 @@
 - The plugin's version is pinned in `youeye.mjs` (`VERSION`). Before a new one, compare its setting names in `src/main.ts` with `withYouEye`. Installed boxes get it at the start after the update, and another version that an admin installed on PeerTube's plugins page is put back to ours at the next start.
 - `setup/api-user.yaml` writes a row like `saveToken` in `server/core/lib/auth/oauth-token.ts` (model: `server/core/models/oauth/oauth-token.ts`). Make a key on the test box.
 - `setup/url-change.yaml` runs upstream's `server/scripts/update-host.ts`. If it failed on a box, run it again by hand: in the container, in `/app`, `gosu peertube node dist/scripts/update-host.js`, then restart the app.
+- Notifications (`notify.inbox`, YouEye 0.14.0): YouEye reads `/api/v1/users/me/notifications` with each person's key. The titles are by number, from `UserNotificationType` in `packages/models/src/users/user-notification.model.ts`: add the kinds a new version brings (one that isn't listed is left out) and compare the fields with `toFormattedJSON` in `server/core/models/user/user-notification.ts`.
 
 ## Gotchas and past incidents
 - 2026-12-27 (9.0.1), the plugin gives a person their role only when their account is made. PeerTube's plugin API can change it at each sign-in (`userUpdater`), so `youeye.mjs` adds that: YouEye decides who is an admin, and a moderator stays one.

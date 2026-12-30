@@ -1,12 +1,13 @@
 schema: youeye.app.v1
 id: sonarr
-version: 4.0.20.3014.6.9
+version: 4.0.20.3014.6.11
 name: Sonarr
 # 0.6.20: an update writes the new credentials: entry into the installed record, so updated boxes show the
 # admin account too.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; gate_bypass: and
 # ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0.
-requires: {youeye: ">=0.11.0"}
+# notify: (its messages in YouEye) needs 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Your TV library, automated
   description: Smart PVR for your TV series
@@ -29,6 +30,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    **Problems in Sonarr come to you in YouEye.** YouEye tells the admins when Sonarr finds an error, such
+    as a download client it can't reach or a missing folder, and when a download waits for somebody to
+    finish its import by hand. After this update, an admin turns it on under Settings, Apps, Sonarr,
+    Connections, Notifications. On a new install it is on. Connections you made in Sonarr yourself stay as
+    they are. Same Sonarr 4.0.20.3014. Needs YouEye 0.14.0.
+
+    From 4.0.20.3014.6.9:
     You can now let an AI agent look things up in Sonarr for you: find a series, see what airs soon, what
     is downloading and which episodes are missing. YouEye shows you where to find Sonarr's API key.
 
@@ -243,5 +251,8 @@ api:
       query: {pageSize: '10', includeSeries: 'true', sortKey: episodes.airDateUtc, sortDirection: descending}
       input:
         page: {type: integer, in: query, description: "Page number, from 1"}
+# Health errors and downloads that need somebody (setup/notify.yaml): work for the people who run Sonarr.
+notify:
+  audience: admins
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: karakeep
-version: 0.36.0.5
+version: 0.36.0.7
 name: Karakeep
 listing:
   tagline: Bookmark everything, with a touch of AI
@@ -12,7 +12,8 @@ listing:
     extensions and phone apps for iOS and Android are included.
 
     With Use AI Settings on, Karakeep tags your bookmarks automatically through YouEye AI (the model group you pick);
-    nothing goes to an AI provider you haven't set up in YouEye. Without it, everything else works.
+    nothing goes to an AI provider you haven't set up in YouEye. Without it, everything else works. When your YouEye AI
+    also has a model for search (embeddings), you can find a bookmark by what it is about, not only by its words.
 
     Sign-in: sign in with YouEye ID, or with a Karakeep email and password; anyone can create a Karakeep account, as
     upstream ships it. YouEye creates Karakeep's administrator account (under the app's credentials); use it to make
@@ -22,6 +23,14 @@ listing:
     own sign-in protects it. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings (the phone apps and extensions then can't connect).
   release_notes: |
+    **Find a bookmark by what it is about.** If your YouEye AI has a model for search (embeddings), an admin can give it to
+    Karakeep under Settings, Apps, Karakeep, in the app's AI settings. The search then also offers "Semantic". New
+    bookmarks are ready for it by themselves; for the ones you already have, a Karakeep administrator presses
+    "Regenerate embeddings for all bookmarks" once, in Karakeep under Admin, Background jobs. Until an admin turns it on
+    nothing changes. Same Karakeep 0.36.0. Needs YouEye 0.14.0 or newer.
+
+    From 0.36.0.5:
+
     YouEye can now make your own Karakeep key for you when you, a connection or your AI agent needs one. With it your
     agent can search and read your bookmarks and, if you allow changes, save a new one.
 
@@ -53,7 +62,8 @@ listing:
   docs: https://docs.karakeep.com
 # 0.36.0, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/karakeep-app/karakeep@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2
-requires: {youeye: '>=0.11.0'}
+# YouEye AI's embedding model: YouEye 0.14.0. Per-person app keys and agents' tools: 0.11.0.
+requires: {youeye: '>=0.14.0'}
 port: 3000
 # 200 from the web service, which s6 starts only after the database migration (init-db-migration).
 health: {path: /api/health, timeout: 300}
@@ -72,6 +82,79 @@ env:
   MEILI_MASTER_KEY: ${secret.meili_master_key}
   BROWSER_WEB_URL: ${sidecar.chrome.url}
   CRAWLER_BROWSER_TIMEZONE: ${platform.timezone}
+  # Runs start.mjs (files:) before the services start. The hook runs without a shell, so it names one program.
+  S6_STAGE2_HOOK: /usr/local/bin/node /data/youeye/start.mjs
+files:
+  # In a folder of its own inside the app's data: an update can add a file only there. No JavaScript template literals:
+  # they would be read as manifest variables.
+  - path: /data/youeye/start.mjs
+    template: |
+      // Written by YouEye on every install and update; run by s6-overlay before Karakeep starts.
+      // Turns search by meaning on while YouEye AI has an embedding model for Karakeep. With another server than OpenAI
+      // it is off by itself, and it needs the length of the model's vectors (EMBEDDING_DIMENSIONS, 1536 if not said): any
+      // other length is refused for every bookmark (packages/shared/inference.ts, validateEmbeddingDimensions). So the
+      // model is asked once, and the answer is kept in /data/youeye/embedding.json.
+      import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+      const env = '/run/s6/container_environment/', kept = '/data/youeye/embedding.json';
+      const read = (name) => { try { return readFileSync(env + name, 'utf8').trim(); } catch { return ''; } };
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      // The network may come up a moment after the start.
+      const patiently = async (ask, limit = 60000) => {
+        for (const until = Date.now() + limit; ;) {
+          try { return await ask(); } catch (error) { if (Date.now() > until) throw error; }
+          await wait(2000);
+        }
+      };
+      const answer = async (url, key, method, body) => {
+        const response = await fetch(url, {
+          method, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30000),
+          headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        });
+        if (!response.ok && !(method === 'DELETE' && response.status === 404)) throw new Error('HTTP ' + response.status);
+        return response.json();
+      };
+      // Turned off in YouEye, the app keeps its key, which is refused then, and is restarted: Karakeep starts as without
+      // AI, else every new bookmark is marked as failed and "Semantic" ends in an error. Only a clear answer counts: a
+      // provider that is away changes nothing.
+      const turnedOff = async (url, key) => {
+        const response = await fetch(url + '/models', { signal: AbortSignal.timeout(30000), headers: { Authorization: 'Bearer ' + key } });
+        const said = await response.text();
+        return response.status === 403 ? /installation_(disabled|archived)/.test(said) : response.status === 401 && said.includes('invalid_api_key');
+      };
+      const model = read('EMBEDDING_TEXT_MODEL'), base = read('OPENAI_BASE_URL'), key = read('OPENAI_API_KEY');
+      try {
+        if (base && key && await patiently(() => turnedOff(base, key), 20000).catch(() => false)) {
+          for (const name of ['OPENAI_BASE_URL', 'OPENAI_API_KEY', 'INFERENCE_TEXT_MODEL', 'INFERENCE_IMAGE_MODEL', 'EMBEDDING_TEXT_MODEL']) rmSync(env + name, { force: true });
+          console.log('YouEye: YouEye AI is turned off for Karakeep.');
+        } else if (model && base && key) {
+          let known = {};
+          try { known = JSON.parse(readFileSync(kept, 'utf8')); } catch {}
+          if (known.model !== model) {
+            const made = await patiently(() => answer(base + '/embeddings', key, 'POST', { model, input: ['YouEye'], encoding_format: 'float' }));
+            const dimensions = made.data[0].embedding.length;
+            if (known.model) {
+              // Another model than before: it can't read the vectors that are there, and Meilisearch takes no other length
+              // beside them. The index of vectors goes; bookmarks and word search are elsewhere.
+              const meili = read('MEILI_ADDR'), master = read('MEILI_MASTER_KEY');
+              const task = await patiently(() => answer(meili + '/indexes/bookmarks_vectors', master, 'DELETE'));
+              if (task.taskUid !== undefined) {
+                await patiently(async () => {
+                  const { status } = await answer(meili + '/tasks/' + task.taskUid, master, 'GET');
+                  if (status === 'enqueued' || status === 'processing') throw new Error('the old vectors are not deleted yet');
+                });
+              }
+              console.log('YouEye: another embedding model. A Karakeep admin has to press "Regenerate embeddings for all bookmarks".');
+            }
+            known = { model, dimensions };
+            writeFileSync(kept, JSON.stringify(known));
+          }
+          writeFileSync(env + 'EMBEDDING_DIMENSIONS', String(known.dimensions));
+          writeFileSync(env + 'EMBEDDING_ENABLE_AUTO_INDEXING', 'true');
+        }
+      } catch (error) {
+        console.log('YouEye: the embedding model did not answer (' + error.message + '); search by meaning stays off until the next start.');
+      }
+      process.exit(0);
 secrets:
   nextauth_secret: {kind: key, length: 48}
   meili_master_key: {kind: hex, length: 32}
@@ -109,6 +192,8 @@ ai:
     OPENAI_API_KEY: ${ai.api_key}
     INFERENCE_TEXT_MODEL: ${ai.default_model}
     INFERENCE_IMAGE_MODEL: ${ai.default_model}
+    # The name alone turns nothing on (packages/shared/config.ts, enableAutoIndexing): start.mjs does.
+    EMBEDDING_TEXT_MODEL: ${ai.embedding_model}
 # A person's own Karakeep API key, made by YouEye when they, a connection or an AI agent acting for them needs one
 # (setup/api-user.yaml); a person can also paste one they made (the hint).
 api:

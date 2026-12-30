@@ -1,11 +1,11 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.8
+version: 3.5.2.9
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; api: (keys and tools for AI agents)
-# needs 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# needs 0.11.0; notify: 0.14.0.
+requires: {youeye: ">=0.14.0"}
 name: Seerr
 listing:
   tagline: Let your users request the media they want
@@ -31,15 +31,29 @@ listing:
     HD-1080p quality profile. Change the profile or folder in Seerr (Settings > Services); YouEye
     keeps your choice when the connection is made again.
 
-    Connect Home Assistant to Seerr in YouEye and it shows how many requests are waiting. It wants
-    Seerr's one webhook (Settings > Notifications > Webhook) for itself, so while you use that for something else, YouEye
-    doesn't connect the two.
+    Seerr tells you in YouEye when your request is approved, declined or ready to watch, and when somebody answers
+    an issue you reported. Admins hear about requests that wait for approval and requests that failed. YouEye finds
+    you by your email in Seerr; an account made through Jellyfin has your Jellyfin user name there. A message for
+    somebody YouEye can't find goes to the admins.
+
+    Connect Home Assistant to Seerr in YouEye and it shows how many requests are waiting. Seerr has only one webhook
+    (Settings > Notifications > Webhook), and both Home Assistant and YouEye's notifications need it, so choose one:
+    to connect Home Assistant, first turn off Seerr's notifications in YouEye. If you use the webhook for something
+    else, YouEye leaves it alone.
 
     Install the media apps you want one at a time and press Connect when YouEye suggests a connection: Seerr to
     Jellyfin, Sonarr and Radarr; Sonarr and Radarr to Prowlarr and to qBittorrent or SABnzbd.
 
     Use it only for content you have the right to download.
   release_notes: |
+    **Seerr's messages come to you in YouEye.** You get one when your request is approved, declined or ready to
+    watch, and when somebody answers an issue you reported. Admins get one when a request waits for approval or
+    fails.
+    After this update, an admin turns it on under Settings, Apps, Seerr, Connections, Notifications. On a new
+    install it is on. It uses Seerr's one webhook: if that already goes to Home Assistant or somewhere else, it
+    stays as it is and YouEye tells you. Same Seerr 3.5.2.
+
+    From 3.5.2.8:
     Home Assistant on your box can now be connected to Seerr: it shows how many requests are waiting, on their way or
     done. Update Home Assistant too, then open its Connections in YouEye's Settings and choose Connect. Same Seerr 3.5.2.
 
@@ -88,8 +102,8 @@ secrets:
 credentials:
   - {label: Admin Account, username: admin@home.arpa, password: admin_password}
 # Access: Seerr has its own sign-in (the administrator below, Jellyfin accounts once Jellyfin is connected), so it
-# installs with public access: anyone on the household network (LAN/VPN) can reach its sign-in page (owner rule
-# 2026-11-24, "YouEye lives on the LAN; apps behave like upstream"). An update keeps the box's access setting.
+# installs with public access: anyone on the household network (LAN/VPN) can reach its sign-in page (YouEye's
+# rule, "YouEye lives on the LAN; apps behave like upstream"). An update keeps the box's access setting.
 public_access: true
 # First-visitor admin (found in the 3.5.2 code): while Seerr has no user, POST /api/v1/auth/plex makes anyone with
 # a plex.tv account its admin (server/routes/auth.ts:69-113), and POST /api/v1/auth/jellyfin makes the admin of any
@@ -353,6 +367,10 @@ api:
       path: /api/v1/tv/{tmdb_id}
       input:
         tmdb_id: {type: integer, required: true, in: path, description: The show's TMDB id}
+# Approved, declined and available requests and answers on an issue go to the person; waiting and failed requests name
+# nobody and go to the admins (setup/notify.yaml, Seerr's own webhook).
+notify:
+  audience: admins
 # How connected apps read this app's API key (${peer.api_key} in their connect setup).
 api_key: {secret: api_key}
 connects:

@@ -1,6 +1,6 @@
 # What upstream Hermes Agent can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "1.0.3"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models
   - https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
@@ -15,7 +15,7 @@ sources:
   - https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant
 uses:
   - protocol: openai
-    how: Named custom provider with a base URL (providers in config.yaml, chat_completions transport)
+    how: Named custom provider with a base URL (providers in config.yaml, chat_completions transport); speech to text (stt.openai), read aloud (tts.openai) and pictures (image_gen.openai) with a base URL and key each
   - protocol: anthropic
     how: anthropic_messages transport or ANTHROPIC_BASE_URL
   - protocol: google-ai
@@ -48,9 +48,7 @@ uses:
   - protocol: rss
     how: rss-feeds optional skill reads RSS, Atom and JSON feeds
   - protocol: notifications
-    how: ntfy messaging platform (NTFY_SERVER_URL for a self-hosted server)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy messaging platform (NTFY_SERVER_URL for a self-hosted server), for results of scheduled jobs and messages the agent is asked to send
   - protocol: smtp
     decision: declined
     reason: the Email messaging platform needs an IMAP mailbox to read as well; the box's mail only sends
@@ -62,8 +60,8 @@ uses:
     how: Matrix messaging platform (MATRIX_HOMESERVER)
   - app: localai
     how: Speech to text (STT_OPENAI_BASE_URL), speech (tts.openai.base_url) and pictures (image_gen.openai.base_url) from an OpenAI-compatible server
-    decision: waiting
-    on: speech and image models in YouEye AI
+    decision: declined
+    reason: YouEye AI serves LocalAI's models through the openai entry; an admin can still give Hermes LocalAI's own address
   - app: byparr
     how: Community byparr-tools plugin reads pages behind a browser check through a FlareSolverr-compatible server
     decision: declined

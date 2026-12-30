@@ -1,0 +1,109 @@
+# Seerr → YouEye's notifications, through Seerr's own webhook (Settings → Notifications → Webhook;
+# POST /api/v1/settings/notifications/webhook, server/routes/settings/notifications.ts:294 at v3.5.2).
+#
+# Whom a message is for: Seerr fills {{notifyuser_email}} with the person it means, and with nothing when a message
+# is for whoever manages requests. YouEye takes "to" as a user name or an email address, and an empty one as nobody:
+# then the message goes to the app's audience, the admins (notify: in the manifest). A Jellyfin account's email in
+# Seerr is its Jellyfin user name until somebody sets one (server/routes/auth.ts:376), so both kinds find their person.
+#
+# types: the events, added up (server/lib/notifications/index.ts):
+#     2 a request waits for approval          admins
+#     4 a request was approved                the person who asked
+#     8 a request is available                the person who asked
+#    16 a request failed (Sonarr, Radarr)     admins
+#    64 a request was declined                the person who asked
+#   512 a comment on an issue                 the person who reported it; their own comment goes to the admins
+#
+# Seerr has one webhook, and Home Assistant's integration wants the same one. An address that is not YouEye's stays:
+# the file then stops at /YouEye-stopped/…, and YouEye shows that. YouEye knows its own address by the X-YouEye header
+# it saves beside it: the box's address for apps, which can change with a restore, while the token stays.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /api/v1/status, timeout: 300}
+  # "version" is only a value that is never empty, to remember a yes with.
+  - http:
+      method: GET
+      path: /api/v1/status
+      save: {yes: version}
+  - http:
+      method: GET
+      path: /api/v1/settings/notifications/webhook
+      headers: {X-Api-Key: "${secret.api_key}"}
+      save: {url: options.webhookUrl}
+  - http:
+      method: GET
+      path: /api/v1/status
+      headers: {X-Api-Key: "${secret.api_key}"}
+      for_each: {path: /api/v1/settings/notifications/webhook, items: options.customHeaders, where: {key: X-YouEye}}
+      if: {equals: ["${vars.url}", "${item.value}/webhook/${notify.token}"]}
+      save: {ours: version}
+  - http:
+      method: GET
+      path: /api/v1/status
+      if: {not_empty: "${vars.url}"}
+      save: {used: version}
+  - http:
+      method: GET
+      path: /YouEye-stopped/Seerr-already-sends-its-webhook-somewhere-else
+      headers: {X-Api-Key: "${secret.api_key}"}
+      if: {equals: ["${vars.used}|${vars.ours}", "${vars.yes}|"]}
+  - http:
+      method: POST
+      path: /api/v1/settings/notifications/webhook
+      headers: {X-Api-Key: "${secret.api_key}"}
+      body:
+        enabled: true
+        embedPoster: false
+        types: 606
+        options:
+          webhookUrl: "${notify.webhook_url}"
+          customHeaders: [{key: X-YouEye, value: "${notify.url}"}]
+          supportVariables: false
+          jsonPayload: >-
+            {"to":"{{notifyuser_email}}","title":"{{event}}",
+            "message":"{{subject}} · {{requestedBy_username}}{{commentedBy_username}}\n{{comment_message}}",
+            "link":"/{{media_type}}/{{media_tmdbid}}"}
+remove:
+  # Empties the webhook when it is still YouEye's, and puts Seerr's own template back
+  # (src/components/Settings/Notifications/NotificationsWebhook/index.tsx:32).
+  - wait: {http: /api/v1/status, timeout: 300}
+  - http:
+      method: GET
+      path: /api/v1/settings/notifications/webhook
+      headers: {X-Api-Key: "${secret.api_key}"}
+      save: {url: options.webhookUrl}
+  - http:
+      method: POST
+      path: /api/v1/settings/notifications/webhook
+      headers: {X-Api-Key: "${secret.api_key}"}
+      for_each: {path: /api/v1/settings/notifications/webhook, items: options.customHeaders, where: {key: X-YouEye}}
+      if: {equals: ["${vars.url}", "${item.value}/webhook/${notify.token}"]}
+      body:
+        enabled: false
+        embedPoster: true
+        types: 0
+        options:
+          webhookUrl: ''
+          customHeaders: []
+          supportVariables: false
+          jsonPayload: >-
+            {"notification_type":"{{notification_type}}","event":"{{event}}","subject":"{{subject}}",
+            "message":"{{message}}","image":"{{image}}","{{media}}":{"media_type":"{{media_type}}",
+            "imdbId":"{{media_imdbid}}","tmdbId":"{{media_tmdbid}}","tvdbId":"{{media_tvdbid}}",
+            "jellyfinMediaId":"{{media_jellyfinMediaId}}","status":"{{media_status}}",
+            "status4k":"{{media_status4k}}"},"{{request}}":{"request_id":"{{request_id}}",
+            "requestedBy_email":"{{requestedBy_email}}","requestedBy_username":"{{requestedBy_username}}",
+            "requestedBy_avatar":"{{requestedBy_avatar}}",
+            "requestedBy_jellyfinUserId":"{{requestedBy_jellyfinUserId}}",
+            "requestedBy_settings_discordIds":"{{requestedBy_settings_discordIds}}",
+            "requestedBy_settings_telegramChatId":"{{requestedBy_settings_telegramChatId}}"},
+            "{{issue}}":{"issue_id":"{{issue_id}}","issue_type":"{{issue_type}}",
+            "issue_status":"{{issue_status}}","reportedBy_email":"{{reportedBy_email}}",
+            "reportedBy_username":"{{reportedBy_username}}","reportedBy_avatar":"{{reportedBy_avatar}}",
+            "reportedBy_settings_discordIds":"{{reportedBy_settings_discordIds}}",
+            "reportedBy_settings_telegramChatId":"{{reportedBy_settings_telegramChatId}}"},
+            "{{comment}}":{"comment_message":"{{comment_message}}","commentedBy_email":"{{commentedBy_email}}",
+            "commentedBy_username":"{{commentedBy_username}}","commentedBy_avatar":"{{commentedBy_avatar}}",
+            "commentedBy_settings_discordIds":"{{commentedBy_settings_discordIds}}",
+            "commentedBy_settings_telegramChatId":"{{commentedBy_settings_telegramChatId}}"},"{{extra}}":[]}

@@ -23,6 +23,10 @@ uses:
     how: The AI Coach supports Gemini directly.
     decision: declined
     reason: Keep the app's own provider settings; a managed connection should use the compatible endpoint.
+  - protocol: notifications
+    how: The browser's own push messages (rest over, workout planned today, messages of a trainer), switched on per device
+    decision: declined
+    reason: no ntfy, Gotify or other push service; its webhooks tell a person only of their own workouts, records and weigh-ins, and its list of trainer messages can't be read with an API token
   - protocol: webhooks
     how: Upstream can send signed workout, record and weigh-in events when the server enables webhooks (INTEGRATIONS=webhook, set since 1.4.7.2). Of the addresses at home only the box's own is allowed (ALLOWED_PRIVATE_IPS), over https.
   - app: home-assistant

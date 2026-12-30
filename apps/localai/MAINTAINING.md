@@ -37,6 +37,7 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
 - Re-pin the index digest, bump `version:`, read the release notes for env renames (`LOCALAI_*`), the data layout,
   auth changes and backend changes (an update may want newer backends: check a chat still answers).
 - Test as an update with a model, a chat and a second user: `checks/snapshot.sh` before and after.
+- Notifications (`notify.inbox`, YouEye 0.14.0): YouEye reads `/api/notifications` with the key a person pasted; nobody else gets any. Compare the route and its fields (`notifications`, `id`, `title`, `body`, `link`). LocalAI's own ntfy and webhook channels refuse an address on the box, so they are no way in.
 
 ## Gotchas and past incidents
 - 2026-12-13: first release.

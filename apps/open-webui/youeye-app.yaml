@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: open-webui
-version: 0.14.3.2
+version: 0.14.3.4
 name: Open WebUI
-# Connections to an image without a DHCP client (connects: below).
-requires: {youeye: ">=0.6.24"}
+# YouEye AI's speech, picture, search and re-ranking models are 0.14.0; connections to an image without a DHCP client
+# (connects: below) 0.6.24.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Chat with the model group selected in YouEye AI Settings
   description: A polished chat workspace for your YouEye AI models
@@ -13,6 +14,11 @@ listing:
     model group's aliases and models available immediately. Open WebUI's own provider controls
     remain available for any additional providers you choose to configure later.
 
+    **Speech, pictures and search in your files.** When YouEye AI has models for them, Open WebUI can also write down
+    what you say, read answers aloud, make and change pictures, and search your files with them. Without them it does
+    what it can by itself: speech with its own small model and your browser, search with its own small model, no
+    pictures. An Open WebUI that already holds files keeps the search model they were read with.
+
     **Web search.** Install SearXNG from the Market too and connect the two, and the AI can look things up on the web
     through your own search page, and show where each answer came from.
 
@@ -21,6 +27,19 @@ listing:
     phone too. To keep it to people with a YouEye account instead, turn public access off in the install dialog
     or later in the app's access settings.
   release_notes: |
+    **Open WebUI can use YouEye AI for speech and pictures too.** If your YouEye AI has models for it, Open WebUI can
+    write down what you say, read answers aloud, make and change pictures in a chat, and put what it finds in your
+    files in a better order. The update turns nothing on: an admin does it under Settings, Apps, Open WebUI, in the
+    app's AI settings.
+
+    An Open WebUI that already holds files or memories keeps its own search model, because everything would have to be
+    read again with a new one. To change it, an admin picks the new model in Open WebUI under Admin Panel, Settings,
+    Documents, and then presses "Reindex" there.
+
+    Open WebUI itself stays at version 0.14.3, and your chats and settings stay as they are.
+
+    From 0.14.3.2:
+
     **Open WebUI can search the web through your SearXNG.** If you have SearXNG from the Market, YouEye now offers to
     connect the two. Then turn on Web Search in a chat (under the button beside the message box): the answer uses what
     it finds and shows its sources. Disconnect them and web search is off again.
@@ -54,6 +73,113 @@ health: {path: /health, timeout: 300}
 internet: true
 data:
   - /app/backend/data
+files:
+  # Speech, pictures, re-ranking and search with YouEye AI (loaded by `command:` like a connection's file). Each of these
+  # jobs has an engine, an address and a key of its own, and an address left out is api.openai.com, never the one of the
+  # chat models (backend/open_webui/config.py, "OPENAI_API_BASE_URL = 'https://api.openai.com/v1'"). An engine is set only
+  # when YouEye AI has a model for the job; without one Open WebUI does what it does by itself.
+  - path: /app/backend/data/youeye/ai.env
+    # Connecting SearXNG makes this folder too (setup/connect-searxng.yaml, 0755), and an update refuses a folder whose mode
+    # differs from the one written here.
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye at every start. Changes here are lost.
+      if [ -n "$OPENAI_API_BASE_URL" ] && [ -n "$OPENAI_API_KEY" ] && python3 /app/backend/data/youeye/ai-off.py; then
+        # Turned off in YouEye: Open WebUI writes down speech itself again, and nothing else waits for a refused answer.
+        unset AUDIO_STT_MODEL AUDIO_TTS_MODEL AUDIO_TTS_VOICE IMAGE_GENERATION_MODEL RERANKING_MODEL
+        # Files indexed with YouEye AI's model stay that way; they can be searched again once it is on.
+        [ -e /app/backend/data/youeye/embedding-model ] || unset YOUEYE_EMBEDDING_MODEL
+      fi
+      if [ -n "$OPENAI_API_BASE_URL" ] && [ -n "$OPENAI_API_KEY" ]; then
+        if [ -n "$AUDIO_STT_MODEL" ]; then
+          AUDIO_STT_ENGINE=openai
+          AUDIO_STT_OPENAI_API_BASE_URL=$OPENAI_API_BASE_URL
+          AUDIO_STT_OPENAI_API_KEY=$OPENAI_API_KEY
+        fi
+        if [ -n "$AUDIO_TTS_MODEL" ]; then
+          AUDIO_TTS_ENGINE=openai
+          AUDIO_TTS_OPENAI_API_BASE_URL=$OPENAI_API_BASE_URL
+          AUDIO_TTS_OPENAI_API_KEY=$OPENAI_API_KEY
+        fi
+        if [ -n "$IMAGE_GENERATION_MODEL" ]; then
+          # No size and no answer format are sent: what a provider takes differs, and each has a good default. An empty
+          # size has to be set here (YouEye leaves an empty variable out, and Open WebUI then asks for 512x512).
+          ENABLE_IMAGE_GENERATION=true
+          IMAGES_OPENAI_API_BASE_URL=$OPENAI_API_BASE_URL
+          IMAGES_OPENAI_API_KEY=$OPENAI_API_KEY
+          ENABLE_IMAGE_EDIT=true
+          IMAGE_EDIT_MODEL=$IMAGE_GENERATION_MODEL
+          IMAGES_EDIT_OPENAI_API_BASE_URL=$OPENAI_API_BASE_URL
+          IMAGES_EDIT_OPENAI_API_KEY=$OPENAI_API_KEY
+          IMAGE_SIZE=
+          IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN='^(gpt-image|default$)'
+        fi
+        if [ -n "$RERANKING_MODEL" ]; then
+          # Re-ranking is a part of hybrid search only.
+          ENABLE_HYBRID_SEARCH=true
+          RERANKING_ENGINE=external
+          EXTERNAL_RERANKER_URL=$OPENAI_API_BASE_URL/rerank
+          EXTERNAL_RERANKER_API_KEY=$OPENAI_API_KEY
+        fi
+        if [ -n "$YOUEYE_EMBEDDING_MODEL" ] && python3 /app/backend/data/youeye/embedding.py; then
+          EMBEDDING_ENGINE=openai
+          EMBEDDING_MODEL=$YOUEYE_EMBEDDING_MODEL
+          EMBEDDING_OPENAI_API_BASE_URL=$OPENAI_API_BASE_URL
+          EMBEDDING_OPENAI_API_KEY=$OPENAI_API_KEY
+          # By default one text per request and no limit on how many at once.
+          EMBEDDING_BATCH_SIZE=32
+          EMBEDDING_CONCURRENT_REQUESTS=4
+        fi
+      fi
+  # Whether YouEye AI is turned off for this app: exit 0 for yes. The app keeps its key and the models' names then, and
+  # YouEye restarts it. Only a clear answer counts: a provider that is away changes nothing.
+  - path: /app/backend/data/youeye/ai-off.py
+    dir_mode: '0755'
+    template: |
+      import os, re, sys, urllib.error, urllib.request
+      ask = urllib.request.Request(os.environ['OPENAI_API_BASE_URL'] + '/models', headers={'Authorization': 'Bearer ' + os.environ['OPENAI_API_KEY']})
+      try:
+          urllib.request.urlopen(ask, timeout=10).close()
+      except urllib.error.HTTPError as error:
+          said = error.read(2000).decode('utf-8', 'replace')
+          if re.search('installation_(disabled|archived)' if error.code == 403 else 'invalid_api_key' if error.code == 401 else '$^', said):
+              print('YouEye: YouEye AI is turned off for Open WebUI; its own speech and search settings are used.')
+              sys.exit(0)
+      except Exception:
+          pass
+      sys.exit(1)
+  # Whether search in files and memories may use YouEye AI's model: exit 0 for yes. Open WebUI does not index again by
+  # itself: with another model's vectors its search finds nothing and only logs it (retrieval/vector/dbs/chroma.py).
+  - path: /app/backend/data/youeye/embedding.py
+    dir_mode: '0755'
+    template: |
+      import os, sqlite3, sys
+      DB = '/app/backend/data/vector_db/chroma.sqlite3'
+      MARK = '/app/backend/data/youeye/embedding-model'
+      OWN = 384  # the vectors of the image's own model, all-MiniLM-L6-v2 (Dockerfile, USE_EMBEDDING_MODEL)
+      model = os.environ['YOUEYE_EMBEDDING_MODEL']
+      before = None
+      if os.path.exists(MARK):
+          before = open(MARK).read().strip()
+      elif os.path.exists(DB):
+          try:
+              db = sqlite3.connect('file:' + DB + '?mode=ro', uri=True, timeout=10)
+              # Pages of a web search are indexed for one answer and don't count.
+              rows = db.execute("select dimension from collections where dimension is not null and name not like 'web-search-%'").fetchall()
+              db.close()
+          except sqlite3.Error as error:
+              print('YouEye: the search index could not be read (' + str(error) + '); search keeps its own model.')
+              sys.exit(1)
+          own = sum(1 for row in rows if row[0] == OWN)
+          # An admin who chose another model in the settings and indexed again has other vectors.
+          if own and own * 2 >= len(rows):
+              print('YouEye: files are indexed with the app\'s own model; search keeps it. To change: Settings, Documents, then Reindex.')
+              sys.exit(1)
+      if before and before != model:
+          print('YouEye: another search model than before. An admin has to press Reindex in Settings, Documents.')
+      if before != model:
+          with open(MARK, 'w') as mark:
+              mark.write(model + '\n')
 env:
   WEBUI_URL: ${app.url}
   WEBUI_SECRET_KEY: ${secret.webui_secret_key}
@@ -104,6 +230,14 @@ ai:
     DEFAULT_MODELS: ${ai.default_model}
     # The system model (chat titles, tags, follow-ups); called TASK_MODEL_EXTERNAL before 0.14.0, which still reads it.
     SYSTEM_MODEL_EXTERNAL: ${ai.utility_model}
+    # From YouEye 0.14.0, each only when YouEye AI has a model for the job; the rest of each job is in ai.env (files:).
+    AUDIO_STT_MODEL: ${ai.stt_model}
+    AUDIO_TTS_MODEL: ${ai.tts_model}
+    AUDIO_TTS_VOICE: ${ai.tts_voice}
+    IMAGE_GENERATION_MODEL: ${ai.image_model}
+    RERANKING_MODEL: ${ai.rerank_model}
+    # Not EMBEDDING_MODEL itself: files that are indexed already keep the model they were read with.
+    YOUEYE_EMBEDDING_MODEL: ${ai.embedding_model}
 connects:
   - app: searxng
     name: SearXNG

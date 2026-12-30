@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: forgejo
-version: 17.0.2.1
+version: 17.0.2.2
 name: Forgejo
-# api.auth (keys people use themselves) needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# api.auth (keys people use themselves) needs YouEye 0.11.0, notify 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: "Beyond coding. We forge."
   description: Git hosting with issues, pull requests, wikis and packages
@@ -27,6 +27,12 @@ listing:
     access off in the install dialog or later in the app's access settings (git over HTTPS then stops working).
     Make repositories private to keep them to their owners and collaborators.
   release_notes: |
+    **Forgejo's notifications come to you in YouEye.** Mentions, assigned issues, review requests and news in what you watch
+    also appear in YouEye's notifications, each person's own and nobody else's.
+    After this update, an admin turns it on under Settings, Apps, Forgejo, Connections, Notifications. On a new
+    install it is on. Same Forgejo 17.0.2.
+
+    From 17.0.2.1:
     YouEye can now make your own Forgejo access token for you when you, a connection or your AI agent needs one. With it
     your agent can look through your repositories and issues and, if you allow changes, open an issue.
 
@@ -86,14 +92,14 @@ env:
   FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION: 'true'
   FORGEJO__oauth2_client__USERNAME: preferred_username
   FORGEJO__time__DEFAULT_UI_LOCATION: ${platform.timezone}
-  # Registration, public repositories and local sign-in stay at Forgejo's defaults (owner rule 2026-11-24).
+  # Registration, public repositories and local sign-in stay at Forgejo's defaults.
 secrets:
   secret_key: {length: 64}
   admin_password: {length: 24}
 # Access: Forgejo has its own sign-in (YouEye ID and local accounts; the install creates the admin, INSTALL_LOCK
 # closes the wizard, SECRET_KEY is generated), so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, and git over HTTPS works (owner rule 2026-11-24, "YouEye lives on the LAN;
-# apps behave like upstream"). Open registration is Forgejo's default and stays (owner decision).
+# (LAN/VPN) can reach it, and git over HTTPS works (YouEye's rule, "YouEye lives on the LAN;
+# apps behave like upstream"). Open registration is Forgejo's default and stays.
 public_access: true
 credentials:
   - {label: Admin Account (recovery), username: youeye-admin, password: admin_password}
@@ -153,6 +159,17 @@ api:
 sso:
   # /user/oauth2/<source name>/callback (routers/web/web.go:883): the source is named YouEye in setup/sso.yaml.
   callback: /user/oauth2/YouEye/callback
+# Each person's own notifications, read with their token (setup/api-user.yaml): Forgejo can't send them anywhere but by
+# mail. A thread that gets another comment is unread again with a new updated_at, and is news again.
+notify:
+  inbox:
+    path: /api/v1/notifications
+    id: id
+    changed: updated_at
+    when: {unread: true}
+    title: '{subject.title}'
+    message: '{repository.full_name}'
+    link: '{subject.html_url}'
 smtp:
   env:
     FORGEJO__mailer__ENABLED: 'true'

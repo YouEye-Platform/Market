@@ -1,6 +1,8 @@
 schema: youeye.app.v1
 id: blinko
-version: 1.8.9
+version: 1.8.9.4
+# Speech and search models from YouEye AI need YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
 name: Blinko
 listing:
   # Tagline and first paragraph from upstream's README and docs (1.8.9).
@@ -18,8 +20,11 @@ listing:
     **AI.** Turn on YouEye AI when you install it, and Blinko's assistant answers with the AI you set up on your box.
     It can write with you and suggest tags. Switch on the tools beside your question, and it can also find words in
     your notes and make new ones; a small AI model does this less well. An admin can add other providers in Settings,
-    AI, and that choice stays. Searching by meaning ("AI search", "Knowledge Base Search") needs an embedding model,
-    which YouEye AI doesn't offer yet; an admin can add one from another provider. The normal search always works.
+    AI, and that choice stays. The normal search always works.
+
+    With a search model in your YouEye AI, Blinko also finds notes by what they mean ("AI search"), and the assistant
+    looks through your notes before it answers. Blinko reads all notes once for that, so their text goes to that model's
+    provider. With a speech model, the text of a voice recording is added to its new note.
 
     Sign-in: press "Sign in with" and your YouEye name on Blinko's sign-in page. Your account is made the first time.
     Admins of your box are admins in Blinko. YouEye also makes one Blinko admin with a password of its own (under the
@@ -33,6 +38,13 @@ listing:
     by the assistant needs a Tavily key. Plugins come from Blinko's own marketplace on GitHub: an admin adds them, and they
     run for everyone.
   release_notes: |
+    **Blinko uses more of your YouEye AI.** With a search model there, it finds notes by what they mean, and the assistant
+    looks through your notes before it answers. With a speech model, the text of a voice recording is added to its new
+    note.
+    After this update, turn them on under Settings, Apps, Blinko, in its AI settings. A new install has them at once.
+    For the search, Blinko then reads all notes once. A model an admin chose in Blinko stays. Same Blinko 1.8.9.
+
+    From 1.8.9:
     First Market release, Blinko 1.8.9: quick notes for everyone at home, with sign-in through YouEye ID and an assistant
     that answers with YouEye AI.
   category: productivity
@@ -80,7 +92,7 @@ files:
       npx prisma migrate deploy || exit 1
       node server/seed.js || exit 1
       node .blinko/youeye/youeye.js || exit 1
-      # The assistant looks through the notes by meaning before it answers, on by default, and without an embedding model
+      # The assistant looks through the notes by meaning before it answers, on by default, and without a search model
       # every question ends in an error instead ("No embeddings model config"). So look only when there is one.
       sed -i -E 's/if\(([A-Za-z0-9_$]+)\)(\{let\{notes:[A-Za-z0-9_$]+,aiContext:[A-Za-z0-9_$]+\}=await )([A-Za-z0-9_$]+)(\.queryVector\()/if(\1\&\&(await \3.globalConfig()).embeddingModelId)\2\3\4/' server/index.js
       grep -q '\.embeddingModelId){let{notes:' server/index.js || echo 'youeye: this Blinko looks through notes in another way: ask its assistant something'
@@ -104,7 +116,7 @@ files:
       if (require.main === module || (inServer && isMainThread)) {
         take('YOUEYE_SERVER');
         const sso = { discovery: take('YOUEYE_OIDC_DISCOVERY'), id: take('YOUEYE_OIDC_ID'), secret: take('YOUEYE_OIDC_SECRET'), admins: take('YOUEYE_OIDC_ADMINS'), name: take('YOUEYE_ID_NAME') || 'YouEye ID' };
-        const ai = { url: take('YOUEYE_AI_URL'), key: take('YOUEYE_AI_KEY'), model: take('YOUEYE_AI_MODEL') || 'default' };
+        const ai = { url: take('YOUEYE_AI_URL'), key: take('YOUEYE_AI_KEY'), model: take('YOUEYE_AI_MODEL') || 'default', speech: take('YOUEYE_AI_STT_MODEL'), search: take('YOUEYE_AI_EMBEDDING_MODEL') };
         const { PrismaClient } = require('@prisma/client');
         const at = process.env.DATABASE_URL;
         const db = new PrismaClient({ datasources: { db: { url: at + (at.includes('?') ? '&' : '?') + 'connection_limit=2' } } });
@@ -213,6 +225,7 @@ files:
         let now = '';
         let offs = 0;
         let waiting = true; // for the first answer, and at the first start for the admin that YouEye makes
+        let settled = false; // the jobs besides chat are as YouEye AI says
         const look = async () => {
           try {
             const answer = await ask(ai.url + '/models', { headers: { Authorization: 'Bearer ' + ai.key }, signal: AbortSignal.timeout(10000) });
@@ -220,8 +233,9 @@ files:
             const off = !answer.ok && /installation_disabled|installation_archived|invalid_api_key/.test(body);
             offs = off ? offs + 1 : 0;
             const next = answer.ok ? 'on' : offs >= 2 ? 'off' : now;
-            if (next !== now && (await setAi(db, ai, next === 'on')) !== false) now = next;
+            if (next !== now && (await setAi(db, ai, next === 'on')) !== false) { now = next; settled = false; }
             waiting = !now;
+            if (now === 'on' && !settled) settled = await setJobs(db, ai, ask);
           } catch (error) {
             offs = 0;
             if (error.name !== 'TimeoutError' && error.message !== 'fetch failed') console.error('youeye: YouEye AI: ' + error.message);
@@ -247,7 +261,7 @@ files:
           if (ours.baseURL === ai.url && ours.apiKey === ai.key) return;
           await db.$transaction(async (t) => {
             await t.aiProviders.update({ where: { id: ours.id }, data: { baseURL: ai.url, apiKey: ai.key } });
-            await save(t, { on: true, provider: ours.id, url: ai.url });
+            await save(t, Object.assign({}, was, { url: ai.url }));
           });
           return say('YouEye AI brought up to date');
         }
@@ -286,7 +300,82 @@ files:
         });
         say('YouEye AI is off for Blinko: its entry is gone');
       }
+
+      // The other jobs, each a model of its own in our entry and by the same rule: only while no model is chosen for it, and
+      // ours stays away once an admin removed it or chose another, until AI is turned off and on. Blinko 1.8.9 has settings
+      // for pictures and re-ranking too, but nothing in its server uses them. Answers false when it must be tried again.
+      let told = false;
+      async function setJobs(db, ai, ask) {
+        const list = [
+          { key: 'voiceModelId', can: 'audio', model: ai.speech, title: 'YouEye AI, speech to text' },
+          { key: 'embeddingModelId', can: 'embedding', model: ai.search, title: 'YouEye AI, search' },
+        ];
+        let done = true;
+        for (const job of list) {
+          const rows = await db.$queryRawUnsafe('SELECT value FROM youeye.state WHERE key = \'ai\'');
+          const was = rows.length ? rows[0].value : {};
+          const mark = was.jobs && was.jobs[job.key];
+          if (!was.on || (mark ? mark.name : '') === job.model) continue;
+          const provider = await db.aiProviders.findUnique({ where: { id: was.provider }, include: { models: true } });
+          if (!provider || provider.baseURL !== ai.url) continue;
+          const row = await db.config.findFirst({ where: { key: job.key }, orderBy: { id: 'asc' } });
+          const chosen = Number(row && row.config && row.config.value) || 0;
+          const model = mark && provider.models.find((one) => one.id === mark.id);
+          const used = Boolean(model) && chosen === mark.id;
+          if (job.model && mark && !used) continue;
+          if (job.model && !mark && chosen && (await db.aiModels.findUnique({ where: { id: chosen } }))) continue;
+
+          // Blinko guesses the size of the index from the model's name, or needs it said (rebuildVectorIndex). So measure.
+          let config;
+          if (job.model && job.can === 'embedding') {
+            const answer = await ask(ai.url + '/embeddings', { method: 'POST', headers: { Authorization: 'Bearer ' + ai.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: job.model, input: ['size'], encoding_format: 'float' }), signal: AbortSignal.timeout(120000) }).catch(() => null);
+            const body = answer && answer.ok ? await answer.json().catch(() => null) : null;
+            const size = body && body.data && body.data[0] && Array.isArray(body.data[0].embedding) ? body.data[0].embedding.length : 0;
+            if (!size) {
+              if (!told) say('the search model gives no answer yet; trying again');
+              told = true;
+              done = false;
+              continue;
+            }
+            config = { embeddingDimensions: size };
+          }
+          const admin = await db.accounts.findFirst({ where: { role: 'superadmin' }, orderBy: { id: 'asc' } });
+          await db.$transaction(async (t) => {
+            const jobs = Object.assign({}, was.jobs);
+            delete jobs[job.key];
+            if (model) await t.aiModels.delete({ where: { id: model.id } });
+            if (job.model) {
+              const capabilities = { inference: false, tools: false, image: false, imageGeneration: false, video: false, audio: false, embedding: false, rerank: false };
+              capabilities[job.can] = true;
+              const made = await t.aiModels.create({ data: { providerId: provider.id, title: job.title, modelKey: job.model, capabilities, config } });
+              const value = { type: 'number', value: made.id };
+              if (row) await t.config.update({ where: { id: row.id }, data: { config: value, userId: row.userId || admin.id } });
+              else await t.config.create({ data: { key: job.key, config: value, userId: admin.id } });
+              jobs[job.key] = { id: made.id, name: job.model };
+              if (job.can === 'embedding') await readAll(t);
+            } else if (used) await t.config.delete({ where: { id: row.id } });
+            await t.$executeRawUnsafe('UPDATE youeye.state SET value = $1::jsonb WHERE key = \'ai\'', JSON.stringify(Object.assign({}, was, { jobs })));
+          });
+          say(job.model ? job.title + ': ' + job.model : job.title + ': gone');
+        }
+        return done;
+      }
+
+      // Starts Blinko's own "Rebuild embedding index" (jobs/rebuildEmbeddingJob.ts, ForceRebuild): it makes the index anew
+      // and reads every note. Without an index, each question to the assistant would end in an error.
+      async function readAll(t) {
+        const now = new Date().toISOString();
+        const value = { current: 0, total: 0, percentage: 0, isRunning: true, results: [], lastUpdate: now, processedNoteIds: [], failedNoteIds: [], skippedNoteIds: [], retryCount: 0, startTime: now, isIncremental: false };
+        await t.cache.upsert({ where: { key: 'rebuild-embedding-progress' }, update: { value }, create: { key: 'rebuild-embedding-progress', value } });
+        // An hour: with upstream's 15 minutes, a slow model and many notes would start over.
+        const sent = await t.$executeRawUnsafe('INSERT INTO pgboss.job (name, data, expire_seconds) SELECT name, \'{}\'::jsonb, 3600 FROM pgboss.queue WHERE name = \'rebuildEmbedding\'');
+        if (sent !== 1) throw new Error('Blinko is still starting; the search model comes in a moment');
+      }
 env:
+  # With a search model Blinko also reads the notes' attachments, and sends every file that isn't PDF, Word, text or CSV to
+  # a company's service (LangChain's UnstructuredLoader, api.unstructured.io). Nothing listens here: such a file stays on
+  # the box and is left out of the search.
+  UNSTRUCTURED_API_URL: http://127.0.0.1:9/
   DATABASE_URL: ${database.url}
   # Signs the sessions and access tokens. Without it Blinko makes one and keeps it in its database.
   JWT_SECRET: ${secret.jwt_secret}
@@ -318,3 +407,5 @@ ai:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
     YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}

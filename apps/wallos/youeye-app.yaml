@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.2.1
+version: 6.2.1.1
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -10,7 +10,7 @@ listing:
     when the next payment is due. It converts between currencies, sorts subscriptions into categories and household
     members, shows monthly and yearly totals against a budget, and puts payments on a calendar you can subscribe to.
     Reminders before a payment or a cancellation date go out by email, Discord, Telegram, Pushover, Gotify, ntfy or
-    webhooks.
+    webhooks, or come to you in YouEye.
 
     Sign-in: everyone signs in with YouEye ID and gets their own private Wallos account. Wallos' administrator is a
     separate account called "admin" that YouEye creates (Wallos makes its first account the administrator and can't
@@ -23,7 +23,20 @@ listing:
     public access off in the install dialog or later in the app's access settings. Don't turn on "Disable login" in
     Wallos' admin page while public access is on: it opens the admin account to everyone on the network. Keep
     id.youeye:3002 in the admin page's local-address allowlist (Security settings): YouEye ID sign-in needs it.
+
+    Reminders in YouEye: make your own address in YouEye (Settings, Apps, Wallos, Notifications, "Make my address").
+    In Wallos, open Settings, Notifications, Gotify, tick Enabled, enter the Gotify server from YouEye as the URL
+    and the token as the Token, then press Test and Save. What arrives there reaches only you. After a restore or a
+    new install the address can be another one: enter it again. For this, YouEye adds its own address to the Webhook
+    Allowlist on the admin page (Security settings) and lets everybody use that list, so people can also send to the
+    other addresses an administrator put there. Turning Notifications off in YouEye takes its address out again.
   release_notes: |
+    **Wallos' reminders can come to you in YouEye.** Each person enters an address of their own in Wallos, under
+    Settings, Notifications, Gotify; the steps are in the app's description. After this update, an admin turns it on
+    under Settings, Apps, Wallos, Connections, Notifications. On a new install it is on. YouEye then adds its own
+    address to Wallos' Webhook Allowlist and lets everybody use that list. Same Wallos 6.2.1.
+
+    From 6.2.1:
     Wallos 6.2.1, a security release. Changing the email address, replacing the API key and turning two-factor
     sign-in on or off now ask for the account's current Wallos password, so somebody who gets hold of an open session
     can't take the account over. "Stay logged in" ends after 30 days on the server too. Addresses for webhooks and
@@ -56,6 +69,8 @@ listing:
   docs: https://github.com/ellite/Wallos#readme
 # 6.2.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
 image: docker.io/bellamy/wallos@sha256:4a1307d062877f39b741844dcd9b2ea33aaf7a9abf33590ecc0c72a186377225
+# notify: needs YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
 port: 80
 # Static 200 from nginx + php-fpm (upstream's own HEALTHCHECK). /login.php would touch the database but fetches the
 # OIDC discovery document on every load; setup/install.yaml waits on /registration.php, which needs the database.
@@ -89,6 +104,11 @@ smtp:
     WALLOS_SMTP_USERNAME: ${smtp.user}
     WALLOS_SMTP_PASSWORD: ${smtp.password}
     WALLOS_SMTP_FROM: ${smtp.from}
+# Reminders: each person enters their own YouEye address in Wallos (the listing says how); setup/notify.yaml lets Wallos
+# reach it. No server for everyone (WALLOS_GOTIFY_SERVER): 6.2.1 doesn't save a person's Gotify settings without a server
+# of their own (endpoints/notifications/savegotifynotifications.php), and it would grey out the administrator's field.
+notify:
+  audience: admins
 credentials:
   - {label: Wallos admin (the admin page; YouEye ID accounts are never Wallos admins), username: admin, password: admin_password}
 sso:

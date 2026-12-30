@@ -1,10 +1,10 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3.4
+version: 1.0.3.7
 name: Hermes Agent
-# sso.public_issuer, and an update that gives an installed copy its sign-in, are 0.11.0 (default_access and the
-# home-network switch it relies on are older).
-requires: {youeye: ">=0.11.0"}
+# notify: and the AI values for speech and pictures are 0.14.0 (sso.public_issuer, and an update that gives an installed
+# copy its sign-in, are 0.11.0).
+requires: {youeye: ">=0.14.0"}
 # An agent that acts for one person: one memory and one set of tools for everyone who signs in, so a new install
 # is "Only me" unless the installer chooses everyone.
 default_access: owner
@@ -29,7 +29,11 @@ listing:
 
     **Models.** With "Use AI Settings" on, Hermes uses the model group you choose in YouEye AI through YouEye's
     AI gateway, and your provider keys stay in YouEye. The model must handle tool calls and a context of at
-    least 64,000 tokens. You can add other providers in Hermes too.
+    least 64,000 tokens. You can add other providers in Hermes too. It also writes down what you say, reads its
+    answers aloud and makes pictures with the models of that group. What you choose yourself in Hermes stays.
+
+    **Notifications.** Ask Hermes to send you the result of a job as a notification, and it arrives in YouEye. The
+    admins who have Hermes get it.
 
     **Web search.** Hermes searches the web through free search services. Install SearXNG from the Market too and
     connect the two, and its searches go through your own search page instead. To read a page it found, Hermes still
@@ -41,14 +45,25 @@ listing:
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
-    **Every agent can use YouEye AI.** If you made more agents in Hermes, only the first one could use the models from
+    **Results of your jobs, as notifications in YouEye.** Ask Hermes "every morning at 8, sum up the news and send it to
+    ntfy", and the result arrives in YouEye. You can also just ask it to send you a message there. The admins who have
+    Hermes get these. An admin turns it on in Settings, Apps, Hermes Agent, Connections, Notifications. If you set up
+    ntfy in Hermes yourself, nothing changes.
+
+    **Speech and pictures with YouEye AI.** Hermes can write down what you say, read its answers aloud and make pictures
+    with the models from YouEye AI. A copy you already have stays as it is until an admin switches these on in the app's
+    AI settings. What you chose in Hermes for speech or pictures stays. Hermes takes speech as English until you choose
+    another language in its voice settings.
+
+    Hermes itself stays at version 1.0.3, and your sessions, memories, skills and files stay as they are.
+
+    From 1.0.3.4: every agent can use YouEye AI. If you made more agents in Hermes, only the first one could use the models from
     YouEye AI; the others answered every message with "rejected your API key". Now they all can, the ones you already
     have too. Keys you gave an agent for other providers stay as they are.
 
     From 1.0.3.3: Hermes can search the web through your SearXNG, once you connect the two in YouEye.
 
-    Hermes itself stays at version 1.0.3, and your sessions, memories, skills and files stay as they are. If you come
-    from a version older than 1.0.3.2: the user `admin` and its password are gone, and Hermes opens with your YouEye
+    If you come from a version older than 1.0.3.2: the user `admin` and its password are gone, and Hermes opens with your YouEye
     account.
   category: ai
   tags: [ai, agent, assistant, automation, chat]
@@ -120,6 +135,21 @@ ai:
     # OPENAI_BASE_URL is only for its `openai-api` provider (Responses API), so the provider is written instead.
     YOUEYE_AI_BASE_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
+    # Read by /youeye/ai.py; each is empty while YouEye AI has no model for that job.
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
+    YOUEYE_AI_IMAGE_MODEL: ${ai.image_model}
+# Notifications: Hermes's own ntfy platform (plugins/platforms/ntfy), written by /youeye/start.sh. Nothing is sent by
+# itself but the result of a scheduled job whose delivery says so; Hermes's messages about its own stops and starts are
+# off. A topic is a user name, or `youeye` for the audience: the admins, for the agent acts for one person.
+# The platform also listens to its topic for messages to the agent. Nobody can write there: YouEye answers with an empty
+# stream, so Hermes only asks again once a minute. And with no NTFY_ALLOWED_USERS it would obey nobody.
+notify:
+  audience: admins
+  env:
+    YOUEYE_NOTIFY_URL: ${notify.ntfy_url}
+    YOUEYE_NOTIFY_TOKEN: ${notify.token}
 files:
   - path: /youeye/start.sh
     template: |
@@ -130,11 +160,29 @@ files:
       # restart YouEye does then. Everything else (models, tools, messaging) stays the owner's, in Hermes.
       # /etc/hermes/.env is the managed scope's keys. Hermes runs every agent in one process and lets only the
       # default one read that process's environment, so another agent finds the YouEye AI key only here
-      # (agent/secret_scope.py, build_profile_secret_scope). It holds that one name: an agent's other keys stay its own.
+      # (agent/secret_scope.py, build_profile_secret_scope). It holds only what is YouEye's: an agent's other keys stay
+      # its own. The names there win over an agent's own, so YouEye's ntfy server goes in only while no agent has one.
       umask 022
       # Only system folders: this runs as root, before Hermes starts.
       PATH=/usr/sbin:/usr/bin:/sbin:/bin
       mkdir -p /etc/hermes
+      notify=
+      if [ -n "$YOUEYE_NOTIFY_URL" ] && [ -n "$YOUEYE_NOTIFY_TOKEN" ]; then
+        notify=on
+        for h in /opt/data /opt/data/profiles/*; do
+          [ -d "$h" ] || continue
+          own=yes
+          if ! grep -qE "^(export )?NTFY_[A-Z_]+=." "$h/.env" 2>/dev/null; then
+            # Hermes's user can't open /youeye, so this shell hands the script over. 3 is a sure no; else YouEye stays out.
+            /command/s6-setuidgid hermes /opt/hermes/.venv/bin/python -I - "$h/config.yaml" < /youeye/own-ntfy.py
+            [ $? = 3 ] && own=
+          fi
+          if [ -n "$own" ]; then
+            echo "youeye: $h has an ntfy server of its own; YouEye's notifications stay out"
+            notify=
+          fi
+        done
+      fi
       f=/etc/hermes/config.yaml.youeye
       {
         echo "# Written by YouEye at every start (/youeye/start.sh); edit Hermes's settings in Hermes instead."
@@ -154,16 +202,147 @@ files:
           echo "    transport: chat_completions"
           echo "    default_model: default"
         fi
+        if [ -n "$notify" ]; then
+          echo "platforms:"
+          echo "  ntfy:"
+          echo "    gateway_restart_notification: false"
+        fi
       } > "$f" && mv "$f" /etc/hermes/config.yaml
       # Readable by Hermes (GID 10000), not by others; a new file each time, so its owner and mode are never older.
       e=/etc/hermes/.env.youeye
       rm -f "$e"
-      if [ -n "$YOUEYE_AI_BASE_URL" ] && [ -n "$YOUEYE_AI_KEY" ]; then
-        (umask 077 && echo "YOUEYE_AI_KEY='$YOUEYE_AI_KEY'" > "$e") && chown 0:10000 "$e" && chmod 0640 "$e" && mv "$e" /etc/hermes/.env
+      (
+        umask 077
+        : > "$e"
+        if [ -n "$YOUEYE_AI_BASE_URL" ] && [ -n "$YOUEYE_AI_KEY" ]; then
+          echo "YOUEYE_AI_KEY='$YOUEYE_AI_KEY'" >> "$e"
+        fi
+        if [ -n "$notify" ]; then
+          echo "NTFY_SERVER_URL='$YOUEYE_NOTIFY_URL'" >> "$e"
+          echo "NTFY_TOKEN='$YOUEYE_NOTIFY_TOKEN'" >> "$e"
+          echo "NTFY_TOPIC=youeye" >> "$e"
+          echo "NTFY_HOME_CHANNEL=youeye" >> "$e"
+          echo "NTFY_HOME_CHANNEL_NAME=YouEye" >> "$e"
+        fi
+      )
+      if [ -s "$e" ]; then
+        chown 0:10000 "$e" && chmod 0640 "$e" && mv "$e" /etc/hermes/.env
       else
-        rm -f /etc/hermes/.env
+        rm -f "$e" /etc/hermes/.env
       fi
+      # Speech and pictures. On the very first start there is no config.yaml yet: setup/install.yaml runs it then.
+      /bin/sh /youeye/ai.sh || true
       exit 0
+  - path: /youeye/own-ntfy.py
+    template: |
+      # Written by YouEye on every install and update; run by /youeye/start.sh. Answers 0 when this config.yaml names an
+      # ntfy server or topic (platforms.ntfy, or the older places gateway/config_loader.py also reads) and 3 when not.
+      import sys
+      from ruamel.yaml import YAML  # what Hermes has; there is no PyYAML in its image
+      try:
+          with open(sys.argv[1], encoding="utf-8-sig") as f:
+              config = YAML(typ="safe").load(f)
+      except FileNotFoundError:
+          sys.exit(3)
+      config = config if isinstance(config, dict) else {}
+      gateway = config.get("gateway") if isinstance(config.get("gateway"), dict) else {}
+      for place in (config, config.get("platforms"), gateway, gateway.get("platforms")):
+          ntfy = place.get("ntfy") if isinstance(place, dict) else None
+          if isinstance(ntfy, dict) and (ntfy.get("extra") or ntfy.get("topic") or ntfy.get("server")):
+              sys.exit(0)
+      sys.exit(3)
+  - path: /youeye/ai.sh
+    template: |
+      # Written by YouEye on every install and update; run by /youeye/start.sh and setup/install.yaml.
+      # Runs /youeye/ai.py for every agent (the default one and /opt/data/profiles/*), as the hermes user, who can't open
+      # /youeye: this shell hands the script over.
+      PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      cd /
+      # Turning AI off in YouEye leaves the address and the key here and YouEye AI refuses the key: then YouEye's settings go
+      # at this start. No answer changes nothing. Turning AI on again starts Hermes again.
+      if [ -n "$YOUEYE_AI_BASE_URL" ] && [ -n "$YOUEYE_AI_KEY" ]; then
+        code=$(echo "header = \"Authorization: Bearer $YOUEYE_AI_KEY\"" | curl -s -o /dev/null -K - --max-time 8 -w "%{http_code}" "$YOUEYE_AI_BASE_URL/models")
+        case "$code" in 401|403) export YOUEYE_AI_BASE_URL= ;; esac
+      fi
+      for h in /opt/data /opt/data/profiles/*; do
+        [ -f "$h/config.yaml" ] || continue
+        HERMES_HOME="$h" HOME="$h" timeout 120 /command/s6-setuidgid hermes /opt/hermes/.venv/bin/python - < /youeye/ai.py || echo "youeye: $h: the AI settings for speech and pictures could not be written"
+      done
+      exit 0
+  - path: /youeye/ai.py
+    template: |
+      # Written by YouEye on every install and update; run by /youeye/ai.sh for one agent (HERMES_HOME).
+      # Speech to text, read aloud and pictures through YouEye AI, in the agent's own config.yaml: the managed
+      # /etc/hermes/config.yaml would win over what a person chooses in Hermes. Each job is set only where nobody chose a
+      # service for it, and changed or taken out again only while the key in it is YouEye's: that key's name
+      # (YOUEYE_AI_KEY, from /etc/hermes/.env) is the mark. Hermes reads: speech/transcription/cloud.py (stt.openai),
+      # speech/synthesis/openai_compatible.py (tts.openai), plugins/image_gen/openai (image_gen.openai).
+      import contextlib, io, os, sys
+      from ruamel.yaml import YAML  # what Hermes has; there is no PyYAML in its image
+
+      home = os.environ["HERMES_HOME"]
+      url = os.environ.get("YOUEYE_AI_BASE_URL", "") if os.environ.get("YOUEYE_AI_KEY") else ""
+      REF = "$" + "{YOUEYE_AI_KEY}"
+      # section, model, YouEye's mark in <section>.openai, more settings, keys in .env that are a person's own choice
+      JOBS = [
+          ("stt", os.environ.get("YOUEYE_AI_STT_MODEL", ""), ("api_key", REF), {}, ("VOICE_TOOLS_OPENAI_KEY",)),
+          ("tts", os.environ.get("YOUEYE_AI_TTS_MODEL", ""), ("api_key", REF),
+           {"voice": os.environ.get("YOUEYE_AI_TTS_VOICE", "") or "default"}, ("VOICE_TOOLS_OPENAI_KEY",)),
+          ("image_gen", os.environ.get("YOUEYE_AI_IMAGE_MODEL", ""), ("key_env", "YOUEYE_AI_KEY"), {}, ("FAL_KEY",)),
+      ]
+
+      with open(home + "/config.yaml", encoding="utf-8-sig") as f:
+          config = YAML(typ="safe").load(f)
+      config = config if isinstance(config, dict) else {}
+      keys = set()
+      with contextlib.suppress(OSError):
+          with open(home + "/.env", encoding="utf-8-sig") as f:
+              for line in f:
+                  name, _, value = line.strip().removeprefix("export ").partition("=")
+                  if value.strip(" \"'"):
+                      keys.add(name.strip())
+
+      todo = []
+      for section, model, (mark, marked), more, own_keys in JOBS:
+          has = config.get(section)
+          has = has if isinstance(has, dict) else {}
+          openai = has.get("openai")
+          openai = openai if isinstance(openai, dict) else {}
+          own_key = any(k in keys for k in own_keys)
+          at = section + ".openai."
+          if openai.get(mark) == marked:
+              if url and model and not own_key:
+                  if openai.get("base_url") != url:
+                      todo.append((at + "base_url", url))
+                  continue
+              todo += [(at + "base_url", None), (at + mark, None)]
+              todo += [(at + k, None) for k, v in {"model": "default", **more}.items() if openai.get(k) == v]
+              # With an OpenAI voice key of their own, the person's choice of OpenAI stays.
+              if has.get("provider") == "openai" and not (own_key and section != "image_gen"):
+                  todo.append((section + ".provider", None))
+          elif url and model and not own_key:
+              chosen = [has.get(k) for k in ("provider", "backend", "use_gateway")]
+              chosen += [openai.get(k) for k in ("base_url", "api_key", "key_env", "provider")]
+              if section == "image_gen":
+                  chosen.append(has.get("model"))
+              if any(chosen):
+                  continue
+              todo += [(at + "base_url", url), (at + mark, marked), (at + "model", model)]
+              todo += [(at + k, v) for k, v in more.items()]
+              todo.append((section + ".provider", "openai"))
+              print("youeye: " + home + ": " + section + " through YouEye AI")
+
+      if todo:
+          sys.path.insert(0, "/opt/hermes")
+          from hermes_cli.config import set_config_value, unset_config_value  # what `hermes config set` and `unset` run
+          for key, value in todo:
+              said = io.StringIO()
+              with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+                  if value is None:
+                      with contextlib.suppress(SystemExit):  # not set
+                          unset_config_value(key)
+                  else:
+                      set_config_value(key, value)
   - path: /youeye/searxng.sh
     template: |
       # Written by YouEye on every install and update; run by setup/connect-searxng.yaml: `on <address>` or `off`.

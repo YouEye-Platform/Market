@@ -26,9 +26,7 @@ uses:
     decision: declined
     reason: Seerr keeps its email agent in settings.json, which it writes itself (Settings → Notifications → Email); no environment variable
   - protocol: notifications
-    how: ntfy, Gotify, Pushover, Pushbullet, Telegram, Discord and Slack agents (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: Its webhook with a template that names the person (setup/notify.yaml); also ntfy, Gotify, Pushover, Pushbullet, Telegram, Discord and Slack agents (Settings → Notifications)
   - protocol: webhooks
     how: Webhook notification agent with a JSON template (Settings → Notifications → Webhook)
   - protocol: oidc

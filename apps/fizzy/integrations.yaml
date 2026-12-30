@@ -21,9 +21,10 @@ uses:
     decision: declined
     reason: Fizzy refuses addresses on a home network (config/initializers/surfguard.rb), so it can't reach another app on the box
   - protocol: notifications
-    how: The browser's own push messages, with keys made at the first start; no ntfy or Gotify
-    decision: declined
-    reason: It has only the browser's own push messages, with no setting for another service
+    how: >-
+      Sends only the browser's own push messages, with keys made at the first start (no ntfy or Gotify), but keeps each
+      person's list of notifications and gives it to their own access token (GET /1/notifications.json). YouEye reads
+      each person's own list (notify.inbox)
 offers:
   - protocol: api
     how: REST API with each person's own access token (docs/api)

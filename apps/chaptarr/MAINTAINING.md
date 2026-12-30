@@ -14,6 +14,7 @@
 - The API key comes from the environment (`Chaptarr__Auth__ApiKey`), so it is known to YouEye and never regenerated; keep it that way.
 - `start.sh` writes `config.xml` (Forms login) only when it does not exist, so the household's later choices are kept, then hands over to the image's own entrypoint. Check the image's `ENTRYPOINT`/`CMD` and the `-nobrowser -data=/config` arguments after a bump.
 - The admin is made at install by `setup/install.yaml` (PUT of the host settings, admin password generated); OIDC needs an https issuer, so no YouEye ID sign-in.
+- Notifications (`setup/notify.yaml`, YouEye 0.14.0): one Gotify connection "YouEye notifications", for health errors (not warnings) and import failures (its ntfy has no import failures at 0.9.1000). Saving with an event on sends a test message at a create, never at an update with `forceSave=true`, so it is made without events and gets them in a second call. On updates compare `NzbDrone.Core/Notifications/Gotify` (the events, the address, the token) and `CreateProvider`/`UpdateProvider` in `Provider(s)/ProviderControllerBase.cs`.
 
 ## Gotchas and past incidents
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v1/system/status` answers 401 to a wrong one; the tools use `/api/v1` calendar, queue and wanted/missing.

@@ -1,0 +1,124 @@
+# LiteLLM → YouEye's notifications, for admins: a budget that is nearly or fully spent (a key's, a person's, a
+# team's), and a model service that keeps failing. Off: slow and failed single requests, reports, new models, keys and
+# people.
+#
+# Upstream (v1.115.1):
+# - Not its own "webhook" alerts (WEBHOOK_URL): they carry budgets only, as fields (event_message, spend, max_budget;
+#   WebhookEvent, types/integrations/slack_alerting.py) with no title or text YouEye could show, so it answers 400.
+# - Its "slack" alerts post {"text": "…"} to any address (integrations/SlackAlerting/slack_alerting.py), which YouEye's
+#   webhook address takes. general_settings holds them: alerting: [slack]; alert_types, which; alert_to_webhook_url, where
+#   per type. So SLACK_WEBHOOK_URL, the household's own Slack address, is never needed or touched.
+# - They are saved in LiteLLM's database through /config/field/update with the master key, as its own page does
+#   (proxy/proxy_server.py). A config file would lock the settings on that page. The running proxy reads them again
+#   from the database every 30 seconds (PROXY_CONFIG_RELOAD_INTERVAL_SECONDS).
+# - An outage is 5 errors of one model within a minute (time-out or 5xx), and again at 10. A budget alert is repeated
+#   after 24 hours at the earliest.
+#
+# LiteLLM has one list of alert types for every address. When the household set up alerts itself, adding ours would
+# change what it gets, so the file stops, and YouEye shows why. Ours is an address on YouEye's webhook path with an
+# app's token and nothing after it; a repeat only renews the address.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /health/readiness, timeout: 600}
+  - exec:
+      timeout: 120
+      run:
+        - /app/.venv/bin/python
+        - -c
+        - |
+          import json, os, sys, urllib.error, urllib.request
+          from urllib.parse import urlsplit
+          new = sys.argv[1]
+          TYPES = ['budget_alerts', 'outage_alerts']
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          def call(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode('utf-8')
+              req = urllib.request.Request('http://127.0.0.1:4000' + path, data=data, method=method, headers={
+                  'Authorization': 'Bearer ' + os.environ['LITELLM_MASTER_KEY'], 'Content-Type': 'application/json'})
+              with opener.open(req, timeout=30) as response:
+                  return json.load(response)
+          def get(field):
+              try:
+                  return call('GET', '/config/field/info?field_name=' + field)['field_value']
+              except urllib.error.HTTPError as error:
+                  if error.code == 400 and 'is not set' in error.read().decode('utf-8', 'replace'):
+                      return None
+                  raise
+          def put(field, value):
+              call('POST', '/config/field/update', {'config_type': 'general_settings', 'field_name': field, 'field_value': value})
+          def ours(url):
+              try:
+                  p = urlsplit(str(url).strip())
+                  return p.scheme == 'http' and not p.query and p.path.startswith('/api/apps/v1/notify/webhook/yena_')
+              except ValueError:
+                  return False
+          def addresses(value):
+              return list(value) if isinstance(value, list) else [value]
+          alerting, types, where = get('alerting'), get('alert_types'), get('alert_to_webhook_url') or {}
+          mine = any(ours(u) for value in where.values() for u in addresses(value))
+          if not mine:
+              if alerting or types or where:
+                  sys.exit('LiteLLM already sends alerts of its own. They stay as they are, and YouEye gets none.')
+              put('alert_to_webhook_url', {kind: [new] for kind in TYPES})
+          else:
+              renewed = {kind: [new if ours(u) else u for u in addresses(value)] for kind, value in where.items()}
+              if renewed != where:
+                  put('alert_to_webhook_url', renewed)
+          if types is None:
+              put('alert_types', TYPES)
+          if alerting is None or (alerting == [] and not mine):
+              put('alerting', ['slack'])
+        - ${notify.webhook_url}
+remove:
+  # When only ours was there, all three settings go; what the household changed since stays.
+  - wait: {http: /health/readiness, timeout: 600}
+  - exec:
+      timeout: 120
+      run:
+        - /app/.venv/bin/python
+        - -c
+        - |
+          import json, os, urllib.error, urllib.request
+          from urllib.parse import urlsplit
+          TYPES = ['budget_alerts', 'outage_alerts']
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          def call(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode('utf-8')
+              req = urllib.request.Request('http://127.0.0.1:4000' + path, data=data, method=method, headers={
+                  'Authorization': 'Bearer ' + os.environ['LITELLM_MASTER_KEY'], 'Content-Type': 'application/json'})
+              with opener.open(req, timeout=30) as response:
+                  return json.load(response)
+          def get(field):
+              try:
+                  return call('GET', '/config/field/info?field_name=' + field)['field_value']
+              except urllib.error.HTTPError as error:
+                  if error.code == 400 and 'is not set' in error.read().decode('utf-8', 'replace'):
+                      return None
+                  raise
+          def put(field, value):
+              call('POST', '/config/field/update', {'config_type': 'general_settings', 'field_name': field, 'field_value': value})
+          def drop(field):
+              call('POST', '/config/field/delete', {'config_type': 'general_settings', 'field_name': field})
+          def ours(url):
+              try:
+                  p = urlsplit(str(url).strip())
+                  return p.scheme == 'http' and not p.query and p.path.startswith('/api/apps/v1/notify/webhook/yena_')
+              except ValueError:
+                  return False
+          def addresses(value):
+              return list(value) if isinstance(value, list) else [value]
+          alerting, types, where = get('alerting'), get('alert_types'), get('alert_to_webhook_url') or {}
+          mine = any(ours(u) for value in where.values() for u in addresses(value))
+          left = {kind: [u for u in addresses(value) if not ours(u)] for kind, value in where.items()}
+          left = {kind: value for kind, value in left.items() if value}
+          if mine and not left and types in (None, TYPES) and alerting in (None, [], ['slack']):
+              for field, value in (('alerting', alerting), ('alert_types', types)):
+                  if value is not None:
+                      drop(field)
+          if mine and left:
+              put('alert_to_webhook_url', left)
+          elif mine:
+              drop('alert_to_webhook_url')
+  # LiteLLM keeps a deleted setting in memory until it starts again.
+  - restart: main

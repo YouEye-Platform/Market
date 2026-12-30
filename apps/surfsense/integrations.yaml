@@ -1,6 +1,6 @@
 # What upstream SurfSense can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2.4.0"
-checked: 2026-12-27
+checked: 2026-12-29
 sources:
   - https://github.com/MODSetter/SurfSense/tree/v2.4.0/www/content/docs/v2
   - https://github.com/MODSetter/SurfSense/blob/v2.4.0/docs/architecture/connections.md
@@ -12,15 +12,18 @@ uses:
       Not upstream: SurfSense has one password and no accounts. The manifest's youeye.mjs signs people in with YouEye ID
       and gives them SurfSense's own session
   - protocol: openai
-    how: Settings, Models, a server that speaks the OpenAI API (text, images, image editing, speech, video)
+    how: >-
+      YouEye AI for chats, for making and changing pictures and for the voices of podcasts (Settings, Models). There is a
+      place for a video model too, but nothing in 2.4.0 makes a video. Speech to text and the search model run only
+      inside SurfSense
   - protocol: ollama
     how: Ollama as a server, through its OpenAI-compatible address
     decision: declined
     reason: it uses YouEye AI, which also serves the models of the box's own Ollama; Ollama can still be added in SurfSense
   - app: localai
     how: Pictures and speech from an OpenAI-compatible server, each chosen in Settings, Models
-    decision: waiting
-    on: speech and image models in YouEye AI
+    decision: declined
+    reason: it uses YouEye AI, which also serves the box's own LocalAI; LocalAI can still be added in SurfSense
   - app: searxng
     how: Web search (Settings, Web search, your own SearXNG address)
   - protocol: mcp

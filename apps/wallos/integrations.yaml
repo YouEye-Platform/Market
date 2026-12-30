@@ -13,9 +13,7 @@ uses:
   - protocol: smtp
     how: SMTP settings on the admin page or WALLOS_SMTP_* env (verification and password-reset mail); per-user email notifications have their own settings
   - protocol: notifications
-    how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost, PushPlus, ServerChan and browser push (Settings → Notifications; WALLOS_NTFY_SERVER, WALLOS_GOTIFY_SERVER, WALLOS_TELEGRAM_BOT_TOKEN and WALLOS_PUSHOVER_TOKEN set the server or token for everyone)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy, Gotify, Pushover, Telegram, Discord, Mattermost, PushPlus, ServerChan and browser push (Settings → Notifications; WALLOS_NTFY_SERVER, WALLOS_GOTIFY_SERVER, WALLOS_TELEGRAM_BOT_TOKEN and WALLOS_PUSHOVER_TOKEN set the server or token for everyone); each person enters their own YouEye address, which setup/notify.yaml lets Wallos reach
   - protocol: webhooks
     how: Webhook notification with its own payload and headers, before a payment or a cancellation date
   - protocol: openai

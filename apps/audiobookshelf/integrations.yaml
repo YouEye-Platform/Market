@@ -16,9 +16,7 @@ uses:
     decision: declined
     reason: Audiobookshelf keeps its email settings in its database (Settings → Email); no environment variable
   - protocol: notifications
-    how: Notifications through an Apprise API server on new episodes, backups and failed feeds (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: Notifications through an Apprise API server on new episodes, backups and failed feeds (Settings → Notifications), an address YouEye has (setup/notify.yaml)
   - protocol: rss
     how: Podcasts follow their RSS feeds and download new episodes
   - name: Audible

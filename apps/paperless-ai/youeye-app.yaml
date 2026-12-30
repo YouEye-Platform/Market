@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: paperless-ai
-version: 4.13.1
+version: 4.13.1.1
 name: Paperless-AI
-# A connection with a person's own key, people's keys and agent tools are 0.11.0; default_access is 0.6.22.
-requires: {youeye: ">=0.11.0"}
+# Notifications and YouEye AI's embedding model are 0.14.0; a connection with a person's own key, people's keys and agent
+# tools 0.11.0; default_access 0.6.22.
+requires: {youeye: ">=0.14.0"}
 # With Paperless-ngx connected there is one view for everybody: each person who gets in sees and changes every document
 # the connected account can see. So a new install is "Only me" unless the installer chooses everyone.
 default_access: owner
@@ -31,7 +32,11 @@ listing:
 
     **AI.** Turn on YouEye AI when you install it and it is already filled in. The text of each document goes to the AI
     you chose. To use another provider, turn YouEye AI off for this app and choose one in Settings. Searching by meaning
-    runs on your box, with a small model it downloads once (120 MB).
+    uses YouEye AI's model for search (embeddings) when there is one and this app may use it. Otherwise it runs inside
+    the app, with a small model it downloads once (120 MB).
+
+    **Notifications.** What Paperless-AI tells you under its bell also reaches you in YouEye, you alone: messages from
+    workflows that name you, and for admins a backup that failed or found damaged files.
 
     Sign-in: people use their YouEye account, and YouEye admins are admins here too. There is also an admin account
     with a password, under the app's credentials, for when YouEye ID is away. It installs with public access: anyone on
@@ -55,6 +60,16 @@ listing:
 
     The update adjusts its database by itself and keeps your documents, settings and history. If a backup on a schedule was
     missed, it is made five minutes after the start.
+
+    From 4.12.0.5 (needs YouEye 0.14.0 or newer):
+
+    **Paperless-AI's messages reach you in YouEye.** What it writes under its own bell (messages of your workflows, and for
+    admins a backup that failed or found damaged files) also comes to you in YouEye, to you alone. An admin turns it on
+    under Settings, Apps, Paperless-AI, Connections, Notifications. It says nothing about each document it files.
+
+    **Searching by meaning can use YouEye AI.** If your YouEye AI has a model for search (embeddings), an admin can give it
+    to Paperless-AI in the app's AI settings. Paperless-AI then reads your archive with it once by itself, and finds
+    documents by their words meanwhile. Until then it keeps its own small model.
   category: ai
   tags: [ai, documents, paperless, ocr, search, archive]
   icon: file-search
@@ -105,6 +120,7 @@ files:
       // and secret before it sends them (RFC 6749, 2.3.1), and YouEye ID compares them as they come, so every sign-in was
       // refused. Requests to YouEye ID, and only those, carry them plain. This stays right once YouEye ID decodes them:
       // its ids and secrets have no character that decoding would change.
+      import { readFileSync } from 'node:fs';
       const issuer = process.env.OIDC_ISSUER;
       if (issuer) {
         const home = new URL(issuer).origin, send = globalThis.fetch;
@@ -114,6 +130,22 @@ files:
           headers.set('authorization', 'Basic ' + btoa(atob(basic).split(':').map(decodeURIComponent).join(':')));
           return send(input, { ...init, headers });
         };
+      }
+
+      // Search by meaning with YouEye AI: its model needs the provider "custom", and that word without a model would ask
+      // for OpenAI's (src/server/ai/factory.ts, embeddingSpec). An admin who chose something else than the app's own model
+      // in Settings keeps it. (Saving Settings may write these values into config.json too: with this address they are ours.)
+      if (process.env.YOUEYE_EMBEDDING_MODEL && process.env.CUSTOM_BASE_URL) {
+        let rag = {};
+        try {
+          rag = JSON.parse(readFileSync('/app/data/config.json', 'utf8')).rag ?? {};
+        } catch {}
+        if ((rag.embeddingProvider ?? 'local') === 'local' || rag.embeddingUrl === process.env.CUSTOM_BASE_URL) {
+          process.env.RAG_EMBEDDING_PROVIDER = 'custom';
+          process.env.RAG_EMBEDDING_MODEL = process.env.YOUEYE_EMBEDDING_MODEL;
+          process.env.RAG_EMBEDDING_BASE_URL = process.env.CUSTOM_BASE_URL;
+          process.env.RAG_EMBEDDING_API_KEY = process.env.CUSTOM_API_KEY;
+        }
       }
 env:
   TZ: ${platform.timezone}
@@ -152,13 +184,28 @@ smtp:
     PAPERLESS_AI_SMTP_PASSWORD: ${smtp.password}
     PAPERLESS_AI_SMTP_FROM: ${smtp.from}
 # "custom" is Paperless-AI's word for any OpenAI-compatible provider. While YouEye AI is on, these fields are locked in
-# Settings. The search model stays the local one: YouEye AI has no models for that.
+# Settings. With another search model the app embeds everything again by itself (src/server/rag/service.ts). Reading scans
+# with a vision model (OCR_VISION_*) is a chat with a picture, off by default and the admin's choice: not set here.
 ai:
   env:
     AI_PROVIDER: custom
     CUSTOM_BASE_URL: ${ai.openai_base_url}
     CUSTOM_API_KEY: ${ai.api_key}
     CUSTOM_MODEL: ${ai.default_model}
+    YOUEYE_EMBEDDING_MODEL: ${ai.embedding_model}
+# Its own list of messages for each person (the bell), read with their key: workflow messages to the people named in the
+# step who may read the document, and a failed backup or damaged files to the admins (src/server/workflows/notify.ts, backup/service.ts).
+# `admins` is for a workflow's webhook that somebody points at YouEye by hand: it names nobody.
+notify:
+  audience: admins
+  inbox:
+    path: /api/notifications
+    list: items
+    id: id
+    when: {read: false}
+    title: '{title}'
+    message: '{body}'
+    link: '{link}'
 # A person's own key, for connections and AI agents. YouEye makes it (setup/api-user.yaml).
 api:
   base: /api

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ngx
-version: 3.6.3.4
+version: 3.6.3.6
 name: Paperless-ngx
 listing:
   tagline: Scan, OCR and organize your documents
@@ -17,8 +17,23 @@ listing:
     AI: with AI Settings on for Paperless-ngx (in the install dialog, or later on its page in Settings, Apps), it
     suggests a title, tags, correspondent, type and date for a document. The text of the document goes to the AI your
     YouEye uses. That also happens by itself when you open a document that still has an inbox tag; each person can turn
-    that off in Paperless-ngx's Settings.
+    that off in Paperless-ngx's Settings. When your YouEye AI also has a model for search (embeddings), Paperless-ngx
+    reads all documents with it once, so suggestions learn from similar documents and you can ask questions about them.
+
+    Notifications: when a document has been added, its owner is told in YouEye. A document without an owner is told to
+    the admins only.
   release_notes: |
+    **Paperless-ngx tells you in YouEye when a new document is there.** The message goes to the document's owner alone;
+    a document without an owner (one put into the consume folder, say) is told to the admins. An admin turns it on under
+    Settings, Apps, Paperless-ngx, Connections, Notifications. It is a workflow named "YouEye notifications" in
+    Paperless-ngx, and your own workflows stay as they are.
+
+    **Ask questions about your documents.** If your YouEye AI has a model for search (embeddings), an admin can give it to
+    Paperless-ngx in the app's AI settings. Paperless-ngx then reads all documents with it once, at night or when it
+    first needs them. Until then nothing changes. Same Paperless-ngx 3.6.3. Needs YouEye 0.14.0 or newer.
+
+    From 3.6.3.4:
+
     **Paperless-ngx can use YouEye AI to file your documents.** Turn AI Settings on for Paperless-ngx on its page in
     Settings, Apps, and it suggests a title, tags, correspondent and type for a document. The document's text then goes to
     the AI your YouEye uses, also when you just open a document that still has an inbox tag. It stays off until you turn
@@ -56,8 +71,8 @@ listing:
   docs: https://docs.paperless-ngx.com
 # 3.6.3, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/paperless-ngx/paperless-ngx@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
-# Per-person app keys, agents' tools and Drive: YouEye 0.11.0.
-requires: {youeye: '>=0.11.0'}
+# Notifications and YouEye AI's embedding model: YouEye 0.14.0. Per-person app keys, agents' tools and Drive: 0.11.0.
+requires: {youeye: '>=0.14.0'}
 port: 8000
 health: {path: /, timeout: 180}
 internet: true
@@ -108,6 +123,14 @@ files:
       # documents to api.openai.com.
       env=/run/s6/container_environment
       if [ -s "$env/PAPERLESS_AI_LLM_ENDPOINT" ]; then printf true > "$env/PAPERLESS_AI_ENABLED"; fi
+      # Its index of all documents (similar documents, document chat): only with a model for it. The backend alone would
+      # ask for "text-embedding-3-small" (paperless_ai/embedding.py). The address and key are named here because without
+      # them an address an admin entered for the chat model would be used for this model too.
+      if [ -s "$env/PAPERLESS_AI_LLM_ENDPOINT" ] && [ -s "$env/PAPERLESS_AI_LLM_EMBEDDING_MODEL" ]; then
+        printf openai-like > "$env/PAPERLESS_AI_LLM_EMBEDDING_BACKEND"
+        cp -p "$env/PAPERLESS_AI_LLM_ENDPOINT" "$env/PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT"
+        cp -p "$env/PAPERLESS_AI_LLM_API_KEY" "$env/PAPERLESS_AI_LLM_EMBEDDING_API_KEY"
+      fi
       exit 0
 # YouEye AI (AI Settings). What an administrator fills in under Configuration in Paperless-ngx wins over these, field by
 # field (paperless/config.py AIConfig).
@@ -116,6 +139,13 @@ ai:
     PAPERLESS_AI_LLM_ENDPOINT: ${ai.openai_base_url}
     PAPERLESS_AI_LLM_API_KEY: ${ai.api_key}
     PAPERLESS_AI_LLM_MODEL: ${ai.default_model}
+    # Another model later: Paperless-ngx sees it at its next index run and builds the index again by itself
+    # (paperless_ai/indexing.py update_llm_index, "Embedding model changed; forcing LLM index rebuild.").
+    PAPERLESS_AI_LLM_EMBEDDING_MODEL: ${ai.embedding_model}
+# "Document added" goes to its owner (setup/notify.yaml). A document without an owner is told to the admins: every
+# person here may see it in Paperless-ngx, but nobody said whom it concerns.
+notify:
+  audience: admins
 secrets:
   secret_key: {kind: key, length: 50}
 # Access: Paperless-ngx has its own sign-in, so it installs with public access: anyone on the household network

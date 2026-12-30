@@ -16,6 +16,10 @@ offers:
   - protocol: api
     how: Management API at /api (providers, sign-ins, keys, usage) with its admin token
 uses:
+  - protocol: notifications
+    how: A webhook or a command when a provider account's quota starts anew (quotaResetNotify in its settings, off by default)
+    decision: declined
+    reason: it would come at every quota reset of every account, and the body has no text to show (src/quota/reset-sinks.ts)
   - protocol: openai
     how: Any OpenAI-compatible service or server as a provider (an API key, or a model server on the home network), added on its page
     decision: declined

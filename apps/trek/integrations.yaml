@@ -23,8 +23,8 @@ uses:
     how: Email channel (Admin → Notifications; SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM variables, each wins over its field)
   - protocol: notifications
     how: ntfy channel per user, admin ntfy alerts, Web Push (Admin → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: each person enters their own YouEye address in TREK (Settings → Notifications → Ntfy); YouEye has nothing to set up for it
   - protocol: webhooks
     how: Webhook channel, a URL per user for notification events (Discord and Slack shapes too)
   - protocol: openai

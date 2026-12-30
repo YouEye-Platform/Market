@@ -1,6 +1,6 @@
 # What upstream Mealie can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.33.0"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://mealie.io/documentation/getting-started/features/
   - https://mealie.io/documentation/getting-started/installation/backend-config/
@@ -15,7 +15,7 @@ uses:
   - protocol: smtp
     how: SMTP_* settings (invitations, password reset)
   - protocol: openai
-    how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser); the audio and image tasks can each use another provider
+    how: AI providers in the group settings, any OpenAI-compatible base URL (Import with AI from text, photos, documents and video; AI ingredient parser); wired for text, photos and speech to text, the audio and image tasks can each use another provider
   - protocol: ollama
     decision: declined
     reason: Mealie reaches Ollama only through its OpenAI-compatible endpoint, which the openai entry covers
@@ -23,10 +23,12 @@ uses:
     how: LDAP_* settings, next to Mealie's own accounts
   - protocol: notifications
     how: Household notifiers through Apprise (ntfy, Gotify and others) on recipe, shopping list and meal plan events
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: >-
+      A notifier belongs to one household and its messages name no person, so YouEye could only tell everybody, also
+      people of other households, and the person who made the change; every ticked shopping item is a message
   - protocol: webhooks
-    how: Household webhooks send the day's meal plan at a set time; recipe actions POST a recipe to a URL
+    how: Household webhooks send the day's meal plan at a set time, as raw data without a text to show; recipe actions POST a recipe to a URL
   - name: Bring!
     how: Recipe action link adds a recipe's ingredients to a Bring! shopping list
   - protocol: flaresolverr
@@ -42,6 +44,6 @@ offers:
     how: Pushes recipes to Bring! from inside the network
 notes: |
   AI providers live in Mealie's database per group (since the AI provider settings replaced the OPENAI_* variables,
-  which are only read once to migrate old installs), so wiring the box's AI means setting a provider through the API,
-  not through env. Mealie also signs in from a trusted reverse-proxy header (REVERSE_PROXY_AUTH_*) and imports
+  which are only read once to migrate old installs), so a script at each start puts YouEye's there: one for text and
+  pictures, one for speech to text. Mealie also signs in from a trusted reverse-proxy header (REVERSE_PROXY_AUTH_*) and imports
   exported data from Tandoor, Nextcloud Cookbook, Paprika and others (files, not a live link).

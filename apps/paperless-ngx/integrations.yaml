@@ -1,6 +1,6 @@
 # What upstream Paperless-ngx can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "3.6.3"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/docs/configuration.md
   - https://github.com/paperless-ngx/paperless-ngx/blob/v3.6.3/docs/usage.md
@@ -21,9 +21,7 @@ uses:
   - protocol: webhooks
     how: Webhook action in workflows (POST with placeholders on document events)
   - protocol: notifications
-    how: no push service of its own; a workflow Webhook action can post to an ntfy or Gotify URL
-    decision: waiting
-    on: YouEye notifications
+    how: no push service of its own; a workflow Webhook action posts JSON as to an ntfy server (setup/notify.yaml, "Document added" to the document's owner)
   - protocol: ldap
     decision: declined
     reason: no LDAP backend upstream; sign-in is local accounts, OpenID Connect or a Remote-User header

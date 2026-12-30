@@ -1,10 +1,11 @@
 schema: youeye.app.v1
 id: changedetection
-version: 0.71.5.4
+version: 0.71.5.5
 name: changedetection.io
 # Adds a secret to installed copies on update and refreshes their credentials: YouEye 0.6.20 and newer. gate_bypass:
 # and ${access.youeye_sign_in} (sign in with YouEye only) need 0.9.0; api: (keys and tools for AI agents) needs 0.11.0.
-requires: { youeye: ">=0.11.0" }
+# notify: (its messages in YouEye) needs 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Website change detection, monitoring and notifications
   description: Get alerts when web pages, prices or stock change
@@ -42,6 +43,14 @@ listing:
     changedetection.io's own password instead: it is shown under Credentials on the app's page (there is no user
     name), and you can change or remove it in changedetection.io's Settings, as upstream allows.
   release_notes: |
+    **Changes come to you in YouEye.** When a page you watch changes, YouEye tells the admins, with what
+    changed. A watch or group with notification addresses of its own keeps sending only there. After this
+    update, an admin turns it on under Settings, Apps, changedetection.io, Connections, Notifications. On a
+    new install it is on. Your own addresses in changedetection.io stay as they are. Tip: with "Plain Text"
+    as the notification format in its settings, the message says in words what was added and what was
+    removed. Same changedetection.io 0.71.5. Needs YouEye 0.14.0.
+
+    From 0.71.5.4:
     **changedetection.io can send its changes to Mosquitto.** Connect the two apps in YouEye, and every change is
     also published to your MQTT broker on the topic "changedetection", for Home Assistant or anything else that
     listens. It restarts once when you connect it, and your own notification settings stay as they are. Same
@@ -206,6 +215,9 @@ gate_bypass:
 # The script then execs the image's own ENTRYPOINT and CMD (/docker-entrypoint.sh python ./changedetection.py -d
 # /datastore in /app), so Python is PID 1 again and stops cleanly on SIGTERM.
 command: [/bin/bash, /datastore/youeye-start.sh]
+# Changes go to the admins: the app has one login and names nobody (setup/notify.yaml adds one global address).
+notify:
+  audience: admins
 files:
   - path: /datastore/youeye-start.sh
     mode: '0700'

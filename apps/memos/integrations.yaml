@@ -15,7 +15,7 @@ uses:
   - protocol: openai
     how: OpenAI-compatible provider with its endpoint (Settings → AI), for tag suggestions and transcription
     decision: declined
-    reason: all it does with a chat model is suggest tags for a memo, and the setting can only be written through its admin API at every start
+    reason: a chat model only suggests tags and a speech model only writes out a voice recording, and both are kept in its database, written through its admin API; YouEye's AI values reach only an app's environment and files. An admin can enter a provider by hand
   - protocol: anthropic
     how: Anthropic-compatible provider with its endpoint (Settings → AI)
     decision: declined
@@ -39,7 +39,10 @@ uses:
     how: Per-user webhooks on memo create, update, delete and comment (Settings → Webhooks)
   - protocol: notifications
     decision: declined
-    reason: no push-service target upstream; only email and webhooks
+    reason: >-
+      no push service upstream, only email and webhooks, and a webhook refuses addresses on the home network unless they
+      are allowed one by one. Each person's list of comments and mentions needs their user name in its address
+      (/api/users/<name>/notifications), and YouEye reads a list only at a fixed address
 offers:
   - protocol: api
     how: REST API with personal access tokens

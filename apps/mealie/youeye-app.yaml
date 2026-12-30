@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: mealie
-version: 3.33.0.2
+version: 3.33.0.4
 name: Mealie
 listing:
   tagline: Recipes, meal plans, and shopping lists in one place
@@ -17,10 +17,18 @@ listing:
     app's access settings.
 
     AI: with AI Settings on for Mealie (in the install dialog, or later on its page in Settings, Apps), it can read a
-    recipe from a photo or a page it otherwise can't, sort out ingredients and translate a recipe. The AI gets the photo
-    or text you give it. Group administrators see and change the AI service in Mealie's group settings; reading photos
-    needs a model that understands pictures.
+    recipe from a photo or a page it otherwise can't, sort out ingredients and translate a recipe. With a model for
+    speech to text it also reads a recipe from a cooking video's link: it uses the video's subtitles, or writes down what is
+    said when there are none. The AI gets the photo, text or sound you give it. Group administrators see and change the
+    AI services in Mealie's group settings; reading photos needs a model that understands pictures.
   release_notes: |
+    **Recipes from cooking videos.** Give "Import with AI" the link of a video, and Mealie writes the recipe from its
+    subtitles or, when it has none, from what is said in it. It needs a model for speech to text in YouEye AI. On a copy
+    that is already installed, an administrator adds speech to text once in the AI settings on Mealie's page in Settings,
+    Apps. A service you already chose for sound in Mealie stays in use. Same Mealie 3.33.0.
+
+    From 3.33.0.2:
+
     **Mealie works with YouEye AI.** Turn AI Settings on for Mealie on its page in Settings, Apps, and it can read recipes
     from photos and from pages it could not read before, sort out ingredients and translate recipes. An AI service you
     already set up in Mealie stays in use.
@@ -59,7 +67,8 @@ listing:
   docs: https://mealie.io/documentation/getting-started/introduction/
 # v3.33.0, multi-arch index (linux/amd64, linux/arm64)
 image: ghcr.io/mealie-recipes/mealie@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
-requires: {youeye: '>=0.11.0'}
+# 0.14.0: YouEye AI's model for speech to text (ai.stt_model).
+requires: {youeye: '>=0.14.0'}
 port: 9000
 health: /api/app/about
 internet: true
@@ -75,14 +84,18 @@ env:
 # password nobody knows. Admins come from YouEye ID's admin group (sso.env).
 # youeye-ai.py also runs next to Mealie at every start (AI Settings, below); Mealie itself never sees its variables. The
 # file is written by setup/connect-byparr.yaml.
-command: [/bin/sh, -c, 'cd /app && (python3 /app/data/youeye-lock-seeded-admin.py &) ; (python3 /app/data/youeye-ai.py &) ; unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL ; if [ -s /app/data/youeye-byparr ]; then export SCRAPER_FLARESOLVERR_URL="$(cat /app/data/youeye-byparr)"; fi; exec /app/run.sh']
+command: [/bin/sh, -c, 'cd /app && (python3 /app/data/youeye-lock-seeded-admin.py &) ; (python3 /app/data/youeye-ai.py &) ; unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL YOUEYE_AI_STT_MODEL ; if [ -s /app/data/youeye-byparr ]; then export SCRAPER_FLARESOLVERR_URL="$(cat /app/data/youeye-byparr)"; fi; exec /app/run.sh']
 # YouEye AI (AI Settings). Mealie keeps its AI services in its database, one list per group, and has no variable for them
-# (the old OPENAI_* are read only by a migration): youeye-ai.py puts one there.
+# (the old OPENAI_* are read only by a migration): youeye-ai.py puts ours there.
 ai:
   env:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
     YOUEYE_AI_MODEL: ${ai.default_model}
+    # Speech to text for recipes from videos without subtitles: an mp3 to /audio/transcriptions
+    # (services/openai/openai.py transcribe_audio, services/openai/transcription.py: mono, 32 kbit/s). A service in
+    # Mealie has one model, so this one is a second service, and only the group's audio task uses it.
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
 secrets:
   # Unused since 3.31.0 (was DEFAULT_PASSWORD, which Mealie ignores); kept so installed apps keep their secret set.
   admin_password: {length: 24}
@@ -121,11 +134,29 @@ files:
     mode: '0600'
     template: |
       # YouEye: the AI service "YouEye AI" in every group of Mealie, while AI Settings are on for Mealie; gone when they
-      # are off. It becomes the group's default (and the one for pictures) only when it is added and none is chosen, so
-      # a household's own choice stays, also "none".
-      import os, sqlite3, sys, time
-      url, key, model = (os.environ.pop(n, '') for n in ('YOUEYE_AI_URL', 'YOUEYE_AI_KEY', 'YOUEYE_AI_MODEL'))
-      NAME = 'YouEye AI'
+      # are off (YouEye restarts Mealie then; it keeps the key, which is refused). It becomes the group's default (and the
+      # one for pictures) only when it is added and none is chosen, so a household's own choice stays, also "none".
+      # "YouEye AI speech" does the same for audio while there is a model for speech to text.
+      import os, re, sqlite3, sys, time, urllib.error, urllib.request
+      url, key, model, speech = (os.environ.pop(n, '') for n in (
+          'YOUEYE_AI_URL', 'YOUEYE_AI_KEY', 'YOUEYE_AI_MODEL', 'YOUEYE_AI_STT_MODEL'))
+      # Only a clear answer counts as off: a provider that is away changes nothing.
+      for _ in range(12 if url and key else 0):
+          try:
+              urllib.request.urlopen(urllib.request.Request(url + '/models', headers={'Authorization': 'Bearer ' + key}), timeout=10).close()
+              break
+          except urllib.error.HTTPError as error:
+              said = error.read(2000).decode('utf-8', 'replace')
+              if re.search('installation_(disabled|archived)' if error.code == 403 else 'invalid_api_key' if error.code == 401 else '$^', said):
+                  url = ''
+              break
+          except Exception:
+              time.sleep(5)  # the network may come up a moment after the start
+      # Our services, their model, and the settings that take one when it is added (the first decides for all).
+      SERVICES = (
+          ('YouEye AI', model, ('default_provider_id', 'image_provider_id')),
+          ('YouEye AI speech', speech, ('audio_provider_id',)),
+      )
       DB = '/app/data/mealie.db'
       ready = False
       for _ in range(300):
@@ -145,27 +176,28 @@ files:
       with session_context() as session:
           for settings in session.query(AIProviderSettings).all():
               repo = get_repositories(session, group_id=settings.group_id, household_id=None).group_ai_providers
-              ours = [p for p in settings.providers if p.name == NAME]
-              if not url:
-                  for p in ours:
-                      repo.delete(p.id)
-                      print('youeye: removed YouEye AI from a group', flush=True)
-                  continue
-              data = AIProviderCreate(name=NAME, base_url=url, api_key=key, model=model)
-              if ours:
-                  if (ours[0].base_url, ours[0].api_key, ours[0].model) != (url, key, model):
-                      data.timeout = ours[0].timeout
-                      repo.update(ours[0].id, data)
-                      print('youeye: updated YouEye AI in a group', flush=True)
-                  continue
-              new = repo.create(data)
-              session.refresh(settings)
-              if settings.default_provider_id is None:
-                  settings.default_provider_id = new.id
-                  if settings.image_provider_id is None:
-                      settings.image_provider_id = new.id
-              session.commit()
-              print('youeye: added YouEye AI to a group', flush=True)
+              for name, wanted, fields in SERVICES:
+                  ours = [p for p in settings.providers if p.name == name]
+                  if not url or not wanted:
+                      for p in ours:
+                          repo.delete(p.id)
+                          print('youeye: removed ' + name + ' from a group', flush=True)
+                      continue
+                  data = AIProviderCreate(name=name, base_url=url, api_key=key, model=wanted)
+                  if ours:
+                      if (ours[0].base_url, ours[0].api_key, ours[0].model) != (url, key, wanted):
+                          data.timeout = ours[0].timeout
+                          repo.update(ours[0].id, data)
+                          print('youeye: updated ' + name + ' in a group', flush=True)
+                      continue
+                  new = repo.create(data)
+                  session.refresh(settings)
+                  if getattr(settings, fields[0]) is None:
+                      for field in fields:
+                          if getattr(settings, field) is None:
+                              setattr(settings, field, new.id)
+                  session.commit()
+                  print('youeye: added ' + name + ' to a group', flush=True)
 connects:
   - app: byparr
     name: Byparr

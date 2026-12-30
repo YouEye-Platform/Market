@@ -14,11 +14,11 @@ uses:
   - protocol: smtp
     how: E-mails that workflows send (PAPERLESS_AI_SMTP_*)
   - protocol: openai
-    how: The "custom" AI provider (AI_PROVIDER, CUSTOM_BASE_URL, CUSTOM_API_KEY, CUSTOM_MODEL)
+    how: The "custom" AI provider (AI_PROVIDER, CUSTOM_BASE_URL, CUSTOM_API_KEY, CUSTOM_MODEL), and embeddings with YouEye AI's model (RAG_EMBEDDING_*)
   - app: localai
     how: Embeddings and a vision model that reads scans, each from an OpenAI-compatible server (RAG_EMBEDDING_*, OCR_VISION_*)
-    decision: waiting
-    on: search and vision models in YouEye AI
+    decision: declined
+    reason: the Market's LocalAI serves YouEye AI, and embeddings arrive from there through the openai entry; reading scans with a vision model is the admin's choice in Settings
   - protocol: ollama
     how: The Ollama provider (OLLAMA_API_URL), also for embeddings and for reading scans with a vision model
     decision: declined
@@ -32,9 +32,7 @@ uses:
   - protocol: webhooks
     how: The HTTP request step of a workflow (public addresses only at first, PAPERLESS_AI_WORKFLOW_HTTP_ACCESS), and a call when a backup fails
   - protocol: notifications
-    how: Only messages inside the app and e-mails; no ntfy, Gotify or Apprise
-    decision: declined
-    reason: It has no setting for a push service
+    how: YouEye reads each person's own list (/api/notifications, with their key); a workflow can also call an ntfy, Gotify or webhook address
   - name: Mailboxes (IMAP), Microsoft and Google
     how: Collects documents from e-mail accounts into its own archive (Libraries, E-mail)
 offers:

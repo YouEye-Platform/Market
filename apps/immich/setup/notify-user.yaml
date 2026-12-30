@@ -1,0 +1,129 @@
+schema: youeye.setup.v1
+for: notify-user
+# One person's album notifications go to YouEye, to them alone: their own YouEye address becomes the Apprise address in
+# their Immich settings (Account Settings → Notifications), with their own key (setup/api-user.yaml). Immich sends to
+# it through YouEye, its Apprise server (notify: in the manifest).
+# What the person chose stays: with Apprise already on, or with an address of their own saved, nothing is changed.
+# The field `tag` says what YouEye did, because Immich reads it only together with a server configuration (useServerConfig,
+# server/src/services/notification.service.ts, v4.0.1):
+#   YouEye       the address was set
+#   YouEye-mail  and the emails about shared albums were turned off, because both were on: one message, not two
+# So a later run changes only YouEye's own address, and turning notifications off takes only that one out and gives the
+# emails back only where YouEye took them. Addresses the person added since stay.
+steps:
+  - http:
+      method: GET
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      save:
+        on: appriseNotifications.enabled
+        tag: appriseNotifications.tag
+        invite: emailNotifications.albumInvite
+        update: emailNotifications.albumUpdate
+  # Any address already there: `own` gets the person's id (never empty).
+  - http:
+      method: GET
+      path: /api/users/me
+      headers: {X-Api-Key: '${vault.key}'}
+      for_each: {path: /api/users/me/preferences, items: appriseNotifications.urls}
+      save: {own: id}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body:
+        appriseNotifications:
+          enabled: true
+          albumInvite: true
+          albumUpdate: true
+          useServerConfig: false
+          tag: YouEye
+          urls: ['${notify.apprise_url}']
+      if: {equals: ['${vars.on}${vars.tag}${vars.own}', 'false']}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body:
+        appriseNotifications: {tag: YouEye-mail}
+        emailNotifications: {albumInvite: false, albumUpdate: false}
+      if: {equals: ['${vars.on}${vars.tag}${vars.own} ${vars.invite} ${vars.update}', 'false true true']}
+  # Set up before: only the address, which is another one after a restore gave the app a new network. It is changed when
+  # it is the only one there. An address the person added beside it is never touched, and neither is an emptied list.
+  - http:
+      method: GET
+      path: /api/users/me
+      headers: {X-Api-Key: '${vault.key}'}
+      for_each: {path: /api/users/me/preferences, items: appriseNotifications.urls}
+      save: {current: id}
+      if: {equals: ['${item}', '${notify.apprise_url}']}
+  - http:
+      method: GET
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      save: {first: appriseNotifications.urls.0}
+      if: {not_empty: '${vars.own}'}
+  - http:
+      method: GET
+      path: /api/users/me
+      headers: {X-Api-Key: '${vault.key}'}
+      for_each: {path: /api/users/me/preferences, items: appriseNotifications.urls}
+      save: {more: id}
+      if: {not_equals: ['${item}', '${vars.first}']}
+  - http:
+      method: GET
+      path: /api/users/me
+      headers: {X-Api-Key: '${vault.key}'}
+      save: {me: id}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body: {appriseNotifications: {urls: ['${notify.apprise_url}']}}
+      if: {equals: ['${vars.tag}${vars.current}${vars.more}${vars.own}', 'YouEye${vars.me}']}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body: {appriseNotifications: {urls: ['${notify.apprise_url}']}}
+      if: {equals: ['${vars.tag}${vars.current}${vars.more}${vars.own}', 'YouEye-mail${vars.me}']}
+remove:
+  - http:
+      method: GET
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      save: {tag: appriseNotifications.tag}
+  # Any address that is not YouEye's: the list and the switch stay as the person has them.
+  - http:
+      method: GET
+      path: /api/users/me
+      headers: {X-Api-Key: '${vault.key}'}
+      for_each: {path: /api/users/me/preferences, items: appriseNotifications.urls}
+      save: {other: id}
+      if: {not_equals: ['${item}', '${notify.apprise_url}']}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body: {appriseNotifications: {enabled: false, urls: []}}
+      if: {equals: ['${vars.tag}${vars.other}', YouEye]}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body: {appriseNotifications: {enabled: false, urls: []}}
+      if: {equals: ['${vars.tag}${vars.other}', YouEye-mail]}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body: {appriseNotifications: {tag: ''}}
+      if: {equals: ['${vars.tag}', YouEye]}
+  - http:
+      method: PATCH
+      path: /api/users/me/preferences
+      headers: {X-Api-Key: '${vault.key}'}
+      body:
+        appriseNotifications: {tag: ''}
+        emailNotifications: {albumInvite: true, albumUpdate: true}
+      if: {equals: ['${vars.tag}', YouEye-mail]}

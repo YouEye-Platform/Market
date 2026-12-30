@@ -1,8 +1,8 @@
 schema: youeye.app.v1
 id: subwave
-version: 1.40.0
-# 0.11.0: api.auth and api.tools.
-requires: {youeye: ">=0.11.0"}
+version: 1.40.0.1
+# 0.14.0: YouEye AI's models for speech and embeddings. 0.11.0: api.auth and api.tools.
+requires: {youeye: ">=0.14.0"}
 name: SUB/WAVE
 listing:
   tagline: Your own radio station, with an AI DJ
@@ -14,7 +14,8 @@ listing:
     through your library for a song that fits.
 
     You decide what the station sounds like: plan the week with shows, give every DJ a character and a voice, add
-    jingles, and let songs run into each other in key and tempo. The DJ's voice is made on your own server.
+    jingles, and let songs run into each other in key and tempo. The DJ's voice is made on your own server, or by YouEye
+    AI when it has a speech model for the app.
 
     It needs a music server with your songs in it. When Navidrome or Jellyfin from this Market is installed, connect
     it on the app's page in YouEye; one is enough. It has no folder of its own: to play the household's Music folder,
@@ -37,14 +38,23 @@ listing:
 
     The first time it has music, it listens to every song once to learn its tempo and key. A large library takes hours
     or days on a small server, and the station plays meanwhile. Songs you add later play right away. Learning those
-    too, and tagging songs by mood, needs an embedding model, which YouEye AI doesn't offer: set one in Settings, for
-    example from your own Ollama, then turn on "Tag new music every day" on the Library page of the control room.
+    too, and tagging songs by mood, needs an embedding model: one from YouEye AI, or your own in Settings. Then start
+    tagging, or turn on "Tag new music every day", on the Library page of the control room. Nothing is tagged until you
+    do; it asks the AI about some of your songs.
 
     It needs an Intel or AMD processor and about 1.5 GB of free memory, downloads about 1.5 GB, and always uses some of
     the processor, because the stream never stops. For the weather, lyrics and the year of a song it asks public
     services on the internet. Broadcasting music beyond your home can need a licence.
   release_notes: |
-    SUB/WAVE 1.40.0. A "Stop speech" button ends what the DJ is saying while the song plays on. The station keeps
+    **A voice from YouEye AI, and songs tagged by mood.** With a speech model in YouEye AI, the DJ can speak with its
+    voice instead of the one made on your server. With an embedding model, the station can tag your songs by mood and
+    find songs that are alike; start that on the Library page of the control room.
+
+    If YouEye AI is already on for SUB/WAVE, nothing changes until an admin switches the new jobs on in SUB/WAVE's AI
+    settings in YouEye. A voice or an embedding model you chose yourself in the station stays. For another voice for each
+    DJ, open the DJ in the control room. If YouEye AI doesn't answer, the DJ speaks with the server's own voice.
+
+    From 1.40.0: SUB/WAVE 1.40.0. A "Stop speech" button ends what the DJ is saying while the song plays on. The station keeps
     playlists of its own, whatever music server you use. On the week's schedule you can undo, redo and copy a whole day,
     and the control room now fits a phone.
 
@@ -154,6 +164,9 @@ ai:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
     YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}
 files:
   # No JavaScript template literals or shell braces here: they would be read as manifest variables.
   - path: /var/sub-wave/youeye/start.sh
@@ -163,7 +176,7 @@ files:
       # Written by YouEye on every install and update.
       node /var/sub-wave/youeye/youeye.mjs prepare || exit 1
       node /var/sub-wave/youeye/youeye.mjs watch &
-      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL
+      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL YOUEYE_AI_TTS_MODEL YOUEYE_AI_TTS_VOICE YOUEYE_AI_EMBEDDING_MODEL
       exec /usr/local/bin/subwave-supervisor
   - path: /var/sub-wave/youeye/youeye.mjs
     mode: '0700'
@@ -242,6 +255,8 @@ files:
       // --- Beside the station -----------------------------------------------------------------------------------------
       async function watch() {
         const ai = { url: bare(process.env.YOUEYE_AI_URL), key: process.env.YOUEYE_AI_KEY || '', model: process.env.YOUEYE_AI_MODEL || 'default' };
+        // Empty while YouEye AI has no model for the job.
+        Object.assign(ai, { tts: process.env.YOUEYE_AI_TTS_MODEL || '', voice: process.env.YOUEYE_AI_TTS_VOICE || '', embedding: process.env.YOUEYE_AI_EMBEDDING_MODEL || '' });
         while (!(await fetch(STATION + '/health').then((answer) => answer.ok, () => false))) await sleep(3);
         let last = '';
         const failed = (what, error) => {
@@ -268,7 +283,12 @@ files:
               if (answer.ok) mode = modeOf(JSON.parse(text));
             }
             if (next + mode !== set + (ai.mode || '') || !set) {
-              if (next) await setAi(next === 'on' ? Object.assign(ai, { mode }) : null);
+              if (next) {
+                const now = next === 'on' ? Object.assign(ai, { mode }) : null;
+                await setAi(now);
+                await setVoice(now);
+                await setEmbedding(now);
+              }
               set = next;
               ai.mode = mode;
             }
@@ -354,6 +374,80 @@ files:
         await call('POST', '/settings', { llm: next });
         remember({ ai: { url: ai.url, model: ai.model, mode: ai.mode, print }, pause: true });
         say('the DJ uses YouEye AI');
+      }
+
+      const printOf = (key) => createHash('sha256').update(key).digest('hex');
+      const COMPATIBLE = 'openai-compatible';
+
+      // YouEye AI as the voice of every DJ that has none of its own, while the station still speaks with the voice it
+      // came with (settings/defaults.ts tts). `cloud` is the station's word for a voice from elsewhere; when it fails, the
+      // station goes back to its own by itself (audio/tts-fallback.ts).
+      async function setVoice(ai) {
+        const was = read(STATE).voice || null;
+        const wanted = Boolean(ai && ai.tts);
+        if (!wanted && !was) return;
+        const { tts } = (await call('GET', '/settings')).values;
+        const cloud = tts.cloud;
+        const ours = was && cloud.provider === COMPATIBLE && bare(cloud.baseUrl) === was.url;
+        if (!wanted) {
+          if (ours) {
+            const back = { cloud: Object.assign({}, was.before.cloud, { baseUrl: '', compatApiKey: '' }) };
+            if (tts.defaultEngine === 'cloud') back.defaultEngine = was.before.engine;
+            await call('POST', '/settings', { tts: back });
+            say('the DJ speaks with the station\'s own voice');
+          }
+          return remember({ voice: null });
+        }
+        const print = printOf(ai.key);
+        if (was) {
+          if (!ours || (was.url === ai.url && was.print === print && was.model === ai.tts && was.voice === ai.voice)) return;
+          const next = { baseUrl: ai.url, compatApiKey: ai.key };
+          // A model or voice that somebody chose from YouEye AI stays.
+          if (cloud.model === was.model) next.model = ai.tts;
+          if (cloud.voice === was.voice) next.voice = ai.voice;
+          await call('POST', '/settings', { tts: { cloud: next } });
+        } else {
+          if (tts.defaultEngine !== 'piper' || cloud.enabled || cloud.baseUrl || cloud.apiKey || cloud.compatApiKey) return;
+          await call('POST', '/settings', { tts: { defaultEngine: 'cloud', cloud: { enabled: true, provider: COMPATIBLE, model: ai.tts, voice: ai.voice, baseUrl: ai.url, compatApiKey: ai.key } } });
+          say('the DJ speaks with YouEye AI');
+        }
+        const before = was ? was.before : { engine: tts.defaultEngine, cloud: { enabled: false, provider: cloud.provider, model: cloud.model, voice: cloud.voice } };
+        remember({ voice: { url: ai.url, print, model: ai.tts, voice: ai.voice, before } });
+      }
+
+      // YouEye AI for tagging songs and finding those that are alike. It only makes that possible: tagging starts when
+      // somebody asks for it on the Library page. Songs already learned with one model can't be compared with another's,
+      // so a library that has some keeps the model it was built with.
+      async function setEmbedding(ai) {
+        const was = read(STATE).embedding || null;
+        const wanted = Boolean(ai && ai.embedding);
+        if (!wanted && !was) return;
+        const { values, libraryStats } = await call('GET', '/settings');
+        const now = values.embedding;
+        const urls = now.providerBaseUrls || {};
+        const ours = was && now.provider === COMPATIBLE && bare(urls[COMPATIBLE]) === was.url;
+        if (!wanted) {
+          if (ours) await call('POST', '/settings', { embedding: { provider: '', model: '', apiKey: '', providerBaseUrls: { [COMPATIBLE]: '' } } });
+          return remember({ embedding: null });
+        }
+        const print = printOf(ai.key);
+        const learned = libraryStats.withEmbedding !== 0;
+        const builtWith = (libraryStats.embeddingMeta || {}).model; // provider:model
+        const next = { apiKey: ai.key, providerBaseUrls: { [COMPATIBLE]: ai.url } };
+        let model = was && was.model;
+        if (was) {
+          if (!ours) return;
+          if (now.model === was.model && !learned && was.model !== ai.embedding) model = next.model = ai.embedding;
+          if (!next.model && was.url === ai.url && was.print === print) return;
+        } else {
+          if (now.enabled === false || now.provider || now.model || now.apiKey || Object.values(urls).some(Boolean)) return;
+          if (learned && builtWith !== COMPATIBLE + ':' + ai.embedding) return say('the songs were learned with another embedding model; left so');
+          model = next.model = ai.embedding;
+          next.provider = COMPATIBLE;
+          say('songs can be tagged with YouEye AI');
+        }
+        await call('POST', '/settings', { embedding: next });
+        remember({ embedding: { url: ai.url, print, model } });
       }
 
       // --- Music servers ----------------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyfin
-version: 12.4.0.18
+version: 12.4.0.19
 name: Jellyfin
 listing:
   tagline: The free software media system
@@ -23,6 +23,13 @@ listing:
     installs Jellyfin's own Webhook plugin for it, from Jellyfin's plugin catalog, and restarts Jellyfin when you
     connect.
   release_notes: |
+    **New films and episodes come to you in YouEye.** When something new is in Jellyfin's library, the people who can see it
+    there get a message in YouEye's notifications; several new episodes come as one message. YouEye installs Jellyfin's own
+    Webhook plugin for it and restarts Jellyfin once when you turn it on.
+    After this update, an admin turns it on under Settings, Apps, Jellyfin, Connections, Notifications. On a new
+    install it is on. Same Jellyfin 12.4.
+
+    From 12.4.0.18:
     **Jellyfin's Instant Mix can choose songs by how they sound.** AudioMuse-AI is new in the Market: connect the two,
     and it listens to your music library, saves the playlists it makes in Jellyfin, and answers Instant Mix. YouEye
     installs AudioMuse-AI's plugin for it and restarts Jellyfin when you connect. Same Jellyfin 12.4.
@@ -97,8 +104,8 @@ listing:
 image: docker.io/jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
 # The box's GPU for transcoding: Quick Sync on Intel, VA-API on AMD (setup/gpu.yaml sets which).
 gpu: {use: [video]}
-# folders: needs YouEye 0.11.0.
-requires: {youeye: '>=0.11.0'}
+# folders: needs YouEye 0.11.0, notify: 0.14.0.
+requires: {youeye: '>=0.14.0'}
 # youeye/start.sh (below), then the image's own start (ENTRYPOINT /jellyfin/jellyfin).
 command: [/bin/sh, /config/youeye/start.sh]
 port: 8096
@@ -211,7 +218,7 @@ files:
 # /Auth/Keys generates one), so the password is the key, as qBittorrent's is.
 api_key: {secret: admin_password}
 # Access: Jellyfin has its own sign-in, so it installs with public access: anyone on the household network
-# (LAN/VPN) can reach it, protected by the app (owner rules 2026-11-13 and 2026-11-24, "YouEye lives
+# (LAN/VPN) can reach it, protected by the app (YouEye's rule, "YouEye lives
 # on the LAN; apps behave like upstream"). YouEye ID still refuses tokens to people without access to the
 # app.
 public_access: true
@@ -260,6 +267,10 @@ api:
       path: /Items/{item_id}
       input:
         item_id: {type: string, required: true, in: path, description: The item's Id}
+# New films, episodes, albums and videos (setup/notify.yaml, Jellyfin's Webhook plugin). Jellyfin says what is new, not for
+# whom: YouEye asks it with each person's own token and tells only the people it shows the item to.
+notify:
+  items: {path: '/Items/{id}'}
 sso:
   callback: /sso/OID/redirect/${sso.slug}
   entry: /sso/OID/start/${sso.slug}

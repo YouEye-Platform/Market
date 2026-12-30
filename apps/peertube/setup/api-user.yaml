@@ -43,11 +43,17 @@ steps:
       method: GET
       path: /api/v1/users/me
       headers: {Authorization: 'Bearer ${vars.made}'}
-      save: {owner: username}
+      save: {owner: username, user_id: id}
   - keep:
       into: vault
       name: key
       value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.username}']}
+  # The app's own id of the person, for messages that name people by it.
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user_id}
       if: {equals: ['${vars.owner}', '${vars.username}']}
 # Removing the key in YouEye ends that session through PeerTube's own sign-out, because the running server remembers a token
 # for ten minutes. The second step is for a sign-out that failed.

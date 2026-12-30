@@ -13,9 +13,7 @@ uses:
     decision: declined
     reason: SABnzbd keeps its mail settings only in sabnzbd.ini (Config → Notifications → Email), no environment variable; email notifications are off upstream and need a recipient only the household knows
   - protocol: notifications
-    how: Apprise URLs (ntfy, Gotify and many others), Pushover, Pushbullet and Prowl (Config → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: Apprise address of YouEye for failed downloads, a full disk, the quota and errors (start script); also other Apprise addresses, Pushover, Pushbullet and Prowl (Config → Notifications)
   - protocol: oidc
     decision: declined
     reason: SABnzbd has no OpenID Connect sign-in (its own user name and password only)

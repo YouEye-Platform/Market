@@ -81,7 +81,7 @@ const FEATURES = {
   notifications: {
     title: 'YouEye notifications',
     protocols: ['notifications'],
-    wired: (m) => Boolean(m.notifications || m.capabilities?.notifications || (m.surfaces ?? []).some((x) => x?.kind === 'notification')),
+    wired: (m) => Boolean(m.notify || m.notifications || m.capabilities?.notifications || (m.surfaces ?? []).some((x) => x?.kind === 'notification')),
   },
   s3: { title: 'Box storage over S3', protocols: ['s3'], wired: (m) => Boolean(m.s3) },
   pages: {

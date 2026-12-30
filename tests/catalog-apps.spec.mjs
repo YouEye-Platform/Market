@@ -75,11 +75,11 @@ const MANIFEST_VARIABLES = [
   /^sso\.(slug|issuer|discovery_url|authorize_url|client_id|client_secret|callback_url|logout_url|admin_group)$/,
   /^identity\.(name|external_url|internal_url)$/,
   /^smtp\.(host|port|user|password|from|security)$/,
-  /^ai\.(openai_base_url|anthropic_base_url|google_base_url|api_key|default_model|utility_model)$/,
+  /^ai\.(openai_base_url|anthropic_base_url|google_base_url|api_key|default_model|utility_model|image_model|video_model|stt_model|tts_model|tts_voice|embedding_model|rerank_model|decision_model)$/,
   /^youeye\.(gateway_url|app_token)$/,
   /^input\.[a-z][a-z0-9_]{0,39}$/,
 ];
-const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item\.[A-Za-z_][\w.]*$/];
+const SETUP_VARIABLES = [/^vars\.[A-Za-z_][\w.]*$/, /^item(\.[A-Za-z_][\w.]*)?$/];
 const CONNECT_VARIABLES = [/^peer\.(id|host|url|api_key|name|public_url)$/, /^peer\.page\.(title|icon|audience)$/, /^self\.(host|url|api_key)$/];
 // Only in youeye-app.yaml (env, command, files), of an app that declares gate_bypass: (0.9.0); never in setup files.
 const ACCESS_VARIABLES = [/^access\.youeye_sign_in$/];
@@ -91,7 +91,9 @@ const OPENS_VARIABLES = [/^opens\.wopi_host$/];
 const OPEN_FILE_VARIABLES = [/^open\.(read|save|name|type|text|dataurl|readonly)$/];
 // Only in setup/gpu.yaml, of an app that declares gpu: on main or a sidecar.
 const GPU_VARIABLES = [/^gpu\.(vendor|render|on)$/];
-// Only in setup/api-user.yaml (for: api-user, 0.11.0): the person whose key it makes, and what the run keeps.
+// notify: (0.15.0) defines these for the manifest and the two notify files.
+const NOTIFY_VARIABLES = [/^notify\.(url|ntfy_url|gotify_url|webhook_url|apprise_url|apprise_api_url|token)$/];
+// Only in setup/api-user.yaml (for: api-user, 0.11.0) and setup/notify-user.yaml: the person it runs for, and what is kept.
 const API_USER_VARIABLES = [/^person\.(sub|username|email|name)$/, /^vault\.[A-Za-z0-9_-]+$/];
 // Drive resolves these when a person opens an app. The strict parser checks their placement within drive:.
 const DRIVE_VARIABLES = [/^person\.(sub|username)$/, /^vault\.(?!key$)[A-Za-z0-9_-]+$/, /^file\.(name|size|changed|type)$/];
@@ -108,7 +110,7 @@ function variableProblems(where, text, allowed, declared) {
     if (name.startsWith('remote_access.') && !declared.remote_access) problems.push(`${where}: \${${name}} without remote_access:`);
     if (name.startsWith('opens.') && !declared.opens) problems.push(`${where}: \${${name}} without opens: wopi:`);
     if (name.startsWith('access.') && !declared.gate_bypass) problems.push(`${where}: \${${name}} without gate_bypass:`);
-    for (const feature of ['sso', 'smtp', 'ai', 'database', 'gpu']) {
+    for (const feature of ['sso', 'smtp', 'ai', 'notify', 'database', 'gpu']) {
       if (name.startsWith(`${feature}.`) && !declared[feature]) problems.push(`${where}: \${${name}} without ${feature}:`);
     }
   }
@@ -122,18 +124,19 @@ test('every ${…} variable is in the registry and its feature is declared', () 
     const declared = {
       sidecars: [...block(text, 'sidecars').matchAll(/^  - name:\s*([a-z0-9-]+)/gm)].map(match => match[1]),
       inputs: [...block(text, 'inputs').matchAll(/^  ([a-z][a-z0-9_]{0,39}):/gm)].map(match => match[1]),
-      sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), database: /^database:/m.test(text),
+      sso: /^sso:/m.test(text), smtp: /^smtp:/m.test(text), ai: /^ai:/m.test(text), notify: /^notify:/m.test(text), database: /^database:/m.test(text),
       gpu: /^\s*gpu:/m.test(text), gate_bypass: /^gate_bypass:/m.test(text), remote_access: /^remote_access:/m.test(text),
       opens: /^  wopi:/m.test(block(text, 'opens')),
     };
     const drive = block(text, 'drive');
     const opens = block(text, 'opens');
     problems.push(...variableProblems(`${id}/youeye-app.yaml (opens)`, opens, [...OPENS_VARIABLES, ...OPEN_FILE_VARIABLES], declared));
-    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text.replace(drive, '').replace(opens, ''), [...MANIFEST_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
+    problems.push(...variableProblems(`${id}/youeye-app.yaml`, text.replace(drive, '').replace(opens, ''), [...MANIFEST_VARIABLES, ...NOTIFY_VARIABLES, ...ACCESS_VARIABLES, ...REMOTE_ACCESS_VARIABLES, ...OPENS_VARIABLES], declared));
     problems.push(...variableProblems(`${id}/youeye-app.yaml (drive)`, drive, DRIVE_VARIABLES, declared));
     for (const { name, text: setup } of setupFiles(id)) {
       const allowed = [...MANIFEST_VARIABLES, ...SETUP_VARIABLES, ...(name.startsWith('connect-') ? CONNECT_VARIABLES : []),
-        ...(name === 'gpu.yaml' ? GPU_VARIABLES : []), ...(name === 'api-user.yaml' ? API_USER_VARIABLES : [])];
+        ...(name === 'gpu.yaml' ? GPU_VARIABLES : []), ...(['api-user.yaml', 'notify-user.yaml'].includes(name) ? API_USER_VARIABLES : []),
+        ...(['notify.yaml', 'notify-user.yaml'].includes(name) ? NOTIFY_VARIABLES : [])];
       problems.push(...variableProblems(`${id}/setup/${name}`, setup, allowed, declared));
     }
   }
@@ -157,7 +160,7 @@ test('setup steps use relative paths and act only on the app\'s own containers',
       const where = `${id}/setup/${name}`;
       const forValue = setup.match(/^for:\s*(\S+)/m)?.[1];
       const expected = name === 'sso.yaml' ? 'sso' : name === 'install.yaml' ? 'install' : name === 'url-change.yaml' ? 'url-change'
-        : name === 'gpu.yaml' ? 'gpu' : name === 'api-user.yaml' ? 'api-user' : connectFor(text, name);
+        : name === 'gpu.yaml' ? 'gpu' : name === 'api-user.yaml' ? 'api-user' : name === 'notify.yaml' ? 'notify' : name === 'notify-user.yaml' ? 'notify-user' : connectFor(text, name);
       if (forValue !== expected) problems.push(`${where}: for is ${forValue}, expected ${expected}`);
       for (const [, path] of setup.matchAll(/^\s+path:\s*["']?(\S+?)["']?\s*$/gm)) {
         if (!path.startsWith('/')) problems.push(`${where}: path ${path} is not relative to the app`);

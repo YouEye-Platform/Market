@@ -16,8 +16,8 @@ uses:
     on: a mail transport the box sets only when it has mail settings (Firefly sends only with a fixed MAIL_MAILER=smtp, which on a box without mail falls back to smtp.mailtrap.io and makes invitations fail with an error page)
   - protocol: notifications
     how: Pushover and Slack-style webhooks (Preferences → Notifications, Administration for the owner); the ntfy channel is switched off in upstream's code
-    decision: waiting
-    on: YouEye notifications
+    decision: declined
+    reason: its only webhook address must begin with Slack's or Discord's own (app/Validation/FireflyValidator.php, app/Rules/Admin/IsValidSlackOrDiscordUrl.php), so YouEye's is refused; look again when upstream turns the ntfy or Gotify channel on (config/notifications.php)
   - protocol: webhooks
     how: Webhooks on transaction, budget and budget-limit events (Automation → Webhooks), signed
   - protocol: oidc

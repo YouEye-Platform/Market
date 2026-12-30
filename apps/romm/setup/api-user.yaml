@@ -56,6 +56,12 @@ steps:
       name: key_id
       value: ${vars.key_id}
       if: {equals: ['${vars.owner}', '${vars.user}']}
+  # The app's own id of the person, for messages that name people by it.
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
 # Removing or replacing the person's key in YouEye (or removing the person) deletes the exact token YouEye made, with
 # the token itself (RomM lets a token delete itself); tokens the person made stay.
 remove:

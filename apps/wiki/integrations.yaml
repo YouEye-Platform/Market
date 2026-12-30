@@ -14,7 +14,7 @@ uses:
     decision: declined
     reason: Wiki reads only wikipedia.org's own APIs; it has no Kiwix or offline source
   - protocol: notifications
-    how: The manifest declares a notification surface; nothing at this version sends one yet
+    how: The manifest declares a notification surface; the daily featured-article message has nobody to go to yet (it may not read the list of people)
 offers:
   - protocol: page
     decision: declined

@@ -38,8 +38,10 @@ uses:
     how: Adds MCP servers to its MCP gateway for clients of its API (MCP Servers)
     decision: waiting
     on: YouEye's agent access for apps on the box
+  - protocol: notifications
+    how: Slack-style alerts to YouEye for budgets and failing model services (setup/notify.yaml); also Slack, Microsoft Teams and email
   - protocol: webhooks
-    how: Budget and spend alerts to any URL (WEBHOOK_URL) or a Slack-style webhook (SLACK_WEBHOOK_URL)
+    how: Budget alerts as JSON to any URL (WEBHOOK_URL)
   - protocol: s3
     how: Request logs (s3_v2 callback, s3_endpoint_url) and an answer cache on S3
     decision: waiting

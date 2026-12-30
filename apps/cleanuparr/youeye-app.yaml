@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cleanuparr
-version: 2.11.5.1
+version: 2.11.5.2
 name: Cleanuparr
 listing:
   tagline: Clears stuck and failed downloads out of Sonarr, Radarr and Lidarr
@@ -25,6 +25,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    **Cleanuparr tells you in YouEye when it can't work.** YouEye tells the admins when Cleanuparr can't
+    reach Sonarr, Radarr, another connected app or a download client, and when it can again. After this
+    update, an admin turns it on under Settings, Apps, Cleanuparr, Connections, Notifications. On a new
+    install it is on. Notifications you set up in Cleanuparr yourself stay as they are. Same Cleanuparr
+    2.11.5. Needs YouEye 0.14.0.
+
+    From 2.11.5.1:
     The apps you connect can now always reach Cleanuparr, because YouEye sets its API key. If you had made a new key
     in Cleanuparr yourself, this update replaces it with YouEye's: give the new key to anything outside YouEye that
     used yours, and to YouEye if you had entered yours there. You find it in Cleanuparr under Account. "Regenerate API
@@ -58,7 +65,8 @@ listing:
   support: https://github.com/Cleanuparr/Cleanuparr/issues
   docs: https://cleanuparr.github.io/docs/
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
-requires: {youeye: ">=0.11.0"}
+# notify: (its messages in YouEye) needs 0.14.0.
+requires: {youeye: ">=0.14.0"}
 # 2.11.5, OCI index (linux/amd64, linux/arm64)
 image: ghcr.io/cleanuparr/cleanuparr@sha256:0280612b25c544389bd48e9c2ee638f5c64b4ee64d9670c43dc4f83b398c7cb8
 port: 11011
@@ -138,5 +146,8 @@ api:
       method: GET
       path: /api/strikes/recent
       query: {count: '25'}
+# An app or download client it can't reach (setup/notify.yaml): work for the people who run Cleanuparr.
+notify:
+  audience: admins
 # How connected apps read this app's API key (${peer.api_key} in their connect-cleanuparr.yaml).
 api_key: {secret: api_key}

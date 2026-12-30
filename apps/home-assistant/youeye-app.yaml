@@ -1,12 +1,12 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.5
+version: 2026.12.3.6
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
 # Other apps' pages in the sidebar (a link connection by type, setup/connect-page.yaml) need YouEye 0.6.24.
-# Per-person app keys and agents' tools: YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# Per-person app keys and agents' tools: YouEye 0.11.0. Notifications and the AI values for speech: 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Run your smart home locally, with thousands of integrations
   description: Open-source home automation that puts local control and privacy first
@@ -64,6 +64,14 @@ listing:
     Home Assistant, pick one of your models there. When you turn AI off, or on again later, restart Home Assistant in
     YouEye: then only this agent goes or comes back. How good and how quick the answers are depends on your model.
 
+    With models for speech in YouEye AI, "YouEye AI" is also there to choose as your assistant's speech-to-text and
+    text-to-speech. With a model for decisions, automations can ask it to judge something (the action "AI Task:
+    Evaluate").
+
+    **Notifications in YouEye.** Your automations can send a message into YouEye with the action `notify.youeye`: "the
+    washing machine is done", "the back door is open". Everyone who has Home Assistant in YouEye gets it. To tell only
+    one person, put their YouEye user name in the action's target. Nothing is sent until you use it.
+
     **Other apps in the sidebar.** Apps on your box that offer a page, Zigbee2MQTT first, appear in Home
     Assistant's sidebar by themselves and open inside Home Assistant. YouEye adds each one when both apps are
     installed and removes it with the app; whether only administrators see it is up to that app (Zigbee2MQTT:
@@ -72,10 +80,20 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
-    Your voice assistant can use YouEye AI. Turn on AI for Home Assistant in YouEye, then choose "YouEye AI" as the
-    conversation agent under Settings → Voice assistants in Home Assistant. It answers questions and controls the devices you
-    expose to voice assistants. Nothing changes for the assistant you use now until you choose it. If you turn AI off, or
-    on again later, restart Home Assistant.
+    **Your automations can notify people in YouEye.** Home Assistant has a new action, `notify.youeye`. Put a person's
+    YouEye user name in its target and only they get the message; without a target, everyone who has Home Assistant in
+    YouEye gets it. An admin turns it on under Settings, Apps, Home Assistant, Connections, Notifications. Nothing is
+    sent until an automation uses it.
+
+    **Speak with your assistant through YouEye AI.** With models for it in YouEye AI, "YouEye AI" can also understand
+    speech and answer aloud. If YouEye AI is already on for Home Assistant, an admin switches the new jobs on in Home
+    Assistant's AI settings in YouEye. Then choose it under Settings → Voice assistants → your assistant, as
+    speech-to-text and text-to-speech. Your assistant stays as it is until you do.
+
+    From 2026.12.3.5: your voice assistant can use YouEye AI. Turn on AI for Home Assistant in YouEye, then choose
+    "YouEye AI" as the conversation agent under Settings → Voice assistants in Home Assistant. It answers questions and
+    controls the devices you expose to voice assistants. Nothing changes for the assistant you use now until you choose
+    it. If you turn AI off, or on again later, restart Home Assistant.
 
     From 2026.12.3.4: connect Seerr to see how many requests are waiting. Everyone who uses Home Assistant sees what is
     connected. Your data and settings are kept.
@@ -146,7 +164,78 @@ files:
       python3 /youeye/trusted-proxy.py
       python3 /youeye/oidc.py
       python3 /youeye/ai.py
+      python3 /youeye/notify.py
       exit 0
+  - path: /youeye/notify.py
+    template: |
+      # Written by YouEye on every install and update. Before Home Assistant starts: the action notify.youeye, a message
+      # into YouEye's notifications, while the app's notifications are on in YouEye.
+      #   on:  /config/youeye-notify.yaml (the platform `rest` of notify, components/rest/notify.py at 2026.12.3, with the
+      #        app's own address) and one line in configuration.yaml. `notify youeye:` is Home Assistant's way to split a
+      #        list over several places, so the household's own `notify:` stays as it is.
+      #   off: the line and the file are removed again.
+      # An action's `target` (one name) becomes `to`. Never fails the start.
+      import json, os, sys
+      CONF = "/config/configuration.yaml"
+      FILE = "/config/youeye-notify.yaml"
+      LINE = "notify youeye: !include youeye-notify.yaml  # Notifications in YouEye, managed by YouEye\n"
+
+      def say(*a):
+          print("youeye: notify:", *a, flush=True)
+
+      def env(name):
+          value = os.environ.get(name)
+          if value is None:
+              try:
+                  with open("/run/s6/container_environment/" + name) as f:
+                      value = f.read()
+              except OSError:
+                  value = ""
+          return value.strip()
+
+      def write(path, text, mode):
+          tmp = path + ".youeye"
+          fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              f.write(text)
+          os.chmod(tmp, mode)
+          os.replace(tmp, path)
+
+      def main():
+          url = env("YOUEYE_NOTIFY_URL")
+          try:
+              with open(CONF) as f:
+                  lines = f.readlines()
+          except OSError:
+              return  # the very first start; the install restarts Home Assistant
+          mode = os.stat(CONF).st_mode & 0o777
+          if url:
+              if LINE not in lines and any(l.startswith("notify youeye:") for l in lines):
+                  say("configuration.yaml has its own notify youeye:; left alone")
+                  return
+              # JSON is YAML too. The address holds the app's token.
+              service = {"platform": "rest", "name": "youeye", "resource": url, "method": "POST_JSON",
+                         "title_param_name": "title", "target_param_name": "to"}
+              write(FILE, "# Written by YouEye at every start.\n" + json.dumps([service], indent=2) + "\n", 0o600)
+              if LINE not in lines:
+                  if lines and not lines[-1].endswith("\n"):
+                      lines[-1] += "\n"
+                  write(CONF, "".join(lines + ["\n", LINE]), mode)
+                  say("the action notify.youeye added")
+              return
+          if LINE in lines:
+              i = lines.index(LINE)
+              del lines[i - 1 if i > 0 and lines[i - 1] == "\n" else i:i + 1]
+              write(CONF, "".join(lines), mode)
+              say("the action notify.youeye removed")
+          if os.path.exists(FILE):
+              os.remove(FILE)
+
+      try:
+          main()
+      except Exception as e:
+          say("skipped:", type(e).__name__)
+      sys.exit(0)
   - path: /youeye/oidc.py
     template: |
       # Written by YouEye on every install and update. Before Home Assistant starts: YouEye ID sign-in through the
@@ -343,6 +432,8 @@ files:
       # Written by YouEye on every install and update. Before Home Assistant starts: one LiteLLM integration (it takes any
       # OpenAI-compatible server; components/litellm at 2026.12.3) with one conversation agent, "YouEye AI", while the
       # app's AI Settings are on. A person picks the agent under Settings, Voice assistants; the assistant in use stays.
+      # With models for them in YouEye AI, the integration also gets speech to text, text to speech and decisions (an AI
+      # task), each a part (subentry) of its own. This integration makes no pictures.
       #   - The address and the key come from YOUEYE_AI_URL and YOUEYE_AI_KEY, empty while AI Settings were never on.
       #     Turning them off later leaves both in place and YouEye AI refuses the key (401 or 403), so this asks it: then
       #     the integration goes at this start. No answer at all changes nothing.
@@ -350,7 +441,9 @@ files:
       #     Assistant's own classes, and only while the store has the format this Home Assistant writes (after an update
       #     that changes the format it is added at the next start). An address or key that changed is put in place.
       #   - What the household changed on the agent (prompt, model, what it may control) is kept, also while it is off.
-      #     If they delete the integration in Home Assistant, it stays deleted until AI Settings go off and on again.
+      #     If they delete the integration in Home Assistant, it stays deleted until AI Settings go off and on again; the
+      #     same for one of its parts. A part goes when YouEye AI has no model for it any more, unless somebody chose
+      #     another model for it.
       # Never fails the start.
       import json, os, sys, urllib.error, urllib.request
 
@@ -358,6 +451,12 @@ files:
       MARK = "/config/.youeye-ai.json"
       ENTRY_ID = "01YOUEYEAI0000000000000000"
       AGENT_ID = "01YOUEYEAIAGENT00000000000"
+      # kind of subentry: its fixed id, the variable with its model, more data (components/litellm/config_flow.py)
+      PARTS = {
+          "stt": ("01YOUEYEAISTT0000000000000", "YOUEYE_AI_STT_MODEL", {"custom_prompt_keywords": False}),
+          "tts": ("01YOUEYEAITTS0000000000000", "YOUEYE_AI_TTS_MODEL", {"voice": "default"}),
+          "ai_task_evaluate": ("01YOUEYEAIDECIDE0000000000", "YOUEYE_AI_DECISION_MODEL", {}),
+      }
 
 
       def say(*a):
@@ -418,6 +517,31 @@ files:
           return json.loads(json_bytes(entry.as_dict()))
 
 
+      def parts(entry, known):
+          # Adds and removes the parts besides the agent; answers with the kinds YouEye keeps, and whether something changed.
+          subentries = entry.setdefault("subentries", [])
+          known, changed = list(known), False
+          for kind, (part_id, name, more) in PARTS.items():
+              model = env(name)
+              part = next((s for s in subentries if s.get("subentry_id") == part_id), None)
+              if model and kind not in known:
+                  known.append(kind)
+                  if part is None:
+                      data = {"model": model, **more}
+                      if kind == "tts" and env("YOUEYE_AI_TTS_VOICE"):
+                          data["voice"] = env("YOUEYE_AI_TTS_VOICE")
+                      subentries.append({"data": data, "subentry_id": part_id, "subentry_type": kind, "title": "YouEye AI", "unique_id": None})
+                      changed = True
+                      say("added:", kind)
+              elif not model and kind in known:
+                  known.remove(kind)
+                  if part is not None and part["data"].get("model") == "default":
+                      subentries.remove(part)
+                      changed = True
+                      say("no model any more, removed:", kind)
+          return known, changed
+
+
       def main():
           url, key = env("YOUEYE_AI_URL"), env("YOUEYE_AI_KEY")
           mark = read(MARK) or {}
@@ -442,24 +566,34 @@ files:
               elif mark.get("on"):
                   write(MARK, {"on": False, "agents": mark.get("agents")})
               return
+          from homeassistant.config_entries import STORAGE_VERSION, STORAGE_VERSION_MINOR
+          same = (doc.get("version"), doc.get("minor_version")) == (STORAGE_VERSION, STORAGE_VERSION_MINOR)
           if mine:
-              if mine["data"].get("url") != url or mine["data"].get("api_key") != key:
+              changed = mine["data"].get("url") != url or mine["data"].get("api_key") != key
+              if changed:
                   mine["data"].update(url=url, api_key=key)
-                  write(STORE, doc)
                   say("new address or key put in place")
-              if not mark.get("on"):
-                  write(MARK, {"on": True})
+              known = mark.get("parts") or []
+              if same:
+                  known, other = parts(mine, known)
+                  changed = changed or other
+              if changed:
+                  write(STORE, doc)
+              if mark != {"on": True, "parts": known}:
+                  write(MARK, {"on": True, "parts": known})
               return
           if mark.get("on"):
               say("the household removed the integration; left so")
               return
-          from homeassistant.config_entries import STORAGE_VERSION, STORAGE_VERSION_MINOR
-          if (doc.get("version"), doc.get("minor_version")) != (STORAGE_VERSION, STORAGE_VERSION_MINOR):
+          if not same:
               say("Home Assistant converts its integrations first; next start")
               return
-          listed.append(new_entry(url, key, mark.get("agents")))
+          entry = new_entry(url, key, mark.get("agents"))
+          ids = [s.get("subentry_id") for s in entry.get("subentries", [])]
+          known, _ = parts(entry, [kind for kind, part in PARTS.items() if part[0] in ids])
+          listed.append(entry)
           write(STORE, doc)
-          write(MARK, {"on": True})
+          write(MARK, {"on": True, "parts": known})
           say("integration added")
 
 
@@ -677,7 +811,7 @@ files:
           target = (now.get("options") or {}).get("webhookUrl") or ""
           if target and not ours(target, hooks):
               raise Problem("%s already sends its webhook somewhere else, and Home Assistant would replace it, so nothing was set up. "
-                            "To connect the two, empty the webhook in %s under Settings, Notifications, Webhook, then try again" % (name, name))
+                            "To connect the two, empty the webhook in %s under Settings, Notifications, Webhook, or turn off its notifications in YouEye if they use it, then try again" % (name, name))
 
 
       def unhook(address, key, peer):
@@ -968,11 +1102,21 @@ api:
       query: {minimal_response: '1', no_attributes: '1'}
       input:
         filter_entity_id: {type: string, required: true, in: query, description: The entity id}
-# YouEye AI as a conversation agent: /youeye/ai.py adds and removes the integration before each start.
+# A message without a target is for the home, so for everyone who has Home Assistant. /youeye/notify.py makes the action.
+notify:
+  audience: everyone
+  env:
+    YOUEYE_NOTIFY_URL: ${notify.webhook_url}
+# YouEye AI for the voice assistant: /youeye/ai.py adds and removes the integration before each start.
 ai:
   env:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
+    # Each is empty while YouEye AI has no model for that job.
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
+    YOUEYE_AI_DECISION_MODEL: ${ai.decision_model}
 connects:
   - app: mosquitto
     name: Mosquitto

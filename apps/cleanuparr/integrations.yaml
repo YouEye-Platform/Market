@@ -28,9 +28,7 @@ uses:
     decision: declined
     reason: Cleanuparr has one admin account, so everyone who signs in with YouEye ID would be that admin
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover, Telegram, Discord, Notifiarr, email and a generic webhook (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy provider for apps and download clients that can't be reached (setup/notify.yaml); also Gotify, Apprise, Pushover, Telegram, Discord, Notifiarr, email and a generic webhook (Settings → Notifications)
   - protocol: smtp
     how: Email notifications (Settings → Notifications), since 2.11.4
     decision: declined

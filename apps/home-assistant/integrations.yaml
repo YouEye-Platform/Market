@@ -1,6 +1,6 @@
 # What upstream Home Assistant can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "2026.12.3"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://www.home-assistant.io/integrations/
   - https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components
@@ -82,15 +82,13 @@ uses:
     decision: declined
     reason: the SMTP integration is set up in Home Assistant's UI (a config entry with recipients); no environment variable, and YAML setup is only imported once and deprecated
   - protocol: notifications
-    how: ntfy integration and notify services
-    decision: waiting
-    on: YouEye notifications
+    how: a RESTful notify service (notify.youeye, platform rest) that automations send to; its target is the person
   - protocol: ollama
     how: Ollama conversation agent
     decision: declined
     reason: the models of Ollama and LocalAI reach Home Assistant through YouEye AI
   - protocol: openai
-    how: YouEye AI as a conversation agent for the voice assistant, through the LiteLLM integration, while AI is on for Home Assistant
+    how: YouEye AI as conversation agent, speech to text and text to speech for the voice assistant, and for decisions (AI Task evaluation), through the LiteLLM integration, while AI is on for Home Assistant; that integration makes no pictures
   - protocol: mcp
     how: Model Context Protocol integration uses tools of MCP servers in its voice assistants
     decision: waiting

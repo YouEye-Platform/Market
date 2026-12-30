@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: anythingllm
-version: 1.21.0
+version: 1.21.0.2
 name: AnythingLLM
-# Connections to an image without a DHCP client (connects: below).
-requires: {youeye: ">=0.6.24"}
+# Speech, picture and search models from YouEye AI need YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   # Tagline and description from upstream's README (v1.21.0).
   tagline: Chat with your documents, with AI agents that can look things up
@@ -15,7 +15,13 @@ listing:
 
     **AI.** Turn on YouEye AI when you install it, and AnythingLLM uses the AI you set up on your box. An admin can choose
     another provider in its settings (LLM Preference), and that choice stays. Without either, it opens but can't answer.
-    Documents are read and searched on your box. The small model for that is downloaded the first time.
+    With the models for it in your YouEye AI, it also writes down what you say, reads answers aloud, turns recordings into
+    text, makes pictures (write /img and what you want to see) and searches your documents. Each of these can be changed
+    in its settings, and that choice stays. What you say, the recording or the text then goes to that model's provider.
+    Without them, documents are read and searched on your box, with a small model that is downloaded the first time.
+    Documents that are already in workspaces stay with the search model that read them, also when a new one is there. To
+    change it, an admin picks another one in Settings, Embedder: AnythingLLM then empties the workspaces, and you add the
+    documents again.
     A small AI model may answer without looking into your documents. Then set the workspace's Chat mode to Chat.
 
     **Web search.** Agents search with a public service at first. Install SearXNG from the Market and connect the two,
@@ -35,6 +41,14 @@ listing:
     Good to know: API keys from its settings can read and change every workspace, so give them only to things you trust.
     Its usage reports to the makers are off. An admin can turn them on in Settings, Privacy & Data.
   release_notes: |
+    **AnythingLLM uses more of your YouEye AI.** Speak instead of typing, have answers read aloud, turn recordings into
+    text, make pictures with /img, and search documents with a search model of your own, each when your YouEye AI has a
+    model for it.
+    After this update, turn them on under Settings, Apps, AnythingLLM, in its AI settings. A new install has them at once.
+    What an admin chose in AnythingLLM stays, and documents you already added keep the search model that read them. Same
+    AnythingLLM 1.21.0.
+
+    From 1.21.0:
     First Market release, AnythingLLM 1.21.0: chat with your own documents, with sign-in through YouEye ID, answers from
     YouEye AI, and web search through your SearXNG if you have it.
   category: ai
@@ -170,6 +184,86 @@ files:
         } else if (state.ai) {
           if (ours) ['LLM_PROVIDER', 'GENERIC_OPEN_AI_BASE_PATH', 'GENERIC_OPEN_AI_API_KEY'].forEach((name) => set(name, null));
           delete state.ai;
+        }
+
+        // The other jobs of YouEye AI, each by itself and by the same rule: only while AnythingLLM has no provider for
+        // it, or the one it has is YouEye AI. An empty model takes out what was set here and nothing else.
+        const env = process.env;
+        state.jobs = state.jobs || {};
+        // While YouEye AI is turned off for AnythingLLM the variables stay, its key is refused and YouEye restarts the app.
+        // Then these jobs go back to AnythingLLM's own ways (its own Whisper reads recordings). Only a clear answer counts.
+        const OFF = "fetch(process.env.YOUEYE_AI_URL + '/models', { headers: { Authorization: 'Bearer ' + process.env.YOUEYE_AI_KEY }, signal: AbortSignal.timeout(10000) })"
+          + ".then(async (reply) => process.exit(!reply.ok && /installation_disabled|installation_archived|invalid_api_key/.test(await reply.text()) ? 7 : 0), () => process.exit(0))";
+        const off = Boolean(ai.url && ai.key) && require('child_process').spawnSync(process.execPath, ['-e', OFF], { timeout: 15000 }).status === 7;
+        if (off) say('YouEye AI is turned off');
+        const job = (name, provider, value, url, key, values) => {
+          const on = Boolean(ai.url && ai.key && !off && Object.values(values)[0]);
+          const mine = saved[provider] === value && Boolean(saved[url]) && (saved[url] === ai.url || saved[url] === state.jobs[name]);
+          if (on && (!saved[provider] || mine)) {
+            set(provider, value);
+            set(url, ai.url);
+            set(key, ai.key);
+            Object.keys(values).forEach((one) => { if (!saved[one] && values[one]) set(one, values[one]); });
+            state.jobs[name] = ai.url;
+            say(name + ': YouEye AI');
+          } else if (state.jobs[name]) {
+            if (mine) {
+              [provider, url, key].forEach((one) => set(one, null));
+              Object.keys(values).forEach((one) => { if (saved[one] === 'default') set(one, null); });
+            }
+            delete state.jobs[name];
+          }
+        };
+        job('speech to text', 'STT_PROVIDER', 'generic-openai', 'STT_OPEN_AI_COMPATIBLE_ENDPOINT', 'STT_OPEN_AI_COMPATIBLE_KEY',
+          { STT_OPEN_AI_COMPATIBLE_MODEL: env.YOUEYE_AI_STT_MODEL });
+        job('recordings', 'WHISPER_PROVIDER', 'generic-openai', 'WHISPER_GENERIC_OPEN_AI_BASE_URL', 'WHISPER_GENERIC_OPEN_AI_API_KEY',
+          { WHISPER_GENERIC_OPEN_AI_MODEL: env.YOUEYE_AI_STT_MODEL });
+        job('read aloud', 'TTS_PROVIDER', 'generic-openai', 'TTS_OPEN_AI_COMPATIBLE_ENDPOINT', 'TTS_OPEN_AI_COMPATIBLE_KEY',
+          { TTS_OPEN_AI_COMPATIBLE_MODEL: env.YOUEYE_AI_TTS_MODEL, TTS_OPEN_AI_COMPATIBLE_VOICE_MODEL: env.YOUEYE_AI_TTS_VOICE });
+        // There is no "generic" kind for pictures. LocalAI's speaks plain /images/generations with an address and a key
+        // (ImageGenerators/localAi/index.js); it only refuses to change a picture that is attached.
+        job('pictures', 'IMAGE_GEN_PROVIDER', 'localai', 'IMAGE_GEN_LOCALAI_BASE_PATH', 'IMAGE_GEN_LOCALAI_API_KEY',
+          { IMAGE_GEN_MODEL_PREF: env.YOUEYE_AI_IMAGE_MODEL });
+
+        // Searching documents. What one model read, no other can search, and AnythingLLM empties every workspace when the
+        // model is changed in its settings (updateENV.js, handleVectorStoreReset). So a model is put in only while nothing
+        // was ever read here, and what has read documents is taken out never: neither when AI is turned off nor for
+        // another model.
+        const untouched = () => {
+          const files = (folder) => { try { return fs.readdirSync(SERVER + '/storage/' + folder).length; } catch (e) { return e.code === 'ENOENT' ? 0 : 1; } };
+          const rows = (table) => { try { return db.prepare('SELECT count(*) AS n FROM ' + table).get().n; } catch (_) { return 1; } };
+          return (!saved.VECTOR_DB || saved.VECTOR_DB === 'lancedb') && !rows('document_vectors') && !rows('workspace_documents') && !files('vector-cache') && !files('lancedb');
+        };
+        const mark = state.search || {};
+        const search = {
+          model: env.YOUEYE_AI_EMBEDDING_MODEL || '',
+          mine: saved.EMBEDDING_ENGINE === 'generic-openai' && Boolean(saved.EMBEDDING_BASE_PATH) && (saved.EMBEDDING_BASE_PATH === ai.url || saved.EMBEDDING_BASE_PATH === mark.url),
+        };
+        // The server cuts a setting at such a character when it writes the file (sanitizeValue).
+        if (/[\s"'\x60#]/.test(search.model)) search.model = '';
+        if (ai.url && ai.key && search.mine) {
+          set('EMBEDDING_BASE_PATH', ai.url);
+          set('GENERIC_OPEN_AI_EMBEDDING_API_KEY', ai.key);
+          if (search.model && search.model !== mark.model && saved.EMBEDDING_MODEL_PREF === mark.model) {
+            if (untouched()) set('EMBEDDING_MODEL_PREF', search.model);
+            else say('documents were read with ' + mark.model + ', which stays; another model is chosen in Settings, Embedder');
+          }
+          state.search = { url: ai.url, model: saved.EMBEDDING_MODEL_PREF };
+        } else if (ai.url && ai.key && search.model && !saved.EMBEDDING_ENGINE) {
+          if (untouched()) {
+            set('EMBEDDING_ENGINE', 'generic-openai');
+            set('EMBEDDING_BASE_PATH', ai.url);
+            set('GENERIC_OPEN_AI_EMBEDDING_API_KEY', ai.key);
+            set('EMBEDDING_MODEL_PREF', search.model);
+            state.search = { url: ai.url, model: search.model };
+            say('documents are searched with ' + search.model + ' from YouEye AI');
+          } else say('documents were read with the built-in model, which stays');
+        } else if (state.search) {
+          if (!search.mine) delete state.search;
+          else if (untouched()) {
+            ['EMBEDDING_ENGINE', 'EMBEDDING_BASE_PATH', 'GENERIC_OPEN_AI_EMBEDDING_API_KEY', 'EMBEDDING_MODEL_PREF'].forEach((name) => set(name, null));
+            delete state.search;
+          } else say('documents were read with ' + saved.EMBEDDING_MODEL_PREF + ' from YouEye AI and can only be searched while it is on');
         }
 
         // SearXNG, while it is connected (setup/connect-searxng.yaml writes its address). What was set before comes back
@@ -427,6 +521,11 @@ ai:
     YOUEYE_AI_URL: ${ai.openai_base_url}
     YOUEYE_AI_KEY: ${ai.api_key}
     YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_IMAGE_MODEL: ${ai.image_model}
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}
 connects:
   - app: searxng
     name: SearXNG

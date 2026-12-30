@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: peertube
-version: 9.0.1
+version: 9.0.1.1
 name: PeerTube
-# People's own app keys and tools for AI agents (api: below), and the https issuer (sso.public_issuer).
-requires: {youeye: ">=0.11.0"}
+# People's own app keys and tools for AI agents (api: below), the https issuer (sso.public_issuer), and notify (0.14.0).
+requires: {youeye: ">=0.14.0"}
 listing:
   # Tagline and description from https://joinpeertube.org and upstream's README.
   tagline: Your own video platform
@@ -41,6 +41,12 @@ listing:
     PeerTube has a contact form: set your own address under Settings, Information, or what visitors write gets lost.
     PeerTube takes about 400 MB of memory, and about 1 GB while it converts a video.
   release_notes: |
+    **PeerTube's notifications come to you in YouEye.** New videos of the channels you follow, comments, finished imports and
+    what moderators need to know also appear in YouEye's notifications, each person's own and nobody else's.
+    After this update, an admin turns it on under Settings, Apps, PeerTube, Connections, Notifications. On a new
+    install it is on. Same PeerTube 9.0.1.
+
+    From 9.0.1:
     First Market release, PeerTube 9.0.1: your own video platform, with sign-in through YouEye ID.
   category: media
   tags: [video, streaming, live, channels, sharing]
@@ -306,6 +312,50 @@ sso:
     YOUEYE_OIDC_DISCOVERY: ${sso.discovery_url}
     YOUEYE_OIDC_ID: ${sso.client_id}
     YOUEYE_OIDC_SECRET: ${sso.client_secret}
+# Each person's own notifications, read with their key: PeerTube sends them only to its own pages and by mail. The kinds
+# are UserNotificationType (packages/models/src/users/user-notification.model.ts); a kind that isn't here is left out.
+notify:
+  inbox:
+    path: /api/v1/users/me/notifications?unread=true&start=0&count=50&sort=-createdAt
+    list: data
+    id: id
+    kind: type
+    titles:
+      1: 'New video: {video.name}'
+      2: '{comment.account.displayName} commented on {comment.video.name}'
+      3: 'New report to look at'
+      4: 'Your video was blocked: {videoBlacklist.video.name}'
+      5: 'Your video is no longer blocked: {video.name}'
+      6: 'Your video is published: {video.name}'
+      7: 'Your video was imported: {videoImport.video.name}'
+      8: 'A video could not be imported: {videoImport.targetUrl}{videoImport.torrentName}'
+      9: 'New account: {account.displayName}'
+      10: '{actorFollow.follower.displayName} follows {actorFollow.following.displayName}'
+      11: '{comment.account.displayName} mentioned you on {comment.video.name}'
+      12: 'A new video waits for your approval: {videoBlacklist.video.name}'
+      13: 'Another site follows yours: {actorFollow.follower.host}'
+      14: 'Your site follows another: {actorFollow.following.host}'
+      15: 'News about your report'
+      16: 'New message about a report'
+      17: 'Plugin update: {plugin.name} {plugin.latestVersion}'
+      18: 'New PeerTube version: {peertube.latestVersion}'
+      19: 'Your edited video is ready: {video.name}'
+      20: 'Someone asks for an account: {registration.username}'
+      21: 'Live now: {video.name}'
+      22: 'Subtitles are ready: {videoCaption.video.name}'
+      23: '{videoChannelCollaborator.channelOwner.displayName} invites you to the channel {videoChannelCollaborator.channel.displayName}'
+      24: '{videoChannelCollaborator.account.displayName} joined the channel {videoChannelCollaborator.channel.displayName}'
+      25: '{videoChannelCollaborator.account.displayName} declined the invitation to {videoChannelCollaborator.channel.displayName}'
+      26: '{changeOwnership.initiatorAccount.displayName} wants to give you a video: {changeOwnership.video.name}'
+      27: '{changeOwnership.nextOwnerAccount.displayName} took over your video: {changeOwnership.video.name}'
+      28: '{changeOwnership.nextOwnerAccount.displayName} declined your video: {changeOwnership.video.name}'
+      29: '{changeOwnership.initiatorAccount.displayName} wants to give you a channel: {changeOwnership.channel.displayName}'
+      30: '{changeOwnership.nextOwnerAccount.displayName} took over your channel: {changeOwnership.channel.displayName}'
+      31: '{changeOwnership.nextOwnerAccount.displayName} declined your channel: {changeOwnership.channel.displayName}'
+      32: 'A block list was updated'
+      33: 'Your video could not be edited: {video.name}'
+      34: 'Your video could not be copied: {video.name}'
+    link: /my-account/notifications
 # The box's mail, for notifications by email and the contact form. youeye.mjs gives it PeerTube's names.
 smtp:
   env:

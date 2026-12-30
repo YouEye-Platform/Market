@@ -15,6 +15,7 @@
 - It also writes `<Username>admin</Username><Password>` (the api key), which Lidarr reads only while its Users table is empty and then deletes, so the account is created once and later changes are kept.
 - The API keeps taking `X-Api-Key` whatever the login, so connect files, Prowlarr and Cleanuparr work; `/ping` is anonymous (health).
 - `setup/install.yaml` makes the Music root folder, metadata profile 1 (Standard) and quality profile 1 (Any).
+- Notifications (`setup/notify.yaml`, YouEye 0.14.0): one ntfy connection "YouEye notifications", for health errors (not warnings) and import failures. Saving with an event on sends a test message at a create, never at an update with `forceSave=true`, so it is made without events and gets them in a second call. On updates compare `NzbDrone.Core/Notifications/Ntfy` (the events, the address, the token) and `CreateProvider`/`UpdateProvider` in `Provider(s)/ProviderControllerBase.cs`.
 
 ## Gotchas and past incidents
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v1/system/status` answers 401 to a wrong one; the tools use `/api/v1` artist lookup, calendar, queue and wanted/missing.

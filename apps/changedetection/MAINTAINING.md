@@ -17,6 +17,7 @@
 - There is no browser sidecar (plain-requests fetcher only); one can be added later only by a reinstall.
 - `setup/connect-mosquitto.yaml` (connection to Mosquitto) adds one Apprise URL `mqtt://youeye:<broker password>@<broker>:1883/changedetection?format=text` to the global notification URLs through `/api/v1/notifications` (GET, then PUT of the whole list), with the API key read from `/datastore/changedetection.json` inside the container. "Ours" is any `mqtt://` URL with user `youeye` and topic `changedetection`; the household's URLs are kept. If upstream moves the notifications API or the token's place in the datastore, fix the script.
 - The manifest needs YouEye 0.6.20 (it generates the new `admin_password` secret for older copies).
+- Notifications (`setup/notify.yaml`, YouEye 0.14.0): one `json://` address in the global list, next to the household's own, written as `connect-mosquitto.yaml` writes its one. On updates check `/api/v1/notifications`, that global addresses are still the fallback of watch and group, and how the default format reads in YouEye (it drops the HTML colours).
 
 ## Gotchas and past incidents
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → API, is read from `x-api-key` (`changedetectionio/api/auth.py check_token`) and a wrong one gets 403; the tools use `/api/v1/search`, `/watch` and `/changes` (`docs/api-spec.yaml` is enforced). Never offer `recheck_all`. Its MCP server takes separate tokens and is off by default.

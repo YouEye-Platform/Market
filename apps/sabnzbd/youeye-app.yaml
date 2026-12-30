@@ -1,9 +1,10 @@
 schema: youeye.app.v1
 id: sabnzbd
-version: 5.1.3.5
+version: 5.1.3.6
 name: SABnzbd
 # gate_bypass: and ${access.youeye_sign_in} (sign in with YouEye only) need YouEye 0.9.0.
-requires: {youeye: ">=0.11.0"}
+# notify: (its messages in YouEye) needs 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Usenet downloads, fully automated
   description: Binary newsreader that downloads, verifies, repairs and unpacks NZB downloads
@@ -28,6 +29,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    **Problems in SABnzbd come to you in YouEye.** YouEye tells the admins when a download failed, the disk
+    is full, your quota is used up or SABnzbd reports an error. Finished downloads stay quiet. After this
+    update, an admin turns it on under Settings, Apps, SABnzbd, Connections, Notifications. On a new install
+    it is on. SABnzbd restarts once when you turn it on. Notifications you set up in SABnzbd yourself stay
+    as they are. Same SABnzbd 5.1.3. Needs YouEye 0.14.0.
+
+    From 5.1.3.5:
     YouEye now knows that SABnzbd works in your household's Downloads folder, which shows under that name in
     Drive and on the app's page in Settings. Nothing moves, and nothing changes in SABnzbd itself. Needs
     YouEye 0.11.0.
@@ -194,8 +202,67 @@ files:
               misc["username"], misc["password"] = "admin", password
           saved_path.unlink(missing_ok=True)
 
+      # YouEye's notifications (notify: below): YOUEYE_APPRISE_URL is this app's own address, absent while they are off.
+      # SABnzbd has a list of Apprise addresses for each kind of message, or else the default list (cfg.py [apprise],
+      # notifier.py send_apprise). Ours goes into the lists of the four kinds below, next to the addresses each one had.
+      # When Apprise was off, it is switched on for these four only. What each setting was waits in
+      # /config/.youeye-apprise (0600) and comes back when the address goes, unless somebody changed it in SABnzbd
+      # since. It acts only when the address changes, so later changes in SABnzbd are kept.
+      address = os.environ.get("YOUEYE_APPRISE_URL", "").strip()
+      apprise_path = Path("/config/.youeye-apprise")
+      kept = json.loads(apprise_path.read_text()) if apprise_path.exists() else {}
+      if kept.get("address", "") != address or (kept and not address):
+          apprise = config.setdefault("apprise", {})
+
+          def value(key, default=""):
+              found = apprise.get(key, default)
+              return ", ".join(found) if isinstance(found, list) else str(found)
+
+          for key, (was, ours) in kept.get("settings", {}).items():
+              if value(key) == ours:
+                  if was is None:
+                      apprise.pop(key, None)
+                  else:
+                      apprise[key] = was
+              elif key in apprise:
+                  urls = value(key).replace(",", " ").split()
+                  if kept["url"] in urls:
+                      apprise[key] = ", ".join(url for url in urls if url != kept["url"])
+          if address:
+              # The kinds, with SABnzbd's own default for each switch.
+              kinds = {"failed": "1", "quota": "1", "disk_full": "0", "error": "0"}
+              others = ("startup", "download", "pause_resume", "pp", "complete", "warning", "queue_done", "new_login", "other")
+              was_on = value("apprise_enable", "0") == "1"
+              settings = {"apprise_enable": "1"}
+              for kind, default in kinds.items():
+                  target = "apprise_target_" + kind
+                  before = ""
+                  if was_on and value(target + "_enable", default) == "1":
+                      before = value(target).strip() or value("apprise_urls").strip()
+                  settings[target] = before + ", " + address if before else address
+                  settings[target + "_enable"] = "1"
+              if not was_on:
+                  settings.update({"apprise_target_" + kind + "_enable": "0" for kind in others})
+              kept = {"url": address, "settings": {
+                  key: [value(key) if key in apprise else None, ours] for key, ours in settings.items()}}
+              # Kept first, without "address": a start cut off here undoes and does it again.
+              fd = os.open(str(apprise_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+              with os.fdopen(fd, "w") as saved:
+                  json.dump(kept, saved)
+              apprise.update(settings)
+              kept["address"] = address
+          else:
+              kept = {}
+          apprise_changed = True
+      else:
+          apprise_changed = False
+
       config.write()
       ini_path.chmod(0o600)
+      if apprise_changed and kept:
+          apprise_path.write_text(json.dumps(kept))
+      elif apprise_changed:
+          apprise_path.unlink(missing_ok=True)
       if first:
           marker_path.write_text("ready\n")
           marker_path.chmod(0o600)
@@ -234,4 +301,11 @@ connects:
     description: Receive audiobook and ebook downloads from Chaptarr
     scope: service
     setup: setup/connect-chaptarr.yaml
+# Failed downloads, a full disk, the quota and errors: work for the people who run SABnzbd. The start script above puts
+# the address into SABnzbd's own Apprise lists.
+notify:
+  audience: admins
+  env:
+    # Absent while notifications are off.
+    YOUEYE_APPRISE_URL: ${notify.apprise_url}
 api_key: {secret: api_key}

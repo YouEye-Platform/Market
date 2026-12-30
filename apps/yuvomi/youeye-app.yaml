@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.103.0
+version: 2.103.0.1
 name: Yuvomi
-# lan_access (0.6.22), per-person app keys and agents' tools (0.11.0).
-requires: {youeye: ">=0.11.0"}
+# lan_access (0.6.22), per-person app keys and agents' tools (0.11.0), notify: (0.14.0).
+requires: {youeye: ">=0.14.0"}
 listing:
   # Tagline and the first paragraph are upstream's README copy (v2.99.0).
   tagline: The self-hosted family planner. One home instead of many subscriptions.
@@ -29,7 +29,17 @@ listing:
     Yuvomi has its own sign-in, so it installs with public access: anyone on your network can reach it, and the
     app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
+
+    Reminders in YouEye: your own Yuvomi reminders come to your notifications in YouEye when they are due, for
+    example for tasks, calendar events, subscriptions, the pantry, waste pickup, shifts, documents and check-ups.
+    Only you get yours, also the private ones. Reminders to take medication come only from Yuvomi itself. The
+    notification channels in Yuvomi's settings (ntfy, Gotify, webhooks) stay your household's own.
   release_notes: |
+    **Your Yuvomi reminders come to you in YouEye** when they are due. Everybody gets only their own. After this
+    update, an admin turns it on under Settings, Apps, Yuvomi, Connections, Notifications. On a new install it is
+    on. Same Yuvomi 2.103.0.
+
+    From 2.103.0:
     Yuvomi 2.103.0 lets the budget month start on payday, gives a medication a last day, groups a budget month by day,
     and lets each child choose the reward they are saving for. An admin can put a member's overview and menu back to the
     standard layout, and a passkey with fingerprint, face or PIN, added after two-factor sign-in was turned on, no longer
@@ -110,6 +120,36 @@ credentials:
 # (setup/api-user.yaml); an admin can also make one for them in Yuvomi (the hint). Yuvomi's own MCP server takes the
 # same token, but it doesn't mark which of its tools only read, and one of them reaches the whole API, so agents get
 # the few calls below instead.
+# Each person's own due reminders, read with their key (GET /api/v1/reminders/pending, server/routes/reminders.js: theirs
+# only, private ones too, until they dismiss them). Not Yuvomi's household channel: it goes to everyone, and needs an
+# admin's session and NOTIFICATION_ALLOW_PRIVATE_NETWORK. Medication has its own reminders (Web Push), not in this list.
+# "changed": a reminder that repeats or is snoozed keeps its id and gets a new time.
+notify:
+  inbox:
+    path: /api/v1/reminders/pending
+    list: data
+    id: id
+    changed: remind_at
+    kind: entity_type
+    titles:
+      task: 'Task: {entity_title}'
+      event: 'Calendar: {entity_title}'
+      subscription: 'Subscription: {entity_title}'
+      inventory_item: 'Warranty ends: {entity_title}'
+      inventory_tracked_date: 'Inventory: {entity_title}'
+      pantry_item: 'Pantry: {entity_title}'
+      cycle_period: 'Cycle: next period {entity_title}'
+      cycle_log_nudge: 'Cycle: daily log'
+      schedule_entry: 'Shift: {entity_title}'
+      schedule_extra_entry: 'Shift: {entity_title}'
+      waste_pickup: 'Waste pickup: {entity_title}'
+      document_expiry: 'Document expires: {entity_title}'
+      health_prevention_due: 'Check-up due: {entity_title}'
+      fasting_goal: 'Fasting: goal reached'
+      fasting_next_start: 'Fasting: ready for your next fast'
+      shopping_move_returned: 'Shopping: {entity_title} is back on its old list'
+    message: '{cycle_owner_name}{prevention_subject_name}'
+    link: '/'
 api:
   base: /api/v1
   auth:

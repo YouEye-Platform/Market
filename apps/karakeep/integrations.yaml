@@ -1,6 +1,6 @@
 # What upstream Karakeep can use and offer (docs/integrations.md). What is wired comes from the manifests.
 upstream: "0.36.0"
-checked: 2026-12-25
+checked: 2026-12-29
 sources:
   - https://docs.karakeep.app/configuration/environment-variables
   - https://github.com/karakeep-app/karakeep/blob/v0.36.0/packages/shared/config.ts
@@ -13,7 +13,7 @@ uses:
   - protocol: oidc
     how: OAuth / OpenID Connect sign-in (OAUTH_WELLKNOWN_URL, OAUTH_CLIENT_ID)
   - protocol: openai
-    how: AI tagging and summaries (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL); off by default are reading text in pictures (OCR_USE_LLM) and, with another server than OpenAI, embeddings (EMBEDDING_ENABLE_AUTO_INDEXING)
+    how: AI tagging and summaries (OPENAI_BASE_URL, INFERENCE_TEXT_MODEL, INFERENCE_IMAGE_MODEL); embeddings for search by meaning (EMBEDDING_TEXT_MODEL, turned on by start.mjs when YouEye AI has a model); off by default is reading text in pictures (OCR_USE_LLM)
   - protocol: ollama
     how: Local inference (OLLAMA_BASE_URL)
     decision: declined
@@ -36,7 +36,7 @@ uses:
     how: Crawler on a remote browser (BROWSER_WEBSOCKET_URL); on YouEye the app brings its own Chrome (BROWSER_WEB_URL)
   - protocol: notifications
     decision: declined
-    reason: Karakeep sends no push notifications; its webhooks are the way out
+    reason: Karakeep sends no push notifications, and its webhooks tell a person only what they just did themselves (saved, changed or deleted a bookmark), without a text to show
   - protocol: proxy
     how: Page fetching, the browser, video downloads, RSS feeds and webhooks go through it (CRAWLER_HTTP_PROXY, CRAWLER_HTTPS_PROXY, CRAWLER_NO_PROXY); AI requests have their own (OPENAI_PROXY_URL)
   - name: Karakeep sandbox server

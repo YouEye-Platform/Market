@@ -25,9 +25,7 @@ uses:
     decision: declined
     reason: the Email notification lives only in Prowlarr's database (Settings → Notifications); no environment variable
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover and others (Settings → Notifications)
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy connection for health errors (setup/notify.yaml); also Gotify, Apprise, Pushover and others (Settings → Notifications)
   - protocol: webhooks
     how: Webhook notification on grabs, health issues and updates (Settings → Notifications)
   - protocol: oidc

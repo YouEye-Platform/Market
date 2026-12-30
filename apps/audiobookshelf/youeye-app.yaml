@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: audiobookshelf
-version: 3.0.1
+version: 3.0.1.1
 name: Audiobookshelf
 listing:
   tagline: Your audiobooks and podcasts, on your server
@@ -17,7 +17,20 @@ listing:
     public access: anyone on your network can reach it, and the Audiobookshelf phone apps and podcast feeds
     work. To keep it to people with a YouEye account instead, turn public access off in the install dialog or
     later in the app's access settings.
+
+    Audiobookshelf's messages come to the admins in YouEye: a new podcast episode, a backup that failed, and a
+    podcast feed it stopped checking. Audiobookshelf doesn't say who may open a podcast. If everyone at home may see
+    all of them, an admin can send new episodes to everyone: Settings, Apps, Audiobookshelf, Connections,
+    Notifications, "Messages that name no one".
   release_notes: |
+    **Audiobookshelf's messages come to you in YouEye.** Admins get one when a new podcast episode is there, when a
+    backup failed and when Audiobookshelf stopped checking a podcast's feed. An admin can send the new episodes to
+    everyone instead, if everyone may see all your podcasts.
+    After this update, an admin turns it on under Settings, Apps, Audiobookshelf, Connections, Notifications. On a
+    new install it is on. If your Audiobookshelf already uses an Apprise server, that stays and YouEye tells you.
+    Same Audiobookshelf 3.0.1.
+
+    From 3.0.1:
     Audiobookshelf 3 has a new web app: a new player with a full-screen view, one reader for all e-books, light and
     black themes, pages that fit phones better, and better keyboard and screen reader support. Your libraries,
     listening progress, bookmarks, playlists and accounts stay as they are.
@@ -51,8 +64,8 @@ listing:
   docs: https://audiobookshelf.org/docs/documentation/introduction/
 # 3.0.1, multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/advplyr/audiobookshelf@sha256:75bb72d40f0bc36791f24c3a1aef95cd4ddab3e1e39ad5eab9ea4fca91a9ef69
-# folders: needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
+# folders: needs YouEye 0.11.0, notify: 0.14.0.
+requires: {youeye: ">=0.14.0"}
 port: 80
 health: /healthcheck
 internet: true
@@ -117,6 +130,10 @@ api:
       path: /api/items/{item_id}
       input:
         item_id: {type: string, required: true, in: path, description: The item's id}
+# New episodes, failed backups and feeds it gave up on (setup/notify.yaml, Audiobookshelf's own notifications). To the
+# admins: Audiobookshelf names nobody and doesn't say which podcast it is, so YouEye can't ask who may open it.
+notify:
+  audience: admins
 sso:
   callback: /auth/openid/callback
   extra_callbacks: ['audiobookshelf://oauth']

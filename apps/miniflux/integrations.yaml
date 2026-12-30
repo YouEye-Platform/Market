@@ -35,9 +35,9 @@ uses:
   - protocol: webhooks
     how: Webhook integration posts new and saved entries (Settings → Integrations)
   - protocol: notifications
-    how: ntfy, Gotify, Apprise, Pushover, Matrix, Telegram, Discord and Slack integrations
-    decision: waiting
-    on: YouEye notifications
+    how: ntfy, Gotify, Apprise, Pushover, Matrix, Telegram, Discord and Slack integrations, each person their own, for the feeds they pick
+    decision: declined
+    reason: each person enters their own YouEye address in Miniflux (Settings → Integrations → Ntfy); YouEye has nothing to set up for it
   - protocol: smtp
     decision: declined
     reason: Miniflux sends no mail
