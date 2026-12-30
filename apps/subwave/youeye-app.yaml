@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: subwave
-version: 1.40.0.1
+version: 1.40.0.2
 # 0.14.0: YouEye AI's models for speech and embeddings. 0.11.0: api.auth and api.tools.
 requires: {youeye: ">=0.14.0"}
 name: SUB/WAVE
@@ -46,6 +46,11 @@ listing:
     the processor, because the stream never stops. For the weather, lyrics and the year of a song it asks public
     services on the internet. Broadcasting music beyond your home can need a licence.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** SUB/WAVE takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 1.40.0.1:
     **A voice from YouEye AI, and songs tagged by mood.** With a speech model in YouEye AI, the DJ can speak with its
     voice instead of the one made on your server. With an embedding model, the station can tag your songs by mood and
     find songs that are alike; start that on the Library page of the control room.
@@ -97,7 +102,7 @@ env:
   # some homes, which then have no weather and no places.
   NODE_OPTIONS: --network-family-autoselection-attempt-timeout=3000
   # Where YouEye's web server reaches the station from (youeye.mjs, people).
-  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  YOUEYE_PROXY_ADDRESS: ${app.proxy_address}
   # The address in link previews and in the links to the stream.
   SITE_URL: ${app.url}
   # The one operator. Every page and call that changes something asks for it, the first-run pages too.
@@ -226,7 +231,7 @@ files:
       function people() {
         const conf = '/etc/caddy/Caddyfile';
         const text = readFileSync(conf, 'utf8');
-        const from = process.env.YOUEYE_PROXY_NETWORK;
+        const from = process.env.YOUEYE_PROXY_ADDRESS;
         if (!from || text.includes('trusted_proxies static')) return;
         const next = text.replace(/^\tauto_https off$/m, '$&\n\tservers {\n\t\ttrusted_proxies static ' + from + '\n\t}');
         if (next === text) return say('the web server\'s settings look different; everybody counts as one person');
