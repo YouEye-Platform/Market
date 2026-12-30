@@ -2,7 +2,7 @@
 
 ## Upstream
 - Project: https://github.com/perminder-klair/subwave; image: `ghcr.io/perminder-klair/subwave-aio` (built by upstream, linux/amd64 only)
-- Versions: semver (1.40.0), a release every few days; ours is the same, plus `.N` for a YouEye rebuild of the same one
+- Versions: semver (1.41.0), a release every few days; ours is the same, plus `.N` for a YouEye rebuild of the same one
 - Release notes: https://github.com/perminder-klair/subwave/releases
 
 ## Data that matters
@@ -33,3 +33,4 @@
 - 2026-12-27, who is asking: requests (one a minute), likes and wrong admin passwords are counted per address. The image's Caddy trusts no proxy and gave the whole household one address (YouEye's proxy), so `prepare` adds `trusted_proxies static <YouEye's one address>` to `/etc/caddy/Caddyfile` at every start. If upstream's file no longer has the line `auto_https off`, the log says "the web server's settings look different".
 - 2026-12-27, the first look at the songs: upstream forgets it as soon as it has started, so a restart in the middle ended it for good (`controller/src/setup/first-analysis.ts`). `listen` in `youeye.mjs` reads the newest log in `tagger-logs/`: without an `[exit …]` line it was cut off, with `[exit 1]` it failed, and `POST /library/analyze` goes on (it skips the songs it has heard). `POST /tag-library` can't do it: that run, and so upstream's "Tag new music every day", stops at once without an embedding model (`embeddingPreflight` in `controller/src/music/tag-library.ts`) (from YouEye AI since 1.40.0.1). Songs added later play without it, because the picks come from Navidrome.
 - 2026-12-28, 1.40.0: `library.db` gains columns in `tracks` and the tables `bpm_*` and `hybrid_observations`, all added at the first start, so the hash of `tracks` in `checks/snapshot.sh` changes while the old columns keep their values. `transitions.stemMixes` replaces seven stem settings; it needs Demucs, which only upstream's `subwave-aio-heavy` image has, so it does nothing in ours.
+- 2026-12-30, 1.41.0: no change in the settings, the setup, the music router, the database or the image's configuration; Debian's updates are installed when upstream builds the image. ElevenLabs retires its default voices on 2026-12-31: a DJ that has one of those keeps its id in the settings, nothing replaces it.

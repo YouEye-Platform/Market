@@ -2204,30 +2204,30 @@
     {
       "path": "apps/subwave/icon.svg",
       "sha256": "sha256:a6de3f6fae266c887419f192df010fd081cdf3428ba16c59891cc69c349f0740",
-      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.40.0/web/lib/discMark.js",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.41.0/web/lib/discMark.js",
       "evidence": "project-reference",
-      "notes": "SUB/WAVE's disc mark, the shapes and colours its own code draws for the favicon and install icons at v1.40.0, written out as an SVG without the dark plate. Licence: MIT (perminder-klair/subwave)."
+      "notes": "SUB/WAVE's disc mark, the shapes and colours its own code draws for the favicon and install icons at v1.41.0, written out as an SVG without the dark plate. Licence: MIT (perminder-klair/subwave)."
     },
     {
       "path": "apps/subwave/screenshots/dj-personas.webp",
       "sha256": "sha256:b60d92bed111a30b9df881492d6b3fc58e304220c66acd4ca3d08f1079af3f42",
-      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.40.0/web/public/screenshots/admin-persona-editor.webp",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.41.0/web/public/screenshots/admin-persona-editor.webp",
       "evidence": "exact-source",
-      "notes": "Official picture of the page where a DJ persona is edited, from the v1.40.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+      "notes": "Official picture of the page where a DJ persona is edited, from the v1.41.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
     },
     {
       "path": "apps/subwave/screenshots/request-a-song.webp",
       "sha256": "sha256:461adead23b5307c964a657e374d8ea0cb44501cbe39ac37716094100168fbe7",
-      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.40.0/web/public/screenshots/player-request-song.webp",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.41.0/web/public/screenshots/player-request-song.webp",
       "evidence": "exact-source",
-      "notes": "Official picture of the request form on a phone from the v1.40.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+      "notes": "Official picture of the request form on a phone from the v1.41.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
     },
     {
       "path": "apps/subwave/screenshots/week-schedule.webp",
       "sha256": "sha256:01dcfd16377ceb737ae0628107f2f07bddaa7fe69fd67720d762455f86dcda69",
-      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.40.0/web/public/screenshots/admin-schedule.webp",
+      "source": "https://raw.githubusercontent.com/perminder-klair/subwave/v1.41.0/web/public/screenshots/admin-schedule.webp",
       "evidence": "exact-source",
-      "notes": "Official picture of the week's schedule from the v1.40.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
+      "notes": "Official picture of the week's schedule from the v1.41.0 tag, copied byte for byte. Licence: MIT (perminder-klair/subwave)."
     },
     {
       "path": "apps/surfsense/icon.png",

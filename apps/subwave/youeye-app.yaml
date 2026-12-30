@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: subwave
-version: 1.40.0.2
+version: 1.41.0
 # 0.14.0: YouEye AI's models for speech and embeddings. 0.11.0: api.auth and api.tools.
 requires: {youeye: ">=0.14.0"}
 name: SUB/WAVE
@@ -46,6 +46,18 @@ listing:
     the processor, because the stream never stops. For the weather, lyrics and the year of a song it asks public
     services on the internet. Broadcasting music beyond your home can need a licence.
   release_notes: |
+    **SUB/WAVE 1.41.0: fixes for the DJ.** When the DJ looks something up and finds nothing, it now stays silent instead of
+    saying something empty, and it searches the web for the song that is playing by its name. Artists whose names are written
+    in Cyrillic, Greek, Arabic and other scripts are now read out properly when the DJ only announces songs. If you
+    limit how many songs of one genre play in a row, the station finds its way out of the genre more often.
+
+    The beats of more songs can be mapped, and the Mixing Desk shows them as soon as they are known. Webhooks now
+    say which station sent them. The parts of Debian inside the app are up to date. Your settings, songs and history are kept.
+
+    If a DJ speaks with one of ElevenLabs' own default voices, listen to it once: ElevenLabs retires those voices on
+    31 December 2026. The control room now offers the ones that replace them.
+
+    From 1.40.0.2:
     **Only your box's own web server is believed about who is visiting.** SUB/WAVE takes a visitor's address and the secure
     connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
     your data and settings stay as they are.
@@ -83,8 +95,8 @@ listing:
   source_code: https://github.com/perminder-klair/subwave
   support: https://github.com/perminder-klair/subwave/issues
   docs: https://www.getsubwave.com/manual
-# 1.40.0, linux/amd64 only. Upstream's all-in-one image: the split one needs the Docker socket.
-image: ghcr.io/perminder-klair/subwave-aio@sha256:f9702979ecb4b6a0465dec07c6c7074bc44db394864ddeaea0ebcc8a63121792
+# 1.41.0, linux/amd64 only. Upstream's all-in-one image: the split one needs the Docker socket.
+image: ghcr.io/perminder-klair/subwave-aio@sha256:03f9a59ff63a60240dde39a3dd56f0c320688c7e7e2381749c9538e2e3044969
 port: 80
 # The controller's own answer, through the image's web server; the image's health check asks the same.
 health: {path: /api/health, timeout: 300}

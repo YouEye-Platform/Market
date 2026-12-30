@@ -1,11 +1,11 @@
 # What upstream SUB/WAVE can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "1.40.0"
-checked: 2026-12-29
+upstream: "1.41.0"
+checked: 2026-12-30
 sources:
-  - https://github.com/perminder-klair/subwave/blob/v1.40.0/README.md
-  - https://github.com/perminder-klair/subwave/tree/v1.40.0/docs
-  - https://github.com/perminder-klair/subwave/tree/v1.40.0/router/src/sources
-  - https://github.com/perminder-klair/subwave/blob/v1.40.0/controller/src/schemas/settings.ts
+  - https://github.com/perminder-klair/subwave/blob/v1.41.0/README.md
+  - https://github.com/perminder-klair/subwave/tree/v1.41.0/docs
+  - https://github.com/perminder-klair/subwave/tree/v1.41.0/router/src/sources
+  - https://github.com/perminder-klair/subwave/blob/v1.41.0/controller/src/schemas/settings.ts
 uses:
   - app: navidrome
     how: Music source (Settings, Music source); songs, playlists and favourites over the Subsonic API
