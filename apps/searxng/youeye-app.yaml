@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: searxng
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.26
+version: 2026.12.29
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -11,6 +11,9 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
+    SearXNG 2026.12.29: a routine update from its makers. YouEye tested updating to it and installing it
+    fresh. The app's release notes say what changed.
+
     With SearXNG 2026.12.26, weather answers from wttr.in also know haze, smoke, dust and
     sandstorms. SearXNG also fixed its Tiger search and added Yioop; it keeps both turned
     off, so nothing changes in the search services you use.
@@ -33,8 +36,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.26-34c191342, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:65fbc80818551d6709ec3e231a4c33fa10fa51102be750fae1cffa0f5d29103b
+# 2026.12.29-18b529dce, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:3bd95733dcad37e27424cbd92616b1f6d762a2a1f07714c85bf5f8ec791e5900
 port: 8080
 health: /
 internet: true
