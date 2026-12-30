@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: vikunja
-version: 2.9.1.2
+version: 2.9.1.3
 name: Vikunja
 listing:
   tagline: The flexible task manager you control
@@ -24,6 +24,12 @@ listing:
     "Add key"): YouEye reads your list in Vikunja with it, every two minutes. Vikunja's summary of overdue tasks
     comes only by email.
   release_notes: |
+    **Everybody signs in on their own count.** Vikunja allows 10 sign-ins a minute from one place, and it took your whole
+    household for one place: a few people opening Vikunja at once, or one phone with an old calendar password, could
+    keep everybody out for a minute. Now each device counts for itself, and Settings, Sessions shows its real address.
+    Same Vikunja 2.9.1.
+
+    From 2.9.1.2:
     **Your Vikunja reminders come to you in YouEye**, and so do tasks assigned to you, comments and mentions. Only
     you get yours. It needs your own Vikunja key in YouEye (Settings, Keys and access). After this update, an admin
     turns it on under Settings, Apps, Vikunja, Connections, Notifications. On a new install it is on. Same Vikunja
@@ -74,6 +80,11 @@ data:
 env:
   VIKUNJA_SERVICE_PUBLICURL: ${app.url}
   VIKUNJA_SERVICE_TIMEZONE: ${platform.timezone}
+  # Vikunja counts sign-ins, calendar passwords and live connections per address (10 a minute). It would see Caddy's for
+  # everybody, so it takes the visitor's from X-Forwarded-For, believed only from Caddy (YouEye 0.14.0). Only a network
+  # is accepted here, a bare address is ignored: hence the /32.
+  VIKUNJA_SERVICE_IPEXTRACTIONMETHOD: xff
+  VIKUNJA_SERVICE_TRUSTEDPROXIES: ${app.proxy_address}/32
   # No local sign-up (the /register route is not registered); YouEye ID still creates accounts.
   VIKUNJA_SERVICE_ENABLEREGISTRATION: 'false'
 # Access: Vikunja has its own sign-in, so it installs with public access: anyone on the household network

@@ -24,3 +24,6 @@
   signs in many times in a minute gets "Too Many Requests"; wait a minute and run again.
 - 2026-12-24, 2.9.1.1: people paste their own Vikunja API token (`api.auth`, `provision: manual`), and agents get three read calls plus Vikunja's MCP server (`/api/v2/mcp`). On updates re-check `/api/v1/token/test`, the token form's words (`apiTokens` in `frontend/src/i18n/lang/en.json`), and `pkg/modules/mcp`: once its tools carry `readOnlyHint`, drop `api.tools`.
 - Notifications (`notify:`, YouEye 0.14.0): YouEye reads each person's `/api/v1/notifications` with their own token. On updates compare the names and fields of the notifications (`pkg/models/notifications.go`: `Name()` and `ToDB()`), the list (`pkg/notifications/database.go`), that reminders are still stored without a mail server (`pkg/models/task_reminder.go`), and that a Full access token may read it.
+- 2026-12-30 (2.9.1.3), shared limit: `service.ipextractionmethod` defaults to `direct`, so the 10 a minute for sign-in, the
+  YouEye ID callback, share links, `/ws` and failed CalDAV passwords was one budget for the household (`pkg/routes/routes.go`).
+  Now `xff` with Caddy's address as a `/32`: a bare address fails `ParseCIDR` and nobody is trusted (`pkg/routes/ip.go`).
