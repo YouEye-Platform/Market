@@ -1,0 +1,2243 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Cleanuparr API",
+  "version": "2.11.5",
+  "description": "Written for YouEye from the controllers of Cleanuparr 2.11.5. Cleanuparr watches the download queue of Sonarr, Radarr and the like, gives bad downloads strikes, removes them and searches again. Ids are UUIDs. A PUT replaces the whole: send everything the GET answered, with your change in it."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/v2/stats": {
+   "get": {
+    "operationId": "get_api_v2_stats",
+    "tags": [
+     "overview"
+    ],
+    "summary": "What Cleanuparr did lately: strikes, removed downloads, blocked malware, searches",
+    "parameters": [
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How far back (default 168, a week; at most 8760)"
+     },
+     {
+      "name": "includeDryRun",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Also count what it only would have done"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/stats/timeline": {
+   "get": {
+    "operationId": "get_api_v2_stats_timeline",
+    "tags": [
+     "overview"
+    ],
+    "summary": "One number over time, for a chart",
+    "parameters": [
+     {
+      "name": "metric",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "strikesIssued",
+        "recovered",
+        "removed",
+        "malwareBlocked",
+        "events"
+       ]
+      },
+      "description": "What to count"
+     },
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How far back (default 720)"
+     },
+     {
+      "name": "bucket",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hour",
+        "day",
+        "week",
+        "month"
+       ]
+      },
+      "description": "How to group"
+     },
+     {
+      "name": "includeDryRun",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/status": {
+   "get": {
+    "operationId": "get_api_status",
+    "tags": [
+     "overview"
+    ],
+    "summary": "Version of Cleanuparr, how long it runs, and how many Sonarr, Radarr and the like it knows",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/status/arrs": {
+   "get": {
+    "operationId": "get_api_status_arrs",
+    "tags": [
+     "overview"
+    ],
+    "summary": "Check whether Sonarr, Radarr and the other connected apps answer",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/status/download-client": {
+   "get": {
+    "operationId": "get_api_status_download_client",
+    "tags": [
+     "overview"
+    ],
+    "summary": "List the download clients Cleanuparr works with, with their ids",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "get_api_health",
+    "tags": [
+     "overview"
+    ],
+    "summary": "Whether each download client was reachable at the last check",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/health/check-all": {
+   "post": {
+    "operationId": "post_api_health_check_all",
+    "tags": [
+     "overview"
+    ],
+    "summary": "Check now whether all download clients and connected apps are reachable",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/events": {
+   "get": {
+    "operationId": "get_api_events",
+    "tags": [
+     "history"
+    ],
+    "summary": "List what Cleanuparr did: strikes, removed downloads, searches, problems",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Test",
+        "Information",
+        "Warning",
+        "Important",
+        "Error"
+       ]
+      },
+      "description": "How serious"
+     },
+     {
+      "name": "eventType",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "One of GET /api/events/types, such as QueueItemDeleted or StalledStrike"
+     },
+     {
+      "name": "fromDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Date and time, ISO 8601"
+     },
+     {
+      "name": "toDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Date and time, ISO 8601"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the message or the title of the download"
+     },
+     {
+      "name": "jobRunId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only what one run did"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/events/types": {
+   "get": {
+    "operationId": "get_api_events_types",
+    "tags": [
+     "history"
+    ],
+    "summary": "List the kinds of events",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/events/{id}": {
+   "get": {
+    "operationId": "get_api_events_id",
+    "tags": [
+     "history"
+    ],
+    "summary": "One event",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/manualevents": {
+   "get": {
+    "operationId": "get_api_manualevents",
+    "tags": [
+     "problems"
+    ],
+    "summary": "List problems that wait for a person",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "isResolved",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "false: only the open ones"
+     },
+     {
+      "name": "severity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Test",
+        "Information",
+        "Warning",
+        "Important",
+        "Error"
+       ]
+      },
+      "description": "How serious"
+     },
+     {
+      "name": "fromDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Date and time, ISO 8601"
+     },
+     {
+      "name": "toDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Date and time, ISO 8601"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the message or the title"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/manualevents/stats": {
+   "get": {
+    "operationId": "get_api_manualevents_stats",
+    "tags": [
+     "problems"
+    ],
+    "summary": "How many problems are open and solved",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/manualevents/{id}": {
+   "get": {
+    "operationId": "get_api_manualevents_id",
+    "tags": [
+     "problems"
+    ],
+    "summary": "One problem that waits for a person",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/manualevents/{id}/resolve": {
+   "post": {
+    "operationId": "post_api_manualevents_id_resolve",
+    "tags": [
+     "problems"
+    ],
+    "summary": "Mark a problem as solved",
+    "description": "Only the mark: it repairs nothing.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/manualevents/resolve_all": {
+   "post": {
+    "operationId": "post_api_manualevents_resolve_all",
+    "tags": [
+     "problems"
+    ],
+    "summary": "Mark all open problems as solved",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/strikes": {
+   "get": {
+    "operationId": "get_api_strikes",
+    "tags": [
+     "strikes"
+    ],
+    "summary": "List downloads with strikes, and why they got them",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Title or hash of the download"
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Stalled",
+        "DownloadingMetadata",
+        "FailedImport",
+        "SlowSpeed",
+        "SlowTime",
+        "DeadTorrent",
+        "Errored"
+       ]
+      },
+      "description": "Kind of strike"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/strikes/recent": {
+   "get": {
+    "operationId": "get_api_strikes_recent",
+    "tags": [
+     "strikes"
+    ],
+    "summary": "The latest strikes",
+    "parameters": [
+     {
+      "name": "count",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, 1 to 50 (default 5)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/strikes/{downloadItemId}": {
+   "delete": {
+    "operationId": "delete_api_strikes_downloadItemId",
+    "tags": [
+     "strikes"
+    ],
+    "summary": "Forget the strikes of one download, so it starts again at zero",
+    "description": "The download itself stays. downloadItemId comes from GET /api/strikes.",
+    "parameters": [
+     {
+      "name": "downloadItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/strikes/purge": {
+   "post": {
+    "operationId": "post_api_configuration_strikes_purge",
+    "tags": [
+     "strikes"
+    ],
+    "summary": "Forget all strikes of all downloads",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/jobs": {
+   "get": {
+    "operationId": "get_api_jobs",
+    "tags": [
+     "jobs"
+    ],
+    "summary": "List Cleanuparr's jobs, when they ran and run next",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/jobs/{jobType}": {
+   "get": {
+    "operationId": "get_api_jobs_jobType",
+    "tags": [
+     "jobs"
+    ],
+    "summary": "One job: its schedule, last and next run",
+    "parameters": [
+     {
+      "name": "jobType",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "QueueCleaner",
+        "MalwareBlocker",
+        "DownloadCleaner",
+        "BlacklistSynchronizer",
+        "CustomFormatScoreSyncer"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/jobs/{jobType}/trigger": {
+   "post": {
+    "operationId": "post_api_jobs_jobType_trigger",
+    "tags": [
+     "jobs"
+    ],
+    "summary": "Run a job once now: clean the queue, look for malware, clean finished downloads",
+    "description": "It removes downloads by the rules that are set. The Seeker cannot be started by hand.",
+    "parameters": [
+     {
+      "name": "jobType",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "QueueCleaner",
+        "MalwareBlocker",
+        "DownloadCleaner",
+        "BlacklistSynchronizer",
+        "CustomFormatScoreSyncer"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/search-stats/summary": {
+   "get": {
+    "operationId": "get_api_seeker_search_stats_summary",
+    "tags": [
+     "searches"
+    ],
+    "summary": "How many searches for missing or better versions Cleanuparr made, and what they brought",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/search-stats/events": {
+   "get": {
+    "operationId": "get_api_seeker_search_stats_events",
+    "tags": [
+     "searches"
+    ],
+    "summary": "List the searches Cleanuparr made",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "instanceId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only one connected app"
+     },
+     {
+      "name": "cycleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only one round"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the title"
+     },
+     {
+      "name": "grabbed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only searches that found something"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/preview/{arrInstanceId}": {
+   "get": {
+    "operationId": "get_api_seeker_preview_arrInstanceId",
+    "tags": [
+     "searches"
+    ],
+    "summary": "What the next runs would search in one connected app, and what is left out and why",
+    "description": "Searches and saves nothing. arrInstanceId comes from GET /api/configuration/seeker.",
+    "parameters": [
+     {
+      "name": "arrInstanceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/cycles/{arrInstanceId}/reset": {
+   "post": {
+    "operationId": "post_api_seeker_cycles_arrInstanceId_reset",
+    "tags": [
+     "searches"
+    ],
+    "summary": "Start the round of searches of one connected app again from the beginning",
+    "parameters": [
+     {
+      "name": "arrInstanceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/cf-scores": {
+   "get": {
+    "operationId": "get_api_seeker_cf_scores",
+    "tags": [
+     "searches"
+    ],
+    "summary": "List films and episodes with their quality score (custom formats)",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "instanceId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the title"
+     },
+     {
+      "name": "qualityProfile",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Name of a quality profile"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/cf-scores/upgrades": {
+   "get": {
+    "operationId": "get_api_seeker_cf_scores_upgrades",
+    "tags": [
+     "searches"
+    ],
+    "summary": "What was replaced by a better version lately",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on a page (default 50)"
+     },
+     {
+      "name": "instanceId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many days back (default 30)"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the title"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeker/cf-scores/stats": {
+   "get": {
+    "operationId": "get_api_seeker_cf_scores_stats",
+    "tags": [
+     "searches"
+    ],
+    "summary": "Quality scores in numbers",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/general": {
+   "get": {
+    "operationId": "get_api_configuration_general",
+    "tags": [
+     "settings"
+    ],
+    "summary": "General settings: dry run, ignored downloads, time limits",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/queue_cleaner": {
+   "get": {
+    "operationId": "get_api_configuration_queue_cleaner",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Settings of the queue cleaner: failed imports, stuck downloads",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_configuration_queue_cleaner",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Change the settings of the queue cleaner, for example which downloads it leaves alone",
+    "description": "Replaces the whole: send what GET answers for the same address, with your change in it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "cronExpression": {
+          "type": "string",
+          "description": "When it runs, as a Quartz cron line with seconds"
+         },
+         "useAdvancedScheduling": {
+          "type": "boolean"
+         },
+         "failedImport": {
+          "type": "object",
+          "properties": {
+           "maxStrikes": {
+            "type": "integer",
+            "description": "0 turns it off, else at least 3"
+           },
+           "ignorePrivate": {
+            "type": "boolean"
+           },
+           "deletePrivate": {
+            "type": "boolean"
+           },
+           "skipIfNotFoundInClient": {
+            "type": "boolean"
+           },
+           "patterns": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "patternMode": {
+            "type": "string"
+           },
+           "changeCategory": {
+            "type": "boolean"
+           },
+           "forceImport": {
+            "type": "boolean"
+           },
+           "forceImportMaxTries": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "maxStrikes",
+           "ignorePrivate",
+           "deletePrivate",
+           "skipIfNotFoundInClient",
+           "patterns",
+           "patternMode",
+           "changeCategory",
+           "forceImport",
+           "forceImportMaxTries"
+          ]
+         },
+         "downloadingMetadataMaxStrikes": {
+          "type": "integer"
+         },
+         "errored": {
+          "type": "object",
+          "properties": {
+           "maxStrikes": {
+            "type": "integer",
+            "description": "0 turns it off, else at least 3"
+           },
+           "ignorePrivate": {
+            "type": "boolean"
+           },
+           "deletePrivate": {
+            "type": "boolean"
+           },
+           "changeCategory": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "maxStrikes",
+           "ignorePrivate",
+           "deletePrivate",
+           "changeCategory"
+          ]
+         },
+         "processNoContentId": {
+          "type": "boolean"
+         },
+         "ignoredDownloads": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Downloads to leave alone: a hash, tag, category or tracker"
+         }
+        },
+        "required": [
+         "enabled",
+         "cronExpression",
+         "useAdvancedScheduling",
+         "failedImport",
+         "downloadingMetadataMaxStrikes",
+         "errored",
+         "processNoContentId",
+         "ignoredDownloads"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/download_cleaner": {
+   "get": {
+    "operationId": "get_api_configuration_download_cleaner",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Settings of the download cleaner, with each download client's id and its seeding rules",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_configuration_download_cleaner",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Change when the download cleaner runs and which downloads it leaves alone",
+    "description": "Send all four. The rules of a client have calls of their own (/api/seeding-rules).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "cronExpression": {
+          "type": "string",
+          "description": "When it runs, as a Quartz cron line with seconds"
+         },
+         "useAdvancedScheduling": {
+          "type": "boolean"
+         },
+         "ignoredDownloads": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Downloads to leave alone: a hash, tag, category or tracker"
+         }
+        },
+        "required": [
+         "enabled",
+         "cronExpression",
+         "useAdvancedScheduling",
+         "ignoredDownloads"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/malware_blocker": {
+   "get": {
+    "operationId": "get_api_configuration_malware_blocker",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Settings of the malware blocker",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_configuration_malware_blocker",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Change the settings of the malware blocker",
+    "description": "Replaces the whole: send what GET answers for the same address, with your change in it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "cronExpression": {
+          "type": "string",
+          "description": "When it runs, as a Quartz cron line with seconds"
+         },
+         "useAdvancedScheduling": {
+          "type": "boolean"
+         },
+         "ignorePrivate": {
+          "type": "boolean"
+         },
+         "deletePrivate": {
+          "type": "boolean"
+         },
+         "processNoContentId": {
+          "type": "boolean"
+         },
+         "deleteIfAnyFileBlocked": {
+          "type": "boolean"
+         },
+         "sonarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "radarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "lidarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "readarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "whisparr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "sportarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "lazyLibrarian": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "chaptarr": {
+          "type": "object",
+          "properties": {
+           "enabled": {
+            "type": "boolean"
+           },
+           "blocklistType": {
+            "type": "string"
+           },
+           "blocklistPath": {
+            "type": "string"
+           }
+          }
+         },
+         "ignoredDownloads": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Downloads to leave alone: a hash, tag, category or tracker"
+         }
+        },
+        "required": [
+         "enabled",
+         "cronExpression",
+         "useAdvancedScheduling",
+         "ignorePrivate",
+         "deletePrivate",
+         "processNoContentId",
+         "deleteIfAnyFileBlocked",
+         "sonarr",
+         "radarr",
+         "lidarr",
+         "readarr",
+         "whisparr",
+         "sportarr",
+         "lazyLibrarian",
+         "chaptarr",
+         "ignoredDownloads"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/configuration/seeker": {
+   "get": {
+    "operationId": "get_api_configuration_seeker",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Settings of the Seeker, which searches for missing and better versions, with each connected app and its id",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_configuration_seeker",
+    "tags": [
+     "settings"
+    ],
+    "summary": "Change the settings of the Seeker: how often it searches, quiet hours, which apps",
+    "description": "Replaces the whole: send what GET answers for the same address, with your change in it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "searchEnabled": {
+          "type": "boolean"
+         },
+         "searchInterval": {
+          "type": "integer",
+          "description": "Minutes"
+         },
+         "proactiveSearchEnabled": {
+          "type": "boolean"
+         },
+         "selectionStrategy": {
+          "type": "string",
+          "enum": [
+           "BalancedWeighted",
+           "OldestSearchFirst",
+           "OldestSearchWeighted",
+           "NewestFirst",
+           "NewestWeighted",
+           "Random",
+           "CustomFormatGapWeighted"
+          ]
+         },
+         "useRoundRobin": {
+          "type": "boolean"
+         },
+         "postReleaseGraceHours": {
+          "type": "integer"
+         },
+         "quietHoursEnabled": {
+          "type": "boolean"
+         },
+         "quietHoursStart": {
+          "type": "string",
+          "description": "HH:mm:ss"
+         },
+         "quietHoursEnd": {
+          "type": "string",
+          "description": "HH:mm:ss"
+         },
+         "instances": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "arrInstanceId": {
+             "type": "string"
+            },
+            "enabled": {
+             "type": "boolean"
+            },
+            "skipTags": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "includeTags": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "activeDownloadLimit": {
+             "type": "integer"
+            },
+            "ignoreStruckDownloads": {
+             "type": "boolean"
+            },
+            "minCycleTimeDays": {
+             "type": "integer"
+            },
+            "monitoredOnly": {
+             "type": "boolean"
+            },
+            "useCutoff": {
+             "type": "boolean"
+            },
+            "useCustomFormatScore": {
+             "type": "boolean"
+            },
+            "recentGrabWindowHours": {
+             "type": "integer"
+            },
+            "sonarrSearchMode": {
+             "type": "string"
+            },
+            "radarrReleaseGate": {
+             "type": "string"
+            },
+            "restUnitsEnabled": {
+             "type": "boolean"
+            },
+            "restMaxDays": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "arrInstanceId",
+            "enabled",
+            "skipTags",
+            "includeTags",
+            "activeDownloadLimit",
+            "ignoreStruckDownloads",
+            "minCycleTimeDays",
+            "monitoredOnly",
+            "useCutoff",
+            "useCustomFormatScore",
+            "recentGrabWindowHours",
+            "sonarrSearchMode",
+            "radarrReleaseGate",
+            "restUnitsEnabled",
+            "restMaxDays"
+           ]
+          }
+         }
+        },
+        "required": [
+         "searchEnabled",
+         "searchInterval",
+         "proactiveSearchEnabled",
+         "selectionStrategy",
+         "useRoundRobin",
+         "postReleaseGraceHours",
+         "quietHoursEnabled",
+         "quietHoursStart",
+         "quietHoursEnd",
+         "instances"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/queue-rules/stall": {
+   "get": {
+    "operationId": "get_api_queue_rules_stall",
+    "tags": [
+     "rules"
+    ],
+    "summary": "List the rules for stalled downloads",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_queue_rules_stall",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Add a rule for stalled downloads",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "enabled": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "maxStrikes": {
+          "type": "integer",
+          "description": "Strikes before it is removed, at least 3"
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Which torrents (default Public)"
+         },
+         "contentType": {
+          "type": "string",
+          "enum": [
+           "All",
+           "New",
+           "Upgrade"
+          ],
+          "description": "Default All"
+         },
+         "minCompletionPercentage": {
+          "type": "integer",
+          "description": "0 to 100"
+         },
+         "maxCompletionPercentage": {
+          "type": "integer",
+          "description": "1 to 100"
+         },
+         "deletePrivateTorrentsFromClient": {
+          "type": "boolean",
+          "description": "Default false"
+         },
+         "changeCategory": {
+          "type": "boolean",
+          "description": "Move to another category instead of removing"
+         },
+         "resetStrikesOnProgress": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "minimumProgress": {
+          "type": "string",
+          "description": "Such as 10 MB: less than this counts as no progress"
+         }
+        },
+        "required": [
+         "name",
+         "maxCompletionPercentage"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/queue-rules/stall/{id}": {
+   "put": {
+    "operationId": "put_api_queue_rules_stall_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Change a rule for stalled downloads",
+    "description": "Replaces the whole rule: send every field, also those that stay.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "enabled": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "maxStrikes": {
+          "type": "integer",
+          "description": "Strikes before it is removed, at least 3"
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Which torrents (default Public)"
+         },
+         "contentType": {
+          "type": "string",
+          "enum": [
+           "All",
+           "New",
+           "Upgrade"
+          ],
+          "description": "Default All"
+         },
+         "minCompletionPercentage": {
+          "type": "integer",
+          "description": "0 to 100"
+         },
+         "maxCompletionPercentage": {
+          "type": "integer",
+          "description": "1 to 100"
+         },
+         "deletePrivateTorrentsFromClient": {
+          "type": "boolean",
+          "description": "Default false"
+         },
+         "changeCategory": {
+          "type": "boolean",
+          "description": "Move to another category instead of removing"
+         },
+         "resetStrikesOnProgress": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "minimumProgress": {
+          "type": "string",
+          "description": "Such as 10 MB: less than this counts as no progress"
+         }
+        },
+        "required": [
+         "name",
+         "maxCompletionPercentage"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete_api_queue_rules_stall_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Delete a rule for stalled downloads",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/queue-rules/slow": {
+   "get": {
+    "operationId": "get_api_queue_rules_slow",
+    "tags": [
+     "rules"
+    ],
+    "summary": "List the rules for slow downloads",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_queue_rules_slow",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Add a rule for slow downloads",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "enabled": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "maxStrikes": {
+          "type": "integer",
+          "description": "Strikes before it is removed, at least 3"
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Which torrents (default Public)"
+         },
+         "contentType": {
+          "type": "string",
+          "enum": [
+           "All",
+           "New",
+           "Upgrade"
+          ],
+          "description": "Default All"
+         },
+         "minCompletionPercentage": {
+          "type": "integer",
+          "description": "0 to 100"
+         },
+         "maxCompletionPercentage": {
+          "type": "integer",
+          "description": "1 to 100"
+         },
+         "deletePrivateTorrentsFromClient": {
+          "type": "boolean",
+          "description": "Default false"
+         },
+         "changeCategory": {
+          "type": "boolean",
+          "description": "Move to another category instead of removing"
+         },
+         "resetStrikesOnProgress": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "minSpeed": {
+          "type": "string",
+          "description": "Such as 500 KB; this or maxTimeHours is needed"
+         },
+         "maxTimeHours": {
+          "type": "number"
+         },
+         "ignoreAboveSize": {
+          "type": "string",
+          "description": "Such as 20 GB"
+         },
+         "ignoreWhileAltSpeedActive": {
+          "type": "boolean",
+          "description": "Default true"
+         }
+        },
+        "required": [
+         "name",
+         "maxCompletionPercentage"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/queue-rules/slow/{id}": {
+   "put": {
+    "operationId": "put_api_queue_rules_slow_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Change a rule for slow downloads",
+    "description": "Replaces the whole rule: send every field, also those that stay.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "enabled": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "maxStrikes": {
+          "type": "integer",
+          "description": "Strikes before it is removed, at least 3"
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Which torrents (default Public)"
+         },
+         "contentType": {
+          "type": "string",
+          "enum": [
+           "All",
+           "New",
+           "Upgrade"
+          ],
+          "description": "Default All"
+         },
+         "minCompletionPercentage": {
+          "type": "integer",
+          "description": "0 to 100"
+         },
+         "maxCompletionPercentage": {
+          "type": "integer",
+          "description": "1 to 100"
+         },
+         "deletePrivateTorrentsFromClient": {
+          "type": "boolean",
+          "description": "Default false"
+         },
+         "changeCategory": {
+          "type": "boolean",
+          "description": "Move to another category instead of removing"
+         },
+         "resetStrikesOnProgress": {
+          "type": "boolean",
+          "description": "Default true"
+         },
+         "minSpeed": {
+          "type": "string",
+          "description": "Such as 500 KB; this or maxTimeHours is needed"
+         },
+         "maxTimeHours": {
+          "type": "number"
+         },
+         "ignoreAboveSize": {
+          "type": "string",
+          "description": "Such as 20 GB"
+         },
+         "ignoreWhileAltSpeedActive": {
+          "type": "boolean",
+          "description": "Default true"
+         }
+        },
+        "required": [
+         "name",
+         "maxCompletionPercentage"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete_api_queue_rules_slow_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Delete a rule for slow downloads",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/seeding-rules/{id}": {
+   "get": {
+    "operationId": "get_api_seeding_rules_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "List how long finished downloads of one download client stay (seeding rules)",
+    "description": "{id} is the download client here.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The download client, from GET /api/configuration/download_cleaner"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_seeding_rules_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Add a seeding rule: how long finished downloads stay before they are removed",
+    "description": "{id} is the download client here.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The download client, from GET /api/configuration/download_cleaner"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "categories": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Categories in the download client"
+         },
+         "trackerPatterns": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "tagsAny": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "tagsAll": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "priority": {
+          "type": "integer",
+          "description": "From 1; only when adding"
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Default Public"
+         },
+         "maxRatio": {
+          "type": "number",
+          "description": "-1: no limit"
+         },
+         "minSeedTime": {
+          "type": "number",
+          "description": "Hours"
+         },
+         "maxSeedTime": {
+          "type": "number",
+          "description": "Hours; -1: no limit"
+         },
+         "minSeeders": {
+          "type": "integer"
+         },
+         "maxInactiveDays": {
+          "type": "number",
+          "description": "-1: no limit"
+         },
+         "deleteSourceFiles": {
+          "type": "boolean",
+          "description": "Also delete the files (default true)"
+         },
+         "action": {
+          "type": "string",
+          "enum": [
+           "Delete",
+           "Stop"
+          ],
+          "description": "What happens at the limit (default Delete)"
+         }
+        },
+        "required": [
+         "name",
+         "categories"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_seeding_rules_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Change a seeding rule",
+    "description": "Replaces the whole rule: send every field, also those that stay. {id} is the rule here.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "categories": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Categories in the download client"
+         },
+         "trackerPatterns": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "tagsAny": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "tagsAll": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "privacyType": {
+          "type": "string",
+          "enum": [
+           "Public",
+           "Private",
+           "Both"
+          ],
+          "description": "Default Public"
+         },
+         "maxRatio": {
+          "type": "number",
+          "description": "-1: no limit"
+         },
+         "minSeedTime": {
+          "type": "number",
+          "description": "Hours"
+         },
+         "maxSeedTime": {
+          "type": "number",
+          "description": "Hours; -1: no limit"
+         },
+         "minSeeders": {
+          "type": "integer"
+         },
+         "maxInactiveDays": {
+          "type": "number",
+          "description": "-1: no limit"
+         },
+         "deleteSourceFiles": {
+          "type": "boolean",
+          "description": "Also delete the files (default true)"
+         },
+         "action": {
+          "type": "string",
+          "enum": [
+           "Delete",
+           "Stop"
+          ],
+          "description": "What happens at the limit (default Delete)"
+         }
+        },
+        "required": [
+         "name",
+         "categories"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete_api_seeding_rules_id",
+    "tags": [
+     "rules"
+    ],
+    "summary": "Delete a seeding rule",
+    "description": "{id} is the rule here.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

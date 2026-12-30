@@ -11,3 +11,9 @@ the repository at the tag has no screenshots and the website's images carry no l
 Kevin MacLeod (metadata from MusicBrainz, CC0); third-party artist photos are kept out (table view; the artist page's
 fanart backdrop hidden before the capture). Lidarr's UI is GPL-3.0 (Team Lidarr). Image hashes are in
 asset-provenance.json.
+
+agents-guide.json is Lidarr's own API description, from
+https://raw.githubusercontent.com/Lidarr/Lidarr/v3.1.6.5079/src/Lidarr.Api.V1/openapi.json
+(GPL-3.0, like the rest of the repository). Changed by YouEye on 2026-12-31: a summary, and for some a description, was
+added to the common calls, and a sentence saying so to the description of the whole; nothing else. The Market publishes
+a shortened form of it (docs/agents.md).

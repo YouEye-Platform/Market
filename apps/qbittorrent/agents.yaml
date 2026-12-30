@@ -1,0 +1,38 @@
+# What AI agents may do through qBittorrent's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# qBittorrent has no guide of its own; this one is ours, from its source for the version we ship. No agent can call
+# what it leaves out: the settings (they hold passwords and can start a program after a download), the API key,
+# cookies, the log, shutting down, search plugins (code that runs on the server), and trackers and feeds, whose
+# addresses hold the person's secret passkey.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # It only searches.
+  - POST /api/v2/search/start
+ask:
+  # No DELETE, but it deletes: with deleteFiles also what was downloaded.
+  - POST /api/v2/torrents/delete
+  # Takes the category or tag off every torrent that has it.
+  - POST /api/v2/torrents/removeCategories
+  - POST /api/v2/torrents/deleteTags
+  # Moves files, to any folder; a category moves those of all its torrents.
+  - POST /api/v2/torrents/setLocation
+  - POST /api/v2/torrents/editCategory
+  # The settings for everything.
+  - POST /api/v2/transfer/setSpeedLimits
+only:
+  # A limit can also remove the torrent later, with its files.
+  POST /api/v2/torrents/add:
+    shareLimitAction: [Default, Stop, EnableSuperSeeding]
+  POST /api/v2/torrents/setShareLimits:
+    shareLimitAction: [Default, Stop, EnableSuperSeeding]
+  POST /api/v2/torrents/createCategory:
+    shareLimitAction: [Default, Stop, EnableSuperSeeding]
+  POST /api/v2/torrents/editCategory:
+    shareLimitAction: [Default, Stop, EnableSuperSeeding]
+  GET /api/v2/torrents/info:
+    includeTrackers: []
+mask:
+  # Addresses that hold the person's passkey of a private tracker.
+  - magnet_uri
+  - tracker

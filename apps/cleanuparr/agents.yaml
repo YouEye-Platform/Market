@@ -1,0 +1,21 @@
+# What AI agents may do through Cleanuparr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Cleanuparr has no guide of its own; this one is ours, from its source for the version we ship. No agent can call
+# what it leaves out: the account, its password, two-step codes and API key; the connected apps, download clients and
+# notifications (they hold keys, and Cleanuparr sends a kept key to whatever address is written there); the general
+# settings, which also say who gets in without a password.
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Cleans now, by the rules that are set: it removes downloads, some with their files.
+  - POST /api/jobs/*/trigger
+  # What Cleanuparr removes and searches by itself from then on.
+  - PUT /api/configuration/**
+  - POST /api/queue-rules/**
+  - PUT /api/queue-rules/**
+  - POST /api/seeding-rules/**
+  - PUT /api/seeding-rules/**
+  # Forgets every strike.
+  - POST /api/configuration/strikes/purge
+  # Marks all at once, and nothing marks them open again.
+  - POST /api/manualevents/resolve_all

@@ -1,0 +1,65 @@
+# What AI agents may do through Lidarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Lidarr serves no guide of its own; this is the one in its repository, for the version we ship, with a line on
+# what each common call does (it has none).
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Lidarr's own settings: where it gets and puts files, and what it sends to other programs.
+  - PUT /api/v1/config/**
+  - POST /api/v1/downloadclient/**
+  - PUT /api/v1/downloadclient/bulk
+  - POST /api/v1/indexer/**
+  - PUT /api/v1/indexer/bulk
+  - POST /api/v1/importlist/**
+  - PUT /api/v1/importlist/bulk
+  - POST /api/v1/notification/**
+  - POST /api/v1/metadata/**
+  - PUT /api/v1/metadata/**
+  - POST /api/v1/rootfolder
+  - PUT /api/v1/rootfolder/*
+  - POST /api/v1/remotepathmapping
+  - PUT /api/v1/remotepathmapping/*
+  - POST /api/v1/system/**
+  - POST /api/v1/qualityprofile/**
+  - PUT /api/v1/qualityprofile/**
+  - PUT /api/v1/qualitydefinition/**
+  - POST /api/v1/customformat/**
+  - PUT /api/v1/customformat/**
+  - POST /api/v1/delayprofile/**
+  - PUT /api/v1/delayprofile/**
+  - POST /api/v1/releaseprofile/**
+  - PUT /api/v1/releaseprofile/**
+  - POST /api/v1/metadataprofile/**
+  - PUT /api/v1/metadataprofile/**
+  - POST /api/v1/autotagging/**
+  - PUT /api/v1/autotagging/**
+  # Many artists at once: their folders, and moving the files.
+  - PUT /api/v1/artist/editor
+# Not in the guide, so no agent can: PUT on one download client, indexer, import list and the like. The agent never sees its
+# password or key, and an entry saved without it is left with an empty one (scripts/arr-guide-words.mjs takes them out).
+only:
+  # One call starts any of Lidarr's tasks, by name: also a new API key, a backup or an update.
+  # Not RetagFiles and RetagArtist either: they write over the tags in the music files for good.
+  POST /api/v1/command:
+    name:
+      - AlbumSearch
+      - ArtistSearch
+      - MissingAlbumSearch
+      - CutoffUnmetAlbumSearch
+      - RefreshArtist
+      - RefreshAlbum
+      - RenameFiles
+      - RenameArtist
+      - RssSync
+      - RefreshMonitoredDownloads
+never:
+  # The API key, the password and the way people sign in.
+  - "* /api/v1/config/host/**"
+  - "* /login"
+  - "* /logout"
+  - "* /api/v1/system/backup/**"
+  # Lidarr's own web pages; one of them holds the key.
+  - GET /
+  - GET /*
+  - GET /content/**

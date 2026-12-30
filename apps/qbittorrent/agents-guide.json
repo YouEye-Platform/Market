@@ -1,0 +1,1888 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "qBittorrent Web API",
+  "version": "5.3.2",
+  "description": "Written for YouEye from the source of qBittorrent 5.3.2 (src/webui). A torrent is named by its hash, from GET /api/v2/torrents/info. Where a call takes hashes, give one or more with | between them; the word all means every torrent, so use it only when the person asks for all. Changes are form posts and answer with nothing."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/v2/torrents/info": {
+   "get": {
+    "operationId": "get_api_v2_torrents_info",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "List the downloads (torrents), with progress, speed, state, category and folder",
+    "parameters": [
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "downloading",
+        "seeding",
+        "completed",
+        "stopped",
+        "running",
+        "active",
+        "inactive",
+        "stalled",
+        "stalled_uploading",
+        "stalled_downloading",
+        "checking",
+        "moving",
+        "errored"
+       ]
+      },
+      "description": "Only these"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only this category; empty: those without one"
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only this tag; empty: those without one"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "A field of the answer, such as added_on, name, size, progress, ratio"
+     },
+     {
+      "name": "reverse",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: the largest or newest first"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip"
+     },
+     {
+      "name": "hashes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only these hashes, with | between them"
+     },
+     {
+      "name": "private",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only from private trackers, false: only others"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/count": {
+   "get": {
+    "operationId": "get_api_v2_torrents_count",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "How many torrents there are",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/properties": {
+   "get": {
+    "operationId": "get_api_v2_torrents_properties",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Details of one torrent: folder, sizes, speeds, ratio, times, seeds and peers",
+    "parameters": [
+     {
+      "name": "hash",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/files": {
+   "get": {
+    "operationId": "get_api_v2_torrents_files",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "The files of one torrent, with index, size, progress and priority",
+    "parameters": [
+     {
+      "name": "hash",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "indexes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only these files, with | between them"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/add": {
+   "post": {
+    "operationId": "post_api_v2_torrents_add",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Add a torrent and download it, by magnet link or by the web address of a .torrent file",
+    "description": "Torrent files themselves cannot be sent.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "urls": {
+          "type": "string",
+          "description": "Magnet links or web addresses, one on each line"
+         },
+         "category": {
+          "type": "string",
+          "description": "An existing category; it also decides the folder when autoTMM is on"
+         },
+         "tags": {
+          "type": "string",
+          "description": "With commas between them"
+         },
+         "savepath": {
+          "type": "string",
+          "description": "Folder for the files; leave it out for the usual one"
+         },
+         "rename": {
+          "type": "string",
+          "description": "Another name for it"
+         },
+         "stopped": {
+          "type": "boolean",
+          "description": "true: add it without starting"
+         },
+         "sequentialDownload": {
+          "type": "boolean",
+          "description": "From the first piece to the last"
+         },
+         "firstLastPiecePrio": {
+          "type": "boolean"
+         },
+         "addToTopOfQueue": {
+          "type": "boolean"
+         },
+         "autoTMM": {
+          "type": "boolean",
+          "description": "The folder follows the category"
+         },
+         "contentLayout": {
+          "type": "string",
+          "enum": [
+           "Original",
+           "Subfolder",
+           "NoSubfolder"
+          ]
+         },
+         "dlLimit": {
+          "type": "integer",
+          "description": "Bytes per second"
+         },
+         "upLimit": {
+          "type": "integer",
+          "description": "Bytes per second"
+         },
+         "ratioLimit": {
+          "type": "number",
+          "description": "Share ratio; -1: no limit, -2: as in the settings"
+         },
+         "seedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes; -1: no limit, -2: as in the settings"
+         },
+         "inactiveSeedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes without upload; -1: no limit, -2: as in the settings"
+         },
+         "shareLimitsMode": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "MatchAny",
+           "MatchAll"
+          ]
+         },
+         "shareLimitAction": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "Stop",
+           "EnableSuperSeeding"
+          ],
+          "description": "What happens at the limit"
+         }
+        },
+        "required": [
+         "urls"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/start": {
+   "post": {
+    "operationId": "post_api_v2_torrents_start",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Start (resume) torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/stop": {
+   "post": {
+    "operationId": "post_api_v2_torrents_stop",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Stop (pause) torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/delete": {
+   "post": {
+    "operationId": "post_api_v2_torrents_delete",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Remove torrents from the list, and with deleteFiles also delete what they downloaded",
+    "description": "deleteFiles true deletes the files for good.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "deleteFiles": {
+          "type": "boolean",
+          "description": "true: also delete the downloaded files"
+         }
+        },
+        "required": [
+         "hashes",
+         "deleteFiles"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/rename": {
+   "post": {
+    "operationId": "post_api_v2_torrents_rename",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Give a torrent another name in the list",
+    "description": "The files keep their names.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hash": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "hash",
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setComment": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setComment",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Write a comment on torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "comment": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "hashes",
+         "comment"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setCategory": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setCategory",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Put torrents in a category",
+    "description": "An empty category takes them out of theirs. Where the folder follows the category, the files move there.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "category": {
+          "type": "string",
+          "description": "An existing category"
+         }
+        },
+        "required": [
+         "hashes",
+         "category"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/addTags": {
+   "post": {
+    "operationId": "post_api_v2_torrents_addTags",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Put tags on torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "tags": {
+          "type": "string",
+          "description": "With commas between them"
+         }
+        },
+        "required": [
+         "hashes",
+         "tags"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/removeTags": {
+   "post": {
+    "operationId": "post_api_v2_torrents_removeTags",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Take tags off torrents",
+    "description": "Without tags it takes off all of them.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "tags": {
+          "type": "string",
+          "description": "With commas between them"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/filePrio": {
+   "post": {
+    "operationId": "post_api_v2_torrents_filePrio",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Choose which files of a torrent to download, and which first",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hash": {
+          "type": "string"
+         },
+         "id": {
+          "type": "string",
+          "description": "Index of the files, from GET /api/v2/torrents/files, with | between them"
+         },
+         "priority": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           6,
+           7
+          ],
+          "description": "0: do not download, 1: normal, 6: high, 7: first"
+         }
+        },
+        "required": [
+         "hash",
+         "id",
+         "priority"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setLocation": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setLocation",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Move the files of torrents to another folder",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "location": {
+          "type": "string",
+          "description": "The whole path of the folder"
+         }
+        },
+        "required": [
+         "hashes",
+         "location"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setAutoManagement": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setAutoManagement",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Let the folder of torrents follow their category, or not",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "enable": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "hashes",
+         "enable"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/renameFile": {
+   "post": {
+    "operationId": "post_api_v2_torrents_renameFile",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Rename a file inside a torrent",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hash": {
+          "type": "string"
+         },
+         "oldPath": {
+          "type": "string",
+          "description": "As in GET /api/v2/torrents/files"
+         },
+         "newPath": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "hash",
+         "oldPath",
+         "newPath"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/renameFolder": {
+   "post": {
+    "operationId": "post_api_v2_torrents_renameFolder",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Rename a folder inside a torrent",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hash": {
+          "type": "string"
+         },
+         "oldPath": {
+          "type": "string"
+         },
+         "newPath": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "hash",
+         "oldPath",
+         "newPath"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/recheck": {
+   "post": {
+    "operationId": "post_api_v2_torrents_recheck",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Check the downloaded files of torrents again",
+    "description": "Takes long for large ones.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/reannounce": {
+   "post": {
+    "operationId": "post_api_v2_torrents_reannounce",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Ask the trackers for more sources now",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setDownloadLimit": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setDownloadLimit",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Limit the download speed of torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "limit": {
+          "type": "integer",
+          "description": "Bytes per second; 0: no limit"
+         }
+        },
+        "required": [
+         "hashes",
+         "limit"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setUploadLimit": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setUploadLimit",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Limit the upload speed of torrents",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "limit": {
+          "type": "integer",
+          "description": "Bytes per second; 0: no limit"
+         }
+        },
+        "required": [
+         "hashes",
+         "limit"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setShareLimits": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setShareLimits",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Set how long or how much torrents are shared (seeded)",
+    "description": "Send all fields.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "ratioLimit": {
+          "type": "number",
+          "description": "Share ratio; -1: no limit, -2: as in the settings"
+         },
+         "seedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes; -1: no limit, -2: as in the settings"
+         },
+         "inactiveSeedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes without upload; -1: no limit, -2: as in the settings"
+         },
+         "shareLimitsMode": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "MatchAny",
+           "MatchAll"
+          ]
+         },
+         "shareLimitAction": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "Stop",
+           "EnableSuperSeeding"
+          ],
+          "description": "What happens at the limit"
+         }
+        },
+        "required": [
+         "hashes",
+         "ratioLimit",
+         "seedingTimeLimit",
+         "inactiveSeedingTimeLimit",
+         "shareLimitsMode",
+         "shareLimitAction"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/setForceStart": {
+   "post": {
+    "operationId": "post_api_v2_torrents_setForceStart",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Start torrents without regard to the queue, or end that",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         },
+         "value": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "hashes",
+         "value"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/toggleSequentialDownload": {
+   "post": {
+    "operationId": "post_api_v2_torrents_toggleSequentialDownload",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Turn downloading in order on or off (to play a film while it loads)",
+    "description": "It turns to the other state: look at seq_dl in the list first.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/topPrio": {
+   "post": {
+    "operationId": "post_api_v2_torrents_topPrio",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Move torrents to the front of the queue",
+    "description": "Only when the queue is on in the settings.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/bottomPrio": {
+   "post": {
+    "operationId": "post_api_v2_torrents_bottomPrio",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Move torrents to the end of the queue",
+    "description": "Only when the queue is on in the settings.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/increasePrio": {
+   "post": {
+    "operationId": "post_api_v2_torrents_increasePrio",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Move torrents one place up in the queue",
+    "description": "Only when the queue is on in the settings.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/decreasePrio": {
+   "post": {
+    "operationId": "post_api_v2_torrents_decreasePrio",
+    "tags": [
+     "torrents"
+    ],
+    "summary": "Move torrents one place down in the queue",
+    "description": "Only when the queue is on in the settings.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hashes": {
+          "type": "string",
+          "description": "Hashes with | between them, or all"
+         }
+        },
+        "required": [
+         "hashes"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/categories": {
+   "get": {
+    "operationId": "get_api_v2_torrents_categories",
+    "tags": [
+     "categories"
+    ],
+    "summary": "List the categories, with their folders",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/createCategory": {
+   "post": {
+    "operationId": "post_api_v2_torrents_createCategory",
+    "tags": [
+     "categories"
+    ],
+    "summary": "Add a category",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "savePath": {
+          "type": "string",
+          "description": "Folder for its files"
+         },
+         "downloadPathEnabled": {
+          "type": "boolean",
+          "description": "true: unfinished files have a folder of their own"
+         },
+         "downloadPath": {
+          "type": "string",
+          "description": "That folder"
+         },
+         "ratioLimit": {
+          "type": "number",
+          "description": "Share ratio; -1: no limit, -2: as in the settings"
+         },
+         "seedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes; -1: no limit, -2: as in the settings"
+         },
+         "inactiveSeedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes without upload; -1: no limit, -2: as in the settings"
+         },
+         "shareLimitsMode": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "MatchAny",
+           "MatchAll"
+          ]
+         },
+         "shareLimitAction": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "Stop",
+           "EnableSuperSeeding"
+          ],
+          "description": "What happens at the limit"
+         }
+        },
+        "required": [
+         "category"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/editCategory": {
+   "post": {
+    "operationId": "post_api_v2_torrents_editCategory",
+    "tags": [
+     "categories"
+    ],
+    "summary": "Change the folder or limits of a category",
+    "description": "Files of torrents whose folder follows the category move too.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string"
+         },
+         "savePath": {
+          "type": "string",
+          "description": "Folder for its files"
+         },
+         "downloadPathEnabled": {
+          "type": "boolean",
+          "description": "true: unfinished files have a folder of their own"
+         },
+         "downloadPath": {
+          "type": "string",
+          "description": "That folder"
+         },
+         "ratioLimit": {
+          "type": "number",
+          "description": "Share ratio; -1: no limit, -2: as in the settings"
+         },
+         "seedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes; -1: no limit, -2: as in the settings"
+         },
+         "inactiveSeedingTimeLimit": {
+          "type": "integer",
+          "description": "Minutes without upload; -1: no limit, -2: as in the settings"
+         },
+         "shareLimitsMode": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "MatchAny",
+           "MatchAll"
+          ]
+         },
+         "shareLimitAction": {
+          "type": "string",
+          "enum": [
+           "Default",
+           "Stop",
+           "EnableSuperSeeding"
+          ],
+          "description": "What happens at the limit"
+         }
+        },
+        "required": [
+         "category"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/removeCategories": {
+   "post": {
+    "operationId": "post_api_v2_torrents_removeCategories",
+    "tags": [
+     "categories"
+    ],
+    "summary": "Delete categories; their torrents stay, without a category",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "categories": {
+          "type": "string",
+          "description": "One name on each line"
+         }
+        },
+        "required": [
+         "categories"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/tags": {
+   "get": {
+    "operationId": "get_api_v2_torrents_tags",
+    "tags": [
+     "categories"
+    ],
+    "summary": "List the tags",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/createTags": {
+   "post": {
+    "operationId": "post_api_v2_torrents_createTags",
+    "tags": [
+     "categories"
+    ],
+    "summary": "Add tags to the list of tags",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "string",
+          "description": "With commas between them"
+         }
+        },
+        "required": [
+         "tags"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/torrents/deleteTags": {
+   "post": {
+    "operationId": "post_api_v2_torrents_deleteTags",
+    "tags": [
+     "categories"
+    ],
+    "summary": "Delete tags, also from all torrents that have them",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "string",
+          "description": "With commas between them"
+         }
+        },
+        "required": [
+         "tags"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/info": {
+   "get": {
+    "operationId": "get_api_v2_transfer_info",
+    "tags": [
+     "speed"
+    ],
+    "summary": "The speed now, what was loaded in this session, and whether it is connected",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/getSpeedLimits": {
+   "get": {
+    "operationId": "get_api_v2_transfer_getSpeedLimits",
+    "tags": [
+     "speed"
+    ],
+    "summary": "The speed limits for everything, and the second set of limits",
+    "description": "Bytes per second; 0: no limit.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/setSpeedLimits": {
+   "post": {
+    "operationId": "post_api_v2_transfer_setSpeedLimits",
+    "tags": [
+     "speed"
+    ],
+    "summary": "Set the speed limits for everything, and the second set",
+    "description": "Send all four: read them first with GET /api/v2/transfer/getSpeedLimits.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dl_limit": {
+          "type": "integer",
+          "description": "Bytes per second; 0: no limit"
+         },
+         "up_limit": {
+          "type": "integer",
+          "description": "Bytes per second; 0: no limit"
+         },
+         "alt_dl_limit": {
+          "type": "integer",
+          "description": "The same for the second set"
+         },
+         "alt_up_limit": {
+          "type": "integer",
+          "description": "The same for the second set"
+         }
+        },
+        "required": [
+         "dl_limit",
+         "up_limit",
+         "alt_dl_limit",
+         "alt_up_limit"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/speedLimitsMode": {
+   "get": {
+    "operationId": "get_api_v2_transfer_speedLimitsMode",
+    "tags": [
+     "speed"
+    ],
+    "summary": "Whether the second set of speed limits is on (1) or off (0)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/setSpeedLimitsMode": {
+   "post": {
+    "operationId": "post_api_v2_transfer_setSpeedLimitsMode",
+    "tags": [
+     "speed"
+    ],
+    "summary": "Turn the second (slow) set of speed limits on or off",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "description": "1: on, 0: off"
+         }
+        },
+        "required": [
+         "mode"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/pauseSession": {
+   "post": {
+    "operationId": "post_api_v2_transfer_pauseSession",
+    "tags": [
+     "speed"
+    ],
+    "summary": "Pause everything: no torrent loads or shares",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/transfer/resumeSession": {
+   "post": {
+    "operationId": "post_api_v2_transfer_resumeSession",
+    "tags": [
+     "speed"
+    ],
+    "summary": "Go on after pausing everything",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/search/plugins": {
+   "get": {
+    "operationId": "get_api_v2_search_plugins",
+    "tags": [
+     "search"
+    ],
+    "summary": "List the search sites (plugins) that are set up",
+    "description": "With none, qBittorrent cannot search.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/search/start": {
+   "post": {
+    "operationId": "post_api_v2_search_start",
+    "tags": [
+     "search"
+    ],
+    "summary": "Search the set-up sites for torrents",
+    "description": "Answers an id. Then read GET /api/v2/search/results.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "pattern": {
+          "type": "string",
+          "description": "Words to search"
+         },
+         "category": {
+          "type": "string",
+          "description": "all, movies, tv, music, games, anime, software, pictures or books"
+         },
+         "plugins": {
+          "type": "string",
+          "description": "enabled, all, or names with | between them"
+         }
+        },
+        "required": [
+         "pattern",
+         "category",
+         "plugins"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/search/status": {
+   "get": {
+    "operationId": "get_api_v2_search_status",
+    "tags": [
+     "search"
+    ],
+    "summary": "Whether searches still run, and how many results they have",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/search/results": {
+   "get": {
+    "operationId": "get_api_v2_search_results",
+    "tags": [
+     "search"
+    ],
+    "summary": "What a search found",
+    "description": "To download one, give its fileUrl to POST /api/v2/torrents/add.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/search/stop": {
+   "post": {
+    "operationId": "post_api_v2_search_stop",
+    "tags": [
+     "search"
+    ],
+    "summary": "Stop a search",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/app/version": {
+   "get": {
+    "operationId": "get_api_v2_app_version",
+    "tags": [
+     "app"
+    ],
+    "summary": "The version of qBittorrent",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/app/defaultSavePath": {
+   "get": {
+    "operationId": "get_api_v2_app_defaultSavePath",
+    "tags": [
+     "app"
+    ],
+    "summary": "The folder downloads go to",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v2/app/getFreeSpaceAtPath": {
+   "get": {
+    "operationId": "get_api_v2_app_getFreeSpaceAtPath",
+    "tags": [
+     "app"
+    ],
+    "summary": "Free space in a folder, in bytes",
+    "parameters": [
+     {
+      "name": "path",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

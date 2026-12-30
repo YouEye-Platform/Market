@@ -1,0 +1,46 @@
+# What AI agents may do through Prowlarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Prowlarr serves no guide of its own; this is the one in its repository, for the version we ship, with a line on
+# what each common call does (it has none).
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Prowlarr's own settings: its indexers, the apps it gives them to, and what it sends to other programs.
+  - PUT /api/v1/config/**
+  - POST /api/v1/indexer/**
+  - PUT /api/v1/indexer/bulk
+  - POST /api/v1/indexerproxy/**
+  - POST /api/v1/applications/**
+  - PUT /api/v1/applications/bulk
+  - POST /api/v1/appprofile
+  - PUT /api/v1/appprofile/*
+  - POST /api/v1/downloadclient/**
+  - PUT /api/v1/downloadclient/bulk
+  - POST /api/v1/notification/**
+  - POST /api/v1/system/**
+# Not in the guide, so no agent can: PUT on one download client, indexer, import list and the like. The agent never sees its
+# password or key, and an entry saved without it is left with an empty one (scripts/arr-guide-words.mjs takes them out).
+only:
+  # One call starts any of Prowlarr's tasks, by name: also a new API key, a backup, an update or an empty history.
+  POST /api/v1/command:
+    name:
+      - ApplicationIndexerSync
+      - CheckHealth
+      - IndexerDefinitionUpdate
+never:
+  # The API key, the password and the way people sign in.
+  - "* /api/v1/config/host/**"
+  - "* /login"
+  - "* /logout"
+  - "* /api/v1/system/backup/**"
+  # For developers.
+  - "* /api/v1/config/development/**"
+  # What connected apps search and download through, each with the key in its answers.
+  - GET /api/v1/indexer/*/newznab
+  - GET /api/v1/indexer/*/download
+  - GET /*/api
+  - GET /*/download
+  # Prowlarr's own web pages; one of them holds the key.
+  - GET /
+  - GET /*
+  - GET /content/**

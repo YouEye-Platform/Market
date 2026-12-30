@@ -22,3 +22,4 @@
 - 2026-12-23: `folders:` names the household folders it works in (YouEye 0.11.0). It still mounts the media space whole (`whole:` in `catalog.yaml`), so moves stay instant and hard links work.
 - 2026-11-26: after the own-login update on test boxes the default route sat briefly on Prowlarr's bridge until the engine's guard restored it at `instance-started`; check it if an update shows no internet.
 - 2026-11-30: `connect-prowlarr` has no `allow_failure` (Prowlarr's save test needs no indexer), so a failure there is a real broken link.
+- 2026-12-31: AI agents use Radarr's API by the rules in `agents.yaml`. Radarr serves no guide, so `agents-guide.json` is a copy of `src/Radarr.Api.V3/openapi.json` at our tag with summaries added. On an update take the new file, carry the summaries over and look at every new or changed call; also that `POST /api/v3/command` still names its tasks so (`only`: the `*Command.cs` classes).

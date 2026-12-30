@@ -1,0 +1,42 @@
+# What AI agents may do through Seerr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Seerr shows its guide only as a web page; this is the file in its repository, for the version we ship, with a few
+# more words on the common calls.
+guide: {file: agents-guide.json}
+base: /api/v1
+look:
+  # Only works out which rules would fit a request.
+  - POST /api/v1/overrideRule/advancedRequest
+trash:
+  # Takes a mark off; the film or show stays.
+  - DELETE /api/v1/watchlist/*
+ask:
+  # Seerr's own settings: what the first page shows, where titles come from, when its jobs run.
+  - POST /api/v1/settings/discover/**
+  - PUT /api/v1/settings/discover/**
+  # A GET, but it throws away the household's own rows of the first page.
+  - GET /api/v1/settings/discover/reset
+  - PUT /api/v1/settings/metadatas
+  - POST /api/v1/settings/metadatas/test
+  - POST /api/v1/settings/jobs/*/schedule
+  # Where every later request goes, by itself.
+  - POST /api/v1/overrideRule
+  - PUT /api/v1/overrideRule/*
+  # Many films at once.
+  - POST /api/v1/blocklist/collection/*
+never:
+  # Sign-in, and the people with their rights, passwords and linked accounts.
+  - "* /api/v1/auth/**"
+  - "* /api/v1/user/**"
+  # Settings that hold a key, a password or an address with one: Seerr itself, Jellyfin, Plex, Radarr, Sonarr and
+  # every way to notify.
+  - "* /api/v1/settings/main/**"
+  - "* /api/v1/settings/network"
+  - "* /api/v1/settings/jellyfin/**"
+  - "* /api/v1/settings/plex/**"
+  - "* /api/v1/settings/tautulli"
+  - "* /api/v1/settings/radarr/**"
+  - "* /api/v1/settings/sonarr/**"
+  - "* /api/v1/settings/notifications/**"
+  - "* /api/v1/settings/initialize"
+  - "* /api/v1/settings/logs"

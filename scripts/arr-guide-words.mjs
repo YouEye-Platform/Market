@@ -1,6 +1,9 @@
 // arr-guide-words.mjs apps/<id>/agents-guide.json …: gives every call without words in the guide of an arr app (Sonarr,
 // Radarr, Lidarr, Prowlarr, Chaptarr) a plain summary. Agents find a call by it, and a person reads it before they allow
 // one. Words that are there stay: write the common calls (add, find, follow) by hand first. Says what is still without.
+// It also takes out the calls that save one entry of a kind that holds a password or a key (KEEPS_SECRETS): YouEye hides
+// the secret from the agent, and the app saves an entry that comes back without it with an empty one. What a guide
+// doesn't have, no agent can call. Adding, deleting, and switching on or off (…/bulk) stay.
 import { readFileSync, writeFileSync } from 'node:fs';
 const THINGS = {
   applications: ['a connected app', 'connected apps'], appprofile: ['a sync profile', 'sync profiles'], autotagging: ['an automatic tagging rule', 'automatic tagging rules'],
@@ -27,6 +30,8 @@ const EXACT = {
   'get log/file/update': 'List the update log files', 'get log/file/update/{filename}': 'Read one update log file', 'get localization/options': 'List the interface languages', 'get localization/language': 'The interface language now', 'get indexer/{id}/download': 'Fetch a release file through an indexer', 'get indexer/{id}/newznab': 'Search one indexer the Newznab way',
   'get wanted/missing/{id}': 'One missing entry', 'get wanted/cutoff/{id}': 'One entry whose quality could be better', 'put book': 'Change a book',
 };
+const KEEPS_SECRETS = /^\/?api\/v\d+\/(applications|downloadclient|importlist|indexer|indexerproxy|notification)\/\{\w+\}$/;
+const SWITCH = /^(applications|downloadclient|importlist|indexer|notification)\/bulk$/;
 const say = (method, path) => {
   const p = path.replace(/^\/?api\/v\d+\//, '').replace(/^\//, ''), key = `${method} ${p}`, s = p.split('/'), last = s.at(-1);
   if (EXACT[key]) return EXACT[key];
@@ -41,11 +46,15 @@ const say = (method, path) => {
   if (last === 'testall') return `Try out all ${t[1]}`;
   if (last === 'paged') return `List ${t[1]}, page by page`;
   if (s[1] === 'action') return `Run a step of setting up ${t[0]}`;
+  if (method === 'put' && SWITCH.test(p)) return `Turn one or several ${t[1]} on or off, or change their priority, tags and the like: ids, and only what changes`;
   if (last === 'bulk' || last === 'editor') return { put: `Change several ${t[1]} at once`, delete: `Delete several ${t[1]} at once`, post: `Add several ${t[1]} at once` }[method];
   return null;
 };
 for (const file of process.argv.slice(2)) {
   const text = readFileSync(file, 'utf8'), guide = JSON.parse(text), left = []; let added = 0;
+  for (const [path, calls] of Object.entries(guide.paths)) if (KEEPS_SECRETS.test(path)) {
+    delete calls.put; if (calls.get && !calls.get.description) calls.get.description = 'Its password or key is hidden. No agent can save it back; a person changes it in the app. On or off, priority and tags: PUT …/bulk, where there is one.';
+  }
   for (const [path, calls] of Object.entries(guide.paths)) for (const [method, call] of Object.entries(calls)) {
     if (!['get', 'post', 'put', 'patch', 'delete'].includes(method) || call.summary || call.description) continue;
     const words = say(method, path); if (!words) { left.push(`${method} ${path}`); continue; }

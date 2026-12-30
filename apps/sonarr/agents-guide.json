@@ -1595,52 +1595,6 @@
    }
   },
   "/api/v3/downloadclient/{id}": {
-   "put": {
-    "summary": "Change a download client",
-    "tags": [
-     "DownloadClient"
-    ],
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "format": "int32"
-      }
-     },
-     {
-      "name": "forceSave",
-      "in": "query",
-      "schema": {
-       "type": "boolean",
-       "default": false
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DownloadClientResource"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/DownloadClientResource"
-        }
-       }
-      }
-     }
-    }
-   },
    "delete": {
     "summary": "Delete a download client",
     "tags": [
@@ -1690,12 +1644,13 @@
        }
       }
      }
-    }
+    },
+    "description": "Its password or key is hidden. No agent can save it back; a person changes it in the app. On or off, priority and tags: PUT …/bulk, where there is one."
    }
   },
   "/api/v3/downloadclient/bulk": {
    "put": {
-    "summary": "Change several download clients at once",
+    "summary": "Turn one or several download clients on or off, or change their priority, tags and the like: ids, and only what changes",
     "tags": [
      "DownloadClient"
     ],
@@ -2901,52 +2856,6 @@
    }
   },
   "/api/v3/importlist/{id}": {
-   "put": {
-    "summary": "Change an import list",
-    "tags": [
-     "ImportList"
-    ],
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "format": "int32"
-      }
-     },
-     {
-      "name": "forceSave",
-      "in": "query",
-      "schema": {
-       "type": "boolean",
-       "default": false
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ImportListResource"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ImportListResource"
-        }
-       }
-      }
-     }
-    }
-   },
    "delete": {
     "summary": "Delete an import list",
     "tags": [
@@ -2996,12 +2905,13 @@
        }
       }
      }
-    }
+    },
+    "description": "Its password or key is hidden. No agent can save it back; a person changes it in the app. On or off, priority and tags: PUT …/bulk, where there is one."
    }
   },
   "/api/v3/importlist/bulk": {
    "put": {
-    "summary": "Change several import lists at once",
+    "summary": "Turn one or several import lists on or off, or change their priority, tags and the like: ids, and only what changes",
     "tags": [
      "ImportList"
     ],
@@ -3554,52 +3464,6 @@
    }
   },
   "/api/v3/indexer/{id}": {
-   "put": {
-    "summary": "Change an indexer",
-    "tags": [
-     "Indexer"
-    ],
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "format": "int32"
-      }
-     },
-     {
-      "name": "forceSave",
-      "in": "query",
-      "schema": {
-       "type": "boolean",
-       "default": false
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/IndexerResource"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/IndexerResource"
-        }
-       }
-      }
-     }
-    }
-   },
    "delete": {
     "summary": "Delete an indexer",
     "tags": [
@@ -3649,12 +3513,13 @@
        }
       }
      }
-    }
+    },
+    "description": "Its password or key is hidden. No agent can save it back; a person changes it in the app. On or off, priority and tags: PUT …/bulk, where there is one."
    }
   },
   "/api/v3/indexer/bulk": {
    "put": {
-    "summary": "Change several indexers at once",
+    "summary": "Turn one or several indexers on or off, or change their priority, tags and the like: ids, and only what changes",
     "tags": [
      "Indexer"
     ],
@@ -5225,52 +5090,6 @@
    }
   },
   "/api/v3/notification/{id}": {
-   "put": {
-    "summary": "Change a notification connection",
-    "tags": [
-     "Notification"
-    ],
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "format": "int32"
-      }
-     },
-     {
-      "name": "forceSave",
-      "in": "query",
-      "schema": {
-       "type": "boolean",
-       "default": false
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/NotificationResource"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NotificationResource"
-        }
-       }
-      }
-     }
-    }
-   },
    "delete": {
     "summary": "Delete a notification connection",
     "tags": [
@@ -5320,7 +5139,8 @@
        }
       }
      }
-    }
+    },
+    "description": "Its password or key is hidden. No agent can save it back; a person changes it in the app. On or off, priority and tags: PUT …/bulk, where there is one."
    }
   },
   "/api/v3/notification/schema": {

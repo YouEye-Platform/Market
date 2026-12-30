@@ -1,0 +1,83 @@
+# What AI agents may do through Chaptarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Chaptarr serves no guide of its own; this is the one in its repository, for the version we ship, with a line on
+# what each common call does (it has none).
+guide: {file: agents-guide.json}
+base: /
+look:
+  # What a delete, an import or a pattern for names would do.
+  - POST /api/v1/author/deletepreview
+  - POST /api/v1/bookfile/deletepreview
+  - POST /api/v1/manualimport/replacementfiles
+  - POST /api/v1/config/naming-pattern/compile
+  - POST /api/v1/config/naming-pattern/decompile
+  - POST /api/v1/config/naming-pattern/validate
+  - POST /api/v1/config/naming-pattern/preview
+ask:
+  # Chaptarr's own settings: where it gets and puts files, and what it sends to other programs.
+  - PUT /api/v1/config/**
+  - POST /api/v1/downloadclient/**
+  - PUT /api/v1/downloadclient/bulk
+  - POST /api/v1/indexer/**
+  - PUT /api/v1/indexer/bulk
+  - POST /api/v1/importlist/**
+  - PUT /api/v1/importlist/bulk
+  - POST /api/v1/notification/**
+  - POST /api/v1/metadata/**
+  - PUT /api/v1/metadata/**
+  - POST /api/v1/rootfolder/**
+  - POST /api/v1/remotepathmapping/**
+  - PUT /api/v1/remotepathmapping/*
+  - POST /api/v1/system/**
+  - POST /api/v1/qualityprofile/**
+  - PUT /api/v1/qualityprofile/**
+  - PUT /api/v1/qualitydefinition/**
+  - POST /api/v1/customformat/**
+  - PUT /api/v1/customformat/**
+  - POST /api/v1/delayprofile/**
+  - PUT /api/v1/delayprofile/**
+  - POST /api/v1/releaseprofile/**
+  - PUT /api/v1/releaseprofile/**
+  - POST /api/v1/metadataprofile/**
+  - PUT /api/v1/metadataprofile/**
+  # Many authors or books at once: their folders, and moving the files.
+  - PUT /api/v1/author/editor
+  - PUT /api/v1/book/editor
+  - POST /api/v1/command/cancel/all
+# Not in the guide, so no agent can: PUT on one download client, indexer, import list and the like. The agent never sees its
+# password or key, and an entry saved without it is left with an empty one (scripts/arr-guide-words.mjs takes them out).
+only:
+  # One call starts any of Chaptarr's tasks, by name: also a new API key, a backup or an update.
+  # Not RetagFiles and RetagAuthor either: they write over the tags in the book files for good.
+  POST /api/v1/command:
+    name:
+      - BookSearch
+      - AuthorSearch
+      - MissingBookSearch
+      - CutoffUnmetBookSearch
+      - RefreshAuthor
+      - RefreshBook
+      - RenameFiles
+      - RenameAuthor
+      - RetryFailedImport
+      - RssSync
+      - RefreshMonitoredDownloads
+never:
+  # The API key, the password and the way people sign in.
+  - "* /api/v1/config/host/**"
+  - "* /login"
+  - "* /logout"
+  - GET /auth/**
+  # The household's Hardcover token, and proxies with their passwords.
+  - "* /api/v1/config/hardcover/**"
+  - "* /api/v1/settings/proxy/**"
+  # For developers, and the call that empties Chaptarr.
+  - "* /api/v1/config/development/**"
+  - "* /api/v1/system/proxy/**"
+  - "* /api/v1/system/reset"
+  - "* /api/v1/system/settingsbackup/**"
+  - "* /api/v1/system/backup/**"
+  # Chaptarr's own web pages; one of them holds the key.
+  - GET /
+  - GET /*
+  - GET /content/**

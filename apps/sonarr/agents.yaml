@@ -8,13 +8,12 @@ ask:
   # Sonarr's own settings: where it gets and puts files, and what it sends to other programs.
   - PUT /api/v3/config/**
   - POST /api/v3/downloadclient/**
-  - PUT /api/v3/downloadclient/**
+  - PUT /api/v3/downloadclient/bulk
   - POST /api/v3/indexer/**
-  - PUT /api/v3/indexer/**
+  - PUT /api/v3/indexer/bulk
   - POST /api/v3/importlist/**
-  - PUT /api/v3/importlist/**
+  - PUT /api/v3/importlist/bulk
   - POST /api/v3/notification/**
-  - PUT /api/v3/notification/**
   - POST /api/v3/metadata/**
   - PUT /api/v3/metadata/**
   - POST /api/v3/rootfolder
@@ -39,6 +38,8 @@ ask:
   - POST /api/v3/series/import
   # Downloads whatever link it is given.
   - POST /api/v3/release/push
+# Not in the guide, so no agent can: PUT on one download client, indexer, import list and the like. The agent never sees its
+# password or key, and an entry saved without it is left with an empty one (scripts/arr-guide-words.mjs takes them out).
 only:
   # One call starts any of Sonarr's tasks, by name: also a new API key, a backup or an update.
   POST /api/v3/command:

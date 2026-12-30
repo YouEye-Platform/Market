@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: profilarr
-version: 2.3.1.1
+version: 2.3.1.2
 name: Profilarr
 listing:
   tagline: Quality profiles for Sonarr and Radarr, kept up to date
@@ -22,6 +22,10 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    AI agents can look at more of Profilarr with your key: your databases, what they hold for Sonarr and Radarr,
+    and the jobs. Changes wait for your yes. If you made a key before, make a new one as YouEye now shows, with
+    more to read.
+
     You can now let an AI agent check Profilarr for you: its databases, and how the syncs to Sonarr and
     Radarr went. YouEye shows you how to make an API key for this in Profilarr.
 
@@ -70,7 +74,7 @@ public_access: true
 credentials:
   - {label: Admin Account, username: admin, password: admin_password}
 # Profilarr has one account, so YouEye can't tell whose key it would make: a person who may use it makes one in
-# Profilarr (the hint), limited to reading. Profilarr takes it as the X-Api-Key header. The check is /api/v1/status, which
+# Profilarr (the hint), limited to reading (agents.yaml says what an agent may do with it). Profilarr takes it as the X-Api-Key header. The check is /api/v1/status, which
 # needs System: Read; /api/v1/health answers without a key.
 api:
   auth:
@@ -80,8 +84,8 @@ api:
       provision: manual
       hint: >-
         In Profilarr, open Settings → Security, choose New Key under API Keys and confirm with the password.
-        Give it a name, choose when it expires, set System to Read and leave the rest at No access, then
-        choose Create. Copy the key: Profilarr shows it only once.
+        Give it a name, choose when it expires, and set System, Databases, Arr, Jobs and Announcements to Read
+        (Databases to Write if an agent may also add or change one, which asks you first). Then choose Create. Copy the key: Profilarr shows it only once.
       check: /api/v1/status
   # The tools an AI agent may call with the key (they only read).
   tools:

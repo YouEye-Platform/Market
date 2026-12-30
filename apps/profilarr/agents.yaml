@@ -1,0 +1,12 @@
+# What AI agents may do through Profilarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# The key says in Profilarr itself what it may read or write there; Profilarr refuses the rest.
+guide: /api/v1/openapi.json
+ask:
+  # The databases the quality profiles and custom formats come from. They decide what Sonarr and Radarr download.
+  - POST /api/v1/databases
+  - PATCH /api/v1/databases/*
+  # Takes in all changes of a database at once, and passes them on to Sonarr and Radarr.
+  - POST /api/v1/databases/*/sync
+never:
+  - "* /api/v1/backups/**"

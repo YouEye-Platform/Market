@@ -39,3 +39,9 @@ forward-auth. Use all_users with publicAccess=false. This is one shared service,
 without per-user application roles; household administrators and standard users
 use the same interface. API-key authentication remains enabled for service
 wiring. Platform login/logout and anonymous denial must be tested separately.
+
+agents-guide.json is Prowlarr's own API description, from
+https://raw.githubusercontent.com/Prowlarr/Prowlarr/v3.1.0.5799/src/Prowlarr.Api.V1/openapi.json
+(GPL-3.0, like the rest of the repository). Changed by YouEye on 2026-12-31: a summary, and for some a description, was
+added to the common calls, and a sentence saying so to the description of the whole; nothing else. The Market publishes
+a shortened form of it (docs/agents.md).

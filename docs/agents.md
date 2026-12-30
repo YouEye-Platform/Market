@@ -91,6 +91,11 @@ open (`{id}`), never a part it writes out. So `DELETE /api/books/*` doesn't cove
    of a new Immich album: sharing has a call of its own, which asks). Without such a list, put the call under `never`.
    Also under `never`: a settings call that takes everything back in one, a secret included (Immich's
    `PUT /api/system-config`). YouEye hides the secret from the agent, so the call fails or, worse, empties it.
+   The same goes for one entry that keeps a secret (a download client, a webhook, a mail account): read in the app's
+   source, or try on a test box, what a save without the secret does. An app that keeps the stored one is fine; one
+   that empties it must not get the call from an agent. When a pattern would catch a harmless neighbour too
+   (`/downloadclient/bulk` beside `/downloadclient/{id}` in the arr apps), take the call out of the guide beside the
+   app: what is neither in the guide nor written out in the rules, no agent can call.
 8. **`mask`**: YouEye already hides fields named like password, secret, token, API key and private key, and
    addresses with a key in them. Add the app's own names (`entity_picture` in Home Assistant).
 

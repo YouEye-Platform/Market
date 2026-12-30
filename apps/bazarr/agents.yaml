@@ -1,0 +1,50 @@
+# What AI agents may do through Bazarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+guide: /api/swagger.json
+ask:
+  # Works on a subtitle file on the disk: sync and the other tools write over it.
+  - PATCH /api/subtitles
+  # Deletes the subtitle file from the disk, and looks for another one.
+  - POST /api/episodes/blacklist
+  - POST /api/movies/blacklist
+  # Empties a whole list of jobs.
+  - PATCH /api/system/jobs
+  # Sends something to a program outside Bazarr.
+  - POST /api/system/webhooks/test
+only:
+  # One call does several things, by name.
+  PATCH /api/series:
+    action: [scan-disk, search-missing, search-wanted, sync]
+  PATCH /api/movies:
+    action: [scan-disk, search-missing, search-wanted, sync]
+  POST /api/providers:
+    action: [reset]
+  POST /api/system/jobs:
+    action: [force_start, move_top, move_bottom, cancel]
+  # It starts any of Bazarr's tasks: also a backup, or an update of Bazarr.
+  POST /api/system/tasks:
+    taskid:
+      - update_series
+      - update_movies
+      - series_full_scan_subtitles
+      - movies_full_scan_subtitles
+      - wanted_search_missing_subtitles_series
+      - wanted_search_missing_subtitles_movies
+      - upgrade_subtitles
+      - check_health
+never:
+  # All of Bazarr's settings in one answer, with every key and password; its sign-in; restart and shut down.
+  - "* /api/system"
+  - "* /api/system/account"
+  - "* /api/system/settings/**"
+  - "* /api/system/notifications/**"
+  - "* /api/system/backups/**"
+  # Calls any address it is given, with a key.
+  - "* /api/system/translator/**"
+  # Runs a program on the server, by its path.
+  - "* /api/system/lapse/**"
+  # Sign-in, keys and addresses of Plex and Jellyfin.
+  - "* /api/plex/**"
+  - "* /api/jellyfin/**"
+  # Where Plex, Radarr and Sonarr report to Bazarr.
+  - "* /api/webhooks/**"

@@ -1,0 +1,63 @@
+# What AI agents may do through Radarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Radarr serves no guide of its own; this is the one in its repository, for the version we ship, with a line on
+# what each common call does (it has none).
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Radarr's own settings: where it gets and puts files, and what it sends to other programs.
+  - PUT /api/v3/config/**
+  - POST /api/v3/downloadclient/**
+  - PUT /api/v3/downloadclient/bulk
+  - POST /api/v3/indexer/**
+  - PUT /api/v3/indexer/bulk
+  - POST /api/v3/importlist/**
+  - PUT /api/v3/importlist/bulk
+  - POST /api/v3/notification/**
+  - POST /api/v3/metadata/**
+  - PUT /api/v3/metadata/**
+  - POST /api/v3/rootfolder
+  - POST /api/v3/remotepathmapping
+  - PUT /api/v3/remotepathmapping/*
+  - POST /api/v3/system/**
+  - POST /api/v3/qualityprofile/**
+  - PUT /api/v3/qualityprofile/**
+  - PUT /api/v3/qualitydefinition/**
+  - POST /api/v3/customformat/**
+  - PUT /api/v3/customformat/**
+  - POST /api/v3/delayprofile/**
+  - PUT /api/v3/delayprofile/**
+  - POST /api/v3/releaseprofile/**
+  - PUT /api/v3/releaseprofile/**
+  - POST /api/v3/autotagging/**
+  - PUT /api/v3/autotagging/**
+  # A monitored collection adds its missing movies by itself from then on.
+  - PUT /api/v3/collection/**
+  # Many movies at once: their folders, and moving the files.
+  - PUT /api/v3/movie/editor
+# Not in the guide, so no agent can: PUT on one download client, indexer, import list and the like. The agent never sees its
+# password or key, and an entry saved without it is left with an empty one (scripts/arr-guide-words.mjs takes them out).
+only:
+  # One call starts any of Radarr's tasks, by name: also a new API key, a backup or an update.
+  POST /api/v3/command:
+    name:
+      - MoviesSearch
+      - MissingMoviesSearch
+      - CutoffUnmetMoviesSearch
+      - RefreshMovie
+      - RescanMovie
+      - RenameFiles
+      - RenameMovie
+      - RefreshCollections
+      - RssSync
+      - RefreshMonitoredDownloads
+never:
+  # The API key, the password and the way people sign in.
+  - "* /api/v3/config/host/**"
+  - "* /login/**"
+  - "* /logout"
+  - "* /api/v3/system/backup/**"
+  # Radarr's own web pages; one of them holds the key.
+  - GET /
+  - GET /*
+  - GET /content/**
