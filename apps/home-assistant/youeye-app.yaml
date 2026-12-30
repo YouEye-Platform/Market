@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.6
+version: 2026.12.3.7
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -80,6 +80,11 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** Home Assistant takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 2026.12.3.6:
     **Your automations can notify people in YouEye.** Home Assistant has a new action, `notify.youeye`. Put a person's
     YouEye user name in its target and only they get the message; without a target, everyone who has Home Assistant in
     YouEye gets it. An admin turns it on under Settings, Apps, Home Assistant, Connections, Notifications. Nothing is
@@ -147,11 +152,12 @@ data:
   # files: must live on a declared volume; only the start script below is here.
   - {path: /youeye, kind: config}
 env:
-  # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
-  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  # The one address Caddy reaches the app from (YouEye 0.14.0; a reinstall or restore gets a new one). As a /32, the way
+  # Home Assistant itself writes a single address back into its store.
+  YOUEYE_PROXY_NETWORK: ${app.proxy_address}/32
   # Home Assistant (2026.11 on) keeps its HTTP settings in .storage/http and reads the YAML http: block only once, at
   # the first start (components/http/config.py async_load_config). Caddy sends X-Forwarded-For, which Home
-  # Assistant answers with 400 unless the proxy is trusted, so the script below trusts the app network in that
+  # Assistant answers with 400 unless the proxy is trusted, so the script below trusts Caddy's address in that
   # store before every start: s6-overlay runs S6_STAGE2_HOOK early in stage 2, before the service starts. Not a
   # command: (that would start the container under Incus' own init, and s6-overlay refuses to run unless PID 1).
   # s6-overlay runs the hook as plain words, without a shell (rc.init: `$hook`), so it names one script, which
@@ -1007,8 +1013,8 @@ files:
       sys.exit(main(sys.argv[1:]))
   - path: /youeye/trusted-proxy.py
     template: |
-      # Written by YouEye on every install and update. Before Home Assistant starts: trust the app network
-      # (YOUEYE_PROXY_NETWORK, Caddy's side) as a reverse proxy in .storage/http, replacing the network YouEye
+      # Written by YouEye on every install and update. Before Home Assistant starts: trust Caddy's address
+      # (YOUEYE_PROXY_NETWORK) as a reverse proxy in .storage/http, replacing the address or network YouEye
       # trusted before (kept in /config/.youeye-trusted-proxy) and keeping proxies the household added. Does
       # nothing before Home Assistant has made the store (its first start).
       import json, os, sys
