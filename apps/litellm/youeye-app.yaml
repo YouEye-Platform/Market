@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.115.1.1
+version: 1.115.1.2
 name: LiteLLM
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
 # notify: (its messages in YouEye) needs 0.14.0.
@@ -26,6 +26,11 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
+    **LiteLLM sees which device is asking.** Five wrong passwords for a user name on one device no longer keep that user
+    out on every other device, and the logs show the real address instead of your server's. If you limited a virtual key
+    to certain addresses, check them: they now mean the real devices. Same LiteLLM 1.115.1.
+
+    From 1.115.1.1:
     **LiteLLM warns you in YouEye.** YouEye tells the admins when a budget you set in LiteLLM is nearly or
     fully spent, and when a model service keeps failing. After this update, an admin turns it on under
     Settings, Apps, LiteLLM, Connections, Notifications. On a new install it is on. If you set up alerts in
@@ -112,6 +117,10 @@ env:
   UI_USERNAME: admin
   UI_PASSWORD: ${secret.ui_password}
   PROXY_BASE_URL: ${app.url}
+  # Uvicorn believes X-Forwarded-For only from here: LiteLLM's password limit (per address and user name), its logs and a
+  # key's allowed addresses mean the visitor, not Caddy (YouEye 0.14.0). Not general_settings.trusted_proxy_ranges, which
+  # also switches on a limit that is off.
+  FORWARDED_ALLOW_IPS: ${app.proxy_address}
 # A person's own LiteLLM virtual key, made by YouEye when they, a connection or an AI agent acting for them needs one
 # (setup/api-user.yaml); a person can also paste one they made (the hint). The app's own key (api_key above, the
 # master key) stays with YouEye AI.

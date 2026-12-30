@@ -94,3 +94,5 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   the per-person key recipe uses, or the pages the listing describes. The SCIM user name mapping is back. Upstream's
   action item (the bundled PgBouncer refuses empty passwords) doesn't apply: we don't turn PgBouncer on, and
   `${database.url}` has a password.
+- 2026-12-30 (1.115.1.2), who is asking: `FORWARDED_ALLOW_IPS` is Caddy's one address (`${app.proxy_address}`). Before, the
+  password limit (`proxy/auth/login_throttle.py`), the logs and a key's `allowed_ips` saw Caddy for everybody.
