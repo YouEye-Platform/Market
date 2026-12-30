@@ -18,9 +18,7 @@ uses:
   - protocol: ldap
     how: LDAP login (Settings → Sign-in)
   - protocol: notifications
-    how: Telegram, ntfy and, for admins, Apprise (Settings → Integrations); each person picks an ntfy topic of their own
-    decision: waiting
-    on: YouEye notifications (YouEye 0.14.0)
+    how: Telegram, ntfy and, for admins, Apprise (Settings → Integrations); each person picks an ntfy topic of their own. YouEye is the ntfy server, through a helper in the app's container
   - name: Shelfmark
     how: Finds and downloads books people ask for (Settings → Integrations, Library API)
   - name: Hardcover

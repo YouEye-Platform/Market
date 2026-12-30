@@ -1,0 +1,15 @@
+# Calibre-Web's ntfy server becomes the helper that passes messages on to YouEye (notify: in the manifest), unless an
+# admin entered another server. The setting is one encrypted value in the app's own database and its API takes only a
+# signed-in admin's browser session, so it is written with the app's own key (youeye/notify.py) and the app restarted:
+# it reads its settings at start. The app's address goes in front of the links in messages when none is set.
+schema: youeye.setup.v1
+for: notify
+steps:
+  - wait: {http: /health, timeout: 600}
+  - exec: {run: [s6-setuidgid, abc, python3, -I, /config/youeye/notify.py, 'on', '${app.url}'], timeout: 60}
+  - restart: main
+  - wait: {http: /health, timeout: 600}
+remove:
+  - exec: {run: [s6-setuidgid, abc, python3, -I, /config/youeye/notify.py, 'off'], timeout: 60}
+  - restart: main
+  - wait: {http: /health, timeout: 600}

@@ -1,0 +1,9 @@
+# One person's ntfy topic becomes their own YouEye token, so what Calibre-Web tells them reaches them alone. A topic they
+# chose themself stays, and with another ntfy server than YouEye's nothing is written. The person is found by their
+# YouEye ID subject, as in setup/api-user.yaml. The app reads each account afresh: no restart.
+schema: youeye.setup.v1
+for: notify-user
+steps:
+  - exec: {run: [s6-setuidgid, abc, python3, -I, /config/youeye/notify.py, person, '${person.sub}', '${notify.token}'], timeout: 60}
+remove:
+  - exec: {run: [s6-setuidgid, abc, python3, -I, /config/youeye/notify.py, forget, '${person.sub}'], timeout: 60}

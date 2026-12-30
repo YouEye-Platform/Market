@@ -1,0 +1,7 @@
+# The box has a new address: the links in Calibre-Web's messages follow, where YouEye entered the old one.
+schema: youeye.setup.v1
+for: url-change
+steps:
+  - exec: {run: [s6-setuidgid, abc, python3, -I, /config/youeye/notify.py, url, '${app.url}'], timeout: 60}
+  - restart: main
+  - wait: {http: /health, timeout: 600}

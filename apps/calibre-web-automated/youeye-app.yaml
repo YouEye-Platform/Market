@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: calibre-web-automated
-version: 5.0.0
+version: 5.0.0.1
 name: Calibre-Web Automated
 listing:
   tagline: Your ebook library, organised for you
@@ -14,6 +14,10 @@ listing:
     E-readers: Kobo sync, KOReader sync and the OPDS catalogue bring the library, your reading place and your
     highlights to your devices. KOReader sync is on from the start; an admin turns on Kobo sync in the settings.
     These need the e-reader to reach the app directly, so they work only while the app has public access (below).
+
+    Notifications: each person hears in YouEye when a book they asked for is approved or there, and about new books in
+    their series. Under your profile's Notifications you choose what else to hear about, such as a daily or weekly list of
+    new books; admins also find failed imports and books waiting for review there.
 
     Several people: everyone has their own shelves, reading state and highlights. Each person can also have a library of
     their own, children an account that sees only the libraries you choose, and an admin can approve new books first.
@@ -34,6 +38,16 @@ listing:
     To keep it to people with a YouEye account instead, turn public access off in the install dialog or later in the
     app's access settings.
   release_notes: |
+    **Calibre-Web's messages come to you in YouEye.** You hear when a book you asked for is approved, declined or in the
+    library, and about new books in your series. Under your profile's Notifications in Calibre-Web you choose what else to
+    hear about, such as a weekly list of new books. Each person gets only their own messages.
+
+    - After this update, an admin turns it on under Settings, Apps, Calibre-Web Automated, Connections, Notifications. On
+      a copy installed before version 5, KOReader sync must be on too (in Calibre-Web, Settings → KOReader).
+    - An ntfy server or a topic you entered yourself stays as it is.
+
+    From 5.0.0:
+
     Calibre-Web Automated 5.0 has a completely new web app: your books on shelves, one search for everything, a new
     reader with highlights and notes, and pages that work well on a phone. Imports are faster, and the app starts and
     stops in seconds.
@@ -70,11 +84,12 @@ listing:
   docs: https://calibre-web-automated.org/docs/
 # v5.0.0, multi-arch index (linux/amd64, linux/arm64)
 image: docker.io/crocodilestick/calibre-web-automated@sha256:96b653d693a644ef3d6daae5705b363df7db859ba0cc9c486467ee0c96262dec
-# api: (keys and tools for AI agents) needs YouEye 0.11.0.
-requires: {youeye: ">=0.11.0"}
-# The image's own entrypoint, unchanged. It is written here because an update keeps the start command of the image the
-# app was installed with: 4.x started with /init (s6), which 5.0 keeps only as a fallback for one more release.
-command: [/usr/local/bin/cwa-entrypoint]
+# notify: (its messages in YouEye) needs YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
+# youeye/start.sh (below), then the image's own entrypoint, unchanged. An update keeps the start command of the image the
+# app was installed with unless one is written here: 4.x started with /init (s6), which 5.0 keeps only as a fallback for
+# one more release.
+command: [/bin/sh, /config/youeye/start.sh]
 port: 8083
 # 200 only when the Calibre library (metadata.db) opens. Starts in seconds since 5.0; the long timeout stays for slow
 # disks and big libraries.
@@ -91,6 +106,156 @@ env:
   # The OAuth back channel (token, userinfo) is YouEye ID's doorway on the app's own network, over HTTP;
   # requests-oauthlib refuses non-HTTPS token URLs without this. Nothing else on that network speaks OAuth.
   OAUTHLIB_INSECURE_TRANSPORT: '1'
+# Each person's messages go to that person in YouEye. Calibre-Web sends to one ntfy server for everybody, with a topic for
+# each person, but takes only a server without a path (cps/services/notifications.py valid_server, _ntfy_service at
+# v5.0.0), and YouEye's ntfy address has one. So a small helper (youeye/notify.py) listens inside this container
+# only (127.0.0.1) and passes each message on. The topic is the person's own YouEye token, so a message can reach
+# nobody but the person whose profile holds it, and any other topic is refused. setup/notify.yaml enters the server,
+# setup/notify-user.yaml each person's topic.
+notify:
+  audience: admins
+  env:
+    # Empty while notifications are off: the helper then doesn't run.
+    YOUEYE_NTFY_URL: ${notify.ntfy_url}
+files:
+  # In /config, a volume the app has always had: an update can't add another. (No ${…} shell syntax in a template: the
+  # manifest would read it as a variable.)
+  - path: /config/youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      # Calibre-Web Automated on YouEye: the notification helper, then the image's own start. Written by YouEye.
+      if [ -n "$YOUEYE_NTFY_URL" ]; then
+        setpriv --reuid=65534 --regid=65534 --clear-groups python3 -I /config/youeye/notify.py relay &
+      fi
+      exec /usr/local/bin/cwa-entrypoint
+  - path: /config/youeye/notify.py
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      # Calibre-Web's notifications in YouEye. Written by YouEye at every install and update.
+      #   relay                     the ntfy server Calibre-Web sends to, on 127.0.0.1 only
+      #   on URL | off | url URL    the server's side of Calibre-Web's settings (setup/notify.yaml, url-change.yaml)
+      #   person SUB TOKEN          one person's topic (setup/notify-user.yaml)
+      #   forget SUB                takes it out again
+      # What somebody entered themself (another server, another topic, another address) is never changed.
+      import json, os, sqlite3, sys, urllib.error, urllib.request
+      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+      PORT = 8094
+      SERVER = 'http://127.0.0.1:' + str(PORT)
+      OURS = 'yenp_'  # how every person's own token starts
+
+
+      class Relay(BaseHTTPRequestHandler):
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+          def do_POST(self):
+              try:
+                  size = int(self.headers.get('Content-Length') or 0)
+                  sent = json.loads(self.rfile.read(size)) if 0 < size <= 65536 else None
+              except ValueError:
+                  sent = None
+              if not isinstance(sent, dict):
+                  return self.answer(400, b'{"code":400,"error":"unreadable message"}')
+              topic = str(sent.pop('topic', ''))
+              if not topic.startswith(OURS):
+                  return self.answer(403, b'{"code":403,"error":"not a topic made by YouEye"}')
+              sent['topic'] = 'youeye'
+              request = urllib.request.Request(os.environ['YOUEYE_NTFY_URL'], json.dumps(sent).encode(), {
+                  'Content-Type': 'application/json', 'Authorization': 'Bearer ' + topic})
+              try:
+                  with self.opener.open(request, timeout=8) as reply:
+                      self.answer(reply.status, reply.read(65536))
+              except urllib.error.HTTPError as e:
+                  self.answer(e.code, e.read(65536))
+              except OSError:
+                  self.answer(502, b'{"code":502,"error":"YouEye did not answer"}')
+
+          def answer(self, status, body):
+              self.send_response(status)
+              self.send_header('Content-Type', 'application/json')
+              self.send_header('Content-Length', str(len(body)))
+              self.end_headers()
+              self.wfile.write(body)
+
+          def log_message(self, *args):
+              pass
+
+
+      def database():
+          db = sqlite3.connect('file:/config/app.db?mode=rw', uri=True, timeout=15, isolation_level=None)
+          db.execute('BEGIN IMMEDIATE')
+          return db
+
+
+      def settings(db):
+          # One encrypted JSON object, with Calibre-Web's own key (cps/config_sql.py, get_encryption_key and save).
+          from cryptography.fernet import Fernet
+          with open('/config/.key', 'rb') as f:
+              box = Fernet(f.read())
+          kept = db.execute('SELECT config_notifications_e FROM settings').fetchone()[0]
+          found = json.loads(box.decrypt(kept) or b'{}') if kept else {}
+          return box, found if isinstance(found, dict) else {}
+
+
+      def server(what, url=None):
+          db = database()
+          box, now = settings(db)
+          was = json.dumps(now)
+          ours = (now.get('ntfy') or {}).get('server') == SERVER
+          # The address in front of links is YouEye's to change only while it is the one YouEye entered.
+          address = not now.get('address') or now['address'] == now.get('youeye_address')
+          if what == 'on' and not now.get('ntfy'):
+              now['ntfy'], ours = {'server': SERVER}, True
+          if what in ('on', 'url') and ours and address:
+              now['address'] = now['youeye_address'] = url
+          if what == 'off' and ours:
+              del now['ntfy']
+              if address:
+                  now.pop('address', None)
+              now.pop('youeye_address', None)
+          if json.dumps(now) != was:
+              db.execute('UPDATE settings SET config_notifications_e = ?', (box.encrypt(json.dumps(now).encode()),))
+          db.execute('COMMIT')
+          print('YouEye is the ntfy server' if what != 'off' and ours else 'YouEye is not the ntfy server')
+
+
+      def person(sub, token=None):
+          db = database()
+          if token:
+              ntfy = settings(db)[1].get('ntfy')
+              if not ntfy:
+                  sys.exit('Calibre-Web has no ntfy server yet; YouEye tries again')
+              if ntfy['server'] != SERVER:
+                  return print('Calibre-Web uses an ntfy server of its own: no topic was set')
+          for user, kept in db.execute(
+                  "SELECT u.id, u.notifications FROM flask_dance_oauth o JOIN user u ON u.id = o.user_id "
+                  "JOIN oauthProvider p ON CAST(p.id AS TEXT) = o.provider "
+                  "WHERE p.provider_name = 'generic' AND o.provider_user_id = ?", (sub,)).fetchall():
+              mine = json.loads(kept or '{}') or {}
+              if mine.get('ntfy_topic') and not mine['ntfy_topic'].startswith(OURS):
+                  print('This person has a topic of their own: it stays')
+                  continue
+              mine.pop('ntfy_topic', None)
+              if token:
+                  mine['ntfy_topic'] = token
+              db.execute('UPDATE user SET notifications = ? WHERE id = ?', (json.dumps(mine), user))
+          db.execute('COMMIT')
+
+
+      what, rest = sys.argv[1], sys.argv[2:]
+      if what == 'relay':
+          ThreadingHTTPServer(('127.0.0.1', PORT), Relay).serve_forever()
+      elif what in ('on', 'off', 'url'):
+          server(what, *rest)
+      elif what == 'person' and len(rest) == 2 and rest[1].startswith(OURS):
+          person(*rest)
+      elif what == 'forget':
+          person(rest[0])
+      else:
+          sys.exit('unknown: ' + what)
 secrets:
   # Calibre-Web's password policy needs upper, lower, digit and a special character: 47 bytes of base64 is 64
   # characters ending in '=' (and has no ':', which `cps.py -s user:password` splits on).
