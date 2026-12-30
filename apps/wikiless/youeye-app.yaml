@@ -1,8 +1,10 @@
 schema: youeye.app.v1
 id: wikiless
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.29
+version: 2026.12.29.1
 name: Wikiless
+# ${app.proxy_address} (TRUST_PROXY_ADDRESS) needs YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Read Wikipedia through a private, JavaScript-free frontend
   description: Privacy-respecting Wikipedia frontend
@@ -13,6 +15,11 @@ listing:
     experience with language and theme preferences. It can also offer a useful route
     to Wikipedia content where the original site is blocked.
   release_notes: |
+    **Pictures count per device.** Wikiless fetches up to 120 new pictures a minute for one place, and it took your
+    whole household for one place, so two people reading long articles could run out of pictures. Now each device
+    counts for itself. Same Wikiless. The update clears the temporary cache.
+
+    From 2026.12.29:
     Upstream's newest build, with a small update to the part that reads Wikipedia's
     pages (node-html-parser 9.0.23). Nothing changes in how Wikiless looks or works,
     and your saved preferences stay as they are. The update clears the temporary cache.
@@ -46,6 +53,8 @@ data:
 env:
   REDIS_URL: redis://${sidecar.redis.host}:6379
   DOMAIN: ${app.fqdn}
+  # The limit of 120 new pictures a minute is per address; without this everybody has Caddy's (YouEye 0.14.0).
+  TRUST_PROXY_ADDRESS: ${app.proxy_address}
   DEFAULT_LANG: en
   NONSSL_PORT: '8080'
 sidecars:

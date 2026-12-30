@@ -29,3 +29,6 @@
 - 2026-12-09: a dependency bump upstream (node-html-parser 9.0.10, commit 8a6ca60), same image config: shipped as 2026.12.8.
 - 2026-12-06: an image rebuild on Node.js 26.14.0 with no app change shipped as a new date version.
 - 2026-11-29: the design changed upstream (light and dark by browser setting); the screenshots are our own captures of it, so recapture them after a visible redesign.
+- 2026-12-30 (2026.12.29.1), shared limit: `TRUST_PROXY_ADDRESS` defaults to 127.0.0.1, so the 120 a minute for uncached
+  media and `/about` (`src/routes.js`) was one budget for the household. Now it is Caddy's one address
+  (`${app.proxy_address}`, YouEye 0.14.0).
