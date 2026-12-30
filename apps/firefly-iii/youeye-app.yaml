@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.24.1
+version: 6.7.25
 name: Firefly III
 # ${app.proxy_address} (TRUSTED_PROXIES) needs YouEye 0.14.0.
 requires: { youeye: ">=0.14.0" }
@@ -28,21 +28,18 @@ listing:
     bank needs the separate Firefly III Data Importer and a bank-data service of your choice (GoCardless, SimpleFIN,
     Salt Edge); neither is part of this app. Firefly III doesn't send email in YouEye (messages go to its log).
   release_notes: |
-    **Only your box's own web server is believed about who is visiting.** Firefly III takes a visitor's address and the secure
-    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
-    your data and settings stay as they are.
+    Security: the backup codes for two-factor sign-in are now deleted when you turn two-factor sign-in off, and rules
+    handle a transaction's dates more strictly.
 
-    From 6.7.24:
-    Security: stricter checking of two-factor sign-in codes, and a webhook to a server that doesn't answer is given
-    up after 10 seconds.
+    The report page has a new account picker that shows your accounts in your own groups. Also fixed: the order of
+    your accounts on the dashboard, and the total of accounts you put in a group.
 
-    You can now choose on the dashboard which charts and lists it shows. Also fixed: moving through
-    years in the yearly view, changing the dates after paging through an account's transactions, the calendar preview
-    of recurring transactions (it was a day off), and transaction fields that had a value but were hidden.
+    Firefly III 6.7.25 itself gives phone apps and other programs an empty list when they ask for all transactions.
+    Your copy already has a fix for that. Two faults remain: on the report page, the quick links such as "All-time"
+    open the current month, so pick the dates yourself (the developers have fixed this for their next version), and a
+    program that asks for the transactions of one single day gets an error.
 
-    Firefly III 6.7.24 itself shows an error after you save a transaction when webhooks are turned on. Your copy
-    already has the developers' fix for that. No database migration: your accounts, transactions and attachments stay
-    as they are.
+    No database migration: your accounts, transactions and attachments stay as they are.
   category: productivity
   tags: [finance, budget, money, accounting]
   icon: wallet
@@ -56,8 +53,8 @@ listing:
   source_code: https://github.com/firefly-iii/firefly-iii
   support: https://github.com/firefly-iii/firefly-iii/discussions
   docs: https://docs.firefly-iii.org
-# version-6.7.24, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
-image: docker.io/fireflyiii/core@sha256:86e8bc9be181fb36f038d262b5246ba21e4dc350238096609ccb9f2dd33ea46b
+# v6.7.25, multi-arch index (linux/amd64, linux/arm64); upstream rebuilds the tag, the digest is the pin.
+image: docker.io/fireflyiii/core@sha256:725ab52491ee85353234440e831e649b6bf35de84c6d2ee283324cfe055f0d60
 port: 8080
 # OK 200 only when Firefly's database answers (HealthcheckController: User::count()); no login involved.
 health: {path: /health, timeout: 300}
@@ -79,15 +76,15 @@ data:
 command: [/init, /bin/sh, -c, 'while true; do php /var/www/html/artisan firefly-iii:cron; sleep 3600; done']
 env:
   # The stage-2 hook (s6-overlay rc.init: word-split, no shell). env -C: entrypoint.sh calls "php artisan" relative.
-  # The php -r word (no spaces in it) first puts upstream's fix for 6.7.24 into the app, then becomes the image's
-  # entrypoint: SendsWebhookMessages says HAVING attempts <= 2 on a SELECT alias, which PostgreSQL refuses, so with
-  # webhooks on every saved transaction ends in an error (upstream issue 13562, fixed after 6.7.24). It must run here:
-  # the start-up commands use the same query, and PHP's opcache never reads a changed file again. It changes nothing
-  # once the file has the fix. When upstream releases it, go back to
-  # "env -C /var/www/html docker-php-serversideup-entrypoint php-fpm -v".
+  # The php -r word (no spaces in it) first corrects one line of 6.7.25, then becomes the image's entrypoint:
+  # without a "type", GET /api/v1/transactions looks for transactions of a type called "all" and finds none, so phone
+  # apps, other API clients and the list_transactions tool below get an empty list. The line gets the types 6.7.24
+  # used (withdrawals, deposits, transfers); upstream fixed it after 6.7.25. It must run here, before php-fpm: PHP's
+  # opcache never reads a changed file again. It changes nothing once the file is fixed. When upstream releases that,
+  # go back to "env -C /var/www/html docker-php-serversideup-entrypoint php-fpm -v".
   S6_STAGE2_HOOK: >-
     env -C /var/www/html php -r
-    $f="app/Listeners/Model/Webhook/SendsWebhookMessages.php";file_put_contents($f,str_replace("having('attempts',","having(DB::raw('COUNT(webhook_attempts.id)'),",file_get_contents($f)));pcntl_exec("/usr/local/bin/docker-php-serversideup-entrypoint",array_slice($argv,1));
+    $f="app/Api/V1/Requests/Models/Transaction/TransactionTypeApiRequest.php";file_put_contents($f,str_replace("['all']",chr(36)."this->transactionTypes['default']",file_get_contents($f)));pcntl_exec("/usr/local/bin/docker-php-serversideup-entrypoint",array_slice($argv,1));
     php-fpm -v
   APP_ENV: production
   APP_KEY: ${secret.app_key}            # exactly 32 characters (.env.example); encrypts DB fields, never changes
@@ -162,5 +159,5 @@ api:
       query: {limit: '25'}
       input:
         start: {type: string, required: true, in: query, description: 'First day, YYYY-MM-DD'}
-        end: {type: string, required: true, in: query, description: 'Last day, YYYY-MM-DD'}
+        end: {type: string, required: true, in: query, description: 'Last day, YYYY-MM-DD; must be later than the first day (for a single day, give the next day and leave its transactions out)'}
         page: {type: integer, in: query, description: Page number (default 1)}

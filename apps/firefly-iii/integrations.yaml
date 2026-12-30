@@ -1,14 +1,14 @@
 # What upstream Firefly III can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "6.7.24"
-checked: 2026-12-27
+upstream: "6.7.25"
+checked: 2026-12-30
 sources:
-  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.24/.env.example
-  - https://github.com/firefly-iii/firefly-iii/tree/v6.7.24/app/Notifications
+  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.25/.env.example
+  - https://github.com/firefly-iii/firefly-iii/tree/v6.7.25/app/Notifications
   - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/notifications/
   - https://docs.firefly-iii.org/how-to/firefly-iii/advanced/authentication/
   - https://docs.firefly-iii.org/how-to/firefly-iii/features/webhooks/
   - https://docs.firefly-iii.org/references/firefly-iii/third-parties/apps/
-  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.24/config/notifications.php
+  - https://github.com/firefly-iii/firefly-iii/blob/v6.7.25/config/notifications.php
 uses:
   - protocol: smtp
     how: MAIL_MAILER=smtp and MAIL_* variables (bill reminders, security and admin notices)
