@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ai
-version: 4.13.1.1
+version: 4.13.1.2
 name: Paperless-AI
 # Notifications and YouEye AI's embedding model are 0.14.0; a connection with a person's own key, people's keys and agent
 # tools 0.11.0; default_access 0.6.22.
@@ -45,6 +45,11 @@ listing:
     Good to know: reading scans with its own text recognition and turning Office files into PDFs are off at first. Turn
     them on in Settings; each downloads what it needs and takes 1 GB of memory or more while it works.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** Paperless-AI takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 4.13.1.1:
     **Paperless-AI 4.13.1.** What is new for you:
 
     - Paperless-AI also speaks French.
@@ -150,7 +155,7 @@ files:
 env:
   TZ: ${platform.timezone}
   # The box's web server is the only way in; its word about https and the visitor's address counts.
-  TRUST_PROXY: ${app.network_cidr}
+  TRUST_PROXY: ${app.proxy_address}
   PAPERLESS_AI_URL: ${app.url}
   PAPERLESS_AI_ADMIN_USERNAME: youeye-admin
   PAPERLESS_AI_ADMIN_PASSWORD: ${secret.admin_password}

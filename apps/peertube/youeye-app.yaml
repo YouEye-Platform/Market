@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: peertube
-version: 9.0.1.1
+version: 9.0.1.2
 name: PeerTube
 # People's own app keys and tools for AI agents (api: below), the https issuer (sso.public_issuer), and notify (0.14.0).
 requires: {youeye: ">=0.14.0"}
@@ -41,6 +41,11 @@ listing:
     PeerTube has a contact form: set your own address under Settings, Information, or what visitors write gets lost.
     PeerTube takes about 400 MB of memory, and about 1 GB while it converts a video.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** PeerTube takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 9.0.1.1:
     **PeerTube's notifications come to you in YouEye.** New videos of the channels you follow, comments, finished imports and
     what moderators need to know also appear in YouEye's notifications, each person's own and nobody else's.
     After this update, an admin turns it on under Settings, Apps, PeerTube, Connections, Notifications. On a new
@@ -274,8 +279,8 @@ files:
 env:
   NODE_CONFIG_DIR: /app/config:/app/support/docker/production/config:/config/youeye:/config
   PEERTUBE_WEBSERVER_HOSTNAME: ${app.fqdn}
-  # Whose word about the visitor's address and https is believed: YouEye's web server, on the app's own network.
-  PEERTUBE_TRUST_PROXY: '["loopback", "${app.network_cidr}"]'
+  # Whose word about the visitor's address and https is believed: YouEye's web server, at its one address.
+  PEERTUBE_TRUST_PROXY: '["loopback", "${app.proxy_address}"]'
   PEERTUBE_DB_HOSTNAME: ${database.host}
   PEERTUBE_DB_PORT: ${database.port}
   PEERTUBE_DB_NAME: ${database.name}
