@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: surfsense
-version: 2.4.0.1
+version: 2.4.0.2
 name: SurfSense
 # 0.14.0: YouEye AI's models for pictures and speech.
 requires: {youeye: ">=0.14.0"}
@@ -47,6 +47,11 @@ listing:
     speaks a podcast. It is a large download (1.5 GB). It asks before it contacts a new website or service, except from the small programs its AI writes to make
     Office files. It runs on Intel and AMD processors only.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** SurfSense takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 2.4.0.1:
     **Pictures and podcast voices from YouEye AI.** With an image model in YouEye AI, SurfSense can draw comics,
     infographics and other pictures, and change them. With a speech model, YouEye AI can speak your podcasts, if that
     model has at least two voices, one for each speaker.
@@ -107,7 +112,7 @@ files:
       	admin off
       	auto_https off
       	servers {
-      		trusted_proxies static {$YOUEYE_PROXY_NETWORK}
+      		trusted_proxies static {$YOUEYE_PROXY_ADDRESS}
       	}
       }
 
@@ -147,7 +152,7 @@ files:
       // SurfSense has no use for these, and everything it starts would inherit them.
       const given = {};
       for (const name of Object.keys(process.env)) {
-        if (name.indexOf('YOUEYE_') !== 0 || name === 'YOUEYE_PROXY_NETWORK') continue;
+        if (name.indexOf('YOUEYE_') !== 0 || name === 'YOUEYE_PROXY_ADDRESS') continue;
         given[name.slice(7)] = process.env[name];
         delete process.env[name];
       }
@@ -522,7 +527,7 @@ files:
       setTimeout(keep, 1000).unref();
 env:
   SURFSENSE_LOCAL_CADDYFILE: /data/youeye/Caddyfile
-  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  YOUEYE_PROXY_ADDRESS: ${app.proxy_address}
   YOUEYE_PASSWORD: ${secret.password}
 secrets:
   password: {length: 32}

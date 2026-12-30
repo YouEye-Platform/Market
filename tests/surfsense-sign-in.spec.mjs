@@ -96,7 +96,7 @@ const folder = (t) => {
 };
 async function start(t, dir, env = {}) {
   const child = spawn(process.execPath, ['--import', join(dir, 'youeye.mjs'), join(dir, 'main.mjs')], { cwd: dir,
-    env: { PATH: process.env.PATH, YOUEYE_PROXY_NETWORK: '10.0.0.0/24', YOUEYE_PASSWORD: 'first-password', YOUEYE_APP_URL: 'https://notes.example', YOUEYE_OIDC_ID: 'client', YOUEYE_OIDC_SECRET: 'secret', YOUEYE_ID_NAME: 'Home <ID>', ...env } });
+    env: { PATH: process.env.PATH, YOUEYE_PROXY_ADDRESS: '10.0.0.2', YOUEYE_PASSWORD: 'first-password', YOUEYE_APP_URL: 'https://notes.example', YOUEYE_OIDC_ID: 'client', YOUEYE_OIDC_SECRET: 'secret', YOUEYE_ID_NAME: 'Home <ID>', ...env } });
   const gone = new Promise((done) => child.on('exit', done));
   t.after(() => child.kill('SIGKILL'));
   const run = { log: '', stop: () => { child.kill('SIGKILL'); return gone; } };
@@ -124,7 +124,7 @@ async function running(t, env) {
 
 test('the password is set once, and nothing secret is handed on', async (t) => {
   const { run, dir } = await running(t);
-  assert.equal(run.env, 'YOUEYE_PORT,YOUEYE_PROXY_NETWORK');
+  assert.equal(run.env, 'YOUEYE_PORT,YOUEYE_PROXY_ADDRESS');
   const record = () => JSON.parse(readFileSync(join(dir, 'data/access.json'), 'utf8'));
   assert.deepEqual([record().version, record().source], [1, 'app']);
   await run.stop();
