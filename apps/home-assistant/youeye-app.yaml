@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: home-assistant
-version: 2026.12.3.7
+version: 2026.12.4
 name: Home Assistant
 # lan: (the home network) and usb: (the Zigbee stick) need YouEye 0.6.21; so does the YouEye ID sign-in
 # (0.6.21 gives a home-network app only the app network's DNS server, so it always finds id.youeye).
@@ -80,6 +80,14 @@ listing:
     Not included: Bluetooth, Thread and Matter, and Home Assistant's add-on store (that needs Home Assistant
     OS). Z-Wave needs a Z-Wave JS server, which is not in the Market yet.
   release_notes: |
+    **Fixes.** MQTT lights you set up in Home Assistant itself can be given their colour modes again. Philips Hue bridges
+    are paired and disconnected more reliably, e-mail (IMAP) sensors recover from a refused sign-in, and Huawei LTE, FRITZ!Box,
+    LIFX, Comelit and other integrations work better. Your data and settings are kept.
+
+    **Do you use an Abode alarm? It stops working in this version.** Home Assistant's Abode integration can't start in
+    2026.12.4, a fault in Home Assistant itself. Everything else is not affected. If you rely on Abode, wait for the next version.
+
+    From 2026.12.3.7:
     **Only your box's own web server is believed about who is visiting.** Home Assistant takes a visitor's address and the secure
     connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
     your data and settings stay as they are.
@@ -94,14 +102,6 @@ listing:
     speech and answer aloud. If YouEye AI is already on for Home Assistant, an admin switches the new jobs on in Home
     Assistant's AI settings in YouEye. Then choose it under Settings → Voice assistants → your assistant, as
     speech-to-text and text-to-speech. Your assistant stays as it is until you do.
-
-    From 2026.12.3.5: your voice assistant can use YouEye AI. Turn on AI for Home Assistant in YouEye, then choose
-    "YouEye AI" as the conversation agent under Settings → Voice assistants in Home Assistant. It answers questions and
-    controls the devices you expose to voice assistants. Nothing changes for the assistant you use now until you choose
-    it. If you turn AI off, or on again later, restart Home Assistant.
-
-    From 2026.12.3.4: connect Seerr to see how many requests are waiting. Everyone who uses Home Assistant sees what is
-    connected. Your data and settings are kept.
   category: home
   tags: [smart-home, home-automation, zigbee, iot, dashboards]
   icon: house
@@ -117,8 +117,8 @@ listing:
   source_code: https://github.com/home-assistant/core
   support: https://community.home-assistant.io
   docs: https://www.home-assistant.io/docs/
-# 2026.12.3, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
-image: ghcr.io/home-assistant/home-assistant@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+# 2026.12.4, multi-arch OCI index (linux/amd64, linux/arm64); the same digest on Docker Hub
+image: ghcr.io/home-assistant/home-assistant@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
 port: 8123
 # /manifest.json answers 200 without a token at every stage; / redirects to onboarding until it is finished and
 # /api/ is 401 (components/frontend/__init__.py, api/__init__.py at 2026.12.0). First start ~1 min.

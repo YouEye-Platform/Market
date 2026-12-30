@@ -1,6 +1,6 @@
 # What upstream Home Assistant can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.3"
-checked: 2026-12-29
+upstream: "2026.12.4"
+checked: 2026-12-31
 sources:
   - https://www.home-assistant.io/integrations/
   - https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components
