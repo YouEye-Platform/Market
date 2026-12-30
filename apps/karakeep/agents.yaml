@@ -1,0 +1,20 @@
+# What AI agents may do through Karakeep's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Karakeep serves no guide of its own; this is the one in its repository, for the version we ship.
+guide: {file: agents-guide.json}
+trash:
+  # The bookmark stays; only its tag or list goes.
+  - DELETE /api/v1/bookmarks/*/tags
+  - DELETE /api/v1/lists/*/bookmarks/*
+ask:
+  # A list can be made public there.
+  - PATCH /api/v1/lists/*
+  # Feeds bring in pages by themselves.
+  - POST /api/v1/feeds
+  - PATCH /api/v1/feeds/*
+  - POST /api/v1/problem-reports
+never:
+  - "* /api/v1/admin/**"
+  - "* /api/v1/backups/**"
+  # An address that opens a file without signing in.
+  - GET /api/v1/assets/*/signed-url

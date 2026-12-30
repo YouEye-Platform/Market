@@ -1,0 +1,58 @@
+# What AI agents may do through Mealie's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+guide: /openapi.json
+look:
+  - POST /api/parser/**
+  - POST /api/recipes/test-scrape-url
+trash:
+  # A favourite is a mark: it can be set again.
+  - DELETE /api/users/*/favorites/*
+ask:
+  - POST /api/recipes/bulk-actions/delete
+  # Many recipes at once: also who sees them.
+  - POST /api/recipes/bulk-actions/settings
+  - PUT /api/recipes
+  - PATCH /api/recipes
+  # Merging removes one of the two for good.
+  - POST /api/organizers/*/merge
+  - POST /api/groups/labels/merge
+  - PUT /api/foods/merge
+  - PUT /api/units/merge
+  # A link anybody can open.
+  - POST /api/shared/recipes
+  # Mealie's own settings, and what sends to other places.
+  - PUT /api/groups/preferences
+  - PUT /api/households/preferences
+  - POST /api/groups/ai-providers/**
+  - PUT /api/groups/ai-providers/**
+  - POST /api/groups/migrations
+  - POST /api/households/webhooks/**
+  - PUT /api/households/webhooks/*
+  - POST /api/households/events/notifications/**
+  - PUT /api/households/events/notifications/*
+  - POST /api/households/recipe-actions
+  - PUT /api/households/recipe-actions/*
+  - POST /api/households/recipe-actions/*/trigger/*
+  - POST /api/admin/**
+  - PUT /api/admin/**
+never:
+  - "* /api/auth/**"
+  - "* /api/users/register"
+  - "* /api/users/password"
+  - "* /api/users/forgot-password"
+  - "* /api/users/reset-password"
+  - "* /api/users/api-tokens/**"
+  # The person's account: its name, e-mail address and rights.
+  - PUT /api/users/*
+  - PUT /api/households/permissions
+  - GET /api/groups/members/**
+  - GET /api/households/members
+  - "* /api/households/invitations/**"
+  # The calendar's address holds a key.
+  - "* /api/households/mealplans/ical/**"
+  - "* /api/admin/users/**"
+  - "* /api/admin/backups/**"
+  - "* /api/admin/debug/**"
+  - GET /api/utils/download
+  # A link that exists opens its recipe without signing in. Making one asks.
+  - GET /api/shared/recipes/**

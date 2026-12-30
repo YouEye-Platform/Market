@@ -1,0 +1,94 @@
+# What AI agents may do through Forgejo's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+guide: /swagger.v1.json
+look:
+  - POST /api/v1/markdown/**
+  - POST /api/v1/markup
+  # A file's path and a branch's name hold slashes, which the guide writes as one part.
+  - GET /api/v1/repos/*/*/contents/**
+  - GET /api/v1/repos/*/*/raw/**
+  - GET /api/v1/repos/*/*/media/**
+  - GET /api/v1/repos/*/*/editorconfig/**
+  - GET /api/v1/repos/*/*/branches/**
+  - GET /api/v1/repos/*/*/git/refs/**
+  - GET /api/v1/repos/*/*/compare/**
+  - GET /api/v1/repos/*/*/archive/**
+change:
+  - POST /api/v1/repos/*/*/contents/**
+  - PUT /api/v1/repos/*/*/contents/**
+trash:
+  # The repository's history keeps a deleted file.
+  - DELETE /api/v1/repos/*/*/contents/**
+  # Marks that can be set again.
+  - DELETE /api/v1/repos/*/*/issues/*/labels
+  - DELETE /api/v1/repos/*/*/issues/*/labels/*
+  - DELETE /api/v1/repos/*/*/issues/*/lock
+  - DELETE /api/v1/repos/*/*/issues/*/pin
+  - DELETE /api/v1/repos/*/*/issues/*/blocks
+  - DELETE /api/v1/repos/*/*/issues/*/dependencies
+  - DELETE /api/v1/repos/*/*/issues/*/reactions
+  - DELETE /api/v1/repos/*/*/issues/comments/*/reactions
+  - DELETE /api/v1/repos/*/*/issues/*/subscriptions/*
+  - DELETE /api/v1/repos/*/*/pulls/*/merge
+  - DELETE /api/v1/repos/*/*/pulls/*/requested_reviewers
+  - DELETE /api/v1/repos/*/*/subscription
+  - DELETE /api/v1/repos/*/*/topics/*
+  - DELETE /api/v1/user/starred/*/*
+  - DELETE /api/v1/user/following/*
+ask:
+  # A repository's own settings: who sees it, its name, where it is copied to.
+  - PATCH /api/v1/repos/*/*
+  - POST /api/v1/repos/*/*/transfer/**
+  - POST /api/v1/repos/*/*/convert
+  - POST /api/v1/repos/migrate
+  - POST /api/v1/repos/*/*/push_mirrors
+  - PUT /api/v1/repos/*/*/flags/**
+  - POST /api/v1/repos/*/*/branch_protections
+  - PATCH /api/v1/repos/*/*/branch_protections/*
+  - POST /api/v1/repos/*/*/tag_protections
+  - PATCH /api/v1/repos/*/*/tag_protections/*
+  - POST /api/v1/repos/*/*/hooks/**
+  - PATCH /api/v1/repos/*/*/hooks/**
+  - POST /api/v1/repos/*/*/actions/variables/*
+  - PUT /api/v1/repos/*/*/actions/variables/*
+  # Who else gets in.
+  - PUT /api/v1/repos/*/*/collaborators/*
+  - PUT /api/v1/repos/*/*/teams/*
+  - POST /api/v1/orgs/*/teams
+  - PATCH /api/v1/teams/*
+  - PUT /api/v1/teams/**
+  # Organizations' and the person's settings.
+  - PATCH /api/v1/orgs/*
+  - POST /api/v1/orgs/*/rename
+  - POST /api/v1/orgs/*/hooks
+  - PATCH /api/v1/orgs/*/hooks/*
+  - POST /api/v1/orgs/*/actions/variables/*
+  - PUT /api/v1/orgs/*/actions/variables/*
+  - POST /api/v1/user/hooks
+  - PATCH /api/v1/user/hooks/*
+  - PATCH /api/v1/user/settings
+  - POST /api/v1/user/actions/variables/*
+  - PUT /api/v1/user/actions/variables/*
+never:
+  - "* /api/v1/admin/**"
+  - "* /api/v1/activitypub/**"
+  - "* /api/v1/users/search"
+  - "* /api/v1/users/*/tokens/**"
+  - "* /api/v1/users/*/keys"
+  - "* /api/v1/users/*/gpg_keys"
+  - "* /api/v1/user/keys/**"
+  - "* /api/v1/user/gpg_keys/**"
+  - "* /api/v1/user/gpg_key_token"
+  - "* /api/v1/user/gpg_key_verify"
+  - "* /api/v1/user/applications/**"
+  - "* /api/v1/user/emails"
+  - "* /api/v1/user/activitypub/**"
+  - "* /api/v1/user/actions/runners/**"
+  - "* /api/v1/user/actions/secrets/**"
+  - "* /api/v1/orgs/*/actions/runners/**"
+  - "* /api/v1/orgs/*/actions/secrets/**"
+  - "* /api/v1/repos/*/*/actions/runners/**"
+  - "* /api/v1/repos/*/*/actions/secrets/**"
+  - "* /api/v1/repos/*/*/keys/**"
+  # These run commands on the server.
+  - "* /api/v1/repos/*/*/hooks/git/**"

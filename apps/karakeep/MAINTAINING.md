@@ -14,6 +14,7 @@
 - Bump Meilisearch only to a release whose index upgrade works in place: `MEILI_UPGRADE_DB=true` makes a newer image upgrade the index at start instead of refusing it. Compare to the Meilisearch version in upstream's compose file.
 - Chrome sidecar: match upstream's compose file for that release.
 - AI is optional; with it off the `${ai.*}` values are empty and Incus drops them.
+- AI agents (`agents.yaml`, docs/agents.md): `agents-guide.json` is `packages/open-api/karakeep-openapi-spec.json` of our version, unchanged. On updates take the new file and look for new admin, key or backup calls.
 
 ## Gotchas and past incidents
 - Always: no `command:` on the main container. s6-overlay's `/init` must be PID 1, and Incus makes an entrypoint PID 1 only when it is exactly `/init`; a shell wrapper fails with "s6-overlay-suexec: fatal: can only run as pid 1".

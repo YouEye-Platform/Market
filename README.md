@@ -27,6 +27,7 @@ build and host a market of their own in the same format.
 | `apps/<app-id>/icon.*`, `screenshots/` | The pictures the listing names (`icon_file`, `screenshots`): svg, png, jpg, webp or gif, at most 5 MiB each |
 | `apps/<app-id>/ASSET-NOTICES.md`, `LICENSE*`, `COPYING*` | Licence and notice files, published as text under `notices/<app-id>/` (a name without `.txt` or `.md` gets `.txt`; other extensions are refused) |
 | `apps/<app-id>/integrations.yaml` | What the upstream app can use and offer, and our decision for each (not published; [`docs/integrations.md`](docs/integrations.md)) |
+| `apps/<app-id>/agents.yaml`, `agents-guide.json` | Optional: what AI agents may do through the app's own API, published for YouEye 0.15.0 and later ([`docs/agents.md`](docs/agents.md)) |
 | `scripts/integrations.mjs` | Crosses those files with the manifests: per app, per YouEye feature, possible but not wired (`--missing`) |
 | `bundles/<bundle-id>/bundle.yaml` | Curated multi-app install recipes (`youeye.bundle.v1`); every folder here is offered |
 | `asset-provenance.json` | One source record per icon and screenshot; not an assertion of ownership or rights |

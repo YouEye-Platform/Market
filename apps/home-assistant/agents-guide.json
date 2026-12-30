@@ -1,0 +1,826 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Home Assistant REST API",
+  "version": "2026.12",
+  "description": "Written for YouEye from https://developers.home-assistant.io/docs/api/rest/"
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/states": {
+   "get": {
+    "operationId": "list_states",
+    "tags": [
+     "states"
+    ],
+    "summary": "List every device, sensor and helper with its state",
+    "description": "The whole home, so the answer is long. For a few things, or for one room, POST /api/template is shorter.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/states/{entity_id}": {
+   "get": {
+    "operationId": "get_state",
+    "tags": [
+     "states"
+    ],
+    "summary": "The state and details of one device, sensor or helper",
+    "parameters": [
+     {
+      "name": "entity_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The entity id, such as light.kitchen"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "operationId": "set_state",
+    "tags": [
+     "states"
+    ],
+    "summary": "Write a state in Home Assistant only, without telling the device",
+    "description": "It does not switch anything on or off: for that, run an action (POST /api/services/{domain}/{service}).",
+    "parameters": [
+     {
+      "name": "entity_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The entity id, such as light.kitchen"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "state"
+        ],
+        "properties": {
+         "state": {
+          "type": "string"
+         },
+         "attributes": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/services": {
+   "get": {
+    "operationId": "list_actions",
+    "tags": [
+     "actions"
+    ],
+    "summary": "List the actions (services) this home has, with their fields",
+    "description": "Long. The common ones are in the description of POST /api/services/{domain}/{service}.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/services/{domain}/{service}": {
+   "post": {
+    "operationId": "run_action",
+    "tags": [
+     "actions"
+    ],
+    "summary": "Run an action: turn a light, switch, fan or TV on or off, set the heating, open or close blinds or a garage door, add to a to-do or shopping list, play music, notify, restart Home Assistant",
+    "description": "Examples, with entity_id in the body: light/turn_on {brightness_pct, color_name}; switch/turn_off; climate/set_temperature {temperature}; cover/close_cover; media_player/media_pause; todo/add_item {item, due_date}; todo/update_item {item, rename, status: completed}; input_boolean/turn_on; notify/<name> {message}. Reading a to-do list, a calendar's events or a forecast has calls of its own. Answers with the states that changed; [] is fine too. These wait for the person's yes: lock, valve and alarm_control_panel actions, cover/open_cover, scene/turn_on, script and automation actions, todo/remove_item, homeassistant/restart and the other homeassistant actions (use light/turn_on, not homeassistant/turn_on).",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "What it is for, such as light, climate or todo"
+     },
+     {
+      "name": "service",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The action, such as turn_on"
+     },
+     {
+      "name": "return_response",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Give it (as \"true\") for actions that answer with data; leave it out for others"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+         "entity_id": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "description": "What it is done to, such as light.kitchen"
+         }
+        },
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/services/todo/get_items": {
+   "post": {
+    "operationId": "get_todo_items",
+    "tags": [
+     "actions"
+    ],
+    "summary": "Read the items of a to-do or shopping list",
+    "description": "Changes nothing. Gives each item's text, status, due date and uid.",
+    "parameters": [
+     {
+      "name": "return_response",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      },
+      "description": "Always \"true\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "entity_id"
+        ],
+        "properties": {
+         "entity_id": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "description": "The list, such as todo.shopping_list"
+         },
+         "status": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "needs_action",
+            "completed"
+           ]
+          },
+          "description": "Only these; without it, what is still to do"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/services/calendar/get_events": {
+   "post": {
+    "operationId": "get_calendar_events",
+    "tags": [
+     "actions"
+    ],
+    "summary": "Read the events of one or more calendars between two times",
+    "description": "Changes nothing.",
+    "parameters": [
+     {
+      "name": "return_response",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      },
+      "description": "Always \"true\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "entity_id",
+         "end_date_time"
+        ],
+        "properties": {
+         "entity_id": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "description": "The calendar, such as calendar.family"
+         },
+         "start_date_time": {
+          "type": "string",
+          "description": "From, such as 2027-01-31 00:00:00"
+         },
+         "end_date_time": {
+          "type": "string",
+          "description": "Until, such as 2027-02-07 00:00:00"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/services/weather/get_forecasts": {
+   "post": {
+    "operationId": "get_weather_forecasts",
+    "tags": [
+     "actions"
+    ],
+    "summary": "Read the weather forecast",
+    "description": "Changes nothing.",
+    "parameters": [
+     {
+      "name": "return_response",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      },
+      "description": "Always \"true\""
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "entity_id",
+         "type"
+        ],
+        "properties": {
+         "entity_id": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "description": "The place, such as weather.home"
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "daily",
+           "hourly",
+           "twice_daily"
+          ],
+          "description": "How fine"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/template": {
+   "post": {
+    "operationId": "render_template",
+    "tags": [
+     "states"
+    ],
+    "summary": "Ask about the home with a template: the things in a room, what is on, names and areas",
+    "description": "Changes nothing. Jinja, such as {{ areas() | map(\"area_name\") | list }}, {{ area_entities(\"kitchen\") }}, {{ states.light | selectattr(\"state\", \"eq\", \"on\") | map(attribute=\"entity_id\") | list }} or {% for s in states.todo %}{{ s.entity_id }}: {{ s.name }} {% endfor %}.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "template"
+        ],
+        "properties": {
+         "template": {
+          "type": "string",
+          "description": "The template"
+         },
+         "variables": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/history/period": {
+   "get": {
+    "operationId": "history_day",
+    "tags": [
+     "history"
+    ],
+    "summary": "How something changed over the last 24 hours",
+    "parameters": [
+     {
+      "name": "filter_entity_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The entity ids, separated by commas",
+      "required": true
+     },
+     {
+      "name": "end_time",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Until when (ISO 8601)"
+     },
+     {
+      "name": "minimal_response",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Give it for a shorter answer"
+     },
+     {
+      "name": "no_attributes",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Give it for a shorter answer"
+     },
+     {
+      "name": "significant_changes_only",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "0 for every change"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/history/period/{timestamp}": {
+   "get": {
+    "operationId": "history_from",
+    "tags": [
+     "history"
+    ],
+    "summary": "How something changed from a moment on (a day, or until end_time)",
+    "parameters": [
+     {
+      "name": "timestamp",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From when (ISO 8601, such as 2027-01-04T00:00:00+01:00)"
+     },
+     {
+      "name": "filter_entity_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The entity ids, separated by commas",
+      "required": true
+     },
+     {
+      "name": "end_time",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Until when (ISO 8601)"
+     },
+     {
+      "name": "minimal_response",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Give it for a shorter answer"
+     },
+     {
+      "name": "no_attributes",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Give it for a shorter answer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/logbook/{timestamp}": {
+   "get": {
+    "operationId": "logbook",
+    "tags": [
+     "history"
+    ],
+    "summary": "What happened in the home from a moment on, and what caused it",
+    "parameters": [
+     {
+      "name": "timestamp",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From when (ISO 8601)"
+     },
+     {
+      "name": "entity",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only this entity id"
+     },
+     {
+      "name": "end_time",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Until when (ISO 8601)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/calendars": {
+   "get": {
+    "operationId": "list_calendars",
+    "tags": [
+     "calendars"
+    ],
+    "summary": "List the calendars",
+    "description": "404 means that this home has no calendar.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/calendars/{entity_id}": {
+   "get": {
+    "operationId": "calendar_events",
+    "tags": [
+     "calendars"
+    ],
+    "summary": "The events of one calendar between two moments",
+    "description": "To add an event, run the action calendar/create_event {entity_id, summary, start_date_time, end_date_time}.",
+    "parameters": [
+     {
+      "name": "entity_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The calendar, such as calendar.family"
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "From when (ISO 8601)",
+      "required": true
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Until when (ISO 8601)",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/config": {
+   "get": {
+    "operationId": "get_config",
+    "tags": [
+     "home"
+    ],
+    "summary": "The home itself: its name, place, time zone, units and version",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/components": {
+   "get": {
+    "operationId": "list_components",
+    "tags": [
+     "home"
+    ],
+    "summary": "List the integrations that are set up",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/error_log": {
+   "get": {
+    "operationId": "get_error_log",
+    "tags": [
+     "home"
+    ],
+    "summary": "The errors Home Assistant logged since it started",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/config/core/check_config": {
+   "post": {
+    "operationId": "check_config",
+    "tags": [
+     "home"
+    ],
+    "summary": "Check whether the configuration files are right; changes nothing",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/events": {
+   "get": {
+    "operationId": "list_event_types",
+    "tags": [
+     "events"
+    ],
+    "summary": "List the kinds of events, with how many listen to each",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/events/{event_type}": {
+   "post": {
+    "operationId": "fire_event",
+    "tags": [
+     "events"
+    ],
+    "summary": "Fire an event, which automations may act on",
+    "parameters": [
+     {
+      "name": "event_type",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The kind of event"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/conversation/process": {
+   "post": {
+    "operationId": "talk",
+    "tags": [
+     "assist"
+    ],
+    "summary": "Say something to Home Assistant's own assistant",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "text": {
+          "type": "string",
+          "description": "What to say"
+         },
+         "language": {
+          "type": "string",
+          "description": "Such as en"
+         },
+         "agent_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/intent/handle": {
+   "post": {
+    "operationId": "handle_intent",
+    "tags": [
+     "assist"
+    ],
+    "summary": "Carry out an intent of Home Assistant's assistant",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Such as HassTurnOn"
+         },
+         "data": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

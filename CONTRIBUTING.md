@@ -12,7 +12,8 @@ Do not create tags, releases, artifacts, images or other binaries from this repo
 2. For an app: `apps/<id>/youeye-app.yaml` (the folder name is the id), its `setup/*.yaml`, the pictures its listing
    names, one `asset-provenance.json` record per picture, and the id in `tests/catalog-apps.spec.mjs`
    (`REMAINING_DEBT` until it passed a fresh install on a real box, then `ACCEPTED`). Field reference: YouEye
-   `docs/app-manifest.md`.
+   `docs/app-manifest.md`. What AI agents may do through the app's own API is `apps/<id>/agents.yaml`
+   ([docs/agents.md](docs/agents.md)).
 3. If the app uses a manifest or setup field that is newer than the first app format, add
    `requires: { youeye: ">=X.Y.Z" }` with the version the build names. Boxes older than that list the app as
    needing a newer YouEye. A field the YouEye parser does not know yet needs a YouEye release first.

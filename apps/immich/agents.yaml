@@ -1,0 +1,72 @@
+# What AI agents may do through Immich's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+guide: /api/spec.json
+look:
+  - POST /api/search/**
+  - POST /api/tags/assets/search
+  - POST /api/assets/bulk-upload-check
+  - POST /api/download/**
+trash:
+  # The photos stay; only the album, tag, memory or stack loses them.
+  - DELETE /api/albums/*/assets
+  - DELETE /api/tags/assets
+  - DELETE /api/tags/*/assets
+  - DELETE /api/memories/*/assets
+  - DELETE /api/stacks
+  - DELETE /api/stacks/*
+  - DELETE /api/stacks/*/assets/*
+  - DELETE /api/notifications/**
+ask:
+  # DELETE /api/assets always asks: it also deletes for good, and many at once.
+  - POST /api/trash/empty
+  - POST /api/duplicates/resolve
+  - POST /api/people/merge
+  - POST /api/people/*/merge
+  - PUT /api/people/users
+  # Writes one photo's albums, links and favourite over another's.
+  - PUT /api/assets/copy
+  # Links anybody can open, and people who see the whole library.
+  - POST /api/shared-links
+  - PATCH /api/shared-links/*
+  - PUT /api/shared-links/*/assets
+  - PUT /api/albums/*/users
+  - PUT /api/albums/*/user/*
+  - POST /api/partners
+  - PUT /api/partners/*
+  - POST /api/cluster-groups/**
+  - PUT /api/cluster-groups/**
+  # Immich's own work.
+  - POST /api/system-metadata/**
+  - PUT /api/server/license
+  - POST /api/libraries/**
+  - PATCH /api/libraries/*
+  - POST /api/jobs
+  - PUT /api/jobs/*
+  - PUT /api/queues/*
+  - POST /api/workflows
+  - PATCH /api/workflows/*
+  - POST /api/admin/**
+  - PUT /api/admin/**
+only:
+  # A new album is shared afterwards, with the call that asks.
+  POST /api/albums:
+    albumUsers: []
+never:
+  # Immich takes all its settings back in one, with the sign-in secret, which YouEye hides: it always refuses.
+  - PUT /api/system-config
+  - PUT /api/admin/config
+  - "* /api/users/**"
+  - "* /api/api-keys/**"
+  - "* /api/auth/**"
+  - "* /api/oauth/**"
+  - "* /api/passkeys/**"
+  - "* /api/sessions/**"
+  - "* /api/shared-links/login"
+  # A link that exists opens its photos without signing in. Making one asks.
+  - GET /api/shared-links/**
+  - "* /api/admin/users/**"
+  - "* /api/admin/auth/**"
+  - "* /api/admin/database-backups/**"
+  - "* /api/admin/maintenance/**"
+  # What Immich's phone app uses to keep a copy of everything.
+  - "* /api/sync/**"

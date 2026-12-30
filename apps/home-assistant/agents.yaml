@@ -1,0 +1,76 @@
+# What AI agents may do through Home Assistant's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Home Assistant has no guide of its own; this one is ours. GET /api/services lists every action of the home.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # A template can name a camera's or player's picture key. It opens that one picture for some minutes, which the
+  # person may see anyway.
+  - POST /api/template
+  - POST /api/config/core/check_config
+  # Actions that only answer.
+  - POST /api/services/todo/get_items
+  - POST /api/services/calendar/get_events
+  - POST /api/services/weather/get_forecasts
+ask:
+  # What opens the home. A switch does not ask, or every lamp behind one would: a door on a switch opens without a tap.
+  - POST /api/services/lock/**
+  - POST /api/services/alarm_control_panel/**
+  - POST /api/services/cover/open_cover
+  - POST /api/services/cover/toggle
+  - POST /api/services/cover/set_cover_position
+  - POST /api/services/valve/**
+  # Locks, their codes and car doors with actions of their own beside lock/**.
+  - POST /api/services/nuki/**
+  - POST /api/services/schlage/**
+  - POST /api/services/simplisafe/**
+  - POST /api/services/isy994/**
+  - POST /api/services/subaru/**
+  - POST /api/services/zwave_js/**
+  - POST /api/services/zha/**
+  - POST /api/services/matter/**
+  - POST /api/services/esphome/**
+  # These can do any of that, or anything else, under another name.
+  - POST /api/services/homeassistant/**
+  - POST /api/services/script/**
+  - POST /api/services/automation/**
+  - POST /api/services/scene/**
+  - POST /api/services/button/**
+  - POST /api/services/input_button/**
+  - POST /api/services/remote/**
+  - POST /api/services/conversation/**
+  - POST /api/services/mqtt/**
+  - POST /api/services/rest_command/**
+  - POST /api/services/google_assistant_sdk/**
+  - POST /api/conversation/process
+  - POST /api/intent/handle
+  - POST /api/events/*
+  - POST /api/states/*
+  # Deletes for good, or changes the installation.
+  - POST /api/services/recorder/**
+  - POST /api/services/*/delete
+  - POST /api/services/*/remove
+  - POST /api/services/*/remove_item
+  - POST /api/services/todo/remove_completed_items
+  - POST /api/services/shopping_list/clear_completed_items
+  - POST /api/services/mealie/delete_mealplan
+  - POST /api/services/netgear_lte/delete_sms
+  - POST /api/services/transmission/remove_torrent
+  - POST /api/services/calendar/delete_event
+  - POST /api/services/update/**
+  # Whether the home answers from outside.
+  - POST /api/services/cloud/**
+  - POST /api/services/downloader/**
+  - POST /api/services/camera/snapshot
+  - POST /api/services/camera/record
+never:
+  # Commands and code on the server, and its backups.
+  - "* /api/services/shell_command/**"
+  - "* /api/services/python_script/**"
+  - "* /api/services/pyscript/**"
+  - "* /api/services/hassio/**"
+  - "* /api/services/backup/**"
+mask:
+  # The address of a picture holds a key to the camera.
+  - entity_picture
+  - entity_picture_local

@@ -1,0 +1,62 @@
+# What AI agents may do through Paperless-ngx's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+guide: /api/schema/?format=json
+look:
+  - POST /api/documents/selection_data/
+  - POST /api/documents/bulk_download/
+  - POST /api/storage_paths/test/
+trash:
+  # Documents go to Paperless's trash, which keeps them for 30 days.
+  - DELETE /api/documents/*/
+ask:
+  # Many documents or labels at once.
+  - POST /api/documents/bulk_edit/
+  - POST /api/documents/delete/
+  - POST /api/bulk_edit_objects/
+  - POST /api/processed_mail/bulk_delete/
+  # New files in place of old ones, for one document or all of them; some delete the originals.
+  - POST /api/documents/merge/
+  - POST /api/documents/merge_as_versions/
+  - POST /api/documents/edit_pdf/
+  - POST /api/documents/remove_password/
+  - POST /api/documents/rotate/
+  - POST /api/documents/reprocess/
+  # Restores or empties the trash.
+  - POST /api/trash/
+  # Leaves the home.
+  - POST /api/documents/*/email/
+  - POST /api/documents/email/
+  - POST /api/share_links/
+  - POST /api/share_link_bundles/**
+  # Paperless's own settings, and what it does by itself.
+  - PUT /api/config/**
+  - PATCH /api/config/**
+  - POST /api/ui_settings/
+  - POST /api/mail_accounts/**
+  - PUT /api/mail_accounts/**
+  - PATCH /api/mail_accounts/**
+  - POST /api/mail_rules/**
+  - PUT /api/mail_rules/**
+  - PATCH /api/mail_rules/**
+  - POST /api/workflows/**
+  - PUT /api/workflows/**
+  - PATCH /api/workflows/**
+  - POST /api/workflow_actions/**
+  - PUT /api/workflow_actions/**
+  - PATCH /api/workflow_actions/**
+  - POST /api/workflow_triggers/**
+  - PUT /api/workflow_triggers/**
+  - PATCH /api/workflow_triggers/**
+  - POST /api/tasks/run/
+never:
+  - "* /api/users/**"
+  - "* /api/groups/**"
+  # Searches people, groups and mail accounts too. GET /api/documents/?query= finds documents.
+  - GET /api/search/
+  - "* /api/profile/**"
+  - "* /api/token/**"
+  - "* /api/oauth/**"
+  # A link that exists opens its documents without signing in. Making one asks.
+  - GET /api/share_links/**
+  - GET /api/share_link_bundles/**
+  - GET /api/documents/*/share_links/

@@ -16,6 +16,7 @@
 - `X-Api-Key` keeps working whatever the login, so connect files, Prowlarr and Bazarr work; `/ping` is anonymous (health).
 - Connect files: Prowlarr, qBittorrent, Jellyfin, Cleanuparr (in `setup/`).
 - Notifications (`setup/notify.yaml`, YouEye 0.14.0): one ntfy connection "YouEye notifications", for health errors (not warnings) and "manual interaction required". Saving with an event on sends a test message at a create, never at an update with `forceSave=true`, so it is made without events and gets them in a second call. On updates compare `NzbDrone.Core/Notifications/Ntfy` (the events, the address, the token) and `CreateProvider`/`UpdateProvider` in `Provider(s)/ProviderControllerBase.cs`.
+- AI agents (`agents.yaml`, docs/agents.md): `agents-guide.json` is `src/Sonarr.Api.V3/openapi.json` of our version plus our summaries (upstream has none). On updates take the new file, put our summaries of the common calls back, run `node scripts/arr-guide-words.mjs apps/sonarr/agents-guide.json` for the rest, and look for new calls that change settings or reach the key.
 
 ## Gotchas and past incidents
 - 2026-12-24: people give YouEye the app's API key themselves (`api:`, `provision: manual`). Re-check on updates: the key comes from Settings → General → Security (`frontend/src/Settings/General/SecuritySettings`), is read from `X-Api-Key` (`ApiKeyAuthenticationHandler.cs`) and `/api/v3/system/status` answers 401 to a wrong one; the tools use `/api/v3` series lookup, calendar, queue and wanted/missing.

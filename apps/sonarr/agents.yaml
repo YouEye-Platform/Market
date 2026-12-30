@@ -1,0 +1,66 @@
+# What AI agents may do through Sonarr's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Sonarr serves no guide of its own; this is the one in its repository, for the version we ship, with a line on
+# what each common call does (it has none).
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Sonarr's own settings: where it gets and puts files, and what it sends to other programs.
+  - PUT /api/v3/config/**
+  - POST /api/v3/downloadclient/**
+  - PUT /api/v3/downloadclient/**
+  - POST /api/v3/indexer/**
+  - PUT /api/v3/indexer/**
+  - POST /api/v3/importlist/**
+  - PUT /api/v3/importlist/**
+  - POST /api/v3/notification/**
+  - PUT /api/v3/notification/**
+  - POST /api/v3/metadata/**
+  - PUT /api/v3/metadata/**
+  - POST /api/v3/rootfolder
+  - POST /api/v3/remotepathmapping
+  - PUT /api/v3/remotepathmapping/*
+  - POST /api/v3/system/**
+  - POST /api/v3/qualityprofile/**
+  - PUT /api/v3/qualityprofile/**
+  - PUT /api/v3/qualitydefinition/**
+  - POST /api/v3/customformat/**
+  - PUT /api/v3/customformat/**
+  - POST /api/v3/delayprofile/**
+  - PUT /api/v3/delayprofile/**
+  - POST /api/v3/releaseprofile/**
+  - PUT /api/v3/releaseprofile/**
+  - POST /api/v3/languageprofile/**
+  - PUT /api/v3/languageprofile/**
+  - POST /api/v3/autotagging/**
+  - PUT /api/v3/autotagging/**
+  # Many series at once: their folders, and moving the files.
+  - PUT /api/v3/series/editor
+  - POST /api/v3/series/import
+  # Downloads whatever link it is given.
+  - POST /api/v3/release/push
+only:
+  # One call starts any of Sonarr's tasks, by name: also a new API key, a backup or an update.
+  POST /api/v3/command:
+    name:
+      - EpisodeSearch
+      - SeasonSearch
+      - SeriesSearch
+      - MissingEpisodeSearch
+      - CutoffUnmetEpisodeSearch
+      - RefreshSeries
+      - RescanSeries
+      - RenameFiles
+      - RenameSeries
+      - RssSync
+      - RefreshMonitoredDownloads
+never:
+  # The API key, the password and the way people sign in.
+  - "* /api/v3/config/host/**"
+  - "* /login"
+  - "* /logout"
+  - "* /api/v3/system/backup/**"
+  # Sonarr's own web pages; one of them holds the key.
+  - GET /
+  - GET /*
+  - GET /content/**

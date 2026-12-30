@@ -28,6 +28,8 @@ Short, factual, in this order (leave a section out when there is nothing to say)
 - <date>: <what happened, what fixed it, what to look at next time>
 ```
 
+An app with an `agents.yaml` ([agents.md](agents.md)): compare its API description with every update, too.
+
 Add a line to "Gotchas and past incidents" every time an update needed a person. Remove a gotcha once its cause is
 gone for good (a fixed engine bug, an upstream fix that every installed copy has). No plan or item ids, addresses,
 host or person names: the repository is published.
