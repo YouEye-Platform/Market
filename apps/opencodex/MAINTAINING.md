@@ -68,8 +68,12 @@ The update bot can't bump this app (no image digest moves). By hand, for version
   (no real subscription or key). An update from 2.100.22 reinstalled the package and kept the providers, the usage
   and the data files (`checks/snapshot.sh`); `codex-affinity.sqlite` changes its bytes at every start, so it is shown,
   not compared.
-- The page's "Remember this device" needs a direct HTTPS page; behind Caddy the page asks for the admin token again
-  after 12 hours. `dashboardTrustedProxy` would need Caddy's address as the container sees it, which changes on a
-  reinstall: not set.
+- 2026-12-30 (2.100.23.1), "Remember this device": OpenCodex issues its long-lived cookie only over proven HTTPS, so
+  `setup.js` sets `dashboardTrustedProxy` at every start from `${app.url}` and `${app.proxy_address}` (YouEye 0.14.0;
+  one exact address, a range is refused). An `http` origin there stops the server, so it is left out then. A request
+  from another address on the app network or with another origin gets 403 `remember_requires_direct_origin`.
+- Behind the YouEye sign-in, the page's token check without "Remember this device" sends no cookies (`GET /api/combos`,
+  `credentials: omit`), so the gate redirects it and the page says the token could not be verified. With the box ticked
+  it works, and also with the app opened to the network (its own token still protects it).
 - The page's "restart" exits the server with 0: the container stops and YouEye starts it again within about 10 s.
 - 2026-12-24, app keys: none (`api.auth`). In the source at this version, its keys name programs, not people. Check again when an update changes the API.

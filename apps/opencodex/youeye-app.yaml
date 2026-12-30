@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: opencodex
-version: 2.100.23
+version: 2.100.23.1
 name: OpenCodex
-# provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; default_access and lan_access are 0.6.22.
-requires: {youeye: ">=0.10.0"}
+# ${app.proxy_address} (dashboardTrustedProxy, "Remember this device") needs YouEye 0.14.0.
+requires: {youeye: ">=0.14.0"}
 listing:
   tagline: Your AI services and model servers through one API, for YouEye AI
   description: A model gateway that puts AI services, model servers and your own sign-ins behind one OpenAI-style API for YouEye AI
@@ -15,7 +15,8 @@ listing:
 
     Its page is protected by your YouEye sign-in and by OpenCodex's own admin token: copy it from the app's
     credentials in YouEye and paste it when the page asks (the page's hint about a token file is for other
-    setups). It asks again after 12 hours. Sign-ins with a device code (ChatGPT, Grok) work from any browser;
+    setups). Tick "Remember this device" when you paste it and that browser stays signed in until you sign out;
+    otherwise the page asks again after 12 hours. Sign-ins with a device code (ChatGPT, Grok) work from any browser;
     for the others you open the sign-in on your computer and paste the address it ends on back into the page.
 
     OpenCodex lists its built-in GPT models even before anyone signs in to ChatGPT, so YouEye AI shows them
@@ -27,7 +28,8 @@ listing:
     The risk is yours and your account's. API keys and model servers on your network are fine. Sharing the app
     with other people shares your subscriptions and keys with them.
   release_notes: |
-    New in the Market: OpenCodex 2.100.23. Its models appear in YouEye AI for the people the app is open to.
+    "Remember this device" now works: tick it when you paste the admin token and OpenCodex's page keeps you signed in
+    on that browser until you sign out. Your services, keys and settings stay as they are.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: network
@@ -83,6 +85,8 @@ env:
   OPENCODEX_API_AUTH_TOKEN: ${secret.data_token}
   OPENCODEX_ADMIN_AUTH_TOKEN: ${secret.admin_token}
   YOUEYE_APP_URL: ${app.url}
+  # YouEye's reverse proxy, the only address whose HTTPS claim OpenCodex believes ("Remember this device").
+  YOUEYE_PROXY_ADDRESS: ${app.proxy_address}
 provides:
   # An OpenAI-compatible API at http://opencodex:10100/v1 for YouEye AI, with the data token.
   - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 10100, scope: service}
@@ -152,6 +156,11 @@ files:
         c.port = 10100;
         c.runtimeRole = "standalone";
         c.corsAllowOrigins = origin ? [origin] : [];
+        // "Remember this device" needs proof of HTTPS: one exact proxy address and one exact https origin (OpenCodex
+        // refuses to start with an http one, so a box without HTTPS goes without).
+        const proxy = process.env.YOUEYE_PROXY_ADDRESS || "";
+        if (proxy && origin.startsWith("https://")) c.dashboardTrustedProxy = { origin: origin, proxyAddresses: [proxy], trustHeaders: ["x-forwarded-host", "x-forwarded-proto"] };
+        else delete c.dashboardTrustedProxy;
         c.codexAutoStart = false;
         c.codexShimAutoRestore = false;
         c.oauthOpenBrowser = false;
