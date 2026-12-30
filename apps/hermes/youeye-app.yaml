@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: hermes
-version: 1.0.3.7
+version: 1.0.3.8
 name: Hermes Agent
 # notify: and the AI values for speech and pictures are 0.14.0 (sso.public_issuer, and an update that gives an installed
 # copy its sign-in, are 0.11.0).
@@ -45,6 +45,11 @@ listing:
 
     Hermes needs about 2 GB of memory while it works, and its image is large (about 1.2 GB to download).
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** Hermes takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 1.0.3.7:
     **Results of your jobs, as notifications in YouEye.** Ask Hermes "every morning at 8, sum up the news and send it to
     ntfy", and the result arrives in YouEye. You can also just ask it to send you a message there. The admins who have
     Hermes get these. An admin turns it on in Settings, Apps, Hermes Agent, Connections, Notifications. If you set up
@@ -102,8 +107,8 @@ data:
 env:
   # Read by /youeye/start.sh.
   YOUEYE_APP_URL: ${app.url}
-  # Caddy reaches the app from the app's own network (a reinstall or restore gets a new one).
-  YOUEYE_PROXY_NETWORK: ${app.network_cidr}
+  # The one address Caddy reaches the app from (YouEye 0.14.0; a reinstall or restore gets a new one).
+  YOUEYE_PROXY_ADDRESS: ${app.proxy_address}
   # s6-overlay runs the hook early in stage 2 of every start, before the image's own cont-init (stage2-hook.sh)
   # and the gateway; without a shell, so it names one script. s6-overlay 3 has cleared the environment by then
   # (the image doesn't set S6_KEEP_ENV), so with-contenv gives the script the container's env back. The shell is
@@ -192,7 +197,7 @@ files:
         echo "  port: 9120"
         echo "  public_url: '$YOUEYE_APP_URL'"
         echo "dashboard:"
-        echo "  trusted_proxies: ['$YOUEYE_PROXY_NETWORK']"
+        echo "  trusted_proxies: ['$YOUEYE_PROXY_ADDRESS']"
         if [ -n "$YOUEYE_AI_BASE_URL" ]; then
           echo "providers:"
           echo "  youeye:"
