@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: firefly-iii
-version: 6.7.24
+version: 6.7.24.1
 name: Firefly III
-# ${app.network_cidr} (TRUSTED_PROXIES) needs YouEye 0.6.15.
-requires: { youeye: ">=0.11.0" }   # per-person app keys and agents' tools
+# ${app.proxy_address} (TRUSTED_PROXIES) needs YouEye 0.14.0.
+requires: { youeye: ">=0.14.0" }
 listing:
   tagline: A free and open source personal finance manager
   description: Personal finances with budgets, bills, rules and reports
@@ -28,6 +28,11 @@ listing:
     bank needs the separate Firefly III Data Importer and a bank-data service of your choice (GoCardless, SimpleFIN,
     Salt Edge); neither is part of this app. Firefly III doesn't send email in YouEye (messages go to its log).
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** Firefly III takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 6.7.24:
     Security: stricter checking of two-factor sign-in codes, and a webhook to a server that doesn't answer is given
     up after 10 seconds.
 
@@ -88,8 +93,11 @@ env:
   APP_KEY: ${secret.app_key}            # exactly 32 characters (.env.example); encrypts DB fields, never changes
   APP_URL: ${app.url}
   TZ: ${platform.timezone}
-  # Caddy reaches the app from the app's own /27 and is the only peer there (no connects/provides).
-  TRUSTED_PROXIES: ${app.network_cidr}
+  # The one address Caddy reaches the app from.
+  TRUSTED_PROXIES: ${app.proxy_address}
+  # The image's nginx would first take the visitor's address from CF-Connecting-IP for every private peer, and Caddy
+  # passes that header on as the visitor sent it.
+  TRUSTED_PROXY: 'off'
   LOG_CHANNEL: stdout
   DB_CONNECTION: pgsql
   DB_HOST: ${database.host}

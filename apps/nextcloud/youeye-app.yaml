@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: nextcloud
-version: 35.0.4.6
+version: 35.0.4.7
 # Per-person app passwords and Drive need YouEye 0.11.0, notifications 0.14.0.
 requires: {youeye: ">=0.14.0"}
 name: Nextcloud
@@ -37,6 +37,11 @@ listing:
     YouEye account instead, turn public access off in the install dialog or later in the app's
     access settings; Nextcloud's own apps then can't connect.
   release_notes: |
+    **Only your box's own web server is believed about who is visiting.** Nextcloud takes a visitor's address and the secure
+    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
+    your data and settings stay as they are.
+
+    From 35.0.4.6:
     **Nextcloud's notifications come to you in YouEye.** Mentions in comments, calendar reminders and everything else
     in Nextcloud's bell also appear in YouEye's notifications, each person's own and nobody else's. A shared file rings the
     bell only for people who chose in Nextcloud to accept shares themselves.
@@ -398,10 +403,11 @@ env:
   NEXTCLOUD_ADMIN_PASSWORD: ${secret.admin_password}
   NEXTCLOUD_TRUSTED_DOMAINS: ${app.fqdn} localhost
   # The image reads TRUSTED_PROXIES (config/reverse-proxy.config.php, at every request); NEXTCLOUD_TRUSTED_PROXIES
-  # was never read before 35.0.3. Caddy reaches the app from its NIC on the app's own bridge: trust exactly that
-  # /27 (${app.network_cidr}, YouEye 0.6.15). Only Caddy is in it: a connection (connects: below) gives Nextcloud
-  # a NIC on the other app's bridge, never puts that app on Nextcloud's /27.
-  TRUSTED_PROXIES: ${app.network_cidr}
+  # was never read before 35.0.3. Trust exactly the one address Caddy reaches the app from (YouEye 0.14.0).
+  TRUSTED_PROXIES: ${app.proxy_address}
+  # The image's Apache would first rewrite the visitor's address from X-Real-IP for every private peer: Caddy passes that
+  # header on as the visitor sent it, and Nextcloud would then see no trusted proxy at all. Leave it to Nextcloud.
+  APACHE_DISABLE_REWRITE_IP: '1'
   OVERWRITEPROTOCOL: https
   OVERWRITEHOST: ${app.fqdn}
   OVERWRITECLIURL: https://${app.fqdn}

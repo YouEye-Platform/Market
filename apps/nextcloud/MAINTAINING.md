@@ -15,7 +15,8 @@
 - A new app version needs the lived-in test: users, files, apps and the YouEye ID provider identical afterwards, and both sign-ins working.
 - The one-line `command:` carries everything installed copies get on update (cron, HSTS, the circles loopback key, busybox `ip` and `udhcpc` for connections, the readiness marker). Keep it one line with no single quotes: Incus cannot run a multi-line entrypoint and the update rolled back.
 - Setup files (`sso`, `url-change`, `connect-*`) wait for `/run/youeye-ready`, written when the start-up loop is done.
-- Trusted proxies are `${app.network_cidr}` (needs YouEye 0.6.15); `lan_access` needs 0.6.22.
+- The trusted proxy is `${app.proxy_address}` (needs YouEye 0.14.0; the whole app network up to 35.0.4.6); `lan_access` needs 0.6.22.
+- `APACHE_DISABLE_REWRITE_IP`: the image's Apache believes `X-Real-IP` from every private address and hides the proxy from Nextcloud, so it is off and Nextcloud reads `X-Forwarded-For` itself (2026-12-30).
 - On updates, recheck `setup/api-user.yaml` against Nextcloud and `user_oidc`. It looks up the signed-in subject in
   `user_oidc_sessions` for the configured provider, checks the account's backend, and uses the OCC app-password
   command. Test with two people and a person who has never opened Nextcloud. If a person's OIDC session record has
