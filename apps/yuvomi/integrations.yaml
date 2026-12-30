@@ -1,13 +1,13 @@
 # What upstream Yuvomi can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.103.0"
-checked: 2026-12-28
+upstream: "2.104.0"
+checked: 2026-12-30
 sources:
-  - https://github.com/ulsklyc/yuvomi/blob/v2.103.0/README.md
-  - https://github.com/ulsklyc/yuvomi/blob/v2.103.0/.env.example
-  - https://github.com/ulsklyc/yuvomi/blob/v2.103.0/docs/notification-webhooks.md
-  - https://github.com/ulsklyc/yuvomi/tree/v2.103.0/server/auth
-  - https://github.com/ulsklyc/yuvomi/tree/v2.103.0/server/mcp
-  - https://github.com/ulsklyc/yuvomi/blob/v2.103.0/server/services/email.js
+  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/README.md
+  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/.env.example
+  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/docs/notification-webhooks.md
+  - https://github.com/ulsklyc/yuvomi/tree/v2.104.0/server/auth
+  - https://github.com/ulsklyc/yuvomi/tree/v2.104.0/server/mcp
+  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/server/services/email.js
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in by discovery with PKCE (OIDC_* variables); new accounts are members, no role claim

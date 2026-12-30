@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.103.0.1
+version: 2.104.0
 name: Yuvomi
 # lan_access (0.6.22), per-person app keys and agents' tools (0.11.0), notify: (0.14.0).
 requires: {youeye: ">=0.14.0"}
@@ -14,7 +14,7 @@ listing:
     shopping list sorted by aisle, the pantry, a budget with accounts, savings goals and shared costs, documents,
     contacts, birthdays, health, housekeeping, rewards for chores and a wall mode for a tablet in the kitchen. The
     modules work together: the week's meal plan becomes a shopping list, a ticked-off chore pays out points, a filed
-    receipt hangs on the booking. It is a web app you can install on phones and tablets (PWA), in 27 languages.
+    receipt hangs on the booking. It is a web app you can install on phones and tablets (PWA), in 28 languages.
 
     Sign-in: sign in with YouEye ID, or with a Yuvomi account and password. Everyone who signs in with YouEye ID gets
     a member account. The admin is the account shown under Credentials: sign in with it first, then link your own
@@ -31,29 +31,32 @@ listing:
     turn public access off in the install dialog or later in the app's access settings.
 
     Reminders in YouEye: your own Yuvomi reminders come to your notifications in YouEye when they are due, for
-    example for tasks, calendar events, subscriptions, the pantry, waste pickup, shifts, documents and check-ups.
+    example for tasks, calendar events, planned meals, subscriptions, the pantry, waste pickup, shifts, documents and check-ups.
     Only you get yours, also the private ones. Reminders to take medication come only from Yuvomi itself. The
     notification channels in Yuvomi's settings (ntfy, Gotify, webhooks) stay your household's own.
   release_notes: |
-    **Your Yuvomi reminders come to you in YouEye** when they are due. Everybody gets only their own. After this
-    update, an admin turns it on under Settings, Apps, Yuvomi, Connections, Notifications. On a new install it is
-    on. Same Yuvomi 2.103.0.
+    **A large update for the whole family planner.**
 
-    From 2.103.0:
-    Yuvomi 2.103.0 lets the budget month start on payday, gives a medication a last day, groups a budget month by day,
-    and lets each child choose the reward they are saving for. An admin can put a member's overview and menu back to the
-    standard layout, and a passkey with fingerprint, face or PIN, added after two-factor sign-in was turned on, no longer
-    asks for the code as well.
+    New:
+    - **Calendar:** a column for each person, a view with one block per day, comments on events, copying an event,
+      repeats such as "the third Sunday", and more than one holiday region.
+    - **Tasks:** routines that don't pile up when a turn is missed, templates, and ticking off on the kitchen tablet.
+    - **Kitchen:** fill in a recipe from a web page, see what you can cook from the pantry, give a meal a start time and a
+      reminder such as "Thaw the beef", and plan where to buy each thing on the shopping list.
+    - **Budget:** read in the file your bank exports, split an expense while you add it, and subscriptions that renew
+      by themselves.
+    - **For everyone:** larger text for your own account, one summary a day if you want it, anniversaries beside
+      birthdays, and Catalan.
 
-    It also fixes many small faults in the calendar, tasks, pantry and shared costs, and tightens sign-in: a session you
-    ended stays ended, and connections to calendar, contact and document servers are checked every time.
+    Your reminders for planned meals come to you in YouEye too, with your note, if Yuvomi's notifications are on.
 
     Good to know:
-    - A birthday you imported from a contact and never changed now follows the date in that contact.
-    - The Apple Calendar connection uploads only events the whole family can see. Private events stay in Yuvomi.
-    - After a password reset, calendar feeds get a new address: copy it from the settings and subscribe again.
-    - A calendar, contact or document server on the internet that forwards to a name in your home no longer works; enter
-      its home address in the account instead.
+    - The update converts Yuvomi's data at its first start. With many large documents that takes longer than usual.
+    - School holidays disappear in many countries until you choose your region in the calendar settings.
+    - Subscribed calendars and recipes from Mealie are read once more in full at the first sync.
+    - Immich albums on the kitchen tablet need Immich 1.135 or newer.
+    - Making somebody an admin, restoring a backup and changing the mail server now need you to be signed in in the
+      browser. A key alone is no longer enough.
   category: productivity
   tags: [family, planner, calendar, tasks, budget, meals, shopping]
   icon: house-heart
@@ -68,8 +71,8 @@ listing:
   source_code: https://github.com/ulsklyc/yuvomi
   support: https://github.com/ulsklyc/yuvomi/issues
   docs: https://github.com/ulsklyc/yuvomi/tree/main/docs
-# 2.103.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
-image: ghcr.io/ulsklyc/yuvomi@sha256:d14e0581cddd23bbe3edc93e4a0aa0c89420c319507f4319ce77b47d63aa2672
+# 2.104.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
+image: ghcr.io/ulsklyc/yuvomi@sha256:2948d84590f81700af509dfee350cfdd0351307722a268bba814600a6cc7b7d8
 port: 3000
 # /readyz answers 200 only once the database is open, migrated and /data writable (503 with a reason otherwise); the
 # server listens only after the migrations ran. /health would answer the SPA's HTML to a browser Accept header.
@@ -148,7 +151,8 @@ notify:
       fasting_goal: 'Fasting: goal reached'
       fasting_next_start: 'Fasting: ready for your next fast'
       shopping_move_returned: 'Shopping: {entity_title} is back on its old list'
-    message: '{cycle_owner_name}{prevention_subject_name}'
+      meal: 'Meal: {entity_title}'
+    message: '{note}{cycle_owner_name}{prevention_subject_name}'  # note: a meal reminder's own text
     link: '/'
 api:
   base: /api/v1
