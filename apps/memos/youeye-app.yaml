@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: memos
-version: 26.11.3.1
+version: 26.11.3.2
 name: Memos
 listing:
   # Tagline, description and the first three paragraphs are upstream's copy, used as written
@@ -28,6 +28,11 @@ listing:
     memos open for others. To keep it to people with a YouEye account instead, turn public access off in the
     install dialog or later in the app's access settings.
   release_notes: |
+    **One person's wrong passwords no longer lock everybody out.** After 30 failed sign-ins Memos refuses every sign-in
+    from the same place for up to 15 minutes, and it took your whole household for one place. Now each device counts
+    for itself. Same Memos 26.11.3.
+
+    From 26.11.3.1:
     You can now add your own Memos key in YouEye (Settings → Keys and access), so your AI agent can search and read your
     memos and, if you allow changes, write new ones. The steps are shown beside "Add key".
 
@@ -58,7 +63,7 @@ listing:
   docs: https://www.usememos.com/docs
 # 26.11.3, multi-arch index (linux/amd64, linux/arm, linux/arm64)
 image: docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
-requires: {youeye: '>=0.11.0'}
+requires: {youeye: '>=0.14.0'}
 port: 5230
 health: /healthz
 internet: true
@@ -69,6 +74,9 @@ env:
   MEMOS_DRIVER: postgres
   MEMOS_DSN: ${database.url}?sslmode=disable
   MEMOS_INSTANCE_URL: ${app.url}
+  # Memos counts failed sign-ins per address. Its default trusts every private address as a proxy, the visitor's own
+  # included, and ends up with Caddy's for everybody at home: name Caddy alone (YouEye 0.14.0).
+  MEMOS_TRUSTED_PROXIES: ${app.proxy_address}
 secrets:
   admin_password: {length: 24}
 # Access: Memos has its own sign-in, so it installs with public access: anyone on the household network (LAN/VPN)
