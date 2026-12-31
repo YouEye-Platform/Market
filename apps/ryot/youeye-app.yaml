@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ryot
-version: 10.7.4.1
+version: 10.7.6
 name: Ryot
 listing:
   tagline: Track the books, shows, games and workouts in your life
@@ -22,6 +22,9 @@ listing:
     Ryot is free and open source (GPL-3.0). Its makers sell Ryot Pro, a key that unlocks extras: recommendations,
     sharing links, workout templates, reordering collections, more saved filters and a few integrations. Everything
     else, sign-in included, is free.
+
+    This is Ryot 10. Ryot's website and its documentation there now describe version 11, a rewrite that works
+    differently; the documentation link here leads to the pages for version 10.
 
     Sign-in: sign in with YouEye ID (the "Sign in with … ID" button on Ryot's sign-in page); your Ryot account is
     made at your first sign-in and named after your email address. People can also create their own Ryot account
@@ -49,9 +52,12 @@ listing:
     messages are on at first; edit the entry to turn off those you don't want. What arrives there reaches only you.
     After a restore or a new install the address can be another one: enter it again.
   release_notes: |
-    **Ryot's messages can come to you in YouEye**, for example when a show you follow has a new episode. Each person
-    enters an address of their own in Ryot, under Settings, Notifications; the steps are in the app's description.
-    Same Ryot 10.7.4.
+    **Ryot's icon is back in the browser tab.** It now comes from your box instead of GitHub, so it also shows without
+    an internet connection. Nothing else in Ryot changes, and your entries, reviews, workouts and measurements stay as
+    they are.
+
+    From 10.7.4.1: Ryot's messages can come to you in YouEye, for example when a show you follow has a new episode. Each
+    person enters an address of their own in Ryot, under Settings, Notifications; the steps are in the app's description.
 
     From 10.7.4:
     **Security fixes, so update soon.** Until now a signed-in person could make Ryot's import read files from inside the
@@ -83,8 +89,8 @@ listing:
   license: GPL-3.0 (optional paid Ryot Pro key)
   source_code: https://github.com/IgnisDa/ryot
   support: https://github.com/IgnisDa/ryot/issues
-  docs: https://docs.ryot.io
-# Research 2026-12-01 at v10.6.1, checked again 2026-12-28 at v10.7.4 (tag commit 81ebc1234, 2026-12-27):
+  docs: https://github.com/IgnisDa/ryot/tree/release/v10/apps/docs/src
+# Research 2026-12-01 at v10.6.1, checked again 2026-12-31 at v10.7.6 (tag commit 10e93387, 2026-12-29):
 # - One image runs three processes under `concurrently --kill-others` (ci/run-container.sh, exec'd, node is PID 1 and
 #   passes SIGTERM on): Caddy on :8000 (ci/Caddyfile) in front of the Rust backend (:5000) and the Remix frontend
 #   (127.0.0.1:3000). User ryot (uid 1001). All state is in PostgreSQL (>= 15; migrations on every start, extensions
@@ -103,8 +109,8 @@ listing:
 # - Metadata keys (TMDB, IGDB, ...) are env only and optional; no defaults since v9.
 # - Analytics off (DISABLE_TELEMETRY): the image sets an Umami script that every page would load from the maker's
 #   server. Upstream default kept: the GraphQL playground at /backend/graphql is on.
-# v10.7.4, multi-arch OCI index (linux/amd64, linux/arm64)
-image: docker.io/ignisda/ryot@sha256:3fb34d00ba3c7f8bb30d8f169195cd30d6215a6f80a1d24677ba0bf00a1796b6
+# v10.7.6, multi-arch OCI index (linux/amd64, linux/arm64)
+image: docker.io/ignisda/ryot@sha256:32d2760c73c6ac285fbd4cde055342f3a5add6dfbd92978467532df7bab0e621
 # api: (keys and tools for AI agents) needs YouEye 0.11.0, a person's own notification address 0.14.0.
 requires: {youeye: ">=0.14.0"}
 port: 8000
@@ -124,7 +130,7 @@ env:
   DISABLE_TELEMETRY: 'true'
   # People may send notifications to other apps on the box: their addresses are the box's home address, which Ryot
   # refuses by default. The owner of YouEye chose this for Ryot. On or off only
-  # (crates/services/notification/src/http.rs, v10.7.4): it opens private addresses with http and https; loopback and
+  # (crates/services/notification/src/http.rs, v10.7.6): it opens private addresses with http and https; loopback and
   # link-local stay refused, redirects are not followed, and a person sees only whether it was sent. Links to Sonarr,
   # Radarr, Audiobookshelf and the like have no such check. The box's network rules keep other home devices and other
   # apps' own networks out of reach unless "Can reach devices on your home network" is on.

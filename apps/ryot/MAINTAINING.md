@@ -3,7 +3,7 @@
 ## Upstream
 - Project: https://github.com/IgnisDa/ryot; image: `docker.io/ignisda/ryot` (built by upstream, multi-arch OCI index)
 - Versions: semver with a `v` tag prefix (v10.6.1); ours is the upstream version, plus `.N` for a YouEye rebuild
-- Release notes: https://github.com/IgnisDa/ryot/releases
+- Release notes: https://github.com/IgnisDa/ryot/releases (the page of v10.7.0 also holds those of 10.7.1 and later)
 
 ## Data that matters
 - The shared PostgreSQL (version 15 or later) holds all state; the app has no data volume. Extensions `uuid-ossp` and `pg_trgm` are trusted and created by the app's role.
@@ -15,7 +15,8 @@
 - Config is env only. `SESSION_SECRET` is generated (upstream's fallback is the literal "secret"). `setup/install.yaml` registers `admin` through GraphQL `registerUser` with `SERVER_ADMIN_ACCESS_TOKEN`; it runs on install only.
 
 ## Gotchas and past incidents
-- 2026-12-28 (10.7.4): security fixes only, no migration. File imports accept only a path the same person uploaded (`temporary_upload_prefix`); before, any signed-in person could name another file inside the container. The access-link fixes need a Ryot Pro key to matter (`server_key_validation_guard`). Upstream wrote release pages only for x.y.0: read the commits between tags and the repository's security advisories.
+- 2026-12-31 (10.7.6): the only change in the app is the browser-tab icon, now served by Ryot itself (`apps/frontend/app/root.tsx`); 10.7.5 changed only how upstream publishes. Upstream keeps 10.x on the branch `release/v10` and adds the notes of each 10.7.z to the release page of v10.7.0. `docs.ryot.io` describes version 11 since 2026-12-27, so the listing links the version 10 pages in the repository.
+- 2026-12-28 (10.7.4): security fixes only, no migration. File imports accept only a path the same person uploaded (`temporary_upload_prefix`); before, any signed-in person could name another file inside the container. The access-link fixes need a Ryot Pro key to matter (`server_key_validation_guard`). Upstream has release pages only for x.y.0 (later 10.7.z are added to v10.7.0's): read it, the commits between tags and the repository's security advisories.
 - **The Market stays on version 10** (decided 2026-12-28): version 11 is left out. Decide again if a security hole is fixed only in version 11: check the repository's security advisories on every 10.x update. New 10.x versions show only as image tags, not as release pages.
 - **Version 11 is a rewrite and can't be a plain new pin**: uploads need a kept `/home/ryot/storage`; administrators and the GraphQL API are gone (`setup/install.yaml`, `api:`, `checks/snapshot.sh` depend on them); old passwords, two-factor and share links don't carry over; the sign-in callback becomes `/api/auth/callback/oidc`, the health route `/api/system/health`; at least 1.5 GB of memory; `SERVER_EGRESS_ALLOWED_NETWORKS` replaces `NOTIFICATIONS_ALLOW_PRIVATE_NETWORKS`; the licence changes from GPL-3.0 to the Elastic License 2.0. Upstream converts only from the latest 10.x (its docs, "Upgrade from v10 to v11").
 - 2026-12-24 (10.7.0): the migration `m20261217_changes_for_issue_1907` merges genres stored twice (moves their links to the oldest one) and adds a unique index on the genre name, so `genre` and `metadata_to_genre` may shrink. Two-factor sign-in now carries a challenge token instead of the user id, and `/backend/upload` needs a session.
