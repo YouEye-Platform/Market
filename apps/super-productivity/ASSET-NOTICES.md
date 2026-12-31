@@ -1,7 +1,7 @@
 # Super Productivity presentation and source notices
 
-- Unmodified upstream container: [`supersync:v20.4.0-bundle`](https://github.com/super-productivity/super-productivity/pkgs/container/supersync), built from the [source at v20.4.0](https://github.com/super-productivity/super-productivity/tree/v20.4.0).
-- `icon.svg` is the project's own app icon (`build/icon-mac.svg`), and `today.png`, `schedule.png` and `eisenhower.png` are its official store screenshots (`fastlane/metadata/android/en-US/images/sevenInchScreenshots/`), all copied byte for byte at v20.4.0. They are used only to identify the app.
+- Unmodified upstream container: [`supersync:v21.0.0-bundle`](https://github.com/super-productivity/super-productivity/pkgs/container/supersync), built from the [source at v21.0.0](https://github.com/super-productivity/super-productivity/tree/v21.0.0).
+- `icon.svg` is the project's own app icon (`build/icon-mac.svg`), and `today.png`, `schedule.png` and `eisenhower.png` are its official store screenshots (`fastlane/metadata/android/en-US/images/sevenInchScreenshots/`), all copied byte for byte at v21.0.0. They are used only to identify the app.
 - Exact sources and asset hashes are recorded in `asset-provenance.json`.
 
 Super Productivity is under the MIT License, which covers these files:

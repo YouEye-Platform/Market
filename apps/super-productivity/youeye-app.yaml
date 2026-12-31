@@ -1,9 +1,9 @@
 schema: youeye.app.v1
 id: super-productivity
-version: 20.4.0
+version: 21.0.0
 name: Super Productivity
 listing:
-  # Tagline and description from upstream's README (v20.4.0).
+  # Tagline and description from upstream's README (v21.0.0).
   tagline: To-do list, time tracker and daily planner for focused work
   description: Plan your day, track time per task and take breaks. Tasks sync between your browser, computers and phones through your own box, end-to-end encrypted.
   long_description: |
@@ -40,8 +40,14 @@ listing:
     anyone on your network can open the start page, but only invited people get an account. To keep it to people with a
     YouEye account, turn public access off (the desktop and phone apps then can't sync).
   release_notes: |
-    First Market release, Super Productivity 20.4.0: the web app and its own sync server on your box, for all your
-    devices, with passkey sign-in and invite links for your household.
+    Super Productivity 21.0.0. Your tasks, passkeys and sync stay as they are.
+
+    - Subtasks can have subtasks of their own, up to three levels. Older desktop and phone apps show them as ordinary
+      subtasks, so update those apps too.
+    - The schedule has a calendar-style week view, where you drag to set how long something takes.
+    - If a timer runs on another device, choose Continue here to go on with it on this one.
+    - Your devices stay signed in to sync. Before, each one had to sign in again after a year.
+    - Archiving finished tasks no longer stops a running timer, and habit counts from two devices add up correctly.
   category: productivity
   tags: [tasks, to-do, time tracking, planner, pomodoro]
   icon: list-checks
@@ -60,8 +66,8 @@ listing:
   support: https://github.com/super-productivity/super-productivity/discussions
   docs: https://super-productivity.com/docs/
 # Upstream's one-container bundle: the SuperSync server (Fastify, Prisma) with the web app of the same release at /app/.
-# Tag v20.4.0-bundle, multi-arch index (linux/amd64, linux/arm64); revision label = tag v20.4.0 (a675fd10).
-image: ghcr.io/super-productivity/supersync@sha256:cecf5114de9a9f706faa970b22a138f4194af0a61799881a37f537de05d15467
+# Tag v21.0.0-bundle, multi-arch index (linux/amd64, linux/arm64); revision label = tag v21.0.0 (3a011d3c).
+image: ghcr.io/super-productivity/supersync@sha256:163d82e809c4d51185a7d311e6cc361c8e92d3058c4224c4b4587ed755f2eac6
 # The per-person key and the MCP server for agents: YouEye 0.11.0.
 requires: {youeye: '>=0.11.0'}
 port: 1900

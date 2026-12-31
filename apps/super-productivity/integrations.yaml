@@ -1,12 +1,12 @@
 # What upstream Super Productivity can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "20.4.0"
-checked: 2026-12-26
+upstream: "21.0.0"
+checked: 2027-01-01
 sources:
-  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/packages/super-sync-server/README.md
-  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/packages/super-sync-server/env.example
-  - https://github.com/super-productivity/super-productivity/blob/v20.4.0/docs/wiki/3.01-API.md
-  - https://github.com/super-productivity/super-productivity/tree/v20.4.0/src/app/features/issue/providers
-  - https://github.com/super-productivity/super-productivity/tree/v20.4.0/packages/plugin-dev
+  - https://github.com/super-productivity/super-productivity/blob/v21.0.0/packages/super-sync-server/README.md
+  - https://github.com/super-productivity/super-productivity/blob/v21.0.0/packages/super-sync-server/env.example
+  - https://github.com/super-productivity/super-productivity/blob/v21.0.0/docs/wiki/3.01-API.md
+  - https://github.com/super-productivity/super-productivity/tree/v21.0.0/src/app/features/issue/providers
+  - https://github.com/super-productivity/super-productivity/tree/v21.0.0/packages/plugin-dev
   - https://super-productivity.com/docs/
 uses:
   - protocol: smtp
@@ -68,7 +68,9 @@ uses:
   - name: OneDrive
     how: Sync through a OneDrive folder
   - name: Google Calendar
-    how: Appointments in the schedule
+    how: Appointments in the schedule, planned tasks and tracked work sessions written back as events
+  - name: Obsidian
+    how: Marked tasks from the notes of a vault (an optional plugin, only in the desktop app)
   - name: Microsoft To Do
     how: Importer
   - name: Todoist

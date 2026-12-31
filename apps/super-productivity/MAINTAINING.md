@@ -20,3 +20,5 @@
 - 2026-12-26: passkeys belong to the host name (`WEBAUTHN_RP_ID`). After a new box address each person needs a new passkey: `node /app/dist/scripts/passkey-recovery-link.js <name>` in the container prints a link (the listing gives the command).
 - 2026-12-26: "P3018 … Recovering" in the first start's log is normal: some indexes are built outside Prisma's transaction.
 - 2026-12-26, app keys: `provision: manual`. The server makes a capture token only for a signed-in person whose device made the key pair first, and keeps a hash, so YouEye can't make one. No `check:`, because `GET /mcp` answers 405 whatever the key.
+- 2027-01-01 (21.0.0): a major number, but no server migration: `prisma/`, `scripts/`, `src/private-install/`, `src/capture/` and `packages/shared-schema/` equal 20.4.0's. Compare those five first. A watcher may name the plain tag's digest: pin the `-bundle` one, the plain image has no web app.
+- 2027-01-01: sign-ins to sync no longer end after a year, also the ones made before. Assistants' tokens still do.
