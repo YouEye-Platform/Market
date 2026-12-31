@@ -63,7 +63,8 @@ pg_snapshot() {
 }
 
 # sqlite_snapshot <container> <path in container> [skipped tables…]: the same for a SQLite file (with its -wal and
-# -shm), copied out to a temporary folder on the box (running or stopped, see pull) and read there with python3.
+# -shm), copied out to a temporary folder on the box (running or stopped, see pull) and read there with python3. The
+# number of tables and empty tables print with "~ " here too.
 sqlite_snapshot() {
   local container=$1 path=$2; shift 2
   local tmp="/tmp/youeye-check-$APP_ID-$$"
@@ -73,14 +74,16 @@ import hashlib, sqlite3, sys
 db, skip = sys.argv[1], set(sys.argv[2:])
 c = sqlite3.connect(db)
 tables = [r[0] for r in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and sql not like 'create virtual%' order by name")]
-print(f"sqlite tables {len(tables)}")
+if tables:
+    print("sqlite read")
+print(f"~ sqlite tables {len(tables)}")
 for t in tables:
     rows = c.execute(f'select * from "{t}"').fetchall()
     if t in skip:
         print(f"~ sqlite {t} {len(rows)}")
         continue
     h = hashlib.sha256("\n".join(sorted(repr(r) for r in rows)).encode()).hexdigest()[:16]
-    print(f"sqlite {t} {len(rows)} {h}")
+    print(f"{'' if rows else '~ '}sqlite {t} {len(rows)} {h}")
 PY
 }
 

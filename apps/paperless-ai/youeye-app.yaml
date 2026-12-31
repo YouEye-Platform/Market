@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ai
-version: 4.13.1.2
+version: 4.13.2
 name: Paperless-AI
 # Notifications and YouEye AI's embedding model are 0.14.0; a connection with a person's own key, people's keys and agent
 # tools 0.11.0; default_access 0.6.22.
@@ -45,9 +45,23 @@ listing:
     Good to know: reading scans with its own text recognition and turning Office files into PDFs are off at first. Turn
     them on in Settings; each downloads what it needs and takes 1 GB of memory or more while it works.
   release_notes: |
-    **Only your box's own web server is believed about who is visiting.** Paperless-AI takes a visitor's address and the secure
-    connection only from it, no longer from everything on the app's own network. Nothing changes in how you use it, and
-    your data and settings stay as they are.
+    **Paperless-AI 4.13.2.** Most of it is for its own archive, the one without Paperless-ngx:
+
+    - Search also finds words inside longer ones: "rechnung" finds "Stromrechnung". Put a word in quotes to find only
+      that word. With a filter set, no matching document is left out any more.
+    - Open a document from the list, and arrows (also the arrow keys) take you to the next and the previous one.
+    - PDFs show all their pages on phones and tablets, with zoom.
+    - Safer backups: a full disk or a damaged database is reported to the admins, and going back to an older backup
+      keeps the newer ones for 30 days.
+    - Workflows no longer save half an answer when the AI was cut off, and the chat says when its answer is not complete.
+
+    **Did you move from Paperless-ngx and pause the import, or restart during it?** Documents or notes may be missing.
+    While Paperless-ngx is still there, open Settings, Archive & connection, and press Continue or Sync.
+
+    The update adjusts its database by itself and keeps your documents, settings and history. The numbers of the AI's
+    use can go up, because failed attempts count now too.
+
+    From 4.13.1.2: Paperless-AI believes only your box's own web server about who is visiting.
 
     From 4.13.1.1:
     **Paperless-AI 4.13.1.** What is new for you:
@@ -94,15 +108,15 @@ listing:
   source_code: https://github.com/clusterzx/paperless-ai
   support: https://github.com/clusterzx/paperless-ai/issues
   docs: https://github.com/clusterzx/paperless-ai/blob/main/docs/guide/README.md
-# Research 2026-12-27 at v4.12.0, compared again at v4.13.1:
+# Research 2026-12-27 at v4.12.0, compared again at v4.13.2:
 # - One Node process (Fastify) with SQLite; it handles SIGTERM itself. Runs as root in the container.
 # - Settings are in /app/data/config.json. A variable from the environment wins over them and locks its field in
 #   Settings; an empty one counts as not set (src/server/config/legacy.ts).
 # - PAPERLESS_AI_ADMIN_* makes the first admin at a start without accounts, and never changes one afterwards
 #   (src/server/firstAccount.ts). Without it the first visitor would make that account. The setup wizard is left to
 #   the first admin who signs in: they decide what the AI may process.
-# Tag 4.13.1, amd64 and arm64. (4.13.1-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
-image: docker.io/clusterzx/paperless-ai@sha256:6f8af41aa7dfd05ada62101ea409d7ebaa222b058e8a51f5eeaa79aa0eb6b293
+# Tag 4.13.2, amd64 and arm64. (4.13.2-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
+image: docker.io/clusterzx/paperless-ai@sha256:db38d1e123eb9d7996f22314ea61cb0361405113ce6be7e0702cb960d06b08eb
 port: 3000
 # 200 once the database is open, also before the setup; 503 when the database fails.
 health: /health

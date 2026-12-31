@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Paperless-AI",
-    "version": "4.13.1",
-    "description": "Written for the YouEye Market from the source of Paperless-AI 4.13.1 (src/server/routes)."
+    "version": "4.13.2",
+    "description": "Written for the YouEye Market from the source of Paperless-AI 4.13.2 (src/server/routes)."
   },
   "servers": [
     {
@@ -20,7 +20,7 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word.",
+            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word. Every word must be there. Quotes find exactly these words. In its own archive a word of five letters or more is also found inside longer ones.",
             "schema": {
               "type": "string"
             }
@@ -178,7 +178,7 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word.",
+            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word. Every word must be there. Quotes find exactly these words. In its own archive a word of five letters or more is also found inside longer ones.",
             "schema": {
               "type": "string"
             }
@@ -1983,7 +1983,7 @@
     "/api/rag/ask": {
       "post": {
         "summary": "Ask the documents a question",
-        "description": "The AI answers from what the documents say and names them (sources, with doc_id). Works while asking the archive is switched on.",
+        "description": "The AI answers from what the documents say and names them (sources, with doc_id). truncated true: the answer was cut off and its end is missing, so ask something narrower. Works while asking the archive is switched on.",
         "requestBody": {
           "required": true,
           "content": {
