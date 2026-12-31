@@ -1,0 +1,19 @@
+# What AI agents may do through FreshRSS's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# FreshRSS has no guide for its API; this one was written from its source (p/api/greader.php) for the version we ship.
+guide: {file: agents-guide.json}
+base: /api/greader.php
+look:
+  # Only reads the articles whose ids it gets.
+  - POST /api/greader.php/reader/api/0/stream/items/contents
+ask:
+  # Can also stop following a feed, which deletes its articles.
+  - POST /api/greader.php/reader/api/0/subscription/edit
+  # Deletes a category or label.
+  - POST /api/greader.php/reader/api/0/disable-tag
+  # Marks everything at once, and nothing brings back what was unread.
+  - POST /api/greader.php/reader/api/0/mark-all-as-read
+never:
+  # Both answer with the person's key.
+  - GET /api/greader.php/reader/api/0/token
+  - "* /api/greader.php/accounts/**"

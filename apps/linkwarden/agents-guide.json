@@ -1,0 +1,1113 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Linkwarden",
+  "version": "2.18.0",
+  "description": "The everyday calls of Linkwarden's API, written out from its source for this version."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/v1/search": {
+   "get": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Find saved links",
+    "description": "Searches the name, address, description, tags and saved text of the links the person can see. Without searchQueryString it lists them. Give sort=0 for the newest first.",
+    "parameters": [
+     {
+      "name": "searchQueryString",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words to search for"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      },
+      "description": "0 newest first, 1 oldest first, 2 name A to Z, 3 name Z to A, 4 own order, 5 best match"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "nextCursor of the previous answer, for more"
+     },
+     {
+      "name": "collectionId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only links in this collection"
+     },
+     {
+      "name": "tagId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only links with this tag"
+     },
+     {
+      "name": "pinnedOnly",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Only pinned links"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/links/{id}": {
+   "get": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "One saved link with its tags and collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Change a saved link: name, note, tags, collection, pin",
+    "description": "Replaces the link: a name, description or tag left out is gone. Read the link first and send all of it back with your change. url must be the same as before; another address throws away the saved copies of the page.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "name",
+         "url",
+         "description",
+         "collection",
+         "tags"
+        ],
+        "properties": {
+         "id": {
+          "type": "integer",
+          "description": "The link's id"
+         },
+         "name": {
+          "type": "string",
+          "description": "The name"
+         },
+         "url": {
+          "type": "string",
+          "description": "The address, as it was"
+         },
+         "description": {
+          "type": "string",
+          "description": "The note, as it was or changed"
+         },
+         "collection": {
+          "type": "object",
+          "required": [
+           "id",
+           "ownerId"
+          ],
+          "properties": {
+           "id": {
+            "type": "integer",
+            "description": "Its collection"
+           },
+           "ownerId": {
+            "type": "integer",
+            "description": "collection.ownerId as read"
+           }
+          }
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "Only for a tag that exists"
+            },
+            "name": {
+             "type": "string",
+             "description": "The tag's name; a new name makes a new tag"
+            }
+           }
+          },
+          "description": "Tags"
+         },
+         "icon": {
+          "type": "string",
+          "description": "As read"
+         },
+         "iconWeight": {
+          "type": "string",
+          "description": "As read"
+         },
+         "color": {
+          "type": "string",
+          "description": "As read"
+         },
+         "pinnedBy": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "The person's id to pin it"
+            }
+           }
+          },
+          "description": "To pin: the person's own id. An empty object in the list unpins. Leave out to keep it as it is."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Delete a saved link for good, with its saved copies",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/links": {
+   "post": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Save a link",
+    "description": "Only url is needed. Without a collection it goes to Unorganized; a collection given by a new name is made.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "The address of the page"
+         },
+         "name": {
+          "type": "string",
+          "description": "A name (else the title of the page)"
+         },
+         "description": {
+          "type": "string",
+          "description": "A note"
+         },
+         "collection": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "description": "A collection that exists"
+           },
+           "name": {
+            "type": "string",
+            "description": "Or its name"
+           }
+          }
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "Only for a tag that exists"
+            },
+            "name": {
+             "type": "string",
+             "description": "The tag's name; a new name makes a new tag"
+            }
+           }
+          },
+          "description": "Tags"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Change the tags or the collection of several links",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "links",
+         "newData"
+        ],
+        "properties": {
+         "links": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "The link's id"
+            },
+            "collection": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "description": "Its collection"
+              },
+              "ownerId": {
+               "type": "integer",
+               "description": "As read"
+              }
+             }
+            }
+           }
+          },
+          "description": "The links, as read"
+         },
+         "removePreviousTags": {
+          "type": "boolean",
+          "description": "true takes their old tags away"
+         },
+         "newData": {
+          "type": "object",
+          "properties": {
+           "collectionId": {
+            "type": "integer",
+            "description": "Move them here"
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "required": [
+              "name"
+             ],
+             "properties": {
+              "name": {
+               "type": "string",
+               "description": "The tag's name"
+              }
+             }
+            },
+            "description": "Tags to add"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Delete several saved links for good",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "linkIds"
+        ],
+        "properties": {
+         "linkIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "Their ids"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/links/{id}/archive": {
+   "put": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Save the page of a link again",
+    "description": "Throws the saved copies away and makes new ones. If the page has gone from the internet, the old copies are lost.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/links/{id}/order": {
+   "put": {
+    "tags": [
+     "Links"
+    ],
+    "summary": "Move a link within its collection's own order",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "beforeId": {
+          "type": "integer",
+          "description": "The link it should stand below; leave out for the top"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/links/{id}/highlights": {
+   "get": {
+    "tags": [
+     "Highlights"
+    ],
+    "summary": "The passages marked in a link's text",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/highlights": {
+   "post": {
+    "tags": [
+     "Highlights"
+    ],
+    "summary": "Mark a passage in a link's saved text",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "linkId",
+         "text",
+         "startOffset",
+         "endOffset",
+         "color"
+        ],
+        "properties": {
+         "linkId": {
+          "type": "integer",
+          "description": "The link"
+         },
+         "text": {
+          "type": "string",
+          "description": "The passage"
+         },
+         "startOffset": {
+          "type": "integer",
+          "description": "Where it starts in the text"
+         },
+         "endOffset": {
+          "type": "integer",
+          "description": "Where it ends"
+         },
+         "color": {
+          "type": "string",
+          "description": "Such as yellow"
+         },
+         "comment": {
+          "type": "string",
+          "description": "A note to it"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/highlights/{id}": {
+   "delete": {
+    "tags": [
+     "Highlights"
+    ],
+    "summary": "Take a mark away",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections": {
+   "get": {
+    "tags": [
+     "Collections"
+    ],
+    "summary": "All collections with their ids",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Collections"
+    ],
+    "summary": "Add a collection",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The name"
+         },
+         "description": {
+          "type": "string",
+          "description": "A note"
+         },
+         "color": {
+          "type": "string",
+          "description": "Such as #0ea5e9"
+         },
+         "icon": {
+          "type": "string",
+          "description": "Name of an icon"
+         },
+         "iconWeight": {
+          "type": "string",
+          "description": "Its style"
+         },
+         "parentId": {
+          "type": "integer",
+          "description": "The collection it goes in"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections/{id}": {
+   "get": {
+    "tags": [
+     "Collections"
+    ],
+    "summary": "One collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Collections"
+    ],
+    "summary": "Change a collection, or who may see it",
+    "description": "Replaces the collection: read it first and send all of it back with your change. members is the whole list of people it is shared with; somebody left out loses it. isPublic: true opens it to anybody with its address.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "name",
+         "members"
+        ],
+        "properties": {
+         "id": {
+          "type": "integer",
+          "description": "The collection's id"
+         },
+         "name": {
+          "type": "string",
+          "description": "The name"
+         },
+         "description": {
+          "type": "string",
+          "description": "A note"
+         },
+         "color": {
+          "type": "string",
+          "description": "Such as #0ea5e9"
+         },
+         "icon": {
+          "type": "string",
+          "description": "Name of an icon"
+         },
+         "iconWeight": {
+          "type": "string",
+          "description": "Its style"
+         },
+         "parentId": {
+          "type": "integer",
+          "description": "The collection it is in"
+         },
+         "isPublic": {
+          "type": "boolean",
+          "description": "Open to anybody"
+         },
+         "members": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "userId",
+            "canCreate",
+            "canUpdate",
+            "canDelete"
+           ],
+           "properties": {
+            "userId": {
+             "type": "integer",
+             "description": "A person"
+            },
+            "canCreate": {
+             "type": "boolean",
+             "description": "May add"
+            },
+            "canUpdate": {
+             "type": "boolean",
+             "description": "May change"
+            },
+            "canDelete": {
+             "type": "boolean",
+             "description": "May delete"
+            }
+           }
+          },
+          "description": "The people it is shared with, as read"
+         },
+         "propagateToSubcollections": {
+          "type": "boolean",
+          "description": "Also for the collections in it"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Collections"
+    ],
+    "summary": "Delete a collection for good, with all links and collections in it",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/tags": {
+   "get": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "All tags with their ids",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Part of the name"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      },
+      "description": "2 name A to Z, 4 most used first"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "nextCursor of the previous answer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Add tags",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "tags"
+        ],
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "label"
+           ],
+           "properties": {
+            "label": {
+             "type": "string",
+             "description": "The tag's name"
+            }
+           }
+          },
+          "description": "The new tags"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/tags/{id}": {
+   "get": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "One tag",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Rename a tag",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The new name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Delete a tag; the links stay",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/tags/merge": {
+   "put": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Merge several tags into one",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "newTagName",
+         "tagIds"
+        ],
+        "properties": {
+         "newTagName": {
+          "type": "string",
+          "description": "The name of the tag that stays"
+         },
+         "tagIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The tags to merge"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rss": {
+   "get": {
+    "tags": [
+     "Feeds"
+    ],
+    "summary": "The news feeds whose items are saved by themselves",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Feeds"
+    ],
+    "summary": "Save the items of a news feed by themselves",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "url"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "A name"
+         },
+         "url": {
+          "type": "string",
+          "description": "The feed's address"
+         },
+         "collectionId": {
+          "type": "integer",
+          "description": "Where the items go"
+         },
+         "collectionName": {
+          "type": "string",
+          "description": "Or the collection's name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rss/{id}": {
+   "delete": {
+    "tags": [
+     "Feeds"
+    ],
+    "summary": "Stop saving a news feed",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

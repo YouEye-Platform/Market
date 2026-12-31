@@ -1,0 +1,837 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "SUB/WAVE",
+  "version": "1.41.0"
+ },
+ "paths": {
+  "/now-playing": {
+   "get": {
+    "summary": "What the station plays right now",
+    "description": "The song, the show, the DJ, the time and weather the DJ talks about, and how many people listen. The song's id is in subsonic_id.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/state": {
+   "get": {
+    "summary": "What comes next and what was played",
+    "description": "The songs in the queue, the songs played before, and whether the station takes requests at the moment.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/session": {
+   "get": {
+    "summary": "What the DJ said lately",
+    "description": "The last lines of the show that is on air.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/dj": {
+   "get": {
+    "summary": "Which DJ is on air",
+    "description": "The name, the character and how much this DJ talks.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/personas": {
+   "get": {
+    "summary": "All DJs of the station",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/schedule": {
+   "get": {
+    "summary": "The week's programme",
+    "description": "Which show runs on which day and hour, in the station's time zone.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/schedule/next-change": {
+   "get": {
+    "summary": "When the next show starts",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/lyrics/current": {
+   "get": {
+    "summary": "The words of the song on air",
+    "description": "No lines means it has no words or none were found. A private station refuses this call.",
+    "parameters": [
+     {
+      "name": "songId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "a song that was just on, by its subsonic_id; without it the one on air"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/request": {
+   "post": {
+    "summary": "Ask the DJ for a song",
+    "description": "Everybody who listens will hear it. Takes a song and artist, or a mood in plain words. Answers with a requestId; ask GET /request/{id} what became of it. One request a minute; refused while nobody listens. It can't be taken back.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "description": "the song and artist, or what it should feel like; at most 280 letters"
+         },
+         "name": {
+          "type": "string",
+          "description": "who asks, as the DJ will say it; at most 40 letters"
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/request/{id}": {
+   "get": {
+    "summary": "What became of a request",
+    "description": "Pending, resolved, rejected or failed; then the song that was chosen, its place in the queue and what the DJ answered.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the requestId from POST /request"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/like": {
+   "get": {
+    "summary": "Was the song on air liked already?",
+    "parameters": [
+     {
+      "name": "songId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "a song that was just on, by its subsonic_id; without it the one on air"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Like the song on air",
+    "description": "Counts one like for everybody to see and puts a star on the song in the music server. Only the song on air or one that has just ended. No call takes a like back; the star can only be taken off in the music server. Send the song's id, so that the right song gets it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "songId": {
+          "type": "string",
+          "description": "the subsonic_id of the song, from GET /now-playing"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/likes": {
+   "get": {
+    "summary": "The most liked songs and the newest likes",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many of the newest likes, at most 100 (default 30)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/liked": {
+   "get": {
+    "summary": "All liked songs",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the title, artist or album"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "recent",
+        "count",
+        "artist"
+       ]
+      },
+      "description": "newest like first, most likes first, or by artist"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/dj/search": {
+   "get": {
+    "summary": "Find songs in the music library",
+    "description": "By words from the title, artist or album.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the words"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 100 (default 30)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/dj/recent": {
+   "get": {
+    "summary": "Songs that are new in the library",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 50 (default 20)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/browse": {
+   "get": {
+    "summary": "Find songs by mood, genre, years or speed",
+    "description": "Lists the songs the station has listened to, with their mood, speed and key.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words, or a search such as artist:=\"ABBA\", genre:jazz year:[1960 TO 1969] or bpm:[110 TO 140]"
+     },
+     {
+      "name": "moods",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "any of these moods, with commas between them, such as night,hypnotic"
+     },
+     {
+      "name": "energy",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "low",
+        "medium",
+        "high"
+       ]
+      },
+      "description": "how lively"
+     },
+     {
+      "name": "genre",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "a genre, spelled as in GET /library/genres"
+     },
+     {
+      "name": "vocal",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "vocal",
+        "instrumental"
+       ]
+      },
+      "description": "with or without singing"
+     },
+     {
+      "name": "yearFrom",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "from this year"
+     },
+     {
+      "name": "yearTo",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "to this year"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "artist",
+        "title",
+        "year",
+        "taggedAt",
+        "bpm",
+        "loudness",
+        "pace"
+       ]
+      },
+      "description": "sort by"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/genres": {
+   "get": {
+    "summary": "All genres in the library, with how many songs each has",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/albums": {
+   "get": {
+    "summary": "The albums in the library",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the album or artist"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "recent",
+        "name",
+        "artist",
+        "year"
+       ]
+      },
+      "description": "sort by"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/albums/{id}": {
+   "get": {
+    "summary": "One album with its songs",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the album's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/artists": {
+   "get": {
+    "summary": "The artists in the library",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the name"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name",
+        "tracks"
+       ]
+      },
+      "description": "by name, or most songs first"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/artists/{id}": {
+   "get": {
+    "summary": "One artist with albums and songs",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the artist's id"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 200)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/mixes": {
+   "get": {
+    "summary": "Which songs go well after a song",
+    "description": "By speed and key, the best first. closeEnough says whether a song really fits.",
+    "parameters": [
+     {
+      "name": "after",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the id of the song before"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 40)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/similar-tracks": {
+   "get": {
+    "summary": "Songs that sound like a song",
+    "description": "Needs songs the station has compared by their sound; without them the list is empty and reason says why. A private station refuses this call.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "the song's id"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "or words that find the song"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 50 (default 12)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/history": {
+   "get": {
+    "summary": "Every song the station played, with the time",
+    "description": "The newest first.",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 200 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/coverage": {
+   "get": {
+    "summary": "How much of the library the station has listened to",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/library/blocklist": {
+   "get": {
+    "summary": "Songs, albums and artists the station never plays",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/playlists": {
+   "get": {
+    "summary": "The playlists",
+    "description": "The station's own and the music server's, with the shows that use them.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/playlists/{id}": {
+   "get": {
+    "summary": "One playlist with its songs",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "the playlist's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/stats/week": {
+   "get": {
+    "summary": "The station's week",
+    "description": "Hours listened, the busiest hour, the songs and artists played most, and who asked for the most songs.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/listeners": {
+   "get": {
+    "summary": "How many people listened, over time",
+    "parameters": [
+     {
+      "name": "sinceMinutes",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how far back, in minutes, 5 to 10080 (default 1440, one day)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/dj/skills": {
+   "get": {
+    "summary": "What the DJ can talk about between songs",
+    "description": "Weather, news, facts and so on.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/dj/mode": {
+   "get": {
+    "summary": "Who picks the songs at the moment",
+    "description": "The DJ alone, or a person.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/archives": {
+   "get": {
+    "summary": "Recorded hours of the station",
+    "description": "The list only, not the sound.",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many hours (default 500)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "/api"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+# What AI agents may do through RomM's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# RomM serves a guide at /openapi.json, but it names some forms as uploads, so an agent could not make a collection. This
+# one is ours, from its source: what the person's key may do every day. What it leaves out is closed: people, keys and
+# sign-in, streaming, devices, the server's settings, tasks and logs, emulators' own calls, uploads, and changing or
+# deleting games, saves and consoles, which the key may not do either.
+guide: {file: agents-guide.json}
+base: /api
+trash:
+  # The games stay in the library, and adding them again is one call.
+  - DELETE /api/collections/*/roms
+only:
+  # Showing something to everybody in the household is the person's to do in RomM. A new one is private.
+  POST /api/collections:
+    is_public: []
+  PUT /api/collections/*:
+    is_public: []
+  POST /api/collections/smart:
+    is_public: []
+  PUT /api/collections/smart/*:
+    is_public: []
+  POST /api/roms/*/notes:
+    is_public: []
+  PUT /api/roms/*/notes/*:
+    is_public: []

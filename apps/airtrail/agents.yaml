@@ -1,0 +1,17 @@
+# What AI agents may do through AirTrail's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# AirTrail serves its guide (/api/v1/openapi.yaml), but as YAML. This is the same file as JSON, with some clearer
+# summaries. The permissions chosen for the key in AirTrail hold as well: with the usual ones it only reads.
+guide: {file: agents-guide.json}
+ask:
+  # A page about the person's flights that anybody with its address can open.
+  - POST /api/v1/shares
+  - PUT /api/v1/shares/*
+  # The person's settings in AirTrail.
+  - PUT /api/v1/preferences
+never:
+  # The people who use AirTrail, and what they may do.
+  - "* /api/v1/users/**"
+  - "* /api/v1/roles/**"
+  # The addresses of shared pages open them without signing in.
+  - GET /api/v1/shares

@@ -1,0 +1,1528 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Miniflux",
+  "version": "2.3.7",
+  "description": "Written for YouEye from Miniflux's source at 2.3.7 (internal/api)."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/v1/me": {
+   "get": {
+    "tags": [
+     "account"
+    ],
+    "summary": "Who the person is in Miniflux, with their settings",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries": {
+   "get": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Search or list articles (entries) of all feeds",
+    "description": "For the newest unread ones: status=unread, order=published_at, direction=desc. The answer has total and entries.",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words to search for in the title and the text"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "unread",
+        "read"
+       ]
+      }
+     },
+     {
+      "name": "starred",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only starred articles"
+     },
+     {
+      "name": "feed_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only this feed"
+     },
+     {
+      "name": "category_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only this category"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only with this tag"
+     },
+     {
+      "name": "published_after",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "published_before",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "before_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "published_at",
+        "id",
+        "status",
+        "changed_at",
+        "created_at",
+        "category_title",
+        "category_id",
+        "title",
+        "author"
+       ]
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (100 when left out). Take few: each article comes with its whole text"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Mark articles as read or unread, or star them (favourites)",
+    "description": "Give status, starred, or both.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "entry_ids"
+        ],
+        "properties": {
+         "entry_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the articles"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "read",
+           "unread"
+          ]
+         },
+         "starred": {
+          "type": "boolean",
+          "description": "true: star, false: take the star off"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/ids": {
+   "get": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "List only the ids of articles that fit",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words to search for in the title and the text"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "unread",
+        "read"
+       ]
+      }
+     },
+     {
+      "name": "starred",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only starred articles"
+     },
+     {
+      "name": "feed_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only this feed"
+     },
+     {
+      "name": "category_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only this category"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only with this tag"
+     },
+     {
+      "name": "published_after",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "published_before",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "before_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "published_at",
+        "id",
+        "status",
+        "changed_at",
+        "created_at",
+        "category_title",
+        "category_id",
+        "title",
+        "author"
+       ]
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (100 when left out). Take few: each article comes with its whole text"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/{entry_id}": {
+   "get": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Read one article",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Change the title or the text of a saved article",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "content": {
+          "type": "string",
+          "description": "The whole new text as HTML; it replaces the old one"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/{entry_id}/star": {
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Star an article (favourite), or take the star off if it has one",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/{entry_id}/save": {
+   "post": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Send an article to the services the person connected, such as Linkwarden or Wallabag",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/{entry_id}/share": {
+   "post": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Make a public link to an article, which opens it without signing in",
+    "description": "Answers with share_code; the link is /share/{share_code} on the app.",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Take back the public link to an article",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/entries/{entry_id}/fetch-content": {
+   "get": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Read the whole text of an article from its web page",
+    "description": "For feeds that only give the beginning. Changes nothing.",
+    "parameters": [
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/flush-history": {
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Delete all articles that were read, except starred and shared ones, for good",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "List the feeds (subscriptions) with their categories and errors",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Follow (subscribe to) a new feed",
+    "description": "Answers with feed_id. Without category_id the feed goes to the person's first category.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "feed_url"
+        ],
+        "properties": {
+         "feed_url": {
+          "type": "string",
+          "description": "The address of the feed; POST /v1/discover finds it for a website"
+         },
+         "category_id": {
+          "type": "integer",
+          "description": "From GET /v1/categories"
+         },
+         "crawler": {
+          "type": "boolean",
+          "description": "true: fetch the whole text of each article from its page"
+         },
+         "hide_globally": {
+          "type": "boolean",
+          "description": "true: keep it out of the list of unread articles"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/counters": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "How many read and unread articles each feed has",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/discover": {
+   "post": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Find the feeds (RSS, Atom) of a website",
+    "description": "Give an address found here to POST /v1/feeds.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "The address of the website"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Details of one feed",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Change a feed: rename it, move it to a category, pause it, filter its articles",
+    "description": "Give only the fields that change.",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "category_id": {
+          "type": "integer",
+          "description": "Moves the feed to this category"
+         },
+         "feed_url": {
+          "type": "string"
+         },
+         "site_url": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "crawler": {
+          "type": "boolean",
+          "description": "true: fetch the whole text of each article"
+         },
+         "disabled": {
+          "type": "boolean",
+          "description": "true: stop fetching this feed"
+         },
+         "hide_globally": {
+          "type": "boolean",
+          "description": "true: keep it out of the list of unread articles"
+         },
+         "ignore_entry_updates": {
+          "type": "boolean"
+         },
+         "no_media_player": {
+          "type": "boolean"
+         },
+         "block_filter_entry_rules": {
+          "type": "string",
+          "description": "Rules, one a line, for articles to leave out, such as EntryTitle=(?i)football"
+         },
+         "keep_filter_entry_rules": {
+          "type": "string",
+          "description": "Rules, one a line, for the only articles to keep"
+         },
+         "rewrite_rules": {
+          "type": "string"
+         },
+         "scraper_rules": {
+          "type": "string"
+         },
+         "urlrewrite_rules": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Stop following a feed and delete its articles for good",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}/refresh": {
+   "put": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Look for new articles of one feed now",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/refresh": {
+   "put": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Look for new articles of all feeds now",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}/mark-all-as-read": {
+   "put": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Mark all articles of a feed as read",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}/entries": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "List or search the articles of one feed",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words to search for in the title and the text"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "unread",
+        "read"
+       ]
+      }
+     },
+     {
+      "name": "starred",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only starred articles"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only with this tag"
+     },
+     {
+      "name": "published_after",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "published_before",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "before_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "published_at",
+        "id",
+        "status",
+        "changed_at",
+        "created_at",
+        "category_title",
+        "category_id",
+        "title",
+        "author"
+       ]
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (100 when left out). Take few: each article comes with its whole text"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}/entries/{entry_id}": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Read one article of a feed",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "entry_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/feeds/{feed_id}/entries/import": {
+   "post": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "Put an article of your own into a feed",
+    "parameters": [
+     {
+      "name": "feed_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "The address of the article"
+         },
+         "title": {
+          "type": "string"
+         },
+         "content": {
+          "type": "string",
+          "description": "HTML"
+         },
+         "author": {
+          "type": "string"
+         },
+         "comments_url": {
+          "type": "string"
+         },
+         "published_at": {
+          "type": "integer",
+          "description": "Unix time in seconds"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "read",
+           "unread"
+          ],
+          "description": "read when left out"
+         },
+         "starred": {
+          "type": "boolean"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "external_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/export": {
+   "get": {
+    "tags": [
+     "feeds"
+    ],
+    "summary": "All feeds and categories as an OPML file, for another feed reader",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories": {
+   "get": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "List the categories (folders) of the feeds",
+    "parameters": [
+     {
+      "name": "counts",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: also how many feeds and unread articles"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "Make a new category for feeds",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "title"
+        ],
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "hide_globally": {
+          "type": "boolean",
+          "description": "true: keep its articles out of the list of unread ones"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories/{category_id}": {
+   "put": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "Rename a category",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "hide_globally": {
+          "type": "boolean",
+          "description": "true: keep its articles out of the list of unread ones"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "Delete a category with its feeds and their articles for good",
+    "description": "To keep the feeds, move them to another category first.",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories/{category_id}/feeds": {
+   "get": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "List the feeds of a category",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories/{category_id}/entries": {
+   "get": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "List or search the articles of a category",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words to search for in the title and the text"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "unread",
+        "read"
+       ]
+      }
+     },
+     {
+      "name": "starred",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only starred articles"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only with this tag"
+     },
+     {
+      "name": "published_after",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "published_before",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Unix time in seconds"
+     },
+     {
+      "name": "before_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after_entry_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "published_at",
+        "id",
+        "status",
+        "changed_at",
+        "created_at",
+        "category_title",
+        "category_id",
+        "title",
+        "author"
+       ]
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (100 when left out). Take few: each article comes with its whole text"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories/{category_id}/refresh": {
+   "put": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "Look for new articles of a category now",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/categories/{category_id}/mark-all-as-read": {
+   "put": {
+    "tags": [
+     "categories"
+    ],
+    "summary": "Mark all articles of a category as read",
+    "parameters": [
+     {
+      "name": "category_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/users/{user_id}/mark-all-as-read": {
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Mark all articles of all feeds as read",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The person's id from GET /v1/me"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/enclosures/{enclosure_id}": {
+   "get": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Details of an attachment of an article, such as a podcast",
+    "parameters": [
+     {
+      "name": "enclosure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "articles"
+    ],
+    "summary": "Keep how far the person listened to or watched an attachment",
+    "parameters": [
+     {
+      "name": "enclosure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "media_progression"
+        ],
+        "properties": {
+         "media_progression": {
+          "type": "integer",
+          "description": "Seconds"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/integrations/status": {
+   "get": {
+    "tags": [
+     "account"
+    ],
+    "summary": "Whether the person connected a service that articles can be sent to",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/v1/version": {
+   "get": {
+    "tags": [
+     "account"
+    ],
+    "summary": "The version of this Miniflux",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+# What AI agents may do through Fizzy's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Fizzy describes its API in words only. This guide is written from that and its source, for the version we ship. No
+# agent can call what it leaves out: accounts, people and their roles, sign-ins, access tokens, the code to join,
+# exports and imports, webhooks, publishing a board to anybody, pictures and settings.
+guide: {file: agents-guide.json}
+base: /
+trash:
+  # Marks and states that can be set again; nothing is lost.
+  - DELETE /1/cards/*/closure.json
+  - DELETE /1/cards/*/goldness.json
+  - DELETE /1/cards/*/watch.json
+  - DELETE /1/cards/*/pin.json
+  - DELETE /1/notifications/*/reading.json
+ask:
+  # Who can see a board.
+  - PUT /1/boards/*
+  # The card goes to the people of another board.
+  - PUT /1/cards/*/board.json
+# The address of a published board opens it without signing in.
+mask: [public_url]

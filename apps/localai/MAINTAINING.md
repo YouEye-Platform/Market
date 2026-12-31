@@ -75,3 +75,7 @@ projects. Never add its logo or mascot, also not in a screenshot; a swap needs t
   `v5.3.1-cpu-llama-cpp`, so `POST /backends/upgrade/cpu-llama-cpp` answered `no_update`. Look at the backend's tag on
   quay.io before the release notes promise a backend fix.
 - 2026-12-25, 5.3.1.1 (same image): SearXNG for web search in the chats (`setup/connect-searxng.yaml`): `chats_web_searxng_url` through `POST /api/settings` with the app's key; `/configuration/youeye-searxng` keeps what we set, so an address somebody typed stays. It is read at each question, no restart. On updates re-check the field's name in `core/config/runtime_settings.go`.
+- 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` is 91 of the over 600 calls in upstream's
+  `swagger/swagger.json` of our version; what it leaves out (administration, nodes, add-ons, models, uploads) is
+  refused. On updates compare those 91, look for new ones under `/api/chats` worth adding, and for new values of `POST
+  /api/chats` and `/v1/chat/completions` that give a chat more tools.

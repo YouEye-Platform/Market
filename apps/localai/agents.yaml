@@ -1,0 +1,56 @@
+# What AI agents may do through LocalAI's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# LocalAI serves its whole guide, over 600 calls, most of them for running the server: people, nodes, sharing over the
+# internet, add-ons, backends, installing models. This is the part a person uses every day; a call that is not in it is
+# refused, also with an admin's key.
+guide: {file: agents-guide.json}
+look:
+  # Only count, check or search.
+  - POST /v1/tokenize
+  - POST /api/pii/analyze
+  - POST /api/pii/redact
+  - POST /api/collections/*/search
+trash:
+  # Both go to the Trash of the person's files, and come back with POST /api/chats/files/undo.
+  - DELETE /api/chats/files
+  - DELETE /api/chats/projects/*
+ask:
+  # The model that answers may use the tools the person gave the chat, the agent or the task, such as commands.
+  - POST /api/chats/*/messages
+  - POST /api/chats/*/regenerate
+  - POST /api/agent/tasks/*/execute
+  - POST /api/chats/workflows/*/run
+  # Starts chats by itself from then on, or now.
+  - POST /api/chats/triggers
+  - PUT /api/chats/triggers/*
+  - POST /api/chats/triggers/*/enable
+  - POST /api/chats/triggers/*/run
+  # Instructions that later chats follow.
+  - POST /api/chats/skills
+  - PUT /api/chats/skills/*/*
+  # Empties a collection for good.
+  - POST /api/collections/*/reset
+only:
+  POST /v1/chat/completions:
+    # YouEye reads whole answers, not a stream.
+    stream: []
+    # Would let the model use the server's tools, and an admin's the ones that run LocalAI.
+    metadata: []
+  POST /api/chats:
+    # The tools that run LocalAI, and what the chat's commands may reach.
+    assistant: []
+    network: []
+    sandbox_profile: []
+    switches: []
+  # An admin could work in other people's things.
+  "* /api/chats/projects/**":
+    user_id: []
+  "* /api/chats/agents/**":
+    user_id: []
+  "* /api/chats/*/project":
+    user_id: []
+  "* /api/collections/**":
+    user_id: []
+    all_users: []
+  "* /api/agent/**":
+    all_users: []

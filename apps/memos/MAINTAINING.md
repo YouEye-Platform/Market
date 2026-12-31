@@ -24,3 +24,4 @@
 - 2026-12-30 (26.11.3.2), shared limit: `MEMOS_TRUSTED_PROXIES` defaults to `private`, and `internal/clientip` then skips a
   visitor's private address as one more proxy and falls back to Caddy's. 30 failed sign-ins in 15 minutes from one device
   refused everybody, YouEye ID included. Now it is Caddy's one address (`${app.proxy_address}`).
+- 2026-12-31: `agents.yaml` says what AI agents may do. Its guide (`agents-guide.json`) is `proto/gen/openapi.yaml` of our tag as JSON, with clearer summaries; Memos serves none. With rules, agents use the REST API and no longer the MCP server. On updates compare that file, and `server/mcp/catalog.go` for what the MCP tools can do.

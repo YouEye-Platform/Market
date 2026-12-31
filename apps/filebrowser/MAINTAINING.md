@@ -21,3 +21,6 @@
 - Everyone starts view and download only (upstream); admins grant more in Settings, Users. The admin group is granted at sign-in and never taken away.
 - Without `FILEBROWSER_ADMIN_PASSWORD`, 2.0.2 generates a password and prints it to the log.
 - 2026-12-24, 2.0.2.2: people paste their own FileBrowser token (`api.auth`, `provision: manual`). On updates re-check `backend/internal/web/api.go` (`createApiTokenHandler`: still only for the signed-in person, still needs the `api` permission), 401 for a bad token (`middleware.go` `withUserHelper`), `/api/users?username=self`, `/api/tools/search` and `/api/resources/items`, the source names in `config.yaml` (the tools name them) and the words in the hint.
+- 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` is upstream's `backend/swagger/docs/swagger.json` of our
+  version with our words, plus `GET /api/settings/sources`, which it leaves out. On updates compare that file, and
+  whether `PATCH /api/resources` still overwrites without asking (that is why it asks).

@@ -9,6 +9,10 @@ Applies to AirTrail 3.16.0.
 - The four screenshots come directly from the v3.16.0 documentation. The UI is GPL-3.0, AirTrail contributors. The map and the recap show OpenFreeMap tiles with OpenMapTiles and OpenStreetMap data attribution, and the statistics show airline names and logos. https://github.com/johanohly/AirTrail/tree/v3.16.0/docs/public/screenshots
 - Asset hashes are in asset-provenance.json.
 
+agents-guide.json is AirTrail's own API description, from
+https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/src/lib/api/v1/openapi.yaml
+(GPL-3.0, like the rest of the repository). Changed by YouEye on 2026-12-31: written as JSON; clearer summaries and descriptions for the common calls; nothing else. The Market publishes a shortened form of it (docs/agents.md).
+
 ## Lucide ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors

@@ -1,0 +1,55 @@
+# What AI agents may do through Jellyfin's own API, with the person's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# The makers' guide for the version we ship, with plainer words. Jellyfin serves one too, but every plugin a
+# household adds puts its calls into it, and nobody has read those. What this guide leaves out is closed: people,
+# passwords, sign-in, sessions and other people's screens, API keys, backups, plugins, logs, the server's settings,
+# restarting it, and files.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # These only look something up on the internet, or in the TV guide.
+  - POST /Items/RemoteSearch/Book
+  - POST /Items/RemoteSearch/BoxSet
+  - POST /Items/RemoteSearch/Movie
+  - POST /Items/RemoteSearch/MusicAlbum
+  - POST /Items/RemoteSearch/MusicArtist
+  - POST /Items/RemoteSearch/MusicVideo
+  - POST /Items/RemoteSearch/Person
+  - POST /Items/RemoteSearch/Series
+  - POST /Items/RemoteSearch/Trailer
+  - POST /LiveTv/Programs
+trash:
+  # The film or song stays in the library, and is as quickly put back. Deleting an item, a playlist or a
+  # recording is for good, the files on the disk too, so it always asks; so does "not watched", which forgets
+  # where the person stopped and how often it was played.
+  - DELETE /UserFavoriteItems/*
+  - DELETE /UserItems/*/Rating
+  - DELETE /Playlists/*/Items
+  - DELETE /Collections/*/Items
+ask:
+  # The libraries of the whole household, and the server's own tasks.
+  - POST /Library/VirtualFolders
+  - POST /Library/VirtualFolders/Name
+  - POST /Library/VirtualFolders/Paths
+  - POST /Library/VirtualFolders/Paths/Update
+  - POST /ScheduledTasks/*/Triggers
+  - POST /ScheduledTasks/Running/*
+  - POST /Items/*/ContentType
+  # Writes other details over the ones there are, also those a person corrected.
+  - POST /Items/RemoteSearch/Apply/*
+  # Several items become one.
+  - POST /Videos/MergeVersions
+  # Shares a playlist with somebody.
+  - POST /Playlists/*/Users/*
+only:
+  # A playlist is not made for or shared with somebody else on the way.
+  POST /Playlists:
+    Users: []
+    UserId: []
+  POST /Playlists/*:
+    Users: []
+    IsPublic: []
+  # Fills in what is missing; what is there stays.
+  POST /Items/*/Refresh:
+    replaceAllMetadata: ['false']
+    replaceAllImages: ['false']

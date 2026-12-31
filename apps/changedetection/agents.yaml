@@ -1,0 +1,38 @@
+# What AI agents may do through changedetection.io's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# changedetection.io serves its guide only as YAML; this is the one in its repository, for the version we ship.
+guide: {file: agents-guide.json}
+base: /api/v1
+ask:
+  # Messages about every page then go there too, also outside the home.
+  - POST /api/v1/notifications
+only:
+  # These GETs also change something by a name in the query: they pause, mute, or check pages again. PUT pauses and mutes.
+  GET /api/v1/watch:
+    recheck_all: []
+  GET /api/v1/watch/*:
+    recheck: []
+    paused: []
+    muted: []
+  GET /api/v1/tag/*:
+    recheck: []
+    muted: []
+  # Where one page's messages go: agents add addresses only for all pages, which asks the person.
+  POST /api/v1/watch:
+    notification_urls: []
+  PUT /api/v1/watch/*:
+    notification_urls: []
+  POST /api/v1/tag:
+    notification_urls: []
+  PUT /api/v1/tag/*:
+    notification_urls: []
+never:
+  # The addresses hold passwords, which YouEye hides, so an agent can't put the list back as it was.
+  - GET /api/v1/notifications
+  - PUT /api/v1/notifications
+  - DELETE /api/v1/notifications
+mask:
+  - notification_urls
+  # What is typed into a page before it is checked, and what is sent to it: often a sign-in.
+  - browser_steps
+  - headers

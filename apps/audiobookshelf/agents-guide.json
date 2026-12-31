@@ -1,0 +1,2900 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Audiobookshelf API",
+  "version": "3.0.1"
+ },
+ "paths": {
+  "/api/libraries": {
+   "get": {
+    "summary": "List the audiobook and podcast libraries, with their ids and folders",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Add a library: a set of folders with books or podcasts",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "folders": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "fullPath": {
+             "type": "string",
+             "description": "The whole path of a folder on the server"
+            }
+           },
+           "required": [
+            "fullPath"
+           ]
+          },
+          "description": "Its folders"
+         },
+         "mediaType": {
+          "type": "string",
+          "enum": [
+           "book",
+           "podcast"
+          ],
+          "description": "Left out: book"
+         },
+         "provider": {
+          "type": "string",
+          "description": "Where details come from, such as audible or google; left out: google"
+         },
+         "icon": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "folders"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}": {
+   "get": {
+    "summary": "One library, with its folders and settings",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a library with everybody's progress in it (the files stay on the disk)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/search": {
+   "get": {
+    "summary": "Find audiobooks, podcasts, authors, narrators, series and tags in a library by words",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The words to search for"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many of each kind; left out: 12"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/items": {
+   "get": {
+    "summary": "List the books or podcasts of a library, sorted or filtered (by genre, tag, author, series, finished or not)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (0 or left out: all of them, which can be long; 20 is a good number)"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Which page, from 0"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "For books: media.metadata.title, media.metadata.authorName, media.metadata.publishedYear, media.duration, addedAt, progress, random. For podcasts: media.metadata.title, media.metadata.author, media.numTracks, addedAt"
+     },
+     {
+      "name": "desc",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: turned around"
+     },
+     {
+      "name": "minified",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: a short answer"
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only some of them: a group, a dot and the value in base64. Groups: genres, tags, series, authors, narrators, publishers, languages, progress, missing. For series and authors the value is the id; for progress it is finished, in-progress, not-started or not-finished (progress.ZmluaXNoZWQ= is finished)"
+     },
+     {
+      "name": "collapseseries",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: a series as one entry"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/personalized": {
+   "get": {
+    "summary": "The person's start page of a library: continue listening, continue series, recently added, listen again",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many on each shelf; left out: 10"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/series": {
+   "get": {
+    "summary": "List the book series of a library with their books",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (0 or left out: all of them, which can be long; 20 is a good number)"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Which page, from 0"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "What to sort by"
+     },
+     {
+      "name": "desc",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: turned around"
+     },
+     {
+      "name": "minified",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: a short answer"
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only some of them: a group, a dot and the value in base64. Groups: genres, tags, series, authors, narrators, publishers, languages, progress, missing. For series and authors the value is the id; for progress it is finished, in-progress, not-started or not-finished (progress.ZmluaXNoZWQ= is finished)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/authors": {
+   "get": {
+    "summary": "List the authors of a library, with how many books each has",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/narrators": {
+   "get": {
+    "summary": "List the narrators of a library, with how many books each has",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/collections": {
+   "get": {
+    "summary": "List the collections of books in a library",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (0 or left out: all of them, which can be long; 20 is a good number)"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Which page, from 0"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/playlists": {
+   "get": {
+    "summary": "List the person's own playlists in a library",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (0 or left out: all of them, which can be long; 20 is a good number)"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Which page, from 0"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/recent-episodes": {
+   "get": {
+    "summary": "List the newest podcast episodes of a library",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many (0 or left out: all of them, which can be long; 20 is a good number)"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Which page, from 0"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/episode-downloads": {
+   "get": {
+    "summary": "What podcast episodes are being downloaded or wait for it",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/filterdata": {
+   "get": {
+    "summary": "All authors, genres, tags, series, narrators, publishers and languages of a library",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/stats": {
+   "get": {
+    "summary": "How many books, hours, authors and gigabytes a library has, with the longest and largest books",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/scan": {
+   "post": {
+    "summary": "Look for new, changed and missing files in a library (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: read all files again"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/libraries/{id}/matchall": {
+   "get": {
+    "summary": "Look up all books of a library on the internet and fill in their details (admins)",
+    "description": "It changes every book of the library.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The library's id, from GET /api/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}": {
+   "get": {
+    "summary": "One book's or podcast's details: description, chapters, files or episodes",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "expanded",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: with authors, series, tracks and episodes"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "progress: also how far the person is (only with expanded=1)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a book or podcast with everybody's progress in it",
+    "description": "Without hard=1 the files stay on the disk, and the next scan finds the book again. hard=1 deletes the files too.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "hard",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: also delete the files from the disk"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/media": {
+   "patch": {
+    "summary": "Correct a book's or podcast's details: title, author, narrator, series, description, genres, tags",
+    "description": "Send only what changes. A list (authors, narrators, series, genres, tags) takes the place of the whole old list, so send what stays too. Audiobookshelf answers 403 when the person may not change books: an admin of Audiobookshelf allows it under Settings, Users (Can Update).",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "metadata": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           },
+           "subtitle": {
+            "type": "string",
+            "description": "For books"
+           },
+           "authors": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "name": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "name"
+             ]
+            },
+            "description": "For books: all authors"
+           },
+           "narrators": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "description": "For books: all narrators"
+           },
+           "series": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "name": {
+               "type": "string"
+              },
+              "sequence": {
+               "type": "string",
+               "description": "The book's number in the series"
+              }
+             },
+             "required": [
+              "name"
+             ]
+            },
+            "description": "For books: all series it belongs to"
+           },
+           "author": {
+            "type": "string",
+            "description": "For podcasts"
+           },
+           "description": {
+            "type": "string"
+           },
+           "publishedYear": {
+            "type": "string"
+           },
+           "publisher": {
+            "type": "string"
+           },
+           "language": {
+            "type": "string"
+           },
+           "isbn": {
+            "type": "string"
+           },
+           "asin": {
+            "type": "string"
+           },
+           "genres": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "explicit": {
+            "type": "boolean"
+           },
+           "abridged": {
+            "type": "boolean"
+           },
+           "feedUrl": {
+            "type": "string",
+            "description": "For podcasts: the address of its feed"
+           }
+          }
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "autoDownloadEpisodes": {
+          "type": "boolean",
+          "description": "For podcasts: download new episodes by itself"
+         },
+         "autoDownloadSchedule": {
+          "type": "string",
+          "description": "For podcasts: when to look for new episodes, as a cron line"
+         },
+         "maxNewEpisodesToDownload": {
+          "type": "integer",
+          "description": "For podcasts"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/match": {
+   "post": {
+    "summary": "Look a book or podcast up on the internet and fill in missing details and the cover",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string",
+          "description": "Where to look, from GET /api/search/providers; left out: google"
+         },
+         "title": {
+          "type": "string",
+          "description": "Left out: its own title"
+         },
+         "author": {
+          "type": "string"
+         },
+         "isbn": {
+          "type": "string"
+         },
+         "asin": {
+          "type": "string"
+         },
+         "overrideDetails": {
+          "type": "boolean",
+          "description": "true: write over the details it has"
+         },
+         "overrideCover": {
+          "type": "boolean",
+          "description": "true: replace the cover it has"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/scan": {
+   "post": {
+    "summary": "Read one book's or podcast's files again (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/cover": {
+   "post": {
+    "summary": "Give a book or podcast a new cover, from an address on the internet",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "The address of the picture"
+         }
+        },
+        "required": [
+         "url"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Remove a book's or podcast's cover",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/chapters": {
+   "post": {
+    "summary": "Write an audiobook's chapters",
+    "description": "The list takes the place of all chapters.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "chapters": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "start": {
+             "type": "number",
+             "description": "In seconds"
+            },
+            "end": {
+             "type": "number",
+             "description": "In seconds"
+            },
+            "title": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "start",
+            "end",
+            "title"
+           ]
+          },
+          "description": "All chapters in order"
+         }
+        },
+        "required": [
+         "chapters"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/books": {
+   "get": {
+    "summary": "Look a book up on the internet by title and author",
+    "parameters": [
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "provider",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "From GET /api/search/providers; left out: google"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/covers": {
+   "get": {
+    "summary": "Find cover pictures on the internet",
+    "parameters": [
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "provider",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "podcast",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: it is a podcast"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/podcast": {
+   "get": {
+    "summary": "Find podcasts on the internet by name, with the address of their feed",
+    "parameters": [
+     {
+      "name": "term",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The name or words"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Two letters; left out: us"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/chapters": {
+   "get": {
+    "summary": "Find an audiobook's chapters on Audible",
+    "parameters": [
+     {
+      "name": "asin",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's Audible number"
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "us, uk, de, fr, ...; left out: us"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/providers": {
+   "get": {
+    "summary": "The places book, cover and podcast details can come from",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts": {
+   "post": {
+    "summary": "Add a podcast to a podcast library (admins)",
+    "description": "Find it with GET /api/search/podcast first. Episodes come afterwards, with POST /api/podcasts/{id}/download-episodes.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "libraryId": {
+          "type": "string",
+          "description": "A library for podcasts"
+         },
+         "folderId": {
+          "type": "string",
+          "description": "One of that library's folders, its id"
+         },
+         "path": {
+          "type": "string",
+          "description": "The podcast's own new folder: the library folder's fullPath, a slash and the podcast's name"
+         },
+         "media": {
+          "type": "object",
+          "properties": {
+           "metadata": {
+            "type": "object",
+            "properties": {
+             "title": {
+              "type": "string"
+             },
+             "author": {
+              "type": "string"
+             },
+             "description": {
+              "type": "string"
+             },
+             "feedUrl": {
+              "type": "string",
+              "description": "The address of its feed"
+             },
+             "imageUrl": {
+              "type": "string",
+              "description": "The address of its cover"
+             },
+             "genres": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "language": {
+              "type": "string"
+             },
+             "explicit": {
+              "type": "boolean"
+             },
+             "itunesId": {
+              "type": "string"
+             },
+             "itunesPageUrl": {
+              "type": "string"
+             },
+             "type": {
+              "type": "string",
+              "enum": [
+               "episodic",
+               "serial"
+              ]
+             }
+            },
+            "required": [
+             "title",
+             "feedUrl"
+            ],
+            "description": ""
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "autoDownloadEpisodes": {
+            "type": "boolean",
+            "description": "true: download new episodes by itself"
+           },
+           "autoDownloadSchedule": {
+            "type": "string",
+            "description": "When to look for new ones, as a cron line"
+           }
+          },
+          "required": [
+           "metadata"
+          ],
+          "description": ""
+         }
+        },
+        "required": [
+         "libraryId",
+         "folderId",
+         "path",
+         "media"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/feed": {
+   "post": {
+    "summary": "Read a podcast's feed: its details and all episodes (admins)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rssFeed": {
+          "type": "string",
+          "description": "The address of the feed"
+         }
+        },
+        "required": [
+         "rssFeed"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/search-episode": {
+   "get": {
+    "summary": "Find an episode in a podcast's feed by its title",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/download-episodes": {
+   "post": {
+    "summary": "Download episodes of a podcast (admins)",
+    "description": "The body is a list of episodes exactly as the feed gives them: the entries of podcast.episodes from POST /api/podcasts/feed.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "title": {
+           "type": "string"
+          },
+          "enclosure": {
+           "type": "object",
+           "properties": {
+            "url": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            },
+            "length": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "url"
+           ],
+           "description": "The audio file"
+          },
+          "subtitle": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "pubDate": {
+           "type": "string"
+          },
+          "publishedAt": {
+           "type": "number"
+          },
+          "season": {
+           "type": "string"
+          },
+          "episode": {
+           "type": "string"
+          },
+          "episodeType": {
+           "type": "string"
+          },
+          "guid": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "title",
+          "enclosure"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/checknew": {
+   "get": {
+    "summary": "Look for new episodes of a podcast and download them (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "At most this many; left out: 3"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/downloads": {
+   "get": {
+    "summary": "The episodes of a podcast that wait for their download",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/clear-queue": {
+   "get": {
+    "summary": "Stop the waiting episode downloads of a podcast (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/{id}/episode/{episodeId}": {
+   "get": {
+    "summary": "One podcast episode",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The episode's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Correct a podcast episode's details",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The episode's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "subtitle": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "season": {
+          "type": "string"
+         },
+         "episode": {
+          "type": "string"
+         },
+         "episodeType": {
+          "type": "string"
+         },
+         "pubDate": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a podcast episode",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The episode's id"
+     },
+     {
+      "name": "hard",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "1: also delete the file from the disk"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/collections": {
+   "get": {
+    "summary": "List all collections of books",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a collection of books, which everybody in the library sees",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "libraryId": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "books": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The ids of its books, at least one"
+         }
+        },
+        "required": [
+         "libraryId",
+         "name",
+         "books"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Audiobookshelf answers 403 when the person may not change books: an admin of Audiobookshelf allows it under Settings, Users (Can Update). A playlist (POST /api/playlists) is the person's own and needs no permission."
+   }
+  },
+  "/api/collections/{id}": {
+   "get": {
+    "summary": "One collection with its books",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename a collection, or put its books in another order",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "books": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The ids of its books in the new order"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a collection (its books stay)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/collections/{id}/book": {
+   "post": {
+    "summary": "Add a book to a collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The book's id"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/collections/{id}/book/{bookId}": {
+   "delete": {
+    "summary": "Take a book out of a collection (the book stays)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     },
+     {
+      "name": "bookId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/playlists": {
+   "get": {
+    "summary": "List the person's own playlists",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a playlist of books or podcast episodes, for the person alone",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "libraryId": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "libraryItemId": {
+             "type": "string",
+             "description": "The book's or podcast's id"
+            },
+            "episodeId": {
+             "type": "string",
+             "description": "The episode's id, only for podcasts"
+            }
+           },
+           "required": [
+            "libraryItemId"
+           ]
+          },
+          "description": ""
+         }
+        },
+        "required": [
+         "libraryId",
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/playlists/{id}": {
+   "get": {
+    "summary": "One playlist with what is in it",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename a playlist, or put it in another order",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "libraryItemId": {
+             "type": "string",
+             "description": "The book's or podcast's id"
+            },
+            "episodeId": {
+             "type": "string",
+             "description": "The episode's id, only for podcasts"
+            }
+           },
+           "required": [
+            "libraryItemId"
+           ]
+          },
+          "description": "All its entries in the new order"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a playlist (books and episodes stay)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/playlists/{id}/item": {
+   "post": {
+    "summary": "Add a book or an episode to a playlist",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "libraryItemId": {
+          "type": "string",
+          "description": "The book's or podcast's id"
+         },
+         "episodeId": {
+          "type": "string",
+          "description": "The episode's id, only for podcasts"
+         }
+        },
+        "required": [
+         "libraryItemId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/playlists/{id}/item/{libraryItemId}": {
+   "delete": {
+    "summary": "Take a book off a playlist",
+    "description": "Taking the last one off deletes the playlist.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     },
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/playlists/{id}/item/{libraryItemId}/{episodeId}": {
+   "delete": {
+    "summary": "Take a podcast episode off a playlist",
+    "description": "Taking the last one off deletes the playlist.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist's id"
+     },
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The podcast's id"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The episode's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/items-in-progress": {
+   "get": {
+    "summary": "What the person is listening to or reading now",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Left out: 25"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/listening-stats": {
+   "get": {
+    "summary": "How long the person has listened, in all, by day and by book",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/stats/year/{year}": {
+   "get": {
+    "summary": "The person's year: hours listened, finished books, top authors and genres",
+    "parameters": [
+     {
+      "name": "year",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/listening-sessions": {
+   "get": {
+    "summary": "What the person listened to and when, newest first",
+    "parameters": [
+     {
+      "name": "itemsPerPage",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Left out: 10"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/progress": {
+   "get": {
+    "summary": "How far the person is in everything started or finished",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/progress/{libraryItemId}": {
+   "get": {
+    "summary": "How far the person is in one book",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Mark a book as finished or not finished, or set where to go on",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "isFinished": {
+          "type": "boolean",
+          "description": "true: finished; false: not finished, from the start"
+         },
+         "currentTime": {
+          "type": "number",
+          "description": "Where to go on listening, in seconds"
+         },
+         "duration": {
+          "type": "number",
+          "description": "The whole length in seconds; needed once, with the first currentTime"
+         },
+         "progress": {
+          "type": "number",
+          "description": "From 0 to 1"
+         },
+         "hideFromContinueListening": {
+          "type": "boolean"
+         },
+         "ebookLocation": {
+          "type": "string"
+         },
+         "ebookProgress": {
+          "type": "number",
+          "description": "From 0 to 1"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Forget how far the person is in a book or episode",
+    "description": "Here the place takes the progress's own id (the id in GET /api/me/progress), not the book's.",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The progress's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/progress/{libraryItemId}/{episodeId}": {
+   "get": {
+    "summary": "How far the person is in one podcast episode",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Mark a podcast episode as listened or not, or set where to go on",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id"
+     },
+     {
+      "name": "episodeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "isFinished": {
+          "type": "boolean",
+          "description": "true: finished; false: not finished, from the start"
+         },
+         "currentTime": {
+          "type": "number",
+          "description": "Where to go on listening, in seconds"
+         },
+         "duration": {
+          "type": "number",
+          "description": "The whole length in seconds; needed once, with the first currentTime"
+         },
+         "progress": {
+          "type": "number",
+          "description": "From 0 to 1"
+         },
+         "hideFromContinueListening": {
+          "type": "boolean"
+         },
+         "ebookLocation": {
+          "type": "string"
+         },
+         "ebookProgress": {
+          "type": "number",
+          "description": "From 0 to 1"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/progress/{libraryItemId}/remove-from-continue-listening": {
+   "get": {
+    "summary": "Take a book or episode off Continue listening (the progress stays)",
+    "parameters": [
+     {
+      "name": "libraryItemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The progress's id, from GET /api/me/progress"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/series/{id}/remove-from-continue-listening": {
+   "get": {
+    "summary": "Take a series off Continue series",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The series' id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/series/{id}/readd-to-continue-listening": {
+   "get": {
+    "summary": "Put a series back on Continue series",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The series' id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/bookmarks": {
+   "get": {
+    "summary": "All the person's bookmarks",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/item/{id}/bookmark": {
+   "post": {
+    "summary": "Set a bookmark in a book",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "time": {
+          "type": "number",
+          "description": "Where, in whole seconds"
+         },
+         "title": {
+          "type": "string",
+          "description": "What it says"
+         }
+        },
+        "required": [
+         "time",
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Change what a bookmark says (time names the bookmark)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "time": {
+          "type": "number",
+          "description": "Where, in whole seconds"
+         },
+         "title": {
+          "type": "string",
+          "description": "What it says"
+         }
+        },
+        "required": [
+         "time",
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/me/item/{id}/bookmark/{time}": {
+   "delete": {
+    "summary": "Delete a bookmark",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The book's or podcast's id (its library item id)"
+     },
+     {
+      "name": "time",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "number"
+      },
+      "description": "The bookmark's time in seconds"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/authors/{id}": {
+   "get": {
+    "summary": "One author",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The author's id"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "items: also the books; items,series: also the series"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Correct an author's name or description",
+    "description": "A name another author of the library has already merges the two.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The author's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "asin": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/authors/{id}/match": {
+   "post": {
+    "summary": "Look an author up on Audible and fill in the picture and description",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The author's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "The author's name"
+         },
+         "asin": {
+          "type": "string"
+         },
+         "region": {
+          "type": "string",
+          "description": "Left out: us"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/series/{id}": {
+   "get": {
+    "summary": "One series",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The series' id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Correct a series' name or description",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The series' id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tags": {
+   "get": {
+    "summary": "List all tags (admins)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tags/rename": {
+   "post": {
+    "summary": "Rename a tag on all books, or merge it into another (admins)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tag": {
+          "type": "string"
+         },
+         "newTag": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tag",
+         "newTag"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/genres": {
+   "get": {
+    "summary": "List all genres (admins)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/genres/rename": {
+   "post": {
+    "summary": "Rename a genre on all books, or merge it into another (admins)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "genre": {
+          "type": "string"
+         },
+         "newGenre": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "genre",
+         "newGenre"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tasks": {
+   "get": {
+    "summary": "What the server is doing now: scans, downloads, conversions",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/emails/send-ebook-to-device": {
+   "post": {
+    "summary": "Send an ebook to a person's e-reader by e-mail",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "libraryItemId": {
+          "type": "string",
+          "description": "The book's id"
+         },
+         "deviceName": {
+          "type": "string",
+          "description": "The e-reader's name, as Audiobookshelf's settings have it"
+         }
+        },
+        "required": [
+         "libraryItemId",
+         "deviceName"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

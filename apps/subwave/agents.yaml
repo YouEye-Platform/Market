@@ -1,0 +1,8 @@
+# What AI agents may do through SUB/WAVE's own API, with the person's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# SUB/WAVE gives its guide to its admin only, and it holds few of the calls. This one is ours, from its source: what
+# everybody at home may do. The person's key only looks. Asking for a song and liking one need no key at all. What it
+# leaves out is closed: the DJ's desk (skip, speak, change the queue), shows, playlists, settings, keys and pairing, the
+# listeners' addresses, backups, plugins, maintenance and logs.
+guide: {file: agents-guide.json}
+base: /api

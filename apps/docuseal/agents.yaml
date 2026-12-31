@@ -1,0 +1,40 @@
+# What AI agents may do through DocuSeal's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# DocuSeal serves no guide of its own; this is the one in its repository, for the version we ship, without the calls
+# that only DocuSeal Pro has.
+guide: {file: agents-guide.json}
+base: /api
+trash:
+  # Both only go to DocuSeal's archive, and come back with PUT.
+  - DELETE /api/templates/*
+  - DELETE /api/submissions/*
+ask:
+  # Sends e-mail to the people who have to sign.
+  - POST /api/submissions
+  - POST /api/submissions/emails
+  - PUT /api/submitters/*
+only:
+  # Deletes for good instead.
+  DELETE /api/templates/*:
+    permanently: []
+  DELETE /api/submissions/*:
+    permanently: []
+  # A link anybody can open. "template" holds the same values once more.
+  PUT /api/templates/*:
+    shared_link: []
+    template: []
+  # Signs in the person's name. "submitter" holds the same values once more.
+  PUT /api/submitters/*:
+    completed: []
+    submitter: []
+never:
+  # Addresses that open the documents without signing in.
+  - GET /api/submissions/*/documents
+mask:
+  # The same addresses in other answers, and the ones a signer signs at.
+  - slug
+  - embed_src
+  - url
+  - preview_image_url
+  - audit_log_url
+  - combined_document_url

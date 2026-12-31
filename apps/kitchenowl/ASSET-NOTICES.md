@@ -8,3 +8,7 @@ Reviewed 2026-11-24 for 0.8.1 and again 2026-11-30 for 0.9.1: logo, screenshots 
 - icon.svg is KitchenOwl's logo, copied unmodified from https://raw.githubusercontent.com/TomBursch/kitchenowl/v0.9.1/design/logo.svg (AGPL-3.0 like the rest of the repository). No trademark or branding policy is published. This listing is not official and is not endorsed by the KitchenOwl project.
 - Screenshots (groceries, recipe, plan, expenses) are copied unmodified from the repository at tag v0.9.1 (metadata/en-US/images/phoneScreenshots/), the pictures upstream shows in its README and store listings, AGPL-3.0. Inspected full images: upstream demo data only, no passwords, tokens, private addresses or personal data. The food photos are upstream's.
 - Exact asset hashes are in asset-provenance.json.
+
+agents-guide.json was written by YouEye on 2026-12-31 from KitchenOwl's source (backend/app/controller) at
+https://github.com/TomBursch/kitchenowl/tree/v0.9.1/backend/app/controller
+(AGPL-3.0): KitchenOwl has no API description to copy. The Market publishes a shortened form of it (docs/agents.md).

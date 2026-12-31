@@ -1,0 +1,28 @@
+# What AI agents may do through FileBrowser's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# The one in FileBrowser's repository, for the version we ship. FileBrowser serves the same, but it doesn't say that
+# files are replaced and that nothing goes to a trash.
+guide: {file: agents-guide.json}
+ask:
+  # These replace a file that is already there under the same name, without a word.
+  - PATCH /api/resources
+  - POST /api/resources/archive
+  - POST /api/resources/unarchive
+  # Links that open files without signing in.
+  - POST /api/share
+  - PATCH /api/share
+only:
+  # Empties or replaces what is there under that name.
+  POST /api/resources:
+    override: []
+never:
+  - "* /api/users"
+  - "* /api/auth/**"
+  # Who may open which folder.
+  - "* /api/access/**"
+  - GET /api/settings
+  - GET /api/settings/config
+  # The text of a file: it would arrive in quotes, as YouEye sends JSON.
+  - PUT /api/resources
+  # Links that exist open their files without signing in. Making one asks.
+  - GET /api/share/**

@@ -1,0 +1,833 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FreshRSS, Google Reader style API",
+    "version": "1.31.1",
+    "description": "Written for the YouEye Market from p/api/greader.php of FreshRSS 1.31.1. The T value other clients send with a change is not needed."
+  },
+  "servers": [
+    {
+      "url": "/api/greader.php"
+    }
+  ],
+  "paths": {
+    "/reader/api/0/user-info": {
+      "get": {
+        "summary": "Show who the person is in FreshRSS",
+        "responses": {
+          "200": {
+            "description": "The name and e-mail address"
+          }
+        }
+      }
+    },
+    "/reader/api/0/subscription/list": {
+      "get": {
+        "summary": "List the feeds the person follows, with their categories",
+        "parameters": [
+          {
+            "name": "output",
+            "in": "query",
+            "required": true,
+            "description": "Must be json.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The feeds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "subscriptions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Feed"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/subscription/quickadd": {
+      "post": {
+        "summary": "Follow a new feed",
+        "description": "Give the address of the feed, or of a page FreshRSS can find a feed on. numResults 0 with an error in the answer means it was not added.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quickadd"
+                ],
+                "properties": {
+                  "quickadd": {
+                    "type": "string",
+                    "description": "The address, such as https://example.org/feed.xml"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new feed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "numResults": {
+                      "type": "integer"
+                    },
+                    "query": {
+                      "type": "string"
+                    },
+                    "streamId": {
+                      "type": "string",
+                      "description": "The id of the new feed, such as feed/12"
+                    },
+                    "streamName": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/subscription/edit": {
+      "post": {
+        "summary": "Rename a feed, move it to another category, or stop following it",
+        "description": "unsubscribe deletes the feed with its articles. A category that does not exist yet is made.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ac",
+                  "s"
+                ],
+                "properties": {
+                  "ac": {
+                    "type": "string",
+                    "description": "What to do: edit renames or moves, unsubscribe stops following, subscribe follows a new feed (then s is feed/ and its address).",
+                    "enum": [
+                      "edit",
+                      "unsubscribe",
+                      "subscribe"
+                    ]
+                  },
+                  "s": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The feed or feeds, such as feed/12"
+                  },
+                  "t": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The new name; one for each feed in s, in the same order. Leave it out to keep the name."
+                  },
+                  "a": {
+                    "type": "string",
+                    "description": "The category to move it to, such as user/-/label/News"
+                  },
+                  "r": {
+                    "type": "string",
+                    "description": "With no a: a category to take it out of, such as user/-/label/News. It then goes to the default category."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/reader/api/0/tag/list": {
+      "get": {
+        "summary": "List the categories and the person's labels",
+        "description": "type folder is a category of feeds, type tag a label on articles.",
+        "parameters": [
+          {
+            "name": "output",
+            "in": "query",
+            "required": true,
+            "description": "Must be json.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categories and labels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Such as user/-/label/News"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "unread_count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/unread-count": {
+      "get": {
+        "summary": "Count the unread articles in each feed, category and label",
+        "parameters": [
+          {
+            "name": "output",
+            "in": "query",
+            "required": true,
+            "description": "Must be json.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "max": {
+                      "type": "integer",
+                      "description": "All unread articles together"
+                    },
+                    "unreadcounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "newestItemTimestampUsec": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/stream/contents": {
+      "get": {
+        "summary": "Read articles: all, of one feed, category or label, or the starred ones",
+        "description": "FreshRSS has no search by words here: list the articles and look through titles and summaries. The whole text of every article comes with it: ask for few at once (n=5), or for the unread ones of one feed.",
+        "parameters": [
+          {
+            "name": "s",
+            "in": "query",
+            "required": true,
+            "description": "Which articles: user/-/state/com.google/reading-list (all), user/-/state/com.google/starred (starred), user/-/state/org.freshrss/main (the main feeds), user/-/state/org.freshrss/important (the important feeds), feed/12 (one feed, with the id from the list of feeds) or user/-/label/News (one category or label).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "description": "How many at most (20 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "xt",
+            "in": "query",
+            "required": false,
+            "description": "Leave these out: user/-/state/com.google/read (so only unread ones come), user/-/state/com.google/unread or user/-/state/com.google/starred.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "it",
+            "in": "query",
+            "required": false,
+            "description": "Only these: user/-/state/com.google/read, user/-/state/com.google/unread or user/-/state/com.google/starred.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "r",
+            "in": "query",
+            "required": false,
+            "description": "Order: d for newest first, o for oldest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "d",
+                "n",
+                "o"
+              ]
+            }
+          },
+          {
+            "name": "ot",
+            "in": "query",
+            "required": false,
+            "description": "Only articles from this moment on, in seconds since 1970.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "nt",
+            "in": "query",
+            "required": false,
+            "description": "Only articles up to this moment, in seconds since 1970.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": false,
+            "description": "For the next page: the continuation of the last answer.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The articles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Article"
+                      }
+                    },
+                    "continuation": {
+                      "type": "string",
+                      "description": "There is more: give this as c to get it."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/stream/items/ids": {
+      "get": {
+        "summary": "List only the ids of articles",
+        "description": "Quicker than reading the articles, for example before marking them as read.",
+        "parameters": [
+          {
+            "name": "s",
+            "in": "query",
+            "required": true,
+            "description": "Which articles: user/-/state/com.google/reading-list (all), user/-/state/com.google/starred (starred), user/-/state/org.freshrss/main (the main feeds), user/-/state/org.freshrss/important (the important feeds), feed/12 (one feed, with the id from the list of feeds) or user/-/label/News (one category or label). Also user/-/state/com.google/read and user/-/state/com.google/unread.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "description": "How many at most (20 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "xt",
+            "in": "query",
+            "required": false,
+            "description": "Leave these out: user/-/state/com.google/read (so only unread ones come), user/-/state/com.google/unread or user/-/state/com.google/starred.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "it",
+            "in": "query",
+            "required": false,
+            "description": "Only these: user/-/state/com.google/read, user/-/state/com.google/unread or user/-/state/com.google/starred.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "r",
+            "in": "query",
+            "required": false,
+            "description": "Order: d for newest first, o for oldest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "d",
+                "n",
+                "o"
+              ]
+            }
+          },
+          {
+            "name": "ot",
+            "in": "query",
+            "required": false,
+            "description": "Only articles from this moment on, in seconds since 1970.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "nt",
+            "in": "query",
+            "required": false,
+            "description": "Only articles up to this moment, in seconds since 1970.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "c",
+            "in": "query",
+            "required": false,
+            "description": "For the next page: the continuation of the last answer.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ids",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itemRefs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "continuation": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/stream/items/contents": {
+      "post": {
+        "summary": "Read certain articles by their ids",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "i"
+                ],
+                "properties": {
+                  "i": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The ids of the articles"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The articles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Article"
+                      }
+                    },
+                    "continuation": {
+                      "type": "string",
+                      "description": "There is more: give this as c to get it."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reader/api/0/edit-tag": {
+      "post": {
+        "summary": "Mark articles as read or unread, star them, or label them",
+        "description": "a adds and r takes away. To mark as read: a = user/-/state/com.google/read. To mark as unread: r = user/-/state/com.google/read. To star: a = user/-/state/com.google/starred. To label: a = user/-/label/Recipes; a label that does not exist yet is made.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "i"
+                ],
+                "properties": {
+                  "i": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The ids of the articles"
+                  },
+                  "a": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "What to add"
+                  },
+                  "r": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "What to take away"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/reader/api/0/rename-tag": {
+      "post": {
+        "summary": "Rename a category or label",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "s",
+                  "dest"
+                ],
+                "properties": {
+                  "s": {
+                    "type": "string",
+                    "description": "The name now, such as user/-/label/News"
+                  },
+                  "dest": {
+                    "type": "string",
+                    "description": "The new name, such as user/-/label/World news"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/reader/api/0/disable-tag": {
+      "post": {
+        "summary": "Delete a category or label",
+        "description": "The feeds of a deleted category go to the default category; articles lose a deleted label.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "s"
+                ],
+                "properties": {
+                  "s": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Such as user/-/label/News"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/reader/api/0/mark-all-as-read": {
+      "post": {
+        "summary": "Mark all articles of a feed, category or label as read, or everything",
+        "description": "FreshRSS cannot undo this. For some articles only, use edit-tag.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "s"
+                ],
+                "properties": {
+                  "s": {
+                    "type": "string",
+                    "description": "Which articles: user/-/state/com.google/reading-list (all), user/-/state/com.google/starred (starred), user/-/state/org.freshrss/main (the main feeds), user/-/state/org.freshrss/important (the important feeds), feed/12 (one feed, with the id from the list of feeds) or user/-/label/News (one category or label)."
+                  },
+                  "ts": {
+                    "type": "string",
+                    "description": "Only articles up to this moment, in microseconds since 1970 (an article's timestampUsec). Left out: all until now."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/reader/api/0/token": {
+      "get": {
+        "summary": "Hand out the key for changes",
+        "responses": {
+          "200": {
+            "description": "A key"
+          }
+        }
+      }
+    },
+    "/accounts/ClientLogin": {
+      "post": {
+        "summary": "Sign in with a password",
+        "responses": {
+          "200": {
+            "description": "A key"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Feed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Such as feed/12"
+          },
+          "title": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "The address of the feed"
+          },
+          "htmlUrl": {
+            "type": "string",
+            "description": "The website"
+          },
+          "iconUrl": {
+            "type": "string"
+          },
+          "frss:priority": {
+            "type": "string",
+            "description": "important, main, category or feed"
+          }
+        }
+      },
+      "Article": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "published": {
+            "type": "integer",
+            "description": "Seconds since 1970"
+          },
+          "timestampUsec": {
+            "type": "string"
+          },
+          "canonical": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "href": {
+                  "type": "string",
+                  "description": "The article on its website"
+                }
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "The text, as HTML"
+              }
+            }
+          },
+          "author": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "streamId": {
+                "type": "string",
+                "description": "Its feed"
+              },
+              "title": {
+                "type": "string"
+              },
+              "htmlUrl": {
+                "type": "string"
+              }
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its category and labels, and user/-/state/com.google/read or user/-/state/com.google/starred when that is so"
+          }
+        }
+      }
+    }
+  }
+}

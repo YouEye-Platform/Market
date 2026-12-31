@@ -10,3 +10,9 @@ Reviewed 2026-11-24 for 6.7.9; 2026-11-27 for 6.7.12; 2026-11-29 for 6.7.14; 202
 - YouEye's setup/install.yaml calls Firefly III's own classes (UserRepository, NewUserRegistered) to create the owner account; no upstream code is copied.
 - At start YouEye changes one line of 6.7.25 (app/Api/V1/Requests/Models/Transaction/TransactionTypeApiRequest.php), so that a list of transactions asked for without a type is not empty; upstream corrected the same line after the release. The exact change is in S6_STAGE2_HOOK in youeye-app.yaml.
 - Exact asset hashes are in asset-provenance.json.
+
+agents-guide.json is Firefly III's own API description, version 6.7.8 (the newest published one), from
+https://raw.githubusercontent.com/firefly-iii/api-docs/599501f4eb55b4078f4670d27bd9eebd370b8f31/dist/firefly-iii-v6.7.8-v1.yaml
+(AGPL-3.0, like the rest of that repository). Changed by YouEye on 2026-12-31: turned from YAML into JSON; uploads,
+the X-Trace-Id header value and two calls the app no longer has or that are not needed were left out; summaries and
+descriptions were added to the common calls. The Market publishes a shortened form of it (docs/agents.md).

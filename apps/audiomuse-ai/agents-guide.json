@@ -1,0 +1,2034 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "AudioMuse-AI API",
+  "version": "3.9.0"
+ },
+ "paths": {
+  "/api/search_tracks": {
+   "get": {
+    "tags": [
+     "Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "search_query",
+      "in": "query",
+      "description": "Partial or full elements of songs' titles, artist or album names.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "title",
+      "in": "query",
+      "description": "(Legacy) Partial or full title of the track. Used as fallback when search_query is absent.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artist",
+      "in": "query",
+      "description": "(Legacy) Partial or full name of the artist. Used as fallback when search_query is absent.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "index",
+      "in": "query",
+      "description": "Restrict the suggestions to the songs of one loaded index. 'musicnn' (default) offers every analysed song of the selected server; 'sem_grove' offers only the songs in the SemGrove index; 'neural' offers only the songs that carry a neural fingerprint and 'clap' only the songs that carry a DCLAP embedding (both filtered in the database, never by shipping the index's id list); each answers nothing while its index is not loaded.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "musicnn",
+        "sem_grove",
+        "neural",
+        "clap"
+       ]
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "description": "0-based pagination start.",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "description": "Exclusive pagination end (at most 500 rows per page). Default returns 20 items.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find songs in the music library by words from the title, artist or album",
+    "description": "Provides autocomplete suggestions for tracks based on title and artist."
+   }
+  },
+  "/api/search_artists": {
+   "get": {
+    "tags": [
+     "Artist Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "description": "Partial or full name of the artist (one character is enough).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "description": "0-based pagination start.",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "description": "Exclusive pagination end (at most 100 rows per page). Default returns 20 items.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find artists in the music library by name",
+    "description": "Provides autocomplete suggestions for artists based on name."
+   }
+  },
+  "/api/search_playlists": {
+   "get": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Find playlists of the music server by name",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Partial playlist name (one character is enough; a blank query returns nothing)."
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 0
+      },
+      "description": "0-based pagination start."
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Exclusive pagination end (at most 100 rows per page). Default returns 50 items."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Search media-server playlists by partial name for autocomplete suggestions."
+   }
+  },
+  "/api/artist_tracks": {
+   "get": {
+    "tags": [
+     "Artist Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "artist",
+      "in": "query",
+      "description": "The name of the artist.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artist_id",
+      "in": "query",
+      "description": "The ID of the artist from the media server.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "List all songs of an artist",
+    "description": "Get all tracks for a given artist (by name or ID)."
+   }
+  },
+  "/api/track": {
+   "get": {
+    "tags": [
+     "Similarity"
+    ],
+    "summary": "The title, artist and album of one song",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return title, author, album, and album_artist for a given item_id."
+   }
+  },
+  "/external/get_score": {
+   "get": {
+    "tags": [
+     "External"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": true,
+      "description": "The Item ID of the track.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "What the analysis found in one song: tempo, key, moods, energy",
+    "description": "Get all content from the score database for a given id."
+   }
+  },
+  "/api/similar_tracks": {
+   "get": {
+    "tags": [
+     "Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "vocal_mode",
+      "in": "query",
+      "description": "Restrict results while allowing any seed track.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "mixed",
+        "instrumental_only",
+        "vocals_only"
+       ],
+       "default": "mixed"
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "query",
+      "description": "The media server Item ID of the track. Use this OR title/artist.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "title",
+      "in": "query",
+      "description": "The title of the track. Must be used with 'artist'.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artist",
+      "in": "query",
+      "description": "The artist of the track. Must be used with 'title'.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "n",
+      "in": "query",
+      "description": "The number of similar tracks to return.",
+      "schema": {
+       "type": "integer",
+       "default": 50
+      }
+     },
+     {
+      "name": "eliminate_duplicates",
+      "in": "query",
+      "description": "If 'true', limits the number of songs per artist in the results. If 'false', this is disabled. If the parameter is omitted, the server's default behavior is used.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     },
+     {
+      "name": "mood_similarity",
+      "in": "query",
+      "description": "If 'true', filters results by mood similarity using stored mood features (danceability, aggressive, happy, party, relaxed, sad). If 'false', only acoustic similarity is used. Defaults to 'true' if omitted.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find songs that sound like a song",
+    "description": "Find similar tracks for a given track, identified either by item_id or title/artist."
+   }
+  },
+  "/api/clap/search_by_song": {
+   "post": {
+    "tags": [
+     "CLAP Search"
+    ],
+    "summary": "Find songs with a sound close to a song's (another way of comparing)",
+    "description": "Return the top-N tracks whose DCLAP audio embedding is closest to a seed song. Uses the same DCLAP index as /api/clap/search, seeded with the stored audio embedding of a library song instead of a text query, so the text model is never loaded. Duplicates are removed like the MusiCNN similar song search: the seed, and any copy of it with the same title and artist or a near-identical sound, are not part of the results, and the seed does not count against its artist's limit.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "item_id"
+        ],
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "description": "Media server item id of the seed song."
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the index holds."
+         },
+         "eliminate_duplicates": {
+          "type": "boolean",
+          "description": "If true, at most MAX_SONGS_PER_ARTIST songs per artist are returned. If omitted, SIMILARITY_ELIMINATE_DUPLICATES_DEFAULT decides, exactly like /api/similar_tracks."
+         },
+         "radius_similarity": {
+          "type": "boolean",
+          "description": "If true, the songs are picked and ordered by the radius walk (distance buckets, smoother listening flow), as on /api/similar_tracks. If omitted, SIMILARITY_RADIUS_DEFAULT decides."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sem_grove/search": {
+   "post": {
+    "tags": [
+     "SemGrove"
+    ],
+    "summary": "Find songs like a song in both sound and lyrics",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "item_id"
+        ],
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "description": "Media server item id of the seed song."
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the index holds."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Find songs similar to a seed song using the merged lyrics+audio IVF index."
+   }
+  },
+  "/api/hyperbolic/similar": {
+   "post": {
+    "tags": [
+     "Hyperbolic Explorer"
+    ],
+    "summary": "Find songs like a song: closer to its genre's roots, or more niche",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "item_id"
+        ],
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "description": "Media server item id of the seed song."
+         },
+         "mode": {
+          "type": "string",
+          "enum": [
+           "similar",
+           "roots",
+           "niche"
+          ],
+          "default": "similar"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the projected catalogue holds."
+         },
+         "radial_spread": {
+          "type": "number",
+          "format": "float",
+          "minimum": 0,
+          "maximum": 0.99,
+          "description": "Only used by \"roots\" / \"niche\" modes. Fraction of the seed's remaining radial range (toward the origin for roots, toward the ball edge for niche) the candidate pool must clear before it is considered - i.e. how far inward or outward the search goes. Defaults to HYPERBOLIC_RADIAL_SPREAD."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Rank the projected catalogue by exact Poincare distance through the disk-paged Poincare index. roots / niche only keep songs at least radial_spread (default HYPERBOLIC_RADIAL_SPREAD, caller-overridable) of the radial range inward / outward of the seed, probing the index from the seed moved along its own direction to that radius bound and re-ranking the survivors by their distance to the seed."
+   }
+  },
+  "/api/similar_artists": {
+   "get": {
+    "tags": [
+     "Artist Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "artist",
+      "in": "query",
+      "description": "The name of the artist.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artist_id",
+      "in": "query",
+      "description": "The ID of the artist from the media server.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "n",
+      "in": "query",
+      "description": "The number of similar artists to return.",
+      "schema": {
+       "type": "integer",
+       "default": 50
+      }
+     },
+     {
+      "name": "ef_search",
+      "in": "query",
+      "description": "HNSW search parameter (higher = more accurate but slower).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "include_component_matches",
+      "in": "query",
+      "description": "Include component-level similarity explanation.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "min_tracks",
+      "in": "query",
+      "description": "Only return artists with at least this many songs on the selected server.",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find artists who sound like an artist",
+    "description": "Find similar artists for a given artist using GMM-based similarity. Accepts either artist name or artist_id."
+   }
+  },
+  "/api/dissimilar_artist": {
+   "get": {
+    "tags": [
+     "Artist Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "artist",
+      "in": "query",
+      "description": "The name of the artist.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artist_id",
+      "in": "query",
+      "description": "The ID of the artist from the media server.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_tracks",
+      "in": "query",
+      "description": "Only consider artists with at least this many songs on the selected server.",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find the artist who sounds least like an artist",
+    "description": "Find the one most dissimilar artist for a given artist (by name or ID)."
+   }
+  },
+  "/api/clap/search": {
+   "post": {
+    "tags": [
+     "CLAP Search"
+    ],
+    "summary": "Find songs by describing how they sound, such as calm piano or upbeat summer songs",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "minLength": 1,
+          "example": "upbeat summer songs"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the index holds."
+         },
+         "explain": {
+          "type": "boolean",
+          "default": false,
+          "description": "Optional. When true and steering is present, the response also carries steering_explain: the query's strongest latents and the edit each concept applies, for showing where concepts overlap.\n"
+         },
+         "steering": {
+          "type": "array",
+          "description": "Optional SAE concept steering. Omit it for the plain search. Only terms returned by /api/clap/concepts are accepted.\n",
+          "maxItems": 10,
+          "items": {
+           "type": "object",
+           "required": [
+            "term"
+           ],
+           "properties": {
+            "term": {
+             "type": "string",
+             "example": "piano"
+            },
+            "weight": {
+             "type": "number",
+             "default": 3.0,
+             "description": "Any number. It is SNAPPED to the nearest of the steps /api/clap/concepts publishes as alpha_steps (CLAP_SAE_ALPHA_STEPS, currently 1, 2, 3, 5, 10), never rejected, so this is not an enum. A concept re-ranks the neighbourhood the words already chose: the higher steps sharpen a description that points the right way, and 10 is the strongest offered because further up the concept starts overruling the words instead of refining them.\n"
+            },
+            "direction": {
+             "type": "string",
+             "enum": [
+              "more",
+              "less"
+             ],
+             "default": "more"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return the top-N tracks whose CLAP audio embedding best matches a free-text query."
+   }
+  },
+  "/api/clap/top_queries": {
+   "get": {
+    "tags": [
+     "CLAP Search"
+    ],
+    "summary": "Ideas for describing a sound: searches that fit this library",
+    "description": "Return the precomputed top-50 diverse search queries shown as suggestions. Returns an empty list with `ready: false` if the background diversity computation hasn't finished yet.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/clap/concepts": {
+   "get": {
+    "tags": [
+     "CLAP Search"
+    ],
+    "summary": "The words that can steer a search by sound (steering)",
+    "description": "Return the validated steering vocabulary, grouped by category. Only terms whose SAE latents agree with CLAP's own ranking on this library are listed, so a term returned here is known to work. Feed any of them back to /api/clap/search in the optional \"steering\" array.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/lyrics/search/text": {
+   "post": {
+    "tags": [
+     "Lyrics Search"
+    ],
+    "summary": "Find songs by what their lyrics are about",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "minLength": 1,
+          "example": "songs about heartbreak in the rain"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the index holds."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Embed the query with gte-multilingual-base and find nearest neighbors in the lyrics ivf index."
+   }
+  },
+  "/api/lyrics/search/axes": {
+   "post": {
+    "tags": [
+     "Lyrics Search"
+    ],
+    "summary": "Find songs by the setting, feeling and theme of their lyrics",
+    "description": "Match lyrics against one chosen label per MUSIC_ANALYSIS_AXES axis. Each axis may be omitted (no preference) or set to one of its label keys. Use `/api/lyrics/axes` to fetch the available axis/label catalog.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "targets"
+        ],
+        "properties": {
+         "targets": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "AXIS_1_SETTING": "URBAN",
+           "AXIS_3_EMOTIONAL_VALENCE": "MELANCHOLIC"
+          }
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Number of tracks to return. Not capped - ask for as many as the index holds."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/lyrics/axes": {
+   "get": {
+    "tags": [
+     "Lyrics Search"
+    ],
+    "summary": "The settings, feelings and themes POST /api/lyrics/search/axes takes",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return MUSIC_ANALYSIS_AXES so the UI can build sliders dynamically."
+   }
+  },
+  "/api/instrumental": {
+   "get": {
+    "tags": [
+     "Instrumental"
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "query",
+      "required": false,
+      "description": "Tracks to check against vocal_mode, at most 50.",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "name": "vocal_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "mixed",
+        "instrumental_only",
+        "vocals_only"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "List songs without singing, or check songs for it",
+    "description": "Report eligible instrumental tracks, or whether given tracks pass a vocal mode."
+   }
+  },
+  "/api/find_path": {
+   "get": {
+    "tags": [
+     "Path"
+    ],
+    "summary": "Make a playlist that leads smoothly from one song or mood to another",
+    "description": "Build a smooth sequence between a start and end specified by song id, mood, or anchor. Each endpoint can be a song id, a mood label, or an alchemy anchor. Only one endpoint may be a mood/anchor at a time (the other must be a song id). Mood / anchor endpoints are resolved to the nearest real song by walking from the other endpoint toward the centroid by `mood_pct`.",
+    "parameters": [
+     {
+      "name": "start_song_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Song id for the start endpoint."
+     },
+     {
+      "name": "end_song_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Song id for the end endpoint."
+     },
+     {
+      "name": "start_mood",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "happy",
+        "sad",
+        "aggressive",
+        "relaxed",
+        "danceable"
+       ]
+      }
+     },
+     {
+      "name": "end_mood",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "happy",
+        "sad",
+        "aggressive",
+        "relaxed",
+        "danceable"
+       ]
+      }
+     },
+     {
+      "name": "start_anchor",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Alchemy anchor id for the start endpoint."
+     },
+     {
+      "name": "end_anchor",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "mood_pct",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 100
+      },
+      "description": "0-100. How far to interpolate from the other endpoint toward the mood/anchor centroid (100 = use the centroid directly)."
+     },
+     {
+      "name": "max_steps",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Maximum number of intermediate songs. Defaults to PATH_DEFAULT_LENGTH from config."
+     },
+     {
+      "name": "path_fix_size",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "When true, force the path to exactly `max_steps` songs. Defaults to PATH_FIX_SIZE."
+     },
+     {
+      "name": "path_space",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "audio",
+        "lyrics"
+       ],
+       "default": "audio"
+      },
+      "description": "Which vector space to build the path in. `audio` (default) uses the\nMusiCNN similarity index. `lyrics` uses the merged lyrics+audio\nSemGrove index, so the path follows lyrical meaning while staying\nacoustically smooth. Both endpoints must be songs present in the\nSemGrove index (require both lyrics and audio analysis).\n"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/alchemy": {
+   "post": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Mix songs, artists, moods or playlists together (and take others away) and find songs that fit the mix",
+    "description": "Combine ADD/SUBTRACT items into a centroid and return the nearest songs. At least one ADD item (song or artist) is required. SUBTRACT items are optional and pull the centroid away from those songs/artists.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "op"
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "op": {
+             "type": "string",
+             "enum": [
+              "ADD",
+              "SUBTRACT"
+             ]
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "song",
+              "artist",
+              "anchor",
+              "mood",
+              "playlist"
+             ],
+             "default": "song"
+            }
+           }
+          }
+         },
+         "n": {
+          "type": "integer",
+          "description": "Number of results to return. Defaults to ALCHEMY_DEFAULT_N_RESULTS."
+         },
+         "temperature": {
+          "type": "number",
+          "format": "float",
+          "description": "Softmax temperature for probabilistic sampling. Defaults to ALCHEMY_TEMPERATURE."
+         },
+         "vocal_mode": {
+          "type": "string",
+          "enum": [
+           "mixed",
+           "instrumental_only",
+           "vocals_only"
+          ],
+          "default": "mixed"
+         },
+         "subtract_distance": {
+          "type": "number",
+          "format": "float",
+          "description": "Optional override for the SUBTRACT exclusion radius."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/mood_centroids": {
+   "get": {
+    "tags": [
+     "Similarity"
+    ],
+    "parameters": [
+     {
+      "name": "mood",
+      "in": "query",
+      "description": "Optional mood name to filter centroids for a specific mood.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "List the moods",
+    "description": "Returns available mood categories and their centroids (top 3 tags only, no vectors). Optionally filter by mood name."
+   }
+  },
+  "/api/album_creation/generate": {
+   "post": {
+    "tags": [
+     "Album Creation"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "seed_type": {
+          "type": "string",
+          "enum": [
+           "song",
+           "text"
+          ]
+         },
+         "item_id": {
+          "type": "string",
+          "description": "Song seed, as returned by /api/search_tracks."
+         },
+         "query": {
+          "type": "string",
+          "description": "A few words describing the album, for the text seed."
+         },
+         "steering": {
+          "type": "array",
+          "description": "Optional DCLAP concept refinement for the text seed, exactly as /api/clap/search takes it. Only terms from /api/clap/concepts are accepted.\n",
+          "items": {
+           "type": "object",
+           "properties": {
+            "term": {
+             "type": "string"
+            },
+            "direction": {
+             "type": "string",
+             "enum": [
+              "more",
+              "less"
+             ]
+            },
+            "weight": {
+             "type": "number"
+            }
+           }
+          }
+         },
+         "server": {
+          "type": "string",
+          "description": "Server name or id; the default server when omitted."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Put an album together around one song or a description",
+    "description": "Build a CD-format album proposal from one seed."
+   }
+  },
+  "/api/recording_search/smart_fade": {
+   "post": {
+    "tags": [
+     "Recording Search"
+    ],
+    "summary": "Put songs in an order where each flows into the next",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "item_ids"
+        ],
+        "properties": {
+         "item_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The songs, as ids of the selected server. The first one stays first."
+         },
+         "keep_order": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the songs in the order sent (a path, an album) and only say where each one starts and ends."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Reorder a list of songs so each flows into the next, and say where to start and end each one."
+   }
+  },
+  "/chat/api/chatPlaylist": {
+   "post": {
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "n": {
+          "description": "Number of songs the playlist should aim for. Defaults to INSTANT_PLAYLIST_DEFAULT_N_RESULTS. The API applies no upper bound (INSTANT_PLAYLIST_MAX_N_RESULTS only caps the chat page input).",
+          "example": 50,
+          "minimum": 1,
+          "type": "integer"
+         },
+         "userInput": {
+          "description": "The user's natural language request for a playlist. Longer than INSTANT_PLAYLIST_MAX_INPUT_CHARS characters (default 2000) is rejected with 400.",
+          "example": "Songs for a rainy afternoon",
+          "type": "string"
+         }
+        },
+        "required": [
+         "userInput"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "description": "User input and AI configuration for generating a playlist.",
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Ask the AI for a playlist in plain words; it answers with songs and saves nothing",
+    "tags": [
+     "Chat Interaction"
+    ],
+    "description": "Process user chat input to generate a playlist idea using AI."
+   }
+  },
+  "/api/sonic_fingerprint/generate": {
+   "get": {
+    "tags": [
+     "Sonic Fingerprint"
+    ],
+    "parameters": [
+     {
+      "name": "n",
+      "in": "query",
+      "required": false,
+      "description": "How many songs.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "jellyfin_user_identifier",
+      "in": "query",
+      "required": false,
+      "description": "Only for Jellyfin, where it is needed: the person's user name there.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Find songs that fit what is listened to most",
+    "description": "Generates a sonic fingerprint based on a user's listening habits."
+   }
+  },
+  "/api/create_playlist": {
+   "post": {
+    "tags": [
+     "Similarity"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "playlist_name": {
+          "type": "string",
+          "description": "The name for the new playlist."
+         },
+         "track_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "A list of track Item IDs to add to the playlist."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Save songs as a new playlist on the music server",
+    "description": "Creates a new playlist in the configured media server with the provided tracks. AudioMuse-AI adds \"_instant\" to the name, and the playlist shows in its own search only after a minute."
+   }
+  },
+  "/api/playlists": {
+   "get": {
+    "tags": [
+     "Playlists"
+    ],
+    "summary": "List the playlists the last grouping of the library made (automatic playlists)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return the last clustering run's playlists of every server, grouped per server."
+   }
+  },
+  "/api/anchors": {
+   "get": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "List the saved mixes (anchors)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return id+name of every saved alchemy anchor (centroids omitted for size)."
+   }
+  },
+  "/api/anchors/{anchor_id}": {
+   "get": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "What a saved mix (anchor) is made of",
+    "description": "Return the items an anchor was built from, ready to send back to /api/alchemy (no vectors). Ids are the selected server's own ids. An anchor saved without its items is returned as one ADD item, the anchor itself, with `single_block` true.",
+    "parameters": [
+     {
+      "name": "anchor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "server",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Music server name or id. Defaults to the default server."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Rename a saved mix (anchor)",
+    "parameters": [
+     {
+      "name": "anchor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Update the display name of a saved anchor."
+   },
+   "delete": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Delete a saved mix (anchor)",
+    "parameters": [
+     {
+      "name": "anchor_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Remove a saved anchor by id."
+   }
+  },
+  "/api/radios": {
+   "get": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "List the radios: saved mixes that become playlists",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return every saved radio (anchor + temperature + number of results) with its enabled state."
+   },
+   "post": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Make a radio from a saved mix: a playlist that is filled anew at each run",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "anchor_id"
+        ],
+        "properties": {
+         "anchor_id": {
+          "type": "integer",
+          "description": "Saved anchor the radio is built on (one radio per anchor)."
+         },
+         "temperature": {
+          "type": "number",
+          "format": "float"
+         },
+         "n_results": {
+          "type": "integer"
+         },
+         "vocal_mode": {
+          "type": "string",
+          "enum": [
+           "mixed",
+           "instrumental_only",
+           "vocals_only"
+          ],
+          "default": "mixed",
+          "description": "The radio's own instrumental filter."
+         },
+         "enabled": {
+          "type": "boolean",
+          "default": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Persist a radio (anchor + temperature + number of results) for batch playlist generation."
+   }
+  },
+  "/api/radios/{radio_id}": {
+   "put": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Change a radio, or switch it on or off",
+    "parameters": [
+     {
+      "name": "radio_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+         "temperature": {
+          "type": "number",
+          "format": "float"
+         },
+         "n_results": {
+          "type": "integer"
+         },
+         "vocal_mode": {
+          "type": "string",
+          "enum": [
+           "mixed",
+           "instrumental_only",
+           "vocals_only"
+          ],
+          "description": "The radio's own instrumental filter; left unchanged when omitted."
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Update temperature, number of results and enabled state of a saved radio."
+   },
+   "delete": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Delete a radio (its saved mix stays)",
+    "parameters": [
+     {
+      "name": "radio_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Remove a saved radio by id (the underlying anchor is kept)."
+   }
+  },
+  "/api/radios/run": {
+   "post": {
+    "tags": [
+     "Alchemy"
+    ],
+    "summary": "Fill the playlists of all switched-on radios with new songs now",
+    "description": "Upsert one playlist per enabled radio (reuses existing playlist by name, preserving its server-side ID). Runs only against the server selected in the sidebar (the default server when none is selected), because Alchemy is a per-server page. The alchemy_radio cron row is the batch path and always covers every server.",
+    "parameters": [
+     {
+      "name": "server",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Target music server name or id. Defaults to the default server."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/dashboard/summary": {
+   "get": {
+    "tags": [
+     "Dashboard"
+    ],
+    "summary": "How many songs, artists and albums there are, how many are analysed, and what the server does now",
+    "description": "Aggregated dashboard data - library stats, worker status, recent tasks, cron entries. Two tiers, and only two. SNAPSHOT: the whole `content` block (every CATALOG aggregate plus the per-SERVER alignment counts) is read from the precomputed `dashboard_stats` singleton and is NEVER recomputed on a request; `stats_updated_at` says when it was last saved. LIVE: workers, the per-queue backlog, recent tasks and cron are cheap enough to recompute per request; `generated_at` says when. A client must not present a LIVE timestamp over SNAPSHOT data.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/dashboard/task_history": {
+   "get": {
+    "tags": [
+     "Dashboard"
+    ],
+    "summary": "When a kind of task ran last, and how it ended",
+    "description": "The runs of one task type that the task history still holds, newest first. Opened from a line of the dashboard's Recent tasks. The history keeps at most TASK_HISTORY_MAX_ROWS_PER_TYPE runs of each type, so that is also the most this returns.",
+    "parameters": [
+     {
+      "name": "task_type",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/active_tasks": {
+   "get": {
+    "tags": [
+     "Tasks"
+    ],
+    "summary": "What is running now: the analysis, the grouping or the cleaning",
+    "description": "Return the in-flight top-level main task (PENDING/STARTED/PROGRESS), if any. Returns `{}` when no main task is active. Strips heavyweight internal keys (`clustering_run_job_ids`, `checked_album_ids`, initial centroids) from the response payload.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/last_task": {
+   "get": {
+    "tags": [
+     "Tasks"
+    ],
+    "summary": "How the last analysis, grouping or cleaning went",
+    "description": "Status of the latest top-level main task (analysis, clustering, cleaning, etc.). Returns the most recent row in `task_status` whose `parent_task_id` is NULL. Long log lists are truncated to the last 10 entries with a \"... earlier entries truncated\" placeholder.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/status/{task_id}": {
+   "get": {
+    "tags": [
+     "Status"
+    ],
+    "parameters": [
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "description": "The ID of the task.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "How far one task is",
+    "description": "Get the status of a specific task. Retrieves status information from the database."
+   }
+  },
+  "/api/cancel/{task_id}": {
+   "post": {
+    "tags": [
+     "Control"
+    ],
+    "parameters": [
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "description": "The ID of the task.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Stop a running task",
+    "description": "Cancel a specific task and its children. Marks the task and its descendants as REVOKED in the database and notifies the queue workers to stop the process running it."
+   }
+  },
+  "/api/analysis/start": {
+   "post": {
+    "tags": [
+     "Analysis"
+    ],
+    "requestBody": {
+     "description": "Configuration for the analysis task.",
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "num_recent_albums": {
+          "type": "integer",
+          "description": "Number of recent albums to process.",
+          "default": "Configured NUM_RECENT_ALBUMS"
+         },
+         "top_n_moods": {
+          "type": "integer",
+          "description": "Number of top moods to extract per track.",
+          "default": "Configured TOP_N_MOODS"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Analyse new music: listen to the newest albums so their songs can be found",
+    "description": "Start the music analysis process for recent albums. This endpoint enqueues a main analysis task. Note: Starting a new analysis task will archive previously successful tasks by setting their status to REVOKED."
+   }
+  },
+  "/api/clustering/start": {
+   "post": {
+    "tags": [
+     "Clustering"
+    ],
+    "requestBody": {
+     "description": "Configuration for the clustering task.",
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "top_n_clustering_playlist": {
+          "type": "integer",
+          "description": "Exact maximum number of final clustering playlists.",
+          "default": "Configured TOP_N_CLUSTERING_PLAYLIST"
+         },
+         "clustering_method": {
+          "type": "string",
+          "description": "Algorithm to use for clustering (e.g., kmeans, dbscan, gmm, spectral).",
+          "default": "Configured CLUSTER_ALGORITHM"
+         },
+         "num_clusters_min": {
+          "type": "integer",
+          "description": "Minimum number of clusters (for kmeans/gmm).",
+          "default": "Configured NUM_CLUSTERS_MIN"
+         },
+         "num_clusters_max": {
+          "type": "integer",
+          "description": "Maximum number of clusters (for kmeans/gmm).",
+          "default": "Configured NUM_CLUSTERS_MAX"
+         },
+         "dbscan_eps_min": {
+          "type": "number",
+          "format": "float",
+          "description": "Minimum epsilon for DBSCAN.",
+          "default": "Configured DBSCAN_EPS_MIN"
+         },
+         "dbscan_eps_max": {
+          "type": "number",
+          "format": "float",
+          "description": "Maximum epsilon for DBSCAN.",
+          "default": "Configured DBSCAN_EPS_MAX"
+         },
+         "dbscan_min_samples_min": {
+          "type": "integer",
+          "description": "Minimum min_samples for DBSCAN.",
+          "default": "Configured DBSCAN_MIN_SAMPLES_MIN"
+         },
+         "dbscan_min_samples_max": {
+          "type": "integer",
+          "description": "Maximum min_samples for DBSCAN.",
+          "default": "Configured DBSCAN_MIN_SAMPLES_MAX"
+         },
+         "gmm_n_components_min": {
+          "type": "integer",
+          "description": "Minimum number of components for GMM.",
+          "default": "Configured GMM_N_COMPONENTS_MIN"
+         },
+         "gmm_n_components_max": {
+          "type": "integer",
+          "description": "Maximum number of components for GMM.",
+          "default": "Configured GMM_N_COMPONENTS_MAX"
+         },
+         "spectral_n_clusters_min": {
+          "type": "integer",
+          "description": "Minimum number of clusters for SpectralClustering.",
+          "default": "Configured SPECTRAL_N_CLUSTERS_MIN"
+         },
+         "spectral_n_clusters_max": {
+          "type": "integer",
+          "description": "Maximum number of clusters for SpectralClustering.",
+          "default": "Configured SPECTRAL_N_CLUSTERS_MAX"
+         },
+         "pca_components_min": {
+          "type": "integer",
+          "description": "Minimum number of PCA components.",
+          "default": "Configured PCA_COMPONENTS_MIN"
+         },
+         "pca_components_max": {
+          "type": "integer",
+          "description": "Maximum number of PCA components.",
+          "default": "Configured PCA_COMPONENTS_MAX"
+         },
+         "clustering_runs": {
+          "type": "integer",
+          "description": "Number of clustering iterations to perform.",
+          "default": "Configured CLUSTERING_RUNS"
+         },
+         "score_weight_diversity": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for the inter-playlist mood diversity score component.",
+          "default": "Configured SCORE_WEIGHT_DIVERSITY"
+         },
+         "score_weight_silhouette": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for the Silhouette score component.",
+          "default": "Configured SCORE_WEIGHT_SILHOUETTE"
+         },
+         "score_weight_davies_bouldin": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for the Davies-Bouldin score component (higher is better for score calculation).",
+          "default": "Configured SCORE_WEIGHT_DAVIES_BOULDIN"
+         },
+         "score_weight_calinski_harabasz": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for the Calinski-Harabasz score component (higher is better).",
+          "default": "Configured SCORE_WEIGHT_CALINSKI_HARABASZ"
+         },
+         "score_weight_purity": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for playlist purity (intra-playlist mood consistency).",
+          "default": "Configured SCORE_WEIGHT_PURITY"
+         },
+         "score_weight_other_feature_diversity": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for inter-playlist diversity of other features (e.g., danceability).",
+          "default": "Configured SCORE_WEIGHT_OTHER_FEATURE_DIVERSITY"
+         },
+         "score_weight_other_feature_purity": {
+          "type": "number",
+          "format": "float",
+          "description": "Weight for intra-playlist consistency of other features (e.g., danceability).",
+          "default": "Configured SCORE_WEIGHT_OTHER_FEATURE_PURITY"
+         },
+         "min_songs_per_genre_for_stratification": {
+          "type": "integer",
+          "description": "Minimum number of songs to target per stratified genre.",
+          "default": "Configured MIN_SONGS_PER_GENRE_FOR_STRATIFICATION"
+         },
+         "stratified_sampling_target_percentile": {
+          "type": "integer",
+          "description": "Percentile of genre song counts to use for target songs per genre.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": "Configured STRATIFIED_SAMPLING_TARGET_PERCENTILE"
+         },
+         "max_songs_per_cluster": {
+          "type": "integer",
+          "description": "Maximum number of songs per generated playlist/cluster.",
+          "default": "Configured MAX_SONGS_PER_CLUSTER"
+         },
+         "ai_model_provider": {
+          "type": "string",
+          "description": "AI provider for playlist naming (OLLAMA, GEMINI, MISTRAL, NONE).",
+          "default": "Configured AI_MODEL_PROVIDER"
+         },
+         "ollama_server_url": {
+          "type": "string",
+          "description": "Override for the Ollama server URL for this run.",
+          "nullable": true,
+          "default": "Defaults to server-configured OLLAMA_SERVER_URL"
+         },
+         "ollama_model_name": {
+          "type": "string",
+          "description": "Override for the Ollama model name for this run.",
+          "nullable": true,
+          "default": "Defaults to server-configured OLLAMA_MODEL_NAME"
+         },
+         "gemini_api_key": {
+          "type": "string",
+          "description": "Override for the Gemini API key for this run (optional, defaults to server configuration).",
+          "nullable": true
+         },
+         "gemini_model_name": {
+          "type": "string",
+          "description": "Override for the Gemini model name for this run.",
+          "nullable": true,
+          "default": "Defaults to server-configured GEMINI_MODEL_NAME"
+         },
+         "mistral_api_key": {
+          "type": "string",
+          "description": "Override for the Mistral API key for this run (optional, defaults to server configuration).",
+          "nullable": true
+         },
+         "mistral_model_name": {
+          "type": "string",
+          "description": "Override for the Mistral model name for this run.",
+          "nullable": true,
+          "default": "Defaults to server-configured MISTRAL_MODEL_NAME"
+         },
+         "top_n_moods": {
+          "type": "integer",
+          "description": "Number of top moods to consider for clustering feature vectors (uses the first N from global MOOD_LABELS).",
+          "default": "Configured TOP_N_MOODS"
+         },
+         "enable_clustering_embeddings": {
+          "type": "boolean",
+          "description": "Whether to use embeddings for clustering (True) or score_vector (False).",
+          "default": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Group the whole library into automatic playlists; the earlier automatic playlists are deleted",
+    "description": "Start the music clustering and playlist generation process. This endpoint enqueues a main clustering task. Note: Starting a new clustering task will archive previously successful tasks by setting their status to REVOKED."
+   }
+  },
+  "/api/cleaning/start": {
+   "post": {
+    "tags": [
+     "Cleaning"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "summary": "Remove what is known about albums the music server no longer has",
+    "description": "Identify and automatically clean orphaned albums from the database. This endpoint enqueues a cleaning task that both identifies and deletes orphaned albums."
+   }
+  },
+  "/api/cron": {
+   "get": {
+    "tags": [
+     "Cron"
+    ],
+    "summary": "List what runs by itself and when",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Return every row from the `cron` table with its current state."
+   },
+   "post": {
+    "tags": [
+     "Cron"
+    ],
+    "summary": "Set what runs by itself and when",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer",
+          "description": "Omit to create a new row; include to update an existing one."
+         },
+         "name": {
+          "type": "string"
+         },
+         "task_type": {
+          "type": "string",
+          "enum": [
+           "analysis",
+           "clustering",
+           "cleaning",
+           "sonic_fingerprint",
+           "album_of_the_week",
+           "alchemy_radio"
+          ]
+         },
+         "cron_expr": {
+          "type": "string",
+          "description": "5-field cron expression \"min hour day month dow\"."
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "options": {
+          "type": "object",
+          "properties": {
+           "max_runtime_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Limit for a batch task, measured from its first start. Omit or set to 0 for no limit."
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Insert a new cron row or update an existing one (when `id` is supplied)."
+   }
+  },
+  "/api/health": {
+   "get": {
+    "tags": [
+     "Health"
+    ],
+    "summary": "Whether AudioMuse-AI is up",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Lightweight health check."
+   }
+  },
+  "/api/version": {
+   "get": {
+    "tags": [
+     "Config"
+    ],
+    "summary": "The version of AudioMuse-AI",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Application version, separate from model metadata."
+   }
+  }
+ }
+}

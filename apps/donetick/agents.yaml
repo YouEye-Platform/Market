@@ -1,0 +1,28 @@
+# What AI agents may do through Donetick's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Donetick serves its guide only when that is turned on, and the guide lacks calls. This is the one in its repository,
+# for the version we ship, with the missing calls (labels, boards, rewards, the short way to add a chore) and more
+# summaries. No agent can call what it leaves out: accounts, passwords, API tokens, two-step codes, files, webhooks.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Only shows who would gain or lose a project.
+  - POST /api/v1/projects/*/access-preview
+ask:
+  # Who sees a project; people who lose it lose its chores.
+  - PUT /api/v1/projects/*
+  # The time that was measured is lost.
+  - PUT /api/v1/chores/*/timer/reset
+  # Takes points off a person.
+  - POST /api/v1/circles/*/members/points/redeem
+  - POST /api/v1/rewards/redemptions/*/approve
+never:
+  # The people of the household: joining, leaving, roles. The circle itself holds the code that lets people join.
+  - "* /api/v1/circles"
+  - "* /api/v1/circles/join"
+  - "* /api/v1/circles/leave"
+  - "* /api/v1/circles/members/requests/**"
+  - "* /api/v1/circles/members/role"
+  - "* /api/v1/circles/*/members/delete"
+  # The address of the person's calendar opens it without signing in.
+  - "* /api/v1/chores/calendar/url/**"

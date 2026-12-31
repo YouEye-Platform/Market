@@ -1,0 +1,1674 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Fizzy",
+  "version": "2ac4db4",
+  "description": "The everyday calls of Fizzy's API, written out from its documentation and source for this version. A card is named by its number, everything else by its id. Long lists come in pages: page=2 is the next."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/1/search.json": {
+   "get": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Find cards by words",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the title, description or comments, or a card's number"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "No words find nothing: to list all open cards use GET /1/cards.json."
+   }
+  },
+  "/1/cards.json": {
+   "get": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "List cards, with filters",
+    "parameters": [
+     {
+      "name": "board_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only on these boards"
+     },
+     {
+      "name": "column_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only in these columns"
+     },
+     {
+      "name": "tag_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only with these tags"
+     },
+     {
+      "name": "assignee_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only for these people"
+     },
+     {
+      "name": "indexed_by",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "maybe",
+        "closed",
+        "not_now",
+        "stalled",
+        "postponing_soon",
+        "golden"
+       ]
+      },
+      "description": "Which cards (maybe: not in a column yet; closed: done)"
+     },
+     {
+      "name": "sorted_by",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "latest",
+        "newest",
+        "oldest"
+       ]
+      },
+      "description": "The order"
+     },
+     {
+      "name": "assignment_status",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "unassigned"
+       ]
+      },
+      "description": "Only cards nobody has"
+     },
+     {
+      "name": "creation",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "today",
+        "yesterday",
+        "thisweek",
+        "lastweek",
+        "thismonth",
+        "lastmonth",
+        "thisyear",
+        "lastyear"
+       ]
+      },
+      "description": "When they were made"
+     },
+     {
+      "name": "closure",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "today",
+        "yesterday",
+        "thisweek",
+        "lastweek",
+        "thismonth",
+        "lastmonth",
+        "thisyear",
+        "lastyear"
+       ]
+      },
+      "description": "When they were closed"
+     },
+     {
+      "name": "terms[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Words they hold"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}.json": {
+   "get": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "One card with its description, steps, tags and people",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Change the title or the description of a card",
+    "description": "What is left out stays. A new description replaces the old one with its pictures: read the card first and keep what should stay.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "card"
+        ],
+        "properties": {
+         "card": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string",
+            "description": "The title"
+           },
+           "description": {
+            "type": "string",
+            "description": "The whole new description, as simple HTML"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Delete a card for good",
+    "description": "To say that it is done, close it instead.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}/cards.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Add a card to a board",
+    "description": "Everybody who can see the board sees it at once.",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "card"
+        ],
+        "properties": {
+         "card": {
+          "type": "object",
+          "required": [
+           "title"
+          ],
+          "properties": {
+           "title": {
+            "type": "string",
+            "description": "What it is about"
+           },
+           "description": {
+            "type": "string",
+            "description": "More about it, as simple HTML"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/closure.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Close a card: it is done",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Open a closed card again",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/not_now.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Put a card off (Not now)",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/triage.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Move a card into a column",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "column_id"
+        ],
+        "properties": {
+         "column_id": {
+          "type": "string",
+          "description": "The column"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Take a card out of its column, back to Maybe",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/board.json": {
+   "put": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Move a card to another board",
+    "description": "The people of the other board see it then.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "board_id"
+        ],
+        "properties": {
+         "board_id": {
+          "type": "string",
+          "description": "The board"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/taggings.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Put a tag on a card, or take it off",
+    "description": "Changes over: a tag the card has is taken off. Look at the card first. A new name makes a new tag.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "tag_title"
+        ],
+        "properties": {
+         "tag_title": {
+          "type": "string",
+          "description": "The tag's name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/assignments.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Give a card to somebody, or take it from them",
+    "description": "Changes over: somebody who has the card loses it. Look at the card first. They are told about it.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "assignee_id"
+        ],
+        "properties": {
+         "assignee_id": {
+          "type": "string",
+          "description": "The person's id, from the people of the board"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/self_assignment.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Give a card to the person themself, or take it from them",
+    "description": "Changes over. Look at the card first.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/goldness.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Mark a card as golden (important)",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Take the golden mark off a card",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/watch.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Tell the person about news on a card",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Stop telling the person about a card",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/pin.json": {
+   "post": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Pin a card for the person",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "Unpin a card for the person",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/my/pins.json": {
+   "get": {
+    "tags": [
+     "Cards"
+    ],
+    "summary": "The cards the person pinned",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/steps.json": {
+   "post": {
+    "tags": [
+     "Steps"
+    ],
+    "summary": "Add a step (a small to-do) to a card",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "step"
+        ],
+        "properties": {
+         "step": {
+          "type": "object",
+          "required": [
+           "content"
+          ],
+          "properties": {
+           "content": {
+            "type": "string",
+            "description": "What to do"
+           },
+           "completed": {
+            "type": "boolean",
+            "description": "Already done"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/steps/{step_id}.json": {
+   "put": {
+    "tags": [
+     "Steps"
+    ],
+    "summary": "Tick off or change a step",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "step_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "step"
+        ],
+        "properties": {
+         "step": {
+          "type": "object",
+          "properties": {
+           "content": {
+            "type": "string",
+            "description": "What to do"
+           },
+           "completed": {
+            "type": "boolean",
+            "description": "Done or not"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Steps"
+    ],
+    "summary": "Delete a step",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "step_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/comments.json": {
+   "get": {
+    "tags": [
+     "Comments"
+    ],
+    "summary": "The comments on a card, oldest first",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Comments"
+    ],
+    "summary": "Write a comment on a card, as the person",
+    "description": "The people on the card are told about it.",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "comment"
+        ],
+        "properties": {
+         "comment": {
+          "type": "object",
+          "required": [
+           "body"
+          ],
+          "properties": {
+           "body": {
+            "type": "string",
+            "description": "The comment, as text or simple HTML"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/comments/{comment_id}.json": {
+   "put": {
+    "tags": [
+     "Comments"
+    ],
+    "summary": "Change a comment of the person",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "comment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "comment"
+        ],
+        "properties": {
+         "comment": {
+          "type": "object",
+          "required": [
+           "body"
+          ],
+          "properties": {
+           "body": {
+            "type": "string",
+            "description": "The whole new comment"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Comments"
+    ],
+    "summary": "Delete a comment for good",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "comment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/cards/{number}/reactions.json": {
+   "post": {
+    "tags": [
+     "Comments"
+    ],
+    "summary": "Add a short reaction to a card",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "reaction"
+        ],
+        "properties": {
+         "reaction": {
+          "type": "object",
+          "required": [
+           "content"
+          ],
+          "properties": {
+           "content": {
+            "type": "string",
+            "description": "At most 16 characters"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards.json": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "The boards the person can see",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Add a board",
+    "description": "Without all_access: false everybody in this Fizzy can see it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "board"
+        ],
+        "properties": {
+         "board": {
+          "type": "object",
+          "required": [
+           "name"
+          ],
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "The name"
+           },
+           "all_access": {
+            "type": "boolean",
+            "description": "Everybody can see it (the usual)"
+           },
+           "auto_postpone_period_in_days": {
+            "type": "integer",
+            "description": "Put quiet cards off after so many days"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}.json": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "One board",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Change a board, or who can see it",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "board"
+        ],
+        "properties": {
+         "board": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "The name"
+           },
+           "all_access": {
+            "type": "boolean",
+            "description": "Everybody can see it"
+           },
+           "auto_postpone_period_in_days": {
+            "type": "integer",
+            "description": "Put quiet cards off after so many days"
+           }
+          }
+         },
+         "user_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "ALL people who can see it, when all_access is false"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Delete a board for good, with all its cards",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}/accesses.json": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "The people of a board, with their ids",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}/columns.json": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "The columns of a board, with their ids",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Add a column to a board",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "column"
+        ],
+        "properties": {
+         "column": {
+          "type": "object",
+          "required": [
+           "name"
+          ],
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "The name"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}/columns/{column_id}/cards.json": {
+   "get": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "The open cards in a column",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "column_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/boards/{board_id}/columns/{column_id}.json": {
+   "put": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Rename a column",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "column_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "column"
+        ],
+        "properties": {
+         "column": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "description": "The name"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Boards"
+    ],
+    "summary": "Delete a column; its cards go back to Maybe",
+    "parameters": [
+     {
+      "name": "board_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "column_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/tags.json": {
+   "get": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "All tags with their ids",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/activities.json": {
+   "get": {
+    "tags": [
+     "News"
+    ],
+    "summary": "What happened lately: cards made, moved, closed, comments",
+    "parameters": [
+     {
+      "name": "board_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only on these boards"
+     },
+     {
+      "name": "creator_ids[]",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Only by these people"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/notifications.json": {
+   "get": {
+    "tags": [
+     "News"
+    ],
+    "summary": "What the person was told about, unread first",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/1/notifications/{notification_id}/reading.json": {
+   "post": {
+    "tags": [
+     "News"
+    ],
+    "summary": "Mark one of the person's notifications as read",
+    "parameters": [
+     {
+      "name": "notification_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "News"
+    ],
+    "summary": "Mark a notification as unread",
+    "parameters": [
+     {
+      "name": "notification_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

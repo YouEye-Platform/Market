@@ -1,0 +1,16 @@
+# What AI agents may do through LiteLLM's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# LiteLLM's own guide has many hundreds of calls, is bigger than YouEye reads, and is nearly all about running it:
+# people, keys, teams, models, providers. This one holds only what a person does with their key, written from the
+# source for the version we ship. A call that is not in it is refused, also with an admin's key.
+guide: {file: agents-guide.json}
+look:
+  # Only count and work out.
+  - POST /utils/token_counter
+  - POST /spend/calculate
+only:
+  POST /v1/chat/completions:
+    # YouEye reads whole answers, not a stream.
+    stream: []
+    # LiteLLM would use tools of the connected servers by itself, without asking the person.
+    tools: []

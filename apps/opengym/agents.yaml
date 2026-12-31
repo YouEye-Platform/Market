@@ -1,0 +1,10 @@
+# What AI agents may do through openGym's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# openGym takes a personal key on /api/token only: accounts, sign-ins, the Coach, photos, trainers and everything of
+# the server need the person's own sign-in. This is that part of openGym's own guide, with clearer summaries. What was
+# chosen for the key in openGym holds as well: with the usual choice it only reads.
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # Each part sent, such as the whole workout history, takes the place of the old one.
+  - PUT /api/token/data

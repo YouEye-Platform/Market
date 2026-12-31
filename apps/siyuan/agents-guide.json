@@ -1,0 +1,1427 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "SiYuan",
+  "version": "3.9.1",
+  "description": "The everyday calls of SiYuan's API, written out from its source and documentation for this version. Nearly every call is a POST with a JSON body, also the ones that only read. IMPORTANT: SiYuan answers an error with HTTP 200 too: look at \"code\" in the answer, 0 means it worked, anything else is an error and \"msg\" says which. A note is a document; everything in it (a paragraph, a heading, a list) is a block with its own id. A note's id is the id of its document block. Ids look like 20211230161520-querkps."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/search/fullTextSearchBlock": {
+   "post": {
+    "tags": [
+     "Find"
+    ],
+    "summary": "Find words in all notes",
+    "description": "Answers the blocks with the words: id (the block), rootID (its note), box (the notebook), hPath (the note's place) and content.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "The words to look for"
+         },
+         "page": {
+          "type": "integer",
+          "description": "From 1"
+         },
+         "pageSize": {
+          "type": "integer",
+          "description": "How many in a page (the usual is 32)"
+         },
+         "paths": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Only in these notebooks or notes: a notebook's id, or notebook id/path"
+         },
+         "orderBy": {
+          "type": "integer",
+          "description": "0 by kind, 1 oldest first, 2 newest first, 3 longest unchanged first, 4 last changed first, 6 fits worst first, 7 fits best first"
+         },
+         "groupBy": {
+          "type": "integer",
+          "description": "0 not grouped, 1 by note"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/searchDocs": {
+   "post": {
+    "tags": [
+     "Find"
+    ],
+    "summary": "Find notes by their title",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "k"
+        ],
+        "properties": {
+         "k": {
+          "type": "string",
+          "description": "Words in the title"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/searchTag": {
+   "post": {
+    "tags": [
+     "Find"
+    ],
+    "summary": "The tags in use, or those with some letters",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "k"
+        ],
+        "properties": {
+         "k": {
+          "type": "string",
+          "description": "Letters in the tag; empty for all"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/storage/getRecentDocs": {
+   "post": {
+    "tags": [
+     "Find"
+    ],
+    "summary": "The notes used lately",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sortBy": {
+          "type": "string",
+          "enum": [
+           "viewedAt",
+           "closedAt",
+           "openAt",
+           "updated"
+          ],
+          "description": "The order"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebook/lsNotebooks": {
+   "post": {
+    "tags": [
+     "Notebooks"
+    ],
+    "summary": "List the notebooks with their ids",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebook/createNotebook": {
+   "post": {
+    "tags": [
+     "Notebooks"
+    ],
+    "summary": "Add a notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebook/renameNotebook": {
+   "post": {
+    "tags": [
+     "Notebooks"
+    ],
+    "summary": "Rename a notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook",
+         "name"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         },
+         "name": {
+          "type": "string",
+          "description": "The new name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebook/removeNotebook": {
+   "post": {
+    "tags": [
+     "Notebooks"
+    ],
+    "summary": "Delete a notebook with all its notes",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/listDocsByPath": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "List the notes in a notebook, or under a note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook",
+         "path"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         },
+         "path": {
+          "type": "string",
+          "description": "/ for the notebook itself, else the \"path\" of a note, to see the notes under it"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/getHPathByID": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Where a note is, in words, by its id",
+    "description": "Such as /Recipes/Pancakes.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/getPathByID": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "The notebook and the path of a note, by its id",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/getIDsByHPath": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "The id of a note, by its place in words",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook",
+         "path"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         },
+         "path": {
+          "type": "string",
+          "description": "Such as /Recipes/Pancakes"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/export/exportMdContent": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Read a whole note as Markdown",
+    "description": "Answers hPath and content. Use this to read; use getBlockKramdown before a change.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/outline/getDocOutline": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "The headings of a note, with their ids",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/getDocInfo": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "A note's title, attributes and how many notes link to it",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/ref/getBacklink2": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "The notes that link to a note, or name it",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/createDocWithMd": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Write a new note",
+    "description": "Look first whether the note is there (getIDsByHPath). Answers the new note's id.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook",
+         "path",
+         "markdown"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         },
+         "path": {
+          "type": "string",
+          "description": "Where it goes and its title, such as /Recipes/Pancakes"
+         },
+         "markdown": {
+          "type": "string",
+          "description": "The text, as Markdown"
+         },
+         "tags": {
+          "type": "string",
+          "description": "Tags, with commas between"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/createDailyNote": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Open today's daily note; it is made when it isn't there",
+    "description": "Answers its id.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "notebook"
+        ],
+        "properties": {
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/duplicateDoc": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Make a copy of a note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/renameDocByID": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Change a note's title",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "title"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         },
+         "title": {
+          "type": "string",
+          "description": "The new title"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/moveDocsByID": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Move notes under another note, or into a notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "fromIDs",
+         "toID"
+        ],
+        "properties": {
+         "fromIDs": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "The notes' ids"
+         },
+         "toID": {
+          "type": "string",
+          "description": "The id of the note or the notebook they go to"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/filetree/removeDocByID": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Delete a note, with the notes under it",
+    "description": "SiYuan keeps a copy in its history for a time (Data History in the app).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/history/createDocHistory": {
+   "post": {
+    "tags": [
+     "Notes"
+    ],
+    "summary": "Keep a copy of a note in the history, before a big change",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/getBlockKramdown": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Read a block with its marks and ids, before a change",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/getChildBlocks": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "The blocks in a note, or under a heading, with their ids",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The note's or the block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/getBlockInfo": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "In which note and notebook a block is",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/getBlockBreadcrumb": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "The headings a block is under",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/appendBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Add text at the end of a note or a block",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "data",
+         "dataType",
+         "parentID"
+        ],
+        "properties": {
+         "data": {
+          "type": "string",
+          "description": "The text"
+         },
+         "dataType": {
+          "type": "string",
+          "enum": [
+           "markdown"
+          ],
+          "description": "How the text is written"
+         },
+         "parentID": {
+          "type": "string",
+          "description": "The note's id, or a block's"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/prependBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Add text at the start of a note or a block",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "data",
+         "dataType",
+         "parentID"
+        ],
+        "properties": {
+         "data": {
+          "type": "string",
+          "description": "The text"
+         },
+         "dataType": {
+          "type": "string",
+          "enum": [
+           "markdown"
+          ],
+          "description": "How the text is written"
+         },
+         "parentID": {
+          "type": "string",
+          "description": "The note's id, or a block's"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/insertBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Add text after or before a block",
+    "description": "Give one of previousID, nextID and parentID. When there are more, nextID comes first, then previousID.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "data",
+         "dataType"
+        ],
+        "properties": {
+         "data": {
+          "type": "string",
+          "description": "The text"
+         },
+         "dataType": {
+          "type": "string",
+          "enum": [
+           "markdown"
+          ],
+          "description": "How the text is written"
+         },
+         "previousID": {
+          "type": "string",
+          "description": "The new text goes after this block"
+         },
+         "nextID": {
+          "type": "string",
+          "description": "The new text goes before this block"
+         },
+         "parentID": {
+          "type": "string",
+          "description": "The new text goes into this block"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/appendDailyNoteBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Add text at the end of today's daily note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "data",
+         "dataType",
+         "notebook"
+        ],
+        "properties": {
+         "data": {
+          "type": "string",
+          "description": "The text"
+         },
+         "dataType": {
+          "type": "string",
+          "enum": [
+           "markdown"
+          ],
+          "description": "How the text is written"
+         },
+         "notebook": {
+          "type": "string",
+          "description": "The notebook's id, from lsNotebooks"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/updateBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Correct a block: the new text takes the place of the old one",
+    "description": "Read the block first (getBlockKramdown). Change the smallest block that holds the mistake: with a note's own id, the whole note is replaced.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "data",
+         "dataType"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         },
+         "data": {
+          "type": "string",
+          "description": "The text"
+         },
+         "dataType": {
+          "type": "string",
+          "enum": [
+           "markdown"
+          ],
+          "description": "How the text is written"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/updateTaskListItemMarker": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Tick off a to-do in a list",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "marker"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The id of the list item"
+         },
+         "marker": {
+          "type": "string",
+          "description": "X for done, a space for open"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/moveBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Move a block to another place",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         },
+         "previousID": {
+          "type": "string",
+          "description": "It goes after this block"
+         },
+         "parentID": {
+          "type": "string",
+          "description": "It goes to the start of this block or note"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/block/deleteBlock": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Delete a block",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/attr/getBlockAttrs": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "The attributes of a block or a note: name, alias, memo, tags",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/attr/setBlockAttrs": {
+   "post": {
+    "tags": [
+     "Blocks"
+    ],
+    "summary": "Set attributes of a block or a note",
+    "description": "What isn't named stays. Own names begin with custom-.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id",
+         "attrs"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The block's id"
+         },
+         "attrs": {
+          "type": "object",
+          "description": "Name and text, such as {\"memo\": \"…\", \"bookmark\": \"…\", \"custom-price\": \"…\"}"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tag/renameTag": {
+   "post": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Rename a tag in every note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "oldLabel",
+         "newLabel"
+        ],
+        "properties": {
+         "oldLabel": {
+          "type": "string",
+          "description": "The tag now"
+         },
+         "newLabel": {
+          "type": "string",
+          "description": "The new name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tag/removeTag": {
+   "post": {
+    "tags": [
+     "Tags"
+    ],
+    "summary": "Take a tag off every note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "label"
+        ],
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "The tag"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

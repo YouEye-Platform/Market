@@ -1,0 +1,4049 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "PeerTube",
+  "version": "9.0.1",
+  "license": {
+   "name": "AGPLv3.0",
+   "url": "https://github.com/Chocobozzz/PeerTube/blob/master/LICENSE"
+  }
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/v1/accounts/{name}": {
+   "get": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "One account: name and description",
+    "operationId": "getAccount",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get an account",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/name"
+     }
+    ]
+   }
+  },
+  "/api/v1/accounts/{name}/videos": {
+   "get": {
+    "tags": [
+     "Accounts",
+     "Video"
+    ],
+    "summary": "List the videos of an account",
+    "operationId": "getAccountVideos",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos of an account",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/name"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me": {
+   "get": {
+    "summary": "The person's own account name and channels, with their numbers",
+    "operationId": "getUserInfo",
+    "tags": [
+     "My User"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get my user information"
+   }
+  },
+  "/api/v1/users/me/videos/comments": {
+   "get": {
+    "summary": "List the comments under the person's videos",
+    "operationId": "listMyVideosComments",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List comments on user's videos **PeerTube >= 6.2**",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/search"
+     },
+     {
+      "$ref": "#/components/parameters/searchAccountForComments"
+     },
+     {
+      "$ref": "#/components/parameters/searchVideoForComments"
+     },
+     {
+      "$ref": "#/components/parameters/videoId"
+     },
+     {
+      "$ref": "#/components/parameters/videoChannelId"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfComment"
+     },
+     {
+      "$ref": "#/components/parameters/isHeldForReview"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/videos/imports": {
+   "get": {
+    "summary": "List the videos that are being added from the web, and how far they are",
+    "operationId": "getMyVideoImports",
+    "tags": [
+     "Videos",
+     "My User"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get video imports of my user",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     },
+     {
+      "name": "videoId",
+      "in": "query",
+      "required": false,
+      "description": "Filter on import video ID",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "targetUrl",
+      "in": "query",
+      "required": false,
+      "description": "Filter on import target URL",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "videoChannelSyncId",
+      "in": "query",
+      "required": false,
+      "description": "Filter on imports created by a specific channel synchronization",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Search in video names",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stateOneOf",
+      "in": "query",
+      "required": false,
+      "description": "Filter on import state",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "description": "The video import state (Pending = `1`, Success = `2`, Failed = `3`, Rejected = `4`, Cancelled = `5`, Processing = `6`)\n"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/video-quota-used": {
+   "get": {
+    "summary": "How much space the person's videos take",
+    "operationId": "getMyVideoQuotaUsed",
+    "tags": [
+     "My User"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get my user used quota"
+   }
+  },
+  "/api/v1/users/me/videos/{videoIdOrUUID}/rating": {
+   "get": {
+    "summary": "Whether the person likes a video",
+    "operationId": "getMyVideoRating",
+    "tags": [
+     "My User",
+     "Video Rates"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get rate of my user for a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/videoIdOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/videos": {
+   "get": {
+    "summary": "List the person's own videos, also those only they see",
+    "operationId": "listMyVideos",
+    "tags": [
+     "My User",
+     "Videos"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos of my user",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelNameOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/subscriptions": {
+   "get": {
+    "summary": "List the channels the person follows",
+    "operationId": "listMySubscriptions",
+    "tags": [
+     "My Subscriptions"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List my user subscriptions",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/mySubscriptionSort"
+     }
+    ]
+   },
+   "post": {
+    "operationId": "addMySubscription",
+    "tags": [
+     "My Subscriptions"
+    ],
+    "summary": "Follow a channel",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "uri of the video channels to subscribe to"
+         }
+        },
+        "required": [
+         "uri"
+        ]
+       },
+       "examples": {
+        "default": {
+         "value": {
+          "uri": "008a0e54-375d-49d0-8379-143202e24152@video.lqdn.fr"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Add subscription to my user"
+   }
+  },
+  "/api/v1/users/me/subscriptions/exist": {
+   "get": {
+    "summary": "Whether the person follows a channel",
+    "operationId": "getMySubscriptionsExist",
+    "tags": [
+     "My Subscriptions"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get if subscriptions exist for my user",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/subscriptionsUris"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/subscriptions/videos": {
+   "get": {
+    "summary": "The newest videos of the channels the person follows",
+    "operationId": "listMySubscriptionsVideos",
+    "tags": [
+     "My Subscriptions",
+     "Videos"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos of subscriptions of my user",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/subscriptions/{subscriptionHandle}": {
+   "delete": {
+    "summary": "Stop following a channel",
+    "operationId": "deleteMySubscription",
+    "tags": [
+     "My Subscriptions"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete subscription of my user",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/subscriptionHandle"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/notifications": {
+   "get": {
+    "summary": "List the person's notifications",
+    "operationId": "listMyNotifications",
+    "tags": [
+     "My Notifications"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List my notifications",
+    "parameters": [
+     {
+      "name": "typeOneOf",
+      "in": "query",
+      "description": "only list notifications of these types",
+      "schema": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/NotificationType"
+       }
+      }
+     },
+     {
+      "name": "unread",
+      "in": "query",
+      "description": "only list unread notifications",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/notifications/read": {
+   "post": {
+    "summary": "Mark notifications as read",
+    "operationId": "markMyNotificationsAsRead",
+    "tags": [
+     "My Notifications"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "type": "array",
+          "description": "ids of the notifications to mark as read",
+          "items": {
+           "type": "integer"
+          }
+         }
+        },
+        "required": [
+         "ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Mark notifications as read by their id"
+   }
+  },
+  "/api/v1/users/me/notifications/read-all": {
+   "post": {
+    "summary": "Mark all notifications as read",
+    "operationId": "markAllMyNotificationsAsRead",
+    "tags": [
+     "My Notifications"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Mark all my notification as read"
+   }
+  },
+  "/api/v1/users/me/history/videos": {
+   "get": {
+    "summary": "List the videos the person watched",
+    "operationId": "listMyVideoHistory",
+    "tags": [
+     "My History"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List watched videos history",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/history/videos/{videoIdOrUUID}": {
+   "delete": {
+    "summary": "Forget that the person watched a video",
+    "operationId": "deleteMyVideoHistoryElement",
+    "tags": [
+     "My History"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete history element",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/videoIdOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/history/videos/remove": {
+   "post": {
+    "summary": "Forget all videos the person watched, or those before a day",
+    "operationId": "clearMyVideoHistory",
+    "tags": [
+     "My History"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "beforeDate": {
+          "description": "history before this date will be deleted",
+          "type": "string",
+          "format": "date-time"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Clear video history"
+   }
+  },
+  "/api/v1/videos/{id}/duplicate": {
+   "post": {
+    "summary": "Make a copy of a video",
+    "operationId": "duplicateVideo",
+    "tags": [
+     "Video"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Name of the copy. Defaults to the name of the source video followed by \"(Copy)\""
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Duplicate a video Create a copy of a local video, in the same channel.\n\nThe copy of a blocked video (that only moderators can duplicate) is blocked for the same reason.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos": {
+   "get": {
+    "summary": "List the videos, newest or most watched first, by category, tag, language or length",
+    "operationId": "getVideos",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     }
+    ]
+   }
+  },
+  "/api/v1/recommendations/videos": {
+   "get": {
+    "summary": "Suggest videos to watch",
+    "operationId": "getRecommendationVideos",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List recommended videos Return videos recommended next to a reference video (or general recommendations if no reference video is given).\n\nPeerTube decides the recommendation algorithm: it currently lists videos sharing tags with the reference video\n(excluding videos already watched by the authenticated user), then the latest videos.\nAll returned videos are restricted to the `scope`, which defaults to the `recommendationScope` of the reference video.",
+    "parameters": [
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "description": "Restrict recommended videos. Defaults to the `recommendationScope` of the reference video, or to `1` (all videos) if no reference video is given\n",
+      "schema": {
+       "$ref": "#/components/schemas/VideoRecommendationScopeSet"
+      }
+     },
+     {
+      "name": "videoId",
+      "in": "query",
+      "required": false,
+      "description": "Reference video. Required if `scope` is `3` or `4`",
+      "schema": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/id"
+        },
+        {
+         "$ref": "#/components/schemas/UUIDv4"
+        },
+        {
+         "$ref": "#/components/schemas/shortUUID"
+        }
+       ]
+      }
+     },
+     {
+      "name": "count",
+      "in": "query",
+      "required": false,
+      "description": "Number of videos to return",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 30,
+       "default": 10
+      }
+     },
+     {
+      "name": "excludeVideoIds",
+      "in": "query",
+      "required": false,
+      "description": "Videos that must not be recommended (the reference video is always excluded)",
+      "style": "form",
+      "explode": true,
+      "schema": {
+       "type": "array",
+       "maxItems": 50,
+       "items": {
+        "$ref": "#/components/schemas/id"
+       }
+      }
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/categories": {
+   "get": {
+    "summary": "List the categories a video can have, with their numbers",
+    "operationId": "getCategories",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List available video categories"
+   }
+  },
+  "/api/v1/videos/licences": {
+   "get": {
+    "summary": "List the licences a video can have, with their numbers",
+    "operationId": "getLicences",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List available video licences"
+   }
+  },
+  "/api/v1/videos/languages": {
+   "get": {
+    "summary": "List the languages a video can have",
+    "operationId": "getLanguages",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List available video languages",
+    "parameters": [
+     {
+      "name": "scope",
+      "in": "query",
+      "description": "**PeerTube >= 8.2** Filter languages by scope. Use `subtitle` to exclude sign languages and other languages that don't make sense for subtitles.",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "subtitle"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/privacies": {
+   "get": {
+    "summary": "What the numbers for \"who may see it\" mean",
+    "operationId": "getVideoPrivacyPolicies",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List available video privacy policies"
+   }
+  },
+  "/api/v1/videos/{id}": {
+   "put": {
+    "summary": "Correct a video: title, description, tags, category, language, licence, channel, comments on or off",
+    "operationId": "putVideo",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "channelId": {
+          "type": "integer",
+          "description": "New channel of the video. The channel must be owned by the same account as the previous one. Use the \"change ownership\" endpoints to give a video to a channel owned by another account on the local PeerTube instance."
+         },
+         "category": {
+          "$ref": "#/components/schemas/VideoCategorySet"
+         },
+         "licence": {
+          "$ref": "#/components/schemas/VideoLicenceSet"
+         },
+         "language": {
+          "$ref": "#/components/schemas/VideoLanguageSet"
+         },
+         "description": {
+          "description": "Video description",
+          "type": "string"
+         },
+         "waitTranscoding": {
+          "description": "Whether or not we wait transcoding before publish the video",
+          "type": "string"
+         },
+         "support": {
+          "description": "A text tell the audience how to support the video creator",
+          "example": "Please support our work on https://soutenir.framasoft.org/en/ <3",
+          "type": "string",
+          "nullable": true,
+          "minLength": 3,
+          "maxLength": 1000
+         },
+         "nsfw": {
+          "description": "Whether or not this video contains sensitive content",
+          "type": "boolean"
+         },
+         "nsfwSummary": {
+          "description": "More information about the sensitive content of the video"
+         },
+         "nsfwFlags": {
+          "$ref": "#/components/schemas/NSFWFlag"
+         },
+         "name": {
+          "description": "Video name",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+         },
+         "tags": {
+          "description": "Video tags (maximum 5 tags each between 2 and 30 characters)",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+           "type": "string",
+           "minLength": 2,
+           "maxLength": 30
+          }
+         },
+         "commentsPolicy": {
+          "$ref": "#/components/schemas/VideoCommentsPolicySet"
+         },
+         "recommendationScope": {
+          "$ref": "#/components/schemas/VideoRecommendationScopeSet"
+         },
+         "aiUsage": {
+          "$ref": "#/components/schemas/VideoAIUsageSet"
+         },
+         "commercialContent": {
+          "$ref": "#/components/schemas/VideoCommercialContentSet"
+         },
+         "downloadEnabled": {
+          "description": "Enable or disable downloading for this video",
+          "type": "boolean"
+         },
+         "originallyPublishedAt": {
+          "description": "Date when the content was originally published",
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "description": "Only what is given changes. The person says in PeerTube who may see it. Update a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   },
+   "get": {
+    "summary": "One video: title, description, length, channel, tags, who may see it",
+    "operationId": "getVideo",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete a video with its files, for good",
+    "operationId": "delVideo",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/stats/overall": {
+   "get": {
+    "summary": "How often and how long a video was watched",
+    "operationId": "getVideoOverallStats",
+    "tags": [
+     "Video Stats"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get overall stats of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "name": "startDate",
+      "in": "query",
+      "description": "Filter stats by start date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "endDate",
+      "in": "query",
+      "description": "Filter stats by end date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/stats/retention": {
+   "get": {
+    "summary": "How far people watch a video before they stop",
+    "operationId": "getVideoRetentionStats",
+    "tags": [
+     "Video Stats"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get retention stats of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/stats/timeseries/{metric}": {
+   "get": {
+    "summary": "How much a video was watched, day by day",
+    "operationId": "getVideoTimeserieStats",
+    "tags": [
+     "Video Stats"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get timeserie stats of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "name": "metric",
+      "in": "path",
+      "required": true,
+      "description": "The metric to get",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "viewers",
+        "aggregateWatchTime"
+       ]
+      }
+     },
+     {
+      "name": "startDate",
+      "in": "query",
+      "description": "Filter stats by start date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "endDate",
+      "in": "query",
+      "description": "Filter stats by end date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/imports": {
+   "post": {
+    "summary": "Add a video from a web address or a torrent link",
+    "operationId": "importVideo",
+    "tags": [
+     "Video Imports",
+     "Video Upload"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "required": [
+         "channelId"
+        ],
+        "properties": {
+         "name": {
+          "description": "Video name",
+          "type": "string",
+          "example": "What is PeerTube?",
+          "minLength": 3,
+          "maxLength": 120
+         },
+         "channelId": {
+          "description": "Channel id that will contain this video",
+          "type": "integer",
+          "example": 3,
+          "minimum": 1
+         },
+         "category": {
+          "$ref": "#/components/schemas/VideoCategorySet"
+         },
+         "licence": {
+          "$ref": "#/components/schemas/VideoLicenceSet"
+         },
+         "language": {
+          "$ref": "#/components/schemas/VideoLanguageSet"
+         },
+         "description": {
+          "description": "Video description",
+          "type": "string",
+          "example": "**[Want to help to translate this video?](https://weblate.framasoft.org/projects/what-is-peertube-video/)**\\r\\n\\r\\n**Take back the control of your videos! [#JoinPeertube](https://joinpeertube.org)**\n"
+         },
+         "waitTranscoding": {
+          "description": "Whether or not we wait transcoding before publish the video",
+          "type": "boolean"
+         },
+         "generateTranscription": {
+          "description": "**PeerTube >= 6.2** If enabled by the admin, automatically generate a subtitle of the video",
+          "type": "boolean"
+         },
+         "support": {
+          "description": "A text tell the audience how to support the video creator",
+          "example": "Please support our work on https://soutenir.framasoft.org/en/ <3",
+          "type": "string",
+          "nullable": true,
+          "minLength": 3,
+          "maxLength": 1000
+         },
+         "nsfw": {
+          "description": "Whether or not this video contains sensitive content",
+          "type": "boolean"
+         },
+         "nsfwSummary": {
+          "description": "More information about the sensitive content of the video"
+         },
+         "nsfwFlags": {
+          "$ref": "#/components/schemas/NSFWFlag"
+         },
+         "tags": {
+          "description": "Video tags (maximum 5 tags each between 2 and 30 characters)",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "example": [
+           "framasoft",
+           "peertube"
+          ],
+          "items": {
+           "type": "string",
+           "minLength": 2,
+           "maxLength": 30
+          }
+         },
+         "commentsPolicy": {
+          "$ref": "#/components/schemas/VideoCommentsPolicySet"
+         },
+         "recommendationScope": {
+          "$ref": "#/components/schemas/VideoRecommendationScopeSet"
+         },
+         "aiUsage": {
+          "$ref": "#/components/schemas/VideoAIUsageSet"
+         },
+         "commercialContent": {
+          "$ref": "#/components/schemas/VideoCommercialContentSet"
+         },
+         "downloadEnabled": {
+          "description": "Enable or disable downloading for this video",
+          "type": "boolean"
+         },
+         "originallyPublishedAt": {
+          "description": "Date when the content was originally published",
+          "type": "string",
+          "format": "date-time"
+         },
+         "targetUrl": {
+          "type": "string",
+          "format": "url",
+          "description": "remote URL where to find the import's source video",
+          "example": "https://framatube.org/videos/watch/9c9de5e8-0a1e-484a-b099-e80766180a6d"
+         },
+         "magnetUri": {
+          "type": "string",
+          "format": "uri",
+          "description": "magnet URI allowing to resolve the import's source video",
+          "pattern": "/magnet:\\?xt=urn:[a-z0-9]+:[a-z0-9]{32}/i"
+         }
+        },
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Give targetUrl or magnetUri, and channelId from GET /api/v1/users/me. Only the person sees the video until they change that in PeerTube. Import a video Import a torrent or magnetURI or HTTP resource (if enabled by the instance administrator)"
+   }
+  },
+  "/api/v1/videos/imports/{id}/cancel": {
+   "post": {
+    "summary": "Stop adding a video from the web",
+    "operationId": "cancelVideoImport",
+    "tags": [
+     "Video Imports"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Cancel video import Cancel a pending video import",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/id"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/imports/{id}/retry": {
+   "post": {
+    "summary": "Try again to add a video from the web",
+    "operationId": "retryVideoImport",
+    "tags": [
+     "Video Imports"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Retry video import **PeerTube >= 8.0** Retry a failed or cancelled (**PeerTube >= 8.3**) video import.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/id"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/imports/{id}": {
+   "delete": {
+    "summary": "Remove an entry from the list of videos added from the web",
+    "operationId": "deleteVideoImport",
+    "tags": [
+     "Video Imports"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete video import Delete ended video import",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/id"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/source": {
+   "get": {
+    "summary": "The name, size and format of the file a video was made from",
+    "operationId": "getVideoSource",
+    "tags": [
+     "Video"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get video source file metadata Get metadata and download link of original video file",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/captions": {
+   "get": {
+    "summary": "List the subtitles of a video",
+    "operationId": "getVideoCaptions",
+    "tags": [
+     "Video Captions"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List captions of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/captions/generate": {
+   "post": {
+    "summary": "Write subtitles for a video from what is said in it",
+    "operationId": "generateVideoCaption",
+    "tags": [
+     "Video Captions"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "forceTranscription": {
+          "type": "boolean",
+          "default": false
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Generate a video caption **PeerTube >= 6.2** This feature has to be enabled by the administrator",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/captions/{captionLanguage}": {
+   "delete": {
+    "summary": "Delete the subtitles of a video in one language",
+    "operationId": "delVideoCaption",
+    "tags": [
+     "Video Captions"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a video caption",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/captionLanguage"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/chapters": {
+   "get": {
+    "summary": "The chapters of a video",
+    "operationId": "getVideoChapters",
+    "tags": [
+     "Video Chapters"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get chapters of a video **PeerTube >= 6.0**",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   },
+   "put": {
+    "summary": "Set the chapters of a video",
+    "operationId": "replaceVideoChapters",
+    "tags": [
+     "Video Chapters"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "chapters": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+           "type": "object",
+           "properties": {
+            "title": {
+             "type": "string"
+            },
+            "timecode": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "They take the place of the ones there are. Replace video chapters **PeerTube >= 6.0**",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channels": {
+   "get": {
+    "summary": "List the channels",
+    "operationId": "getVideoChannels",
+    "tags": [
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List video channels",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     }
+    ]
+   },
+   "post": {
+    "summary": "Make a channel",
+    "operationId": "addVideoChannel",
+    "tags": [
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VideoChannelCreate"
+       }
+      }
+     }
+    },
+    "description": "Create a video channel"
+   }
+  },
+  "/api/v1/video-channels/{channelHandle}": {
+   "get": {
+    "summary": "One channel",
+    "operationId": "getVideoChannel",
+    "tags": [
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get a video channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     }
+    ]
+   },
+   "put": {
+    "summary": "Rename a channel or change its description",
+    "operationId": "putVideoChannel",
+    "tags": [
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VideoChannelUpdate"
+       }
+      }
+     }
+    },
+    "description": "Update a video channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete a channel with all its videos, for good",
+    "operationId": "delVideoChannel",
+    "tags": [
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a video channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channels/{channelHandle}/videos": {
+   "get": {
+    "summary": "List the videos of a channel",
+    "operationId": "getVideoChannelVideos",
+    "tags": [
+     "Video",
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos of a video channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channels/{channelHandle}/video-playlists": {
+   "get": {
+    "summary": "List the playlists of a channel",
+    "operationId": "getVideoChannelPlaylists",
+    "tags": [
+     "Video Playlists",
+     "Video Channels"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List playlists of a channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/videoPlaylistType"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channels/{channelHandle}/import-videos": {
+   "post": {
+    "summary": "Add all videos of a channel elsewhere, such as YouTube, to one of the person's channels",
+    "operationId": "importVideosInChannel",
+    "tags": [
+     "Video Channels",
+     "Channels Sync"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ImportVideosInChannelCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Import videos in channel Import a remote channel/playlist videos into a channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelHandle"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channel-syncs": {
+   "post": {
+    "summary": "Add the new videos of a channel elsewhere here by themselves from now on",
+    "operationId": "addVideoChannelSync",
+    "tags": [
+     "Channels Sync"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VideoChannelSyncCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Create a synchronization for a video channel"
+   }
+  },
+  "/api/v1/video-channel-syncs/{channelSyncId}": {
+   "delete": {
+    "summary": "Stop adding the new videos of a channel elsewhere",
+    "operationId": "delVideoChannelSync",
+    "tags": [
+     "Channels Sync"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a video channel synchronization",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelSyncId"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-channel-syncs/{channelSyncId}/sync": {
+   "post": {
+    "summary": "Look now for new videos of a channel elsewhere",
+    "operationId": "triggerVideoChannelSync",
+    "tags": [
+     "Channels Sync"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Triggers the channel synchronization job, fetching all the videos from the remote channel",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/channelSyncId"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-playlists": {
+   "post": {
+    "summary": "Make a playlist",
+    "operationId": "addPlaylist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "displayName": {
+          "description": "Video playlist display name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "description": {
+          "description": "Video playlist description",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+         },
+         "videoChannelId": {
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/id"
+           }
+          ],
+          "description": "Video channel in which the playlist will be published"
+         }
+        },
+        "required": [
+         "displayName"
+        ]
+       }
+      }
+     }
+    },
+    "description": "Only the person sees it until they change that in PeerTube. Create a video playlist If the video playlist is set as public, `videoChannelId` is mandatory."
+   }
+  },
+  "/api/v1/video-playlists/{playlistId}": {
+   "get": {
+    "summary": "One playlist",
+    "operationId": "getVideoPlaylist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get a video playlist",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     }
+    ]
+   },
+   "put": {
+    "summary": "Rename a playlist or change its description",
+    "operationId": "updateVideoPlaylist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "displayName": {
+          "description": "Video playlist display name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "description": {
+          "description": "Video playlist description",
+          "type": "string"
+         },
+         "videoChannelId": {
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/id"
+           }
+          ],
+          "description": "Video channel in which the playlist will be published"
+         }
+        }
+       }
+      }
+     }
+    },
+    "description": "Update a video playlist If the video playlist is set as public, the playlist must have a assigned channel.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete a playlist (the videos stay)",
+    "operationId": "deleteVideoPlaylist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a video playlist",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-playlists/{playlistId}/videos": {
+   "get": {
+    "summary": "List the videos in a playlist",
+    "operationId": "getVideoPlaylistVideos",
+    "tags": [
+     "Videos",
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List videos of a playlist",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     }
+    ]
+   },
+   "post": {
+    "summary": "Add a video to a playlist, also to \"Watch later\"",
+    "operationId": "addVideoPlaylistVideo",
+    "tags": [
+     "Videos",
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "videoId": {
+          "oneOf": [
+           {
+            "description": "universal identifier for the video, that can be used across instances",
+            "allOf": [
+             {
+              "$ref": "#/components/schemas/UUIDv4"
+             }
+            ]
+           },
+           {
+            "description": "object id for the video",
+            "allOf": [
+             {
+              "$ref": "#/components/schemas/id"
+             }
+            ]
+           }
+          ],
+          "description": "Video to add in the playlist"
+         },
+         "startTimestamp": {
+          "type": "integer",
+          "format": "seconds",
+          "description": "Start the video at this specific timestamp"
+         },
+         "stopTimestamp": {
+          "type": "integer",
+          "format": "seconds",
+          "description": "Stop the video at this specific timestamp"
+         }
+        },
+        "required": [
+         "videoId"
+        ]
+       }
+      }
+     }
+    },
+    "description": "Add a video in a playlist",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-playlists/{playlistId}/videos/reorder": {
+   "post": {
+    "summary": "Move videos to another place in a playlist",
+    "operationId": "reorderVideoPlaylist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "startPosition": {
+          "type": "integer",
+          "description": "Start position of the element to reorder",
+          "minimum": 1
+         },
+         "insertAfterPosition": {
+          "type": "integer",
+          "description": "New position for the block to reorder, to add the block before the first element",
+          "minimum": 0
+         },
+         "reorderLength": {
+          "type": "integer",
+          "description": "How many element from `startPosition` to reorder",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "startPosition",
+         "insertAfterPosition"
+        ]
+       }
+      }
+     }
+    },
+    "description": "Reorder playlist elements",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     }
+    ]
+   }
+  },
+  "/api/v1/video-playlists/{playlistId}/videos/{playlistElementId}": {
+   "put": {
+    "summary": "Set where a video in a playlist starts and stops",
+    "operationId": "putVideoPlaylistVideo",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "startTimestamp": {
+          "type": "integer",
+          "format": "seconds",
+          "description": "Start the video at this specific timestamp"
+         },
+         "stopTimestamp": {
+          "type": "integer",
+          "format": "seconds",
+          "description": "Stop the video at this specific timestamp"
+         }
+        }
+       }
+      }
+     }
+    },
+    "description": "Update a playlist element",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     },
+     {
+      "$ref": "#/components/parameters/playlistElementId"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Take a video out of a playlist",
+    "operationId": "delVideoPlaylistVideo",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete an element from a playlist",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/playlistId"
+     },
+     {
+      "$ref": "#/components/parameters/playlistElementId"
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/video-playlists/videos-exist": {
+   "get": {
+    "summary": "In which of the person's playlists some videos are",
+    "operationId": "getMyPlaylistsVideosExist",
+    "tags": [
+     "Video Playlists"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Check video exists in my playlists",
+    "parameters": [
+     {
+      "name": "videoIds",
+      "in": "query",
+      "required": true,
+      "description": "The video ids to check",
+      "schema": {
+       "type": "array",
+       "items": {
+        "description": "object id for the video",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/id"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/accounts/{name}/video-playlists": {
+   "get": {
+    "summary": "List the playlists of an account, also the person's own",
+    "operationId": "getAccountPlaylists",
+    "tags": [
+     "Video Playlists",
+     "Accounts"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List playlists of an account",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/name"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     },
+     {
+      "$ref": "#/components/parameters/videoPlaylistType"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     },
+     {
+      "name": "channelNameOneOf",
+      "in": "query",
+      "required": false,
+      "description": "**PeerTube >= 8.0** Filter on playlists that are published on a channel with one of these names",
+      "schema": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      },
+      "style": "form",
+      "explode": true
+     }
+    ]
+   }
+  },
+  "/api/v1/accounts/{name}/video-channels": {
+   "get": {
+    "summary": "List the channels of an account",
+    "operationId": "getAccountVideoChannels",
+    "tags": [
+     "Video Channels",
+     "Accounts"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List video channels of an account",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/name"
+     },
+     {
+      "name": "withStats",
+      "in": "query",
+      "description": "include view statistics time series and total views (only if authenticated as the account user)",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "statsDays",
+      "in": "query",
+      "description": "number of days of view statistics to include in `viewsPerDay` when `withStats` is true (only if authenticated as the account user). `0` means all time (since the channel's earliest recorded stat). `viewsPerDay` always spans the whole requested range so channels can be compared to each other. Its bucket size is reported in `viewsGroupInterval`: it is derived from the requested range, narrowed to the channel history so that a young channel on a long range is not aggregated into a single coarse bucket. `totalViews` is unaffected by this parameter and always reports lifetime views.\n",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        30,
+        90,
+        365,
+        0
+       ],
+       "default": 30
+      }
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/search"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     }
+    ]
+   }
+  },
+  "/api/v1/accounts/{name}/video-channel-syncs": {
+   "get": {
+    "summary": "List the channels elsewhere whose new videos are added here by themselves",
+    "operationId": "getAccountVideoChannelSyncs",
+    "tags": [
+     "Video Channels",
+     "Channels Sync",
+     "Accounts"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List the synchronizations of video channels of an account",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/name"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/includeCollaborations"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/comment-threads": {
+   "get": {
+    "summary": "List the comments under a video",
+    "operationId": "listVideoCommentThreads",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "List threads of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/commentsSort"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   },
+   "post": {
+    "summary": "Write a comment under a video, in the person's name",
+    "operationId": "addVideoCommentThread",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "allOf": [
+           {
+            "type": "string",
+            "format": "html",
+            "description": "Text of the comment",
+            "minLength": 1,
+            "example": "This video is wonderful!"
+           }
+          ],
+          "format": "markdown",
+          "maxLength": 10000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "description": "Create a thread",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/comment-threads/{threadId}": {
+   "get": {
+    "summary": "One comment with all answers to it",
+    "operationId": "getVideoCommentThread",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Get a thread Since PeerTube 8.3 the returned tree is truncated: only the first replies of each comment are included, and only down to `maxDepth` nesting levels. Use `GET /api/v1/videos/{id}/comments/{commentId}/replies` to fetch the replies that are missing, comparing `children` and `totalChildren` of each node of the tree.",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/threadId"
+     },
+     {
+      "$ref": "#/components/parameters/commentMaxDepth"
+     },
+     {
+      "$ref": "#/components/parameters/commentRepliesPerLevel"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/comments/{commentId}": {
+   "post": {
+    "summary": "Answer a comment, in the person's name",
+    "operationId": "replyVideoComment",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "allOf": [
+           {
+            "type": "string",
+            "format": "html",
+            "description": "Text of the comment",
+            "minLength": 1,
+            "example": "This video is wonderful!"
+           }
+          ],
+          "format": "markdown",
+          "maxLength": 10000
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "description": "Reply to a thread of a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/commentId"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete a comment",
+    "operationId": "deleteVideoComment",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Delete a comment or a reply",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/commentId"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/comments/{commentId}/approve": {
+   "post": {
+    "summary": "Let a comment that waits for the person be seen",
+    "operationId": "approveVideoComment",
+    "tags": [
+     "Video Comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Approve a comment **PeerTube >= 6.2** Approve a comment that requires a review",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/commentId"
+     }
+    ]
+   }
+  },
+  "/api/v1/videos/{id}/rate": {
+   "put": {
+    "summary": "Like or dislike a video, or take it back",
+    "operationId": "rateVideo",
+    "tags": [
+     "Video Rates"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rating": {
+          "type": "string",
+          "enum": [
+           "like",
+           "dislike"
+          ]
+         }
+        },
+        "required": [
+         "rating"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Like/dislike a video",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/idOrUUID"
+     },
+     {
+      "$ref": "#/components/parameters/videoPasswordHeader"
+     }
+    ]
+   }
+  },
+  "/api/v1/search/videos": {
+   "get": {
+    "tags": [
+     "Search",
+     "Video"
+    ],
+    "summary": "Find videos by words in their title, description or tags",
+    "operationId": "searchVideos",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Search videos",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "allowEmptyValue": false,
+      "description": "String to search. If the user can make a remote URI search, and the string is an URI then the PeerTube instance will fetch the remote object and add it to its database. Then, you can use the REST API to fetch the complete video information and interact with it.\n",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/uuids"
+     },
+     {
+      "$ref": "#/components/parameters/searchTarget"
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/skipCount"
+     },
+     {
+      "$ref": "#/components/parameters/videosSort"
+     },
+     {
+      "$ref": "#/components/parameters/nsfw"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsIncluded"
+     },
+     {
+      "$ref": "#/components/parameters/nsfwFlagsExcluded"
+     },
+     {
+      "$ref": "#/components/parameters/aiUsageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLive"
+     },
+     {
+      "$ref": "#/components/parameters/includeScheduledLive"
+     },
+     {
+      "$ref": "#/components/parameters/categoryOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/licenceOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/languageOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/tagsAllOf"
+     },
+     {
+      "$ref": "#/components/parameters/isLocal"
+     },
+     {
+      "$ref": "#/components/parameters/include"
+     },
+     {
+      "$ref": "#/components/parameters/hasHLSFiles"
+     },
+     {
+      "$ref": "#/components/parameters/hasWebVideoFiles"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/autoTagOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/stateOneOfVideo"
+     },
+     {
+      "$ref": "#/components/parameters/privacyOneOf"
+     },
+     {
+      "$ref": "#/components/parameters/excludeAlreadyWatched"
+     },
+     {
+      "name": "startDate",
+      "in": "query",
+      "description": "Get videos that are published after this date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "endDate",
+      "in": "query",
+      "description": "Get videos that are published before this date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "originallyPublishedStartDate",
+      "in": "query",
+      "description": "Get videos that are originally published after this date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "originallyPublishedEndDate",
+      "in": "query",
+      "description": "Get videos that are originally published before this date",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "durationMin",
+      "in": "query",
+      "description": "Get videos that have this minimum duration",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "durationMax",
+      "in": "query",
+      "description": "Get videos that have this maximum duration",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/search/video-channels": {
+   "get": {
+    "tags": [
+     "Search",
+     "Video Channels"
+    ],
+    "summary": "Find channels by name",
+    "operationId": "searchChannels",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Search channels",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "description": "String to search. If the user can make a remote URI search, and the string is an URI then the PeerTube instance will fetch the remote object and add it to its database. Then, you can use the REST API to fetch the complete channel information and interact with it.\n",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/searchTarget"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/handles"
+     }
+    ]
+   }
+  },
+  "/api/v1/search/video-playlists": {
+   "get": {
+    "tags": [
+     "Search",
+     "Video Playlists"
+    ],
+    "summary": "Find playlists by name",
+    "operationId": "searchPlaylists",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "description": "Search playlists",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "description": "String to search. If the user can make a remote URI search, and the string is an URI then the PeerTube instance will fetch the remote object and add it to its database. Then, you can use the REST API to fetch the complete playlist information and interact with it.\n",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/start"
+     },
+     {
+      "$ref": "#/components/parameters/count"
+     },
+     {
+      "$ref": "#/components/parameters/searchTarget"
+     },
+     {
+      "$ref": "#/components/parameters/sort"
+     },
+     {
+      "$ref": "#/components/parameters/host"
+     },
+     {
+      "$ref": "#/components/parameters/uuids"
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "parameters": {
+   "aiUsageOneOf": {
+    "name": "aiUsageOneOf",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 9.0** Only list videos with one of these AI usages, declared by video creators.\nIf not provided, the preference of the authenticated user (`aiUsagesHidden`) is used\n",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/VideoAIUsageSet"
+      },
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VideoAIUsageSet"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "autoTagOneOfComment": {
+    "name": "autoTagOneOf",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 6.2** filter on comments that contain one of these automatic tags",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "autoTagOneOfVideo": {
+    "name": "autoTagOneOf",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 6.2** **Admins and moderators only** filter on videos that contain one of these automatic tags",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "captionLanguage": {
+    "name": "captionLanguage",
+    "in": "path",
+    "required": true,
+    "description": "The caption language",
+    "schema": {
+     "$ref": "#/components/schemas/VideoLanguageSet"
+    }
+   },
+   "categoryOneOf": {
+    "name": "categoryOneOf",
+    "in": "query",
+    "required": false,
+    "description": "category id of the video (see [/videos/categories](https://docs.joinpeertube.org/api-rest-reference/api/operations/getcategories.html))",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/VideoCategorySet"
+      },
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VideoCategorySet"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "channelHandle": {
+    "name": "channelHandle",
+    "in": "path",
+    "required": true,
+    "description": "The video channel handle",
+    "schema": {
+     "type": "string",
+     "example": "my_username | my_username@example.com"
+    }
+   },
+   "channelNameOneOf": {
+    "name": "channelNameOneOf",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 7.2** Filter on videos that are published by a channel with one of these names",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "channelSyncId": {
+    "name": "channelSyncId",
+    "in": "path",
+    "required": true,
+    "description": "Channel Sync id",
+    "schema": {
+     "$ref": "#/components/schemas/id"
+    }
+   },
+   "commentId": {
+    "name": "commentId",
+    "in": "path",
+    "required": true,
+    "description": "The comment id",
+    "schema": {
+     "$ref": "#/components/schemas/id"
+    }
+   },
+   "commentMaxDepth": {
+    "name": "maxDepth",
+    "in": "query",
+    "required": false,
+    "description": "Number of nesting levels to include below the requested comment.\nBounded by `repliesPerLevel` and `count`, see the note on `repliesPerLevel`\n",
+    "schema": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10,
+     "default": 5
+    }
+   },
+   "commentRepliesPerLevel": {
+    "name": "repliesPerLevel",
+    "in": "query",
+    "required": false,
+    "description": "Number of direct replies to include for each comment of the tree. Does not apply to the first level of `GET /api/v1/videos/{id}/comments/{commentId}/replies`, which is paginated using `start` and `count`.\nA tree can make the server walk through `count * (repliesPerLevel ^ maxDepth - 1) / (repliesPerLevel - 1)` comments, which grows exponentially. Combinations above 2000000 are rejected A deep tree has to be narrow and a wide tree has to be shallow.\n",
+    "schema": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30,
+     "default": 10
+    }
+   },
+   "commentsSort": {
+    "name": "sort",
+    "in": "query",
+    "required": false,
+    "description": "Sort comments by criteria",
+    "schema": {
+     "type": "string",
+     "enum": [
+      "-createdAt",
+      "-totalReplies"
+     ]
+    }
+   },
+   "count": {
+    "name": "count",
+    "in": "query",
+    "required": false,
+    "description": "Number of items to return",
+    "schema": {
+     "type": "integer",
+     "default": 15,
+     "maximum": 100,
+     "minimum": 1
+    }
+   },
+   "excludeAlreadyWatched": {
+    "name": "excludeAlreadyWatched",
+    "in": "query",
+    "description": "Whether or not to exclude videos that are in the user's video history",
+    "schema": {
+     "type": "boolean"
+    }
+   },
+   "handles": {
+    "name": "handles",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "items": {
+      "type": "string"
+     }
+    },
+    "description": "Find elements with these handles"
+   },
+   "hasHLSFiles": {
+    "name": "hasHLSFiles",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "boolean"
+    },
+    "description": "**PeerTube >= 4.0** Display only videos that have HLS files"
+   },
+   "hasWebVideoFiles": {
+    "name": "hasWebVideoFiles",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "boolean"
+    },
+    "description": "**PeerTube >= 6.0** Display only videos that have Web Video files"
+   },
+   "host": {
+    "name": "host",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string"
+    },
+    "description": "Find elements owned by this host"
+   },
+   "id": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "Entity id",
+    "schema": {
+     "$ref": "#/components/schemas/id"
+    }
+   },
+   "idOrUUID": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "description": "The object id, uuid or short uuid",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/id"
+      },
+      {
+       "$ref": "#/components/schemas/UUIDv4"
+      },
+      {
+       "$ref": "#/components/schemas/shortUUID"
+      }
+     ]
+    }
+   },
+   "include": {
+    "name": "include",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "integer",
+     "enum": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+     ]
+    },
+    "description": "**Only administrators and moderators can use this parameter**\n\nInclude additional videos in results (can be combined using bitwise or operator)\n- `0` NONE\n- `1` NOT_PUBLISHED_STATE\n- `2` BLACKLISTED\n- `4` BLOCKED_OWNER\n- `8` FILES\n- `16` CAPTIONS\n- `32` VIDEO SOURCE\n"
+   },
+   "includeCollaborations": {
+    "name": "includeCollaborations",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 8.0** Include objects from collaborated channels",
+    "schema": {
+     "type": "boolean"
+    }
+   },
+   "includeScheduledLive": {
+    "name": "includeScheduledLive",
+    "in": "query",
+    "required": false,
+    "description": "whether or not include live that are scheduled for later",
+    "schema": {
+     "type": "boolean"
+    }
+   },
+   "isHeldForReview": {
+    "name": "isHeldForReview",
+    "in": "query",
+    "required": false,
+    "description": "only display comments that are held for review",
+    "schema": {
+     "type": "boolean"
+    }
+   },
+   "isLive": {
+    "name": "isLive",
+    "in": "query",
+    "required": false,
+    "description": "whether or not the video is a live",
+    "schema": {
+     "type": "boolean"
+    }
+   },
+   "isLocal": {
+    "name": "isLocal",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "boolean"
+    },
+    "description": "**PeerTube >= 4.0** Display only local or remote objects"
+   },
+   "languageOneOf": {
+    "name": "languageOneOf",
+    "in": "query",
+    "required": false,
+    "description": "language id of the video (see [/videos/languages](https://docs.joinpeertube.org/api-rest-reference/api/operations/getlanguages.html)). Use `_unknown` to filter on videos that don't have a video language",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/VideoLanguageSet"
+      },
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VideoLanguageSet"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "licenceOneOf": {
+    "name": "licenceOneOf",
+    "in": "query",
+    "required": false,
+    "description": "licence id of the video (see [/videos/licences](https://docs.joinpeertube.org/api-rest-reference/api/operations/getlicences.html))",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/VideoLicenceSet"
+      },
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VideoLicenceSet"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "mySubscriptionSort": {
+    "name": "sort",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "-id",
+      "-createdAt",
+      "-channelUpdatedAt"
+     ]
+    }
+   },
+   "name": {
+    "name": "name",
+    "in": "path",
+    "required": true,
+    "description": "The username or handle of the account",
+    "schema": {
+     "type": "string",
+     "example": "chocobozzz | chocobozzz@example.org"
+    }
+   },
+   "nsfw": {
+    "name": "nsfw",
+    "in": "query",
+    "required": false,
+    "description": "whether to include nsfw videos, if any",
+    "schema": {
+     "type": "string",
+     "enum": [
+      "true",
+      "false"
+     ]
+    }
+   },
+   "nsfwFlagsExcluded": {
+    "name": "nsfwFlagsExcluded",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "$ref": "#/components/schemas/NSFWFlag"
+    }
+   },
+   "nsfwFlagsIncluded": {
+    "name": "nsfwFlagsIncluded",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "$ref": "#/components/schemas/NSFWFlag"
+    }
+   },
+   "playlistElementId": {
+    "name": "playlistElementId",
+    "in": "path",
+    "required": true,
+    "description": "Playlist element id",
+    "schema": {
+     "$ref": "#/components/schemas/id"
+    }
+   },
+   "playlistId": {
+    "name": "playlistId",
+    "in": "path",
+    "required": true,
+    "description": "Playlist id",
+    "schema": {
+     "$ref": "#/components/schemas/id"
+    }
+   },
+   "privacyOneOf": {
+    "name": "privacyOneOf",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "$ref": "#/components/schemas/VideoPrivacySet"
+    },
+    "description": "**PeerTube >= 4.0** Display only videos in this specific privacy/privacies"
+   },
+   "search": {
+    "name": "search",
+    "in": "query",
+    "required": false,
+    "description": "Plain text search, applied to various parts of the model depending on endpoint",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "searchAccountForComments": {
+    "name": "searchAccount",
+    "in": "query",
+    "required": false,
+    "description": "Filter comments by searching on the account",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "searchTarget": {
+    "name": "searchTarget",
+    "in": "query",
+    "required": false,
+    "description": "If the administrator enabled search index support, you can override the default search target.\n\n**Warning**: If you choose to make an index search, PeerTube will get results from a third party service. It means the instance may not yet know the objects you fetched. If you want to load video/channel information:\n  * If the current user has the ability to make a remote URI search (this information is available in the config endpoint),\n  then reuse the search API to make a search using the object URI so PeerTube instance fetches the remote object and fill its database.\n  After that, you can use the classic REST API endpoints to fetch the complete object or interact with it\n  * If the current user doesn't have the ability to make a remote URI search, then redirect the user on the origin instance or fetch\n  the data from the origin instance API\n",
+    "schema": {
+     "type": "string",
+     "enum": [
+      "local",
+      "search-index"
+     ]
+    }
+   },
+   "searchVideoForComments": {
+    "name": "searchVideo",
+    "in": "query",
+    "required": false,
+    "description": "Filter comments by searching on the video",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "skipCount": {
+    "name": "skipCount",
+    "in": "query",
+    "required": false,
+    "description": "if you don't need the `total` in the response",
+    "schema": {
+     "type": "string",
+     "enum": [
+      "true",
+      "false"
+     ],
+     "default": "false"
+    }
+   },
+   "sort": {
+    "name": "sort",
+    "in": "query",
+    "required": false,
+    "description": "Sort column",
+    "schema": {
+     "type": "string",
+     "example": "-createdAt"
+    }
+   },
+   "start": {
+    "name": "start",
+    "in": "query",
+    "required": false,
+    "description": "Offset used to paginate results",
+    "schema": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "stateOneOfVideo": {
+    "name": "stateOneOf",
+    "in": "query",
+    "required": false,
+    "description": "**PeerTube >= 8.2** **Admins and moderators only** filter on videos that have one of these states",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "integer",
+       "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+       ],
+       "description": "The video state:\n- `1`: Published\n- `2`: To transcode\n- `3`: To import\n- `4`: Waiting for live stream\n- `5`: Live ended\n- `6`: To move to an external storage (object storage...)\n- `7`: Transcoding failed\n- `8`: Moving to an external storage failed\n- `9`: To edit using studio edition feature\n- `10`: To move to the file system\n- `11`: Moving to the file system failed\n- `12`: Import failed\n- `13`: To duplicate, the files of another video are being copied\n- `14`: Duplication failed, the files of the other video could not be copied\n- `15`: The studio edition of a video saved as a new video failed\n"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15
+        ],
+        "description": "The video state:\n- `1`: Published\n- `2`: To transcode\n- `3`: To import\n- `4`: Waiting for live stream\n- `5`: Live ended\n- `6`: To move to an external storage (object storage...)\n- `7`: Transcoding failed\n- `8`: Moving to an external storage failed\n- `9`: To edit using studio edition feature\n- `10`: To move to the file system\n- `11`: Moving to the file system failed\n- `12`: Import failed\n- `13`: To duplicate, the files of another video are being copied\n- `14`: Duplication failed, the files of the other video could not be copied\n- `15`: The studio edition of a video saved as a new video failed\n"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "subscriptionHandle": {
+    "name": "subscriptionHandle",
+    "in": "path",
+    "required": true,
+    "description": "The subscription handle",
+    "schema": {
+     "type": "string",
+     "example": "my_username | my_username@example.com"
+    }
+   },
+   "subscriptionsUris": {
+    "name": "uris",
+    "in": "query",
+    "required": true,
+    "description": "list of uris to check if each is part of the user subscriptions",
+    "schema": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "tagsAllOf": {
+    "name": "tagsAllOf",
+    "in": "query",
+    "required": false,
+    "description": "tag(s) of the video, where all should be present in the video",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "tagsOneOf": {
+    "name": "tagsOneOf",
+    "in": "query",
+    "required": false,
+    "description": "tag(s) of the video",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "maxItems": 5,
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "style": "form",
+    "explode": true
+   },
+   "threadId": {
+    "name": "threadId",
+    "in": "path",
+    "required": true,
+    "description": "The thread id (root comment id)",
+    "schema": {
+     "type": "integer"
+    }
+   },
+   "uuids": {
+    "name": "uuids",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "items": {
+      "type": "string"
+     }
+    },
+    "description": "Find elements with specific UUIDs"
+   },
+   "videoChannelId": {
+    "name": "videoChannelId",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "integer"
+    },
+    "description": "Limit results on this specific video channel"
+   },
+   "videoId": {
+    "name": "videoId",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "integer"
+    },
+    "description": "Limit results on this specific video"
+   },
+   "videoIdOrUUID": {
+    "name": "videoIdOrUUID",
+    "in": "path",
+    "required": true,
+    "description": "Video id or UUID",
+    "schema": {
+     "oneOf": [
+      {
+       "$ref": "#/components/schemas/id"
+      },
+      {
+       "$ref": "#/components/schemas/UUIDv4"
+      },
+      {
+       "$ref": "#/components/schemas/shortUUID"
+      }
+     ]
+    }
+   },
+   "videoPasswordHeader": {
+    "name": "x-peertube-video-password",
+    "description": "Required on password protected video.\nThe password must be percent-encoded (like JavaScript `encodeURIComponent`) so non-ASCII characters can be sent in the header.\nFor backward compatibility, the raw password is also accepted.\n",
+    "in": "header",
+    "required": false,
+    "schema": {
+     "type": "string"
+    }
+   },
+   "videoPlaylistType": {
+    "name": "playlistType",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "$ref": "#/components/schemas/VideoPlaylistTypeSet"
+    }
+   },
+   "videosSort": {
+    "name": "sort",
+    "in": "query",
+    "required": false,
+    "schema": {
+     "type": "string",
+     "enum": [
+      "name",
+      "-duration",
+      "-createdAt",
+      "-publishedAt",
+      "-views",
+      "-likes",
+      "-comments",
+      "-trending",
+      "-hot",
+      "-best"
+     ],
+     "description": "Sort videos by criteria (prefixing with `-` means `DESC` order):\n  * `hot` - Adaptation of Reddit \"hot\" algorithm taking into account video views, likes, dislikes and comments and publication date\n  * `best` - Same than `hot`, but also takes into account user video history\n  * `trending` - Sort videos by recent views (\"recent\" is defined by the admin)\n  * `views` - Sort videos using their `views` counter\n  * `publishedAt` - Sort by video publication date (when it became publicly available)\n"
+    }
+   }
+  },
+  "schemas": {
+   "ImportVideosInChannelCreate": {
+    "type": "object",
+    "properties": {
+     "externalChannelUrl": {
+      "type": "string",
+      "example": "https://youtube.com/c/UC_myfancychannel"
+     },
+     "videoChannelSyncId": {
+      "type": "integer",
+      "description": "If part of a channel sync process, specify its id to assign video imports to this channel synchronization"
+     }
+    },
+    "required": [
+     "externalChannelUrl"
+    ]
+   },
+   "NSFWFlag": {
+    "type": "integer",
+    "enum": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "description": "\nNSFW flags (can be combined using bitwise or operator)\n- `0` NONE\n- `1` VIOLENT\n- `2` EXPLICIT_SEX\n"
+   },
+   "NotificationType": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34
+    ],
+    "description": "Notification type. One of the following values:\n\n  - `1` NEW_VIDEO_FROM_SUBSCRIPTION\n\n  - `2` NEW_COMMENT_ON_MY_VIDEO\n\n  - `3` NEW_ABUSE_FOR_MODERATORS\n\n  - `4` BLACKLIST_ON_MY_VIDEO\n\n  - `5` UNBLACKLIST_ON_MY_VIDEO\n\n  - `6` MY_VIDEO_PUBLISHED\n\n  - `7` MY_VIDEO_IMPORT_SUCCESS\n\n  - `8` MY_VIDEO_IMPORT_ERROR\n\n  - `9` NEW_USER_REGISTRATION\n\n  - `10` NEW_FOLLOW\n\n  - `11` COMMENT_MENTION\n\n  - `12` VIDEO_AUTO_BLACKLIST_FOR_MODERATORS\n\n  - `13` NEW_INSTANCE_FOLLOWER\n\n  - `14` AUTO_INSTANCE_FOLLOWING\n\n  - `15` ABUSE_STATE_CHANGE\n\n  - `16` ABUSE_NEW_MESSAGE\n\n  - `17` NEW_PLUGIN_VERSION\n\n  - `18` NEW_PEERTUBE_VERSION\n\n  - `19` MY_VIDEO_STUDIO_EDITION_FINISHED\n\n  - `20` NEW_USER_REGISTRATION_REQUEST\n\n  - `21` NEW_LIVE_FROM_SUBSCRIPTION\n\n  - `22` MY_VIDEO_TRANSCRIPTION_GENERATED\n\n  - `23` INVITED_TO_COLLABORATE_TO_CHANNEL\n\n  - `24` ACCEPTED_TO_COLLABORATE_TO_CHANNEL\n\n  - `25` REFUSED_TO_COLLABORATE_TO_CHANNEL\n\n  - `26` VIDEO_OWNERSHIP_CHANGED_REQUEST\n\n  - `27` VIDEO_OWNERSHIP_CHANGED_ACCEPTED\n\n  - `28` VIDEO_OWNERSHIP_CHANGED_REJECTED\n\n  - `29` CHANNEL_OWNERSHIP_CHANGED_REQUEST\n\n  - `30` CHANNEL_OWNERSHIP_CHANGED_ACCEPTED\n\n  - `31` CHANNEL_OWNERSHIP_CHANGED_REJECTED\n\n  - `32` AUTOMATIC_BLOCKLIST_UPDATE\n\n  - `33` MY_VIDEO_STUDIO_EDITION_ERROR\n\n  - `34` MY_VIDEO_DUPLICATION_ERROR\n"
+   },
+   "UUIDv4": {
+    "type": "string",
+    "format": "uuid",
+    "example": "9c9de5e8-0a1e-484a-b099-e80766180a6d",
+    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    "minLength": 36,
+    "maxLength": 36
+   },
+   "VideoAIUsageSet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "description": "**PeerTube >= 9.0** Use of AI in the video, declared by the video creator:\n  - `1` Not specified\n  - `2` No AI-generated content: nothing seen or heard in the video has been generated by AI\n  - `3` Contains AI-generated content: some parts of the video have been generated by AI\n  - `4` AI-generated: the whole video, or most of it, has been generated by AI\n"
+   },
+   "VideoCategorySet": {
+    "type": "integer",
+    "description": "category id of the video (see [/videos/categories](https://docs.joinpeertube.org/api-rest-reference/api/operations/getcategories.html))",
+    "example": 15
+   },
+   "VideoChannelCreate": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/VideoChannelEdit"
+     },
+     {
+      "properties": {
+       "name": {
+        "description": "username of the channel to create",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/usernameChannel"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "required": [
+     "name",
+     "displayName"
+    ]
+   },
+   "VideoChannelEdit": {
+    "properties": {
+     "displayName": {
+      "type": "string",
+      "description": "Channel display name",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "description": {
+      "type": "string",
+      "nullable": true,
+      "description": "Channel description",
+      "minLength": 3,
+      "maxLength": 1000
+     },
+     "support": {
+      "type": "string",
+      "nullable": true,
+      "description": "How to support/fund the channel",
+      "minLength": 3,
+      "maxLength": 1000
+     },
+     "publicEmail": {
+      "type": "string",
+      "format": "email",
+      "nullable": true,
+      "description": "Public email visible in podcast RSS feeds"
+     }
+    }
+   },
+   "VideoChannelSyncCreate": {
+    "type": "object",
+    "properties": {
+     "externalChannelUrl": {
+      "type": "string",
+      "example": "https://youtube.com/c/UC_myfancychannel"
+     },
+     "videoChannelId": {
+      "$ref": "#/components/schemas/id"
+     },
+     "videoPrivacy": {
+      "type": "integer",
+      "description": "Privacy of imported videos (1 = PUBLIC, 2 = UNLISTED, 3 = PRIVATE, 4 = INTERNAL).\nPassword protected privacy is not supported\n"
+     }
+    }
+   },
+   "VideoChannelUpdate": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/VideoChannelEdit"
+     },
+     {
+      "properties": {
+       "bulkVideosSupportUpdate": {
+        "type": "boolean",
+        "description": "Update the support field for all videos of this channel"
+       }
+      }
+     }
+    ]
+   },
+   "VideoCommentsPolicySet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3
+    ],
+    "description": "Comments policy of the video (Enabled = `1`, Disabled = `2`, Requires Approval = `3`)"
+   },
+   "VideoCommercialContentSet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3
+    ],
+    "description": "**PeerTube >= 9.0** Commercial content in the video, declared by the video creator:\n  - `1` None\n  - `2` Promotional content: the creator promotes their own products, services or business\n  - `3` Paid partnership: a third party paid, or provided goods or services, in exchange for the promotion\n"
+   },
+   "VideoLanguageSet": {
+    "type": "string",
+    "description": "language id of the video (see [/videos/languages](https://docs.joinpeertube.org/api-rest-reference/api/operations/getlanguages.html))",
+    "example": "en"
+   },
+   "VideoLicenceSet": {
+    "type": "integer",
+    "description": "licence id of the video (see [/videos/licences](https://docs.joinpeertube.org/api-rest-reference/api/operations/getlicences.html))",
+    "example": 2
+   },
+   "VideoPlaylistTypeSet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2
+    ],
+    "description": "The video playlist type (Regular = `1`, Watch Later = `2`)"
+   },
+   "VideoPrivacySet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "description": "privacy id of the video (see [/videos/privacies](https://docs.joinpeertube.org/api-rest-reference/api/operations/getvideoprivacypolicies.html))"
+   },
+   "VideoRecommendationScopeSet": {
+    "type": "integer",
+    "enum": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "description": "Videos that can be recommended next to a video:\n  - `1` All videos\n  - `2` Only videos of the platform that owns the reference video (or of the current platform if no video is given)\n  - `3` Only videos of the account that owns the reference video\n  - `4` Only videos of the channel of the reference video\n\nThis is a preference of the video owner: applications displaying recommendations may not apply it\n"
+   },
+   "id": {
+    "type": "integer",
+    "minimum": 1,
+    "example": 42
+   },
+   "shortUUID": {
+    "type": "string",
+    "description": "translation of a uuid v4 with a bigger alphabet to have a shorter uuid",
+    "example": "2y84q2MQUMWPbiEcxNXMgC"
+   },
+   "usernameChannel": {
+    "type": "string",
+    "description": "immutable name of the channel, used to interact with its actor",
+    "example": "framasoft_videos",
+    "pattern": "/^[a-zA-Z0-9\\\\-_.:]+$/",
+    "minLength": 1,
+    "maxLength": 50
+   }
+  }
+ }
+}

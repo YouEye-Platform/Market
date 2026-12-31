@@ -1,0 +1,840 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LiteLLM",
+    "version": "1.115.1",
+    "description": "Written for the YouEye Market from the source of LiteLLM 1.115.1 (litellm/proxy/): what a person can do with their own virtual key."
+  },
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "summary": "List the AI models the person can use",
+        "responses": {
+          "200": {
+            "description": "The models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The name to give as model"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model_group/info": {
+      "get": {
+        "summary": "Show what the models can do and what they cost",
+        "description": "For each model: its providers, how much text it takes, its price for one token, and whether it takes pictures or calls tools.",
+        "parameters": [
+          {
+            "name": "model_group",
+            "in": "query",
+            "required": false,
+            "description": "Only this model, by its name from GET /v1/models",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "model_group": {
+                            "type": "string"
+                          },
+                          "providers": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "mode": {
+                            "type": "string",
+                            "description": "chat, embedding, image_generation and so on"
+                          },
+                          "max_input_tokens": {
+                            "type": "number"
+                          },
+                          "max_output_tokens": {
+                            "type": "number"
+                          },
+                          "input_cost_per_token": {
+                            "type": "number",
+                            "description": "US dollars"
+                          },
+                          "output_cost_per_token": {
+                            "type": "number",
+                            "description": "US dollars"
+                          },
+                          "supports_vision": {
+                            "type": "boolean"
+                          },
+                          "supports_function_calling": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/utils/supported_openai_params": {
+      "get": {
+        "summary": "List the settings a model takes in a chat",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "query",
+            "required": true,
+            "description": "The name of the model",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "supported_openai_params": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "Ask an AI model something",
+        "description": "The answer is in choices[0].message.content. It costs what the model costs and counts against the person's budget.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "The conversation, oldest first",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "description": "system, user or assistant"
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "The text"
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    }
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "description": "How long the answer may be at most"
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "description": "0 for always much the same answer, higher for more varied ones"
+                  },
+                  "response_format": {
+                    "type": "object",
+                    "description": "{\"type\": \"json_object\"} for an answer in JSON, if the model can"
+                  }
+                },
+                "required": [
+                  "model",
+                  "messages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string"
+                              },
+                              "content": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "finish_reason": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "prompt_tokens": {
+                          "type": "integer"
+                        },
+                        "completion_tokens": {
+                          "type": "integer"
+                        },
+                        "total_tokens": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/embeddings": {
+      "post": {
+        "summary": "Turn texts into numbers that say how alike they are",
+        "description": "Needs a model whose mode is embedding. It costs what the model costs and counts against the person's budget.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "input": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The texts"
+                  }
+                },
+                "required": [
+                  "model",
+                  "input"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One list of numbers for each text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "embedding": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rerank": {
+      "post": {
+        "summary": "Sort texts by how well they answer a question",
+        "description": "Needs a model whose mode is rerank. It costs what the model costs and counts against the person's budget.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "The question"
+                  },
+                  "documents": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The texts to sort"
+                  },
+                  "top_n": {
+                    "type": "integer",
+                    "description": "Only this many of the best"
+                  },
+                  "return_documents": {
+                    "type": "boolean",
+                    "description": "Also give the texts back"
+                  }
+                },
+                "required": [
+                  "model",
+                  "query",
+                  "documents"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The best first, each with its place in documents and how well it fits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "relevance_score": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/moderations": {
+      "post": {
+        "summary": "Check whether a text is harmful",
+        "description": "Needs a moderation model.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "input": {
+                    "type": "string",
+                    "description": "The text"
+                  }
+                },
+                "required": [
+                  "input"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was found"
+          }
+        }
+      }
+    },
+    "/v1/images/generations": {
+      "post": {
+        "summary": "Make a picture from words",
+        "description": "Needs a model whose mode is image_generation. It costs what the model costs and counts against the person's budget.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What the picture shows"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "How many pictures"
+                  },
+                  "size": {
+                    "type": "string",
+                    "description": "Such as 1024x1024; what is possible depends on the model"
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The picture, as an address (url) or as data (b64_json)"
+          }
+        }
+      }
+    },
+    "/utils/token_counter": {
+      "post": {
+        "summary": "Count how long a text is for a model, in tokens",
+        "description": "Free of charge. Give prompt or messages.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "The text"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "The conversation, oldest first",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "description": "system, user or assistant"
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "The text"
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "model"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total_tokens": {
+                      "type": "integer"
+                    },
+                    "request_model": {
+                      "type": "string"
+                    },
+                    "model_used": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spend/calculate": {
+      "post": {
+        "summary": "Work out what a question would cost, without asking it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model name from GET /v1/models"
+                  },
+                  "messages": {
+                    "type": "array",
+                    "description": "The conversation, oldest first",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "description": "system, user or assistant"
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "The text"
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "messages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cost in US dollars",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cost": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/user/info": {
+      "get": {
+        "summary": "Show the person's account: what they spent and their budget",
+        "description": "spend starts again at zero with every budget period. For what was spent between two days use GET /user/daily/activity.",
+        "responses": {
+          "200": {
+            "description": "The account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user_id": {
+                      "type": "string"
+                    },
+                    "user_email": {
+                      "type": "string"
+                    },
+                    "user_role": {
+                      "type": "string"
+                    },
+                    "spend": {
+                      "type": "number",
+                      "description": "US dollars"
+                    },
+                    "max_budget": {
+                      "type": "number",
+                      "description": "US dollars; empty means no limit"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/daily/activity": {
+      "get": {
+        "summary": "What the person spent between two days, by day and model",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "description": "First day, YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "description": "Last day, YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "description": "Only this model",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this person. Only an admin of LiteLLM can name somebody else; without it an admin sees everybody.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page, from 1",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "How many on a page (50, at most 1000)",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "For each day: the cost, the tokens and the number of questions, also by model"
+          }
+        },
+        "description": "An admin of LiteLLM gets everybody's use unless user_id names one person."
+      }
+    },
+    "/spend/logs/v2": {
+      "get": {
+        "summary": "List the person's single questions to the models, with their cost",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "description": "From this moment, YYYY-MM-DD hh:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "description": "Until this moment, YYYY-MM-DD hh:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "description": "Only this model",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status_filter",
+            "in": "query",
+            "required": false,
+            "description": "success or failure",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "description": "startTime, spend, total_tokens, endTime, request_duration_ms or model",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "description": "asc or desc",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this person (for an admin of LiteLLM)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page, from 1",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "How many on a page (50, at most 1000)",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The questions, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "total_pages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

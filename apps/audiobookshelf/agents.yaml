@@ -1,0 +1,37 @@
+# What AI agents may do through Audiobookshelf's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Audiobookshelf serves no guide, and the one in its repository has a few calls only, some of them described wrongly.
+# This one is ours, from its source. What it leaves out is closed to agents: people, API keys, sign-in, backups, the
+# server's settings, notifications, public links and feeds.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Reads the feed of a podcast that is not in the library yet.
+  - POST /api/podcasts/feed
+change:
+  # These are GETs, but they do something.
+  - GET /api/podcasts/*/checknew
+  - GET /api/podcasts/*/clear-queue
+  - GET /api/me/progress/*/remove-from-continue-listening
+  - GET /api/me/series/*/remove-from-continue-listening
+  - GET /api/me/series/*/readd-to-continue-listening
+trash:
+  # The book stays; only the collection loses it. A playlist is deleted with its last entry, so that one asks.
+  - DELETE /api/collections/*/book/*
+ask:
+  # Which folders of the server hold books.
+  - POST /api/libraries
+  # A GET that writes details from the internet into every book of a library.
+  - GET /api/libraries/*/matchall
+  # A tag or genre on all books at once; a name that exists already merges the two.
+  - POST /api/tags/rename
+  - POST /api/genres/rename
+  - PATCH /api/authors/*
+  # The progress of many books at once.
+  - PATCH /api/me/progress/batch/update
+  # Leaves the home, by e-mail.
+  - POST /api/emails/send-ebook-to-device
+only:
+  # With a number here Audiobookshelf deletes older episodes by itself.
+  PATCH /api/items/*/media:
+    maxEpisodesToKeep: []

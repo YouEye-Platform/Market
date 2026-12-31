@@ -1,0 +1,1911 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "KitchenOwl",
+  "version": "0.9.1",
+  "description": "The everyday calls of KitchenOwl's API, written out from its source for this version. KitchenOwl changes things with POST."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/household": {
+   "get": {
+    "tags": [
+     "Households"
+    ],
+    "summary": "The person's households with their ids, members and first shopping list",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/shoppinglist": {
+   "get": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "The shopping lists of a household with the items on them",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "0 by name, 1 by the shop's order"
+     },
+     {
+      "name": "recent_limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many items ticked off lately to list too"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Add a shopping list",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}": {
+   "post": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Rename a shopping list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The new name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Delete a shopping list for good",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/add-item-by-name": {
+   "post": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Put something on a shopping list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "What to buy, such as Milk"
+         },
+         "description": {
+          "type": "string",
+          "description": "The amount or a note, such as 2 litres"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/item/{item_id}": {
+   "put": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Change the amount or note of an item on a shopping list",
+    "description": "Puts the item on the list if it isn't there.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "description"
+        ],
+        "properties": {
+         "description": {
+          "type": "string",
+          "description": "The amount or note"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/item": {
+   "delete": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Tick an item off a shopping list",
+    "description": "It moves to the items bought lately, with its amount.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "item_id"
+        ],
+        "properties": {
+         "item_id": {
+          "type": "integer",
+          "description": "The item's id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/items": {
+   "delete": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Tick several items off a shopping list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "item_id"
+           ],
+           "properties": {
+            "item_id": {
+             "type": "integer",
+             "description": "An item's id"
+            }
+           }
+          },
+          "description": "The items"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/recipeitems": {
+   "post": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Put the ingredients of a recipe on a shopping list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "name"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "The ingredient's item id"
+            },
+            "name": {
+             "type": "string",
+             "description": "Its name"
+            },
+            "description": {
+             "type": "string",
+             "description": "The amount"
+            }
+           }
+          },
+          "description": "The ingredients, as the recipe lists them"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/shoppinglist/{id}/suggested-items": {
+   "get": {
+    "tags": [
+     "Shopping"
+    ],
+    "summary": "Items the household often buys and that are not on the list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/item": {
+   "get": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Everything the household has ever bought or cooked with",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/item/search": {
+   "get": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Find an item by its name",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Part of the name"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/item/{id}": {
+   "get": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "One item",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Change an item: its name, or the part of the shop it is in",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The name"
+         },
+         "category": {
+          "type": "object",
+          "required": [
+           "id"
+          ],
+          "properties": {
+           "id": {
+            "type": "integer",
+            "description": "The category (part of the shop)"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Delete an item for good, also from lists and recipes",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/item/{id}/recipes": {
+   "get": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "The recipes that use an item",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/category": {
+   "get": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "The parts of the shop items are sorted by",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Add a part of the shop",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/category/{id}": {
+   "post": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Rename a part of the shop, or move it",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The name"
+         },
+         "ordering": {
+          "type": "integer",
+          "description": "Its place, from 0"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Items"
+    ],
+    "summary": "Delete a part of the shop; the items stay",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/recipe": {
+   "get": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "All recipes of a household",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Add a recipe",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         },
+         "description": {
+          "type": "string",
+          "description": "How to cook it (Markdown)"
+         },
+         "time": {
+          "type": "integer",
+          "description": "Minutes in all"
+         },
+         "cook_time": {
+          "type": "integer",
+          "description": "Minutes on the stove"
+         },
+         "prep_time": {
+          "type": "integer",
+          "description": "Minutes to prepare"
+         },
+         "yields": {
+          "type": "integer",
+          "description": "For how many people"
+         },
+         "source": {
+          "type": "string",
+          "description": "Where it is from, such as a web address"
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ],
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "The ingredient"
+            },
+            "description": {
+             "type": "string",
+             "description": "The amount, such as 200 g"
+            },
+            "optional": {
+             "type": "boolean",
+             "description": "true (the usual) if it can be left out: give false for a needed one"
+            }
+           }
+          },
+          "description": "The ingredients"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Its tags"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/recipe/search": {
+   "get": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Find recipes by name",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the name"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/recipe/filter": {
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "The recipes that have certain tags",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "filter"
+        ],
+        "properties": {
+         "filter": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Names of tags"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/recipe/{id}": {
+   "get": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "One recipe with its ingredients and steps",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Change a recipe",
+    "description": "What is left out stays. items and tags, when given, are the whole new list: one that is missing is taken out.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         },
+         "description": {
+          "type": "string",
+          "description": "How to cook it (Markdown)"
+         },
+         "time": {
+          "type": "integer",
+          "description": "Minutes in all"
+         },
+         "cook_time": {
+          "type": "integer",
+          "description": "Minutes on the stove"
+         },
+         "prep_time": {
+          "type": "integer",
+          "description": "Minutes to prepare"
+         },
+         "yields": {
+          "type": "integer",
+          "description": "For how many people"
+         },
+         "source": {
+          "type": "string",
+          "description": "Where it is from, such as a web address"
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ],
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "The ingredient"
+            },
+            "description": {
+             "type": "string",
+             "description": "The amount, such as 200 g"
+            },
+            "optional": {
+             "type": "boolean",
+             "description": "true (the usual) if it can be left out: give false for a needed one"
+            }
+           }
+          },
+          "description": "The ingredients"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Its tags"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Delete a recipe for good",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/recipe/scrape": {
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Read a recipe from a web page",
+    "description": "Only reads it; add it with the call that adds a recipe.",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "The address of the page"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/tag": {
+   "get": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "The tags of recipes",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Add a tag",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tag/{id}/recipes": {
+   "get": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "The recipes with a tag",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/tag/{id}": {
+   "post": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Rename a tag",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The new name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Recipes"
+    ],
+    "summary": "Delete a tag; the recipes stay",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/planner": {
+   "get": {
+    "tags": [
+     "Meal plan"
+    ],
+    "summary": "The recipes planned to cook, with their days",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/planner/recipe": {
+   "post": {
+    "tags": [
+     "Meal plan"
+    ],
+    "summary": "Plan a recipe for a day",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "recipe_id"
+        ],
+        "properties": {
+         "recipe_id": {
+          "type": "integer",
+          "description": "The recipe"
+         },
+         "cooking_date": {
+          "type": "integer",
+          "description": "The day, as milliseconds since 1970 at midnight UTC"
+         },
+         "yields": {
+          "type": "integer",
+          "description": "For how many people"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/planner/recipe/{id}": {
+   "delete": {
+    "tags": [
+     "Meal plan"
+    ],
+    "summary": "Take a recipe off the plan; the recipe stays",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cooking_date": {
+          "type": "integer",
+          "description": "The day, as milliseconds since 1970 at midnight UTC"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/planner/recent-recipes": {
+   "get": {
+    "tags": [
+     "Meal plan"
+    ],
+    "summary": "Recipes cooked lately",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/planner/suggested-recipes": {
+   "get": {
+    "tags": [
+     "Meal plan"
+    ],
+    "summary": "Suggestions of what to cook",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/expense": {
+   "get": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "The expenses of a household, newest first",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "0 the household's, 1 the person's own"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the name"
+     },
+     {
+      "name": "startAfterId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The last expense of the previous answer, for older ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Add an expense",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "amount",
+         "paid_by",
+         "paid_for"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "What for"
+         },
+         "amount": {
+          "type": "number",
+          "description": "How much; below 0 is income"
+         },
+         "description": {
+          "type": "string",
+          "description": "A note"
+         },
+         "date": {
+          "type": "integer",
+          "description": "Milliseconds since 1970"
+         },
+         "category": {
+          "type": "integer",
+          "description": "An expense category"
+         },
+         "paid_by": {
+          "type": "object",
+          "required": [
+           "id"
+          ],
+          "properties": {
+           "id": {
+            "type": "integer",
+            "description": "A member's id, from the household"
+           }
+          }
+         },
+         "paid_for": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "A member's id, from the household"
+            },
+            "factor": {
+             "type": "integer",
+             "description": "Their share, usually 1"
+            }
+           }
+          },
+          "description": "Who it was for"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/expense/{id}": {
+   "get": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "One expense",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Change an expense; what is left out stays",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "What for"
+         },
+         "amount": {
+          "type": "number",
+          "description": "How much; below 0 is income"
+         },
+         "description": {
+          "type": "string",
+          "description": "A note"
+         },
+         "date": {
+          "type": "integer",
+          "description": "Milliseconds since 1970"
+         },
+         "category": {
+          "type": "integer",
+          "description": "An expense category"
+         },
+         "paid_by": {
+          "type": "object",
+          "required": [
+           "id"
+          ],
+          "properties": {
+           "id": {
+            "type": "integer",
+            "description": "A member's id, from the household"
+           }
+          }
+         },
+         "paid_for": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer",
+             "description": "A member's id, from the household"
+            },
+            "factor": {
+             "type": "integer",
+             "description": "Their share, usually 1"
+            }
+           }
+          },
+          "description": "Who it was for"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Delete an expense for good",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/expense/categories": {
+   "get": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "The categories of expenses",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Add a category of expenses",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         },
+         "budget": {
+          "type": "number",
+          "description": "The money for it"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/expense/categories/{id}": {
+   "post": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Change a category of expenses",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name"
+         },
+         "budget": {
+          "type": "number",
+          "description": "The money for it"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "Delete a category of expenses",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/household/{household_id}/expense/overview": {
+   "get": {
+    "tags": [
+     "Expenses"
+    ],
+    "summary": "What was spent, by day, week, month or year",
+    "parameters": [
+     {
+      "name": "household_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      },
+      "description": "0 the household's, 1 the person's own"
+     },
+     {
+      "name": "frame",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      "description": "0 days, 1 weeks, 2 months, 3 years"
+     },
+     {
+      "name": "steps",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many of them"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0, the newest"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

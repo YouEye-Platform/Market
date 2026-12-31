@@ -27,3 +27,4 @@
 - 2026-12-27: Fizzy asks every mail server for a sign-in, and mail failed on one without. `youeye.rb` drops that setting when there is no user name.
 - 2026-12-27: Fizzy's own forms ask for a Turbo stream, and follow no redirect to another site. A page of ours that comes after one sets `self.formats = [ :html ]` and has a button to YouEye ID.
 - 2026-12-27: about 600 to 750 MB of memory with `WEB_CONCURRENCY=2`.
+- 2026-12-31: `agents.yaml` says what AI agents may do. Its guide (`agents-guide.json`) is written by hand from `docs/api`; Fizzy has no OpenAPI file. On updates compare `docs/api`, `config/routes.rb` and the `params.expect` lines of the controllers. Keep `.json` at the end of every path: a token opens nothing else.

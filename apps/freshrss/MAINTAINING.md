@@ -21,3 +21,6 @@
 - Always: `/run/apache2/.keep` is a manifest file because Incus mounts an empty tmpfs on `/run` and Apache needs its directory there.
 - 2026-12: 1.31.0 stopped supporting feeds read from local files; feeds on private network addresses need an admin to allow them in the system settings (said in the release notes).
 - 2026-12-25, 1.31.1.2 (same image): a link to wallabag (`setup/connect-wallabag.yaml`, `link: true`). It adds one `wallabagv2` entry to every person's `sharing` setting and keeps the address in `data/youeye-wallabag.txt`, from which `config-user.custom.php` gives new accounts the entry. It runs again after every update of either app, so it does nothing while the address is the same: an entry a person removed stays removed. On updates re-check `app/shares.php` (type `wallabagv2`) and that `sharing` is still a list in the user settings.
+- 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` is written by hand from `p/api/greader.php` of 1.31.1;
+  upstream has no guide. On updates compare that file: the calls, their values, and that a change still needs no `T`
+  value.

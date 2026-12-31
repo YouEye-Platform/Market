@@ -1,0 +1,6 @@
+# What AI agents may do through TREK's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# TREK takes a personal key on /api/v1 only, and there it only reads. It has no guide; this one is written from its
+# source, for the version we ship. Everything else in TREK needs the person's own sign-in.
+guide: {file: agents-guide.json}
+base: /

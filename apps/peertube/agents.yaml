@@ -1,0 +1,34 @@
+# What AI agents may do through PeerTube's own API, with the person's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# PeerTube serves no guide; this is the one in its repository, for the version we ship, with plainer words. What it
+# leaves out is closed: people, passwords, sign-in and sessions, keys for live streams, video passwords, giving a
+# channel or video away, the server's settings, plugins, jobs, logs, blocks and followers, and uploads.
+guide: {file: agents-guide.json}
+base: /
+trash:
+  # The channel is followed again with one call.
+  - DELETE /api/v1/users/me/subscriptions/*
+ask:
+  # Written under the person's name, where others read it, also on other servers.
+  - POST /api/v1/videos/*/comment-threads
+  - POST /api/v1/videos/*/comments/*
+  # Many videos at once, or again and again from now on.
+  - POST /api/v1/video-channels/*/import-videos
+  - POST /api/v1/video-channel-syncs
+  - POST /api/v1/video-channel-syncs/*/sync
+  # Deletes what the person watched, for good.
+  - POST /api/v1/users/me/history/videos/remove
+only:
+  # Who may see a video or playlist, now or later, is the person's to say in PeerTube. A new one is private.
+  PUT /api/v1/videos/*:
+    privacy: []
+    scheduleUpdate: []
+    videoPasswords: []
+  POST /api/v1/videos/imports:
+    privacy: []
+    scheduleUpdate: []
+    videoPasswords: []
+  POST /api/v1/video-playlists:
+    privacy: []
+  PUT /api/v1/video-playlists/*:
+    privacy: []

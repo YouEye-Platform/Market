@@ -1,0 +1,36 @@
+# What AI agents may do through AudioMuse-AI's own API, with the household's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Taken from the descriptions in AudioMuse-AI's source, with plainer words. The key is the one of the whole app and may do
+# everything, so what the guide leaves out is closed to agents: people, sign-in, the setup with the music servers and their
+# passwords, plugins, backups and moving to another music server.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Searches, and mixes that are not saved.
+  - POST /api/clap/search
+  - POST /api/clap/search_by_song
+  - POST /api/sem_grove/search
+  - POST /api/hyperbolic/similar
+  - POST /api/lyrics/search/text
+  - POST /api/lyrics/search/axes
+  - POST /api/alchemy
+  - POST /api/album_creation/generate
+  - POST /api/recording_search/smart_fade
+  - POST /chat/api/chatPlaylist
+ask:
+  # Works for hours on the whole library, and deletes the automatic playlists it made before.
+  - POST /api/clustering/start
+  # Deletes what is known about albums the music server does not show now.
+  - POST /api/cleaning/start
+  # What runs by itself from then on.
+  - POST /api/cron
+only:
+  # The AI's address and key are AudioMuse-AI's settings. With another address here it would send its key there.
+  POST /chat/api/chatPlaylist:
+    ai_provider: []
+    ai_model: []
+    ollama_server_url: []
+    openai_server_url: []
+    openai_api_key: []
+    gemini_api_key: []
+    mistral_api_key: []

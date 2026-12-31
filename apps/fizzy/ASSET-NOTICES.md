@@ -5,6 +5,10 @@
 - Fizzy and 37signals are trademarks of 37signals LLC. YouEye is not affiliated with 37signals.
 - Exact sources and asset hashes are recorded in `asset-provenance.json`.
 
+agents-guide.json was written by YouEye on 2026-12-31 from Fizzy's source (docs/api, config/routes.rb, app/controllers) at
+https://github.com/basecamp/fizzy/tree/2ac4db4b76f4327fef8c71f17474c6c0bf02f1cd
+(the O'Saasy License below): Fizzy describes its API in words only. The Market publishes a shortened form of it (docs/agents.md).
+
 Fizzy is under the O'Saasy License Agreement, which covers the repository:
 
 Copyright © 2025, 37signals LLC.

@@ -1,0 +1,2371 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Paperless-AI",
+    "version": "4.13.1",
+    "description": "Written for the YouEye Market from the source of Paperless-AI 4.13.1 (src/server/routes)."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/documents": {
+      "get": {
+        "summary": "Find documents, or list them",
+        "description": "Without q every document is listed. The answer gives count, results, and nextCursor for the next page. Labels are given by id; GET /api/metadata has the names.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids with commas between them: documents with any of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagsAll",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids: documents with all of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagsNone",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids: documents with none of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "correspondent",
+            "in": "query",
+            "required": false,
+            "description": "Correspondent ids with commas between them, or none for documents without one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "in": "query",
+            "required": false,
+            "description": "Document type ids with commas between them, or none for documents without one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Library ids with commas between them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "required": false,
+            "description": "Date on the document from, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "required": false,
+            "description": "Date on the document up to, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "addedFrom",
+            "in": "query",
+            "required": false,
+            "description": "Added from, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "addedTo",
+            "in": "query",
+            "required": false,
+            "description": "Added up to, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modifiedFrom",
+            "in": "query",
+            "required": false,
+            "description": "Changed since this date, or date and time (ISO 8601).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. A minus means the newest or last first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "-created",
+                "added",
+                "-added",
+                "title",
+                "-title",
+                "modified",
+                "-modified",
+                "relevance"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at once, up to 250 (25 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "For the next page: nextCursor of the last answer.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/facets": {
+      "get": {
+        "summary": "Count documents by tag, correspondent, type and library",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words from the title or the text, and terms such as tag:power, correspondent:acme, type:invoice, created:2024-03, created:2023..2024, added:>2025-01-01, title:\"Power 2024\", -word.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids with commas between them: documents with any of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagsAll",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids: documents with all of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tagsNone",
+            "in": "query",
+            "required": false,
+            "description": "Tag ids: documents with none of these tags.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "correspondent",
+            "in": "query",
+            "required": false,
+            "description": "Correspondent ids with commas between them, or none for documents without one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "in": "query",
+            "required": false,
+            "description": "Document type ids with commas between them, or none for documents without one.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Library ids with commas between them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "required": false,
+            "description": "Date on the document from, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "required": false,
+            "description": "Date on the document up to, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "addedFrom",
+            "in": "query",
+            "required": false,
+            "description": "Added from, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "addedTo",
+            "in": "query",
+            "required": false,
+            "description": "Added up to, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modifiedFrom",
+            "in": "query",
+            "required": false,
+            "description": "Changed since this date, or date and time (ISO 8601).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}": {
+      "get": {
+        "summary": "Read a document: its text, date and labels",
+        "description": "content is the whole text.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Correct a document: title, date, tags, correspondent, type, fields",
+        "description": "Send only what changes. A name that does not exist yet is made.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "The new title"
+                  },
+                  "created": {
+                    "type": "string",
+                    "description": "The date on the document, YYYY-MM-DD"
+                  },
+                  "correspondent": {
+                    "type": "string",
+                    "description": "The name of the correspondent; null takes it away",
+                    "nullable": true
+                  },
+                  "documentType": {
+                    "type": "string",
+                    "description": "The name of the document type; null takes it away",
+                    "nullable": true
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The names of ALL tags the document shall have: tags left out are taken away. Read the document first."
+                  },
+                  "customFields": {
+                    "type": "array",
+                    "description": "Values of fields that exist already. Fields you leave out keep their value; the notes in the answer say what did not work.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "field_name",
+                        "value"
+                      ],
+                      "properties": {
+                        "field_name": {
+                          "type": "string",
+                          "description": "The name of the field"
+                        },
+                        "value": {
+                          "type": "string",
+                          "description": "Its value, always as text"
+                        }
+                      }
+                    }
+                  },
+                  "archiveSerialNumber": {
+                    "type": "integer",
+                    "description": "The number on the paper; null takes it away",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a document (it goes to the Trash)",
+        "description": "It can be brought back with POST /api/documents/bulk and the action restore, until the Trash is emptied. With Paperless-ngx connected it is in the Trash there.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/activity": {
+      "get": {
+        "summary": "See what happened to a document",
+        "description": "Changes, AI analyses, reading, versions. An entry that can be undone has undo with its kind and id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/events/{eventId}/undo": {
+      "post": {
+        "summary": "Undo one change of a document",
+        "description": "Takes the id of an entry in the activity whose undo has the kind event. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "description": "The id in undo",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "force": {
+                    "type": "boolean",
+                    "description": "Undo it even though the same thing was changed again since"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/notes": {
+      "get": {
+        "summary": "Read the notes on a document",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a note to a document",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "The note"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/notes/{noteId}": {
+      "delete": {
+        "summary": "Delete a note for good",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the note",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/versions": {
+      "get": {
+        "summary": "List the versions of a document's file",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/versions/{version}/activate": {
+      "post": {
+        "summary": "Make another version the current one",
+        "description": "Nothing is lost: the other versions stay. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "The number of the version",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/versions/{version}": {
+      "delete": {
+        "summary": "Delete a version of a document's file for good",
+        "description": "Only owners of the library. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "The number of the version",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/pages": {
+      "post": {
+        "summary": "Turn, take out or reorder the pages of a PDF",
+        "description": "Makes a new version; the one before stays. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "description": "The pages of the result in their order. A page left out is not in the new version.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "page"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "description": "The page now, 1 is the first"
+                        },
+                        "rotate": {
+                          "type": "integer",
+                          "description": "How far to turn it: 90, 180 or 270"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "pages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/split": {
+      "post": {
+        "summary": "Split a PDF into new documents",
+        "description": "The new documents get the labels of this one, which stays. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parts": {
+                    "type": "string",
+                    "description": "The pages of each new document, such as 1-2, 3-5"
+                  }
+                },
+                "required": [
+                  "parts"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/merge": {
+      "post": {
+        "summary": "Join several documents into a new one",
+        "description": "In the order given, all from the same library. The documents stay. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents, at least two"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The title of the new one"
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/bulk": {
+      "post": {
+        "summary": "Change, delete, analyse or bring back many documents at once",
+        "description": "Name the documents with ids. edit is only for the action edit. restore brings documents back from the Trash.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "What to do. ocr reads the pages again, analyze lets the AI fill in the labels.",
+                    "enum": [
+                      "edit",
+                      "delete",
+                      "analyze",
+                      "ocr",
+                      "restore"
+                    ]
+                  },
+                  "edit": {
+                    "type": "object",
+                    "properties": {
+                      "addTags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Names of tags to add"
+                      },
+                      "removeTags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Names of tags to take away"
+                      },
+                      "correspondent": {
+                        "type": "string",
+                        "description": "The name; null takes it away",
+                        "nullable": true
+                      },
+                      "documentType": {
+                        "type": "string",
+                        "description": "The name; null takes it away",
+                        "nullable": true
+                      },
+                      "customField": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "The name of the field"
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "Its value, as text"
+                          }
+                        }
+                      },
+                      "libraryId": {
+                        "type": "integer",
+                        "description": "Move them to this library"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "ids",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/analyze": {
+      "post": {
+        "summary": "Let the AI suggest title, date and labels for a document",
+        "description": "Nothing is changed; the answer is only a suggestion. To take it over use PATCH /api/documents/{id}.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/share-links": {
+      "get": {
+        "summary": "List the public links of a document",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a public link to a document",
+        "description": "Whoever has the link can read the document without signing in. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expiresInDays": {
+                    "type": "integer",
+                    "description": "How many days it works, 1 to 3650. Left out: until somebody takes it back."
+                  },
+                  "fileVersion": {
+                    "type": "string",
+                    "description": "archive is the PDF, original the file as it was added",
+                    "enum": [
+                      "archive",
+                      "original"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/share-links": {
+      "get": {
+        "summary": "List all public links",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/share-links/{id}": {
+      "delete": {
+        "summary": "Take a public link back",
+        "description": "It stops working at once. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the link",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/trash": {
+      "get": {
+        "summary": "List the documents in the Trash",
+        "description": "deletedAt and purgeAt are milliseconds since 1970. Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many, up to 250 (100 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/trash/purge": {
+      "post": {
+        "summary": "Delete documents in the Trash for good",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents"
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/metadata": {
+      "get": {
+        "summary": "List all tags, correspondents, document types and fields with their ids",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/libraries": {
+      "get": {
+        "summary": "List the libraries the person can see",
+        "description": "Only in Paperless-AI's own archive, not with Paperless-ngx connected.",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "summary": "List the tags with how many documents have them",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a new tag",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "libraryId": {
+                    "type": "integer",
+                    "description": "The library it belongs to (the first one the person has when left out)"
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Such as #2f6fde"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/tags/{id}": {
+      "patch": {
+        "summary": "Rename or change a tag",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the tag",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The new name"
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Such as #2f6fde"
+                  },
+                  "parent": {
+                    "type": "integer",
+                    "description": "The id of the tag it belongs under; null for none",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a tag; every document loses it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the tag",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/tags/merge": {
+      "post": {
+        "summary": "Join several tags into one",
+        "description": "The documents get the one that stays, the others are deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The ones that go"
+                  },
+                  "targetId": {
+                    "type": "integer",
+                    "description": "The one that stays"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A new name for it"
+                  }
+                },
+                "required": [
+                  "sourceIds",
+                  "targetId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/tags/similar": {
+      "get": {
+        "summary": "Find tags that probably mean the same",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/correspondents": {
+      "get": {
+        "summary": "List the correspondents with how many documents have them",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a new correspondent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "libraryId": {
+                    "type": "integer",
+                    "description": "The library it belongs to (the first one the person has when left out)"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/correspondents/{id}": {
+      "patch": {
+        "summary": "Rename or change a correspondent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the correspondent",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The new name"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a correspondent; every document loses it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the correspondent",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/correspondents/merge": {
+      "post": {
+        "summary": "Join several correspondents into one",
+        "description": "The documents get the one that stays, the others are deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The ones that go"
+                  },
+                  "targetId": {
+                    "type": "integer",
+                    "description": "The one that stays"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A new name for it"
+                  }
+                },
+                "required": [
+                  "sourceIds",
+                  "targetId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/correspondents/similar": {
+      "get": {
+        "summary": "Find correspondents that probably mean the same",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/document-types": {
+      "get": {
+        "summary": "List the document types with how many documents have them",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a new document type",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "libraryId": {
+                    "type": "integer",
+                    "description": "The library it belongs to (the first one the person has when left out)"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/document-types/{id}": {
+      "patch": {
+        "summary": "Rename or change a document type",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document type",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The new name"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a document type; every document loses it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the document type",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/document-types/merge": {
+      "post": {
+        "summary": "Join several document types into one",
+        "description": "The documents get the one that stays, the others are deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The ones that go"
+                  },
+                  "targetId": {
+                    "type": "integer",
+                    "description": "The one that stays"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A new name for it"
+                  }
+                },
+                "required": [
+                  "sourceIds",
+                  "targetId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/document-types/similar": {
+      "get": {
+        "summary": "Find document types that probably mean the same",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/custom-fields": {
+      "get": {
+        "summary": "List the fields with how many documents have them",
+        "parameters": [
+          {
+            "name": "library",
+            "in": "query",
+            "required": false,
+            "description": "Only in this library.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a new field",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "libraryId": {
+                    "type": "integer",
+                    "description": "The library it belongs to (the first one the person has when left out)"
+                  },
+                  "dataType": {
+                    "type": "string",
+                    "description": "What it holds (text when left out)",
+                    "enum": [
+                      "string",
+                      "longtext",
+                      "integer",
+                      "float",
+                      "monetary",
+                      "date",
+                      "boolean",
+                      "url",
+                      "select",
+                      "documentlink"
+                    ]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "For money: such as EUR"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/custom-fields/{id}": {
+      "patch": {
+        "summary": "Rename or change a field",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the field",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The new name"
+                  },
+                  "selectOptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "For a field with choices: all its choices"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a field; every document loses it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the field",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/custom-fields/merge": {
+      "post": {
+        "summary": "Join several fields into one",
+        "description": "The documents get the one that stays, the others are deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The ones that go"
+                  },
+                  "targetId": {
+                    "type": "integer",
+                    "description": "The one that stays"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A new name for it"
+                  }
+                },
+                "required": [
+                  "sourceIds",
+                  "targetId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/saved-views": {
+      "get": {
+        "summary": "List the person's saved searches",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save a search under a name",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "filter": {
+                    "type": "object",
+                    "description": "The same values as GET /api/documents takes, such as {\"q\": \"invoice\", \"createdFrom\": \"2024-01-01\"}"
+                  },
+                  "inNavigation": {
+                    "type": "boolean",
+                    "description": "Show it in the menu"
+                  }
+                },
+                "required": [
+                  "name",
+                  "filter"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/saved-views/{id}": {
+      "patch": {
+        "summary": "Change a saved search",
+        "description": "Send only what changes.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the saved search",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name"
+                  },
+                  "filter": {
+                    "type": "object",
+                    "description": "The same values as GET /api/documents takes"
+                  },
+                  "inNavigation": {
+                    "type": "boolean",
+                    "description": "Show it in the menu"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a saved search",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the saved search",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/calendar": {
+      "get": {
+        "summary": "List appointments, due dates and deadlines found in documents",
+        "description": "enabled is false while an administrator has this switched off.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "From this day, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Up to this day, YYYY-MM-DD.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dismissed",
+            "in": "query",
+            "required": false,
+            "description": "true also lists the hidden ones.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/calendar/{id}/dismiss": {
+      "post": {
+        "summary": "Hide a date found in a document",
+        "description": "It is hidden for everyone who sees the document.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the date",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/calendar/{id}/restore": {
+      "post": {
+        "summary": "Show a hidden date again",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the date",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/rag/ask": {
+      "post": {
+        "summary": "Ask the documents a question",
+        "description": "The AI answers from what the documents say and names them (sources, with doc_id). Works while asking the archive is switched on.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "description": "The question"
+                  }
+                },
+                "required": [
+                  "question"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/rag/search": {
+      "post": {
+        "summary": "Search documents by meaning",
+        "description": "Finds passages that fit, not only the same words. Works while asking the archive is switched on.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "What to look for"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "How many, up to 50 (20 when left out)"
+                  },
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "description": "Date on the document from, YYYY-MM-DD"
+                      },
+                      "to": {
+                        "type": "string",
+                        "description": "Up to, YYYY-MM-DD"
+                      },
+                      "correspondent": {
+                        "type": "string",
+                        "description": "The name of the correspondent"
+                      },
+                      "documentType": {
+                        "type": "string",
+                        "description": "The name of the document type"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "summary": "See how many documents there are and what is being worked on",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/processing/problems": {
+      "get": {
+        "summary": "List documents the AI could not finish",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "failed (when left out) or skipped.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "failed",
+                "skipped"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/processing/documents": {
+      "post": {
+        "summary": "Let the AI fill in title, date and labels of documents",
+        "description": "Unlike analyze it changes the documents. POST /api/history/revert undoes it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What the AI shall watch for, instead of the usual instructions"
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "summary": "List what the AI changed",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "The page, 1 is the first.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "How many on a page, up to 500 (25 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Words to look for.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "query",
+            "required": false,
+            "description": "Only this document.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/history/revert": {
+      "post": {
+        "summary": "Undo what the AI changed in documents",
+        "description": "They get back what they had before the AI worked on them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents"
+                  }
+                },
+                "required": [
+                  "documentIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/workflows": {
+      "get": {
+        "summary": "List the workflows: what runs by itself",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/workflows/runs": {
+      "get": {
+        "summary": "List what workflows did",
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "query",
+            "required": false,
+            "description": "Only this workflow.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "query",
+            "required": false,
+            "description": "Only this document.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only runs in this state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "skipped",
+                "not_matched"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many, up to 500 (100 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/run": {
+      "post": {
+        "summary": "Run a workflow on documents now",
+        "description": "Works for workflows of a library the person may change.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id of the workflow",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The documents"
+                  }
+                },
+                "required": [
+                  "documentIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "summary": "List the person's messages from Paperless-AI",
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "summary": "Mark messages as read",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "The messages; left out: all of them"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1789 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "RomM",
+  "version": "5.5.2"
+ },
+ "paths": {
+  "/roms": {
+   "get": {
+    "summary": "Find games",
+    "description": "Searches and lists the games in the library, one page at a time. Without a search term it lists all of them.",
+    "parameters": [
+     {
+      "name": "search_term",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the game's name, its file or another name; | between two searches finds either"
+     },
+     {
+      "name": "platform_ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "only games of these consoles; ids from GET /platforms"
+     },
+     {
+      "name": "collection_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only games in this collection"
+     },
+     {
+      "name": "smart_collection_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only games in this smart collection"
+     },
+     {
+      "name": "favorite",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only favourites, or only the others"
+     },
+     {
+      "name": "last_played",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games the person has played, or never played"
+     },
+     {
+      "name": "playable",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games that run in the browser"
+     },
+     {
+      "name": "physical",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games the person owns as a disc or cartridge without a file"
+     },
+     {
+      "name": "has_saves",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games with saves of the person"
+     },
+     {
+      "name": "has_states",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games with save states of the person"
+     },
+     {
+      "name": "duplicate",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games that are there more than once"
+     },
+     {
+      "name": "missing",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games whose file is gone"
+     },
+     {
+      "name": "matched",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only games whose details were found, or only the others"
+     },
+     {
+      "name": "genres",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "genres, spelled as in GET /roms/filters"
+     },
+     {
+      "name": "genres_logic",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "all",
+        "none"
+       ]
+      },
+      "description": "how the genres count: any of them, all of them or none of them (default any)"
+     },
+     {
+      "name": "franchises",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "series of games, such as The Legend of Zelda"
+     },
+     {
+      "name": "companies",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "publishers and developers"
+     },
+     {
+      "name": "game_modes",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "ways to play, such as Co-operative"
+     },
+     {
+      "name": "player_counts",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "numbers of players, spelled as in GET /roms/filters"
+     },
+     {
+      "name": "age_ratings",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "age ratings, spelled as in GET /roms/filters"
+     },
+     {
+      "name": "regions",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "regions, such as Europe"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "languages"
+     },
+     {
+      "name": "statuses",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "the person's own marks: now_playing, backlogged, hidden, incomplete, finished, completed_100, retired or never_playing"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     },
+     {
+      "name": "order_by",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "sort by name, created_at (newest in the library), first_release_date, average_rating, last_played or fs_size_bytes"
+     },
+     {
+      "name": "order_dir",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      },
+      "description": "the direction"
+     },
+     {
+      "name": "group_by_meta_id",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true shows a game once when the library holds it in several regions or versions"
+     },
+     {
+      "name": "with_char_index",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "set false: a table for the web page only"
+     },
+     {
+      "name": "with_rom_id_index",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "set false: a list of all ids, long"
+     },
+     {
+      "name": "with_provider_metadata",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "set false for a much shorter answer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/filters": {
+   "get": {
+    "summary": "What games can be filtered by",
+    "description": "The genres, series, companies, ways to play, regions, languages and other values the library really holds, spelled as GET /api/roms wants them.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/random": {
+   "get": {
+    "summary": "Pick a game at random",
+    "description": "One game, for \"what shall I play?\". Empty when there is none.",
+    "parameters": [
+     {
+      "name": "platform_ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "only from these consoles"
+     },
+     {
+      "name": "collection_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only from this collection"
+     },
+     {
+      "name": "smart_collection_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only from this smart collection"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}": {
+   "get": {
+    "summary": "One game with everything about it",
+    "description": "Story, genres, players, release date, files, and the person's own rating, status, notes, saves and collections.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}/simple": {
+   "get": {
+    "summary": "One game, the short answer",
+    "description": "Without the person's saves, states, screenshots, notes and collections.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}/similar": {
+   "get": {
+    "summary": "Games in the library that are like this one",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many, at most 50 (default 12)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/recommendations": {
+   "get": {
+    "summary": "What the person may like to play next",
+    "description": "Chosen from what the person played and rated.",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many"
+     },
+     {
+      "name": "refresh",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true works them out again"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/stats": {
+   "get": {
+    "summary": "How big the library is",
+    "description": "The number of consoles, games, saves, states and screenshots, and the space they take.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}/props": {
+   "put": {
+    "summary": "Rate a game, or mark it as playing, finished or for later",
+    "description": "Only the person's own marks on a game; nobody else sees a change. Send only what changes.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     },
+     {
+      "name": "update_last_played",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true says it was played just now"
+     },
+     {
+      "name": "remove_last_played",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true forgets when it was last played"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rating": {
+          "type": "integer",
+          "description": "the rating, 0 to 10; 0 is no rating"
+         },
+         "difficulty": {
+          "type": "integer",
+          "description": "how hard it is, 0 to 10"
+         },
+         "completion": {
+          "type": "integer",
+          "description": "how much is done, in percent"
+         },
+         "now_playing": {
+          "type": "boolean",
+          "description": "the person plays it at the moment"
+         },
+         "backlogged": {
+          "type": "boolean",
+          "description": "the person wants to play it later"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "incomplete",
+           "finished",
+           "completed_100",
+           "retired",
+           "never_playing"
+          ],
+          "description": "how far the person got: started, finished, all of it done, given up, or never going to play"
+         },
+         "hidden": {
+          "type": "boolean",
+          "description": "true hides the game from the person's own lists"
+         },
+         "is_main_sibling": {
+          "type": "boolean",
+          "description": "true makes this version the main one when the library has several"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}/notes": {
+   "get": {
+    "summary": "The notes on a game",
+    "description": "The person's notes and other people's public ones.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words in the note"
+     },
+     {
+      "name": "public_only",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "only public notes"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "only notes with these tags"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Write a note on a game",
+    "description": "A new note is private.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "the title; no two notes of the person on one game may share it"
+         },
+         "content": {
+          "type": "string",
+          "description": "the text, in Markdown"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "tags"
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{id}/notes/{note_id}": {
+   "put": {
+    "summary": "Correct one of the person's notes",
+    "description": "Send only what changes. The text replaces the old text.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     },
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the note's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "the new title"
+         },
+         "content": {
+          "type": "string",
+          "description": "the whole new text"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "all tags it shall have"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete one of the person's notes",
+    "description": "For good.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id, from GET /roms"
+     },
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the note's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/platforms": {
+   "get": {
+    "summary": "The consoles and systems",
+    "description": "Each with its id and how many games it has.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/platforms/{id}": {
+   "get": {
+    "summary": "One console or system",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the console's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections": {
+   "get": {
+    "summary": "The person's collections and other people's public ones",
+    "description": "Each with the ids of its games in rom_ids. The one with is_favorite true holds the favourites: adding a game to it makes it a favourite.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a collection",
+    "description": "It starts empty and private. Add games with POST /api/collections/{id}/roms.",
+    "parameters": [
+     {
+      "name": "is_favorite",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true makes it the one for favourites; only when GET /collections shows none yet, with the name Favorites"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "the name; no two collections of the person may share it"
+         },
+         "description": {
+          "type": "string",
+          "description": "what it is about"
+         },
+         "url_cover": {
+          "type": "string",
+          "description": "the web address of a picture for the cover"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/{id}": {
+   "get": {
+    "summary": "One collection",
+    "description": "Its games are in rom_ids; GET /api/roms with collection_id lists them with names.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the collection's id, from GET /collections"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Change the name or description of a collection",
+    "description": "rom_ids must hold every game that shall stay: what is not in it leaves the collection. Read the collection first and send its rom_ids back.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the collection's id, from GET /collections"
+     },
+     {
+      "name": "remove_cover",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true takes the cover away"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rom_ids": {
+          "type": "string",
+          "description": "all game ids of the collection, written as [1,2,3]"
+         },
+         "name": {
+          "type": "string",
+          "description": "the new name"
+         },
+         "description": {
+          "type": "string",
+          "description": "the new description"
+         },
+         "url_cover": {
+          "type": "string",
+          "description": "the web address of a new cover"
+         }
+        },
+        "required": [
+         "rom_ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a collection",
+    "description": "For good. The games stay in the library.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the collection's id, from GET /collections"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/{id}/roms": {
+   "post": {
+    "summary": "Add games to a collection",
+    "description": "The games in it stay. Also the way to make a game a favourite, with the favourites collection.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the collection's id, from GET /collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rom_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "the ids of the games to add"
+         }
+        },
+        "required": [
+         "rom_ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Take games out of a collection",
+    "description": "The games stay in the library.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the collection's id, from GET /collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rom_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "the ids of the games to take out"
+         }
+        },
+        "required": [
+         "rom_ids"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/smart": {
+   "get": {
+    "summary": "The person's smart collections and other people's public ones",
+    "description": "A smart collection fills itself with every game that fits its rules.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a smart collection",
+    "description": "It is private and fills itself with every game that fits the rules, also later ones.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "the name"
+         },
+         "description": {
+          "type": "string",
+          "description": "what it is about"
+         },
+         "filter_criteria": {
+          "type": "string",
+          "description": "the rules as JSON text, with the names of the filters of GET /roms, such as {\"genres\":[\"Puzzle\"],\"platform_ids\":[3]}"
+         }
+        },
+        "required": [
+         "name",
+         "filter_criteria"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/smart/{id}": {
+   "get": {
+    "summary": "One smart collection",
+    "description": "With its rules in filter_criteria.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the smart collection's id, from GET /collections/smart"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Change a smart collection",
+    "description": "Send only what changes. The rules replace all old rules.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the smart collection's id, from GET /collections/smart"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "the new name"
+         },
+         "description": {
+          "type": "string",
+          "description": "the new description"
+         },
+         "filter_criteria": {
+          "type": "string",
+          "description": "all of the rules as JSON text, with the names of the filters of GET /roms, such as {\"genres\":[\"Puzzle\"],\"platform_ids\":[3]}"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a smart collection",
+    "description": "For good. The games stay in the library.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the smart collection's id, from GET /collections/smart"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/virtual": {
+   "get": {
+    "summary": "Collections RomM makes by itself",
+    "description": "One for each genre, series, company and so on in the library.",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "genre",
+        "franchise",
+        "collection",
+        "mode",
+        "company",
+        "publisher",
+        "developer",
+        "all"
+       ]
+      },
+      "description": "which kind"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/collections/virtual/{id}": {
+   "get": {
+    "summary": "One collection RomM made by itself",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "its id, from GET /collections/virtual"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/play-sessions": {
+   "get": {
+    "summary": "When and how long the person played",
+    "description": "The newest first. Times are in duration_ms, thousandths of a second.",
+    "parameters": [
+     {
+      "name": "rom_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this game"
+     },
+     {
+      "name": "start_after",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "only from this time on, such as 2026-12-01T00:00:00Z; then all of them come, whatever the limit"
+     },
+     {
+      "name": "end_before",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "only until this time"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/play-sessions/{session_id}": {
+   "delete": {
+    "summary": "Delete one entry from the play time",
+    "description": "For good.",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the entry's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/saves": {
+   "get": {
+    "summary": "The person's saved games",
+    "description": "What was saved, for which game and when. Not the files themselves.",
+    "parameters": [
+     {
+      "name": "rom_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this game"
+     },
+     {
+      "name": "platform_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this console"
+     },
+     {
+      "name": "slot",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "only this slot"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/saves/{id}": {
+   "get": {
+    "summary": "One saved game",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "its id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/states": {
+   "get": {
+    "summary": "The person's save states",
+    "description": "Snapshots taken while playing. Not the files themselves.",
+    "parameters": [
+     {
+      "name": "rom_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this game"
+     },
+     {
+      "name": "platform_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this console"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/states/{id}": {
+   "get": {
+    "summary": "One save state",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "its id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/roms/{rom_id}/files/{file_id}/progress": {
+   "get": {
+    "summary": "Where the person stopped reading a manual or guide",
+    "parameters": [
+     {
+      "name": "rom_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the game's id"
+     },
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the file's id, from GET /roms/{id}"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/tracks": {
+   "get": {
+    "summary": "Songs from the games' soundtracks",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the title, artist or album"
+     },
+     {
+      "name": "artist",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this artist"
+     },
+     {
+      "name": "album",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this album"
+     },
+     {
+      "name": "genre",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this genre"
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "this year"
+     },
+     {
+      "name": "platform_ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "only from games of these consoles"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     },
+     {
+      "name": "rom_id",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "only this game's soundtrack"
+     },
+     {
+      "name": "order_by",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "title",
+        "artist",
+        "album",
+        "duration",
+        "year",
+        "platform",
+        "added"
+       ]
+      },
+      "description": "sort by"
+     },
+     {
+      "name": "order_dir",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      },
+      "description": "the direction"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/games": {
+   "get": {
+    "summary": "Games that have a soundtrack",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the title, artist or album"
+     },
+     {
+      "name": "artist",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this artist"
+     },
+     {
+      "name": "album",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this album"
+     },
+     {
+      "name": "genre",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this genre"
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "this year"
+     },
+     {
+      "name": "platform_ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "only from games of these consoles"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/favorites": {
+   "get": {
+    "summary": "The person's favourite songs",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "words from the title, artist or album"
+     },
+     {
+      "name": "artist",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this artist"
+     },
+     {
+      "name": "album",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this album"
+     },
+     {
+      "name": "genre",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "exactly this genre"
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "this year"
+     },
+     {
+      "name": "platform_ids",
+      "in": "query",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "only from games of these consoles"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/stats": {
+   "get": {
+    "summary": "How many songs the soundtracks have, and how long they are",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/playlists": {
+   "get": {
+    "summary": "The person's song lists and other people's public ones",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/playlists/{id}": {
+   "get": {
+    "summary": "One song list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the song list's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/music/playlists/{id}/tracks": {
+   "get": {
+    "summary": "The songs of a song list",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "the song list's id"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to return, at most 1000 (default 50)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "how many to skip, for the next page"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "/api"
+  }
+ ]
+}

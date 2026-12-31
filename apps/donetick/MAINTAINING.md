@@ -20,3 +20,4 @@
 - Sign-in is plain OAuth2 (no discovery); the mobile apps use the extra callback `donetick://auth/oauth2`.
 - Mail (password reset) was never verified on a test box (no SMTP there).
 - 2026-12-24, 0.1.89.1: people paste their own Donetick API token (`api.auth`, `provision: manual`). On updates re-check the `secretkey` header (`internal/auth/multiauthmiddleware.go`, `api_middleware.go`), the `/eapi/v1/chore` calls (`internal/chore/api.go`; upstream plans to drop them), and the menu words in the hint. If upstream turns its MCP server (`/mcp`) on by default, use `api.mcp` instead of `api.tools`.
+- 2026-12-31: `agents.yaml` says what AI agents may do. Its guide (`agents-guide.json`) is `docs/swagger.json` of our tag, put right from the source: the file is behind the app. On updates compare it, the route lists (`internal/*/handler.go`, `internal/chore/api.go` for `/eapi/v1`) and which of them take the `secretkey` header.

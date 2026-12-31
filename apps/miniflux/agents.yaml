@@ -1,0 +1,29 @@
+# What AI agents may do through Miniflux's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Miniflux has no guide; this one is ours. What it leaves out no agent can call: Miniflux's users, the API keys, icons,
+# and the import of a list of feeds.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Only finds the feeds of a website.
+  - POST /v1/discover
+ask:
+  # Deletes every article that was read, for good.
+  - PUT /v1/flush-history
+  # Nobody can tell afterwards which articles were unread.
+  - PUT /v1/feeds/*/mark-all-as-read
+  - PUT /v1/categories/*/mark-all-as-read
+  - PUT /v1/users/*/mark-all-as-read
+  # A link anybody can open, and sending an article to another service.
+  - POST /v1/entries/*/share
+  - POST /v1/entries/*/save
+only:
+  # Reading the web page of an article changes nothing; with this it would write over the saved text.
+  GET /v1/entries/*/fetch-content:
+    update_content: []
+mask:
+  # What signs a feed in at its website.
+  - cookie
+  # Addresses for messages about new articles; they can hold a key.
+  - apprise_service_urls
+  - webhook_url

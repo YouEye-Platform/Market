@@ -1,0 +1,142 @@
+# What AI agents may do through Yuvomi's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Yuvomi gives its guide only to its admins, so this is a copy, written out from its source for the version we ship. The
+# key also keeps to the rights the person has in Yuvomi.
+guide: {file: agents-guide.json}
+look:
+  - POST /api/v1/budget/loans/preview
+  - POST /api/v1/budget/subscriptions/logo-search
+  - POST /api/v1/budget/subscriptions/*/history/preview
+  # Reads a recipe from a web page; saving it is another call.
+  - POST /api/v1/recipes/from-url
+only:
+  # Replacing first deletes every meal planned for those days.
+  POST /api/v1/meals/apply-plan:
+    replace_existing: []
+ask:
+  # Many at once.
+  - POST /api/v1/tasks/archive
+  - POST /api/v1/tasks/tags/apply
+  - POST /api/v1/tasks/points/rebase
+  - PUT /api/v1/tasks/tags/*
+  - POST /api/v1/contacts/import
+  - POST /api/v1/calendar/import
+  - POST /api/v1/birthdays/import
+  - POST /api/v1/budget/import
+  - POST /api/v1/budget/subscriptions/*/history
+  - POST /api/v1/health/cycle/import
+  - POST /api/v1/calendar/external-calendars/default-assignee-backfill
+  # One of the two products is gone afterwards.
+  - POST /api/v1/pantry/products/*/merge
+  # The changes made here are lost.
+  - POST /api/v1/calendar/*/reset
+  # Leaves the household: an e-mail, a document sent to another program.
+  - POST /api/v1/shopping/*/send
+  - POST /api/v1/documents/dms/push
+  # Who in the household sees health entries, documents and shared costs.
+  - PATCH /api/v1/health/cycle/visibility
+  - PUT /api/v1/health/visibility-defaults
+  - PATCH /api/v1/health/visibility-defaults/apply
+  - PUT /api/v1/documents/dms/paperless/folders/*
+  - POST /api/v1/split-expenses/groups/*/members
+  # Yuvomi's settings, for the person or the household.
+  - PUT /api/v1/preferences
+  - POST /api/v1/preferences/users/*/reset-layout
+  - PATCH /api/v1/family/members/reorder
+  - PUT /api/v1/rewards/participants/*
+  - PUT /api/v1/budget/subscriptions/settings
+  - PUT /api/v1/health/fasting/settings
+  - POST /api/v1/health/fasting/acknowledge-safety
+  - PUT /api/v1/health/cycle/settings
+  - PUT /api/v1/schedule/preferences
+  - PUT /api/v1/waste/reminder-settings/*
+  - PUT /api/v1/push/daily-summary
+  # Which calendars and address books come from and go to other services.
+  - PATCH /api/v1/calendar/google/calendars
+  - PUT /api/v1/calendar/google/readonly
+  - PATCH /api/v1/calendar/caldav/accounts/*/calendars
+  - PATCH /api/v1/calendar/caldav/accounts/*/reminder-lists
+  - PUT /api/v1/calendar/outlook/accounts/*
+  - PATCH /api/v1/calendar/outlook/accounts/*/calendars
+  - PATCH /api/v1/calendar/external-calendars
+  - PUT /api/v1/contacts/cardav/addressbooks/*
+never:
+  # Signing in, passwords, passkeys, two-step codes, invitations, devices and API keys. Who the person is
+  # (auth/me) stays readable.
+  - "* /api/v1/auth/passkeys/**"
+  - "* /api/v1/auth/login"
+  - "* /api/v1/auth/logout"
+  - "* /api/v1/auth/logout-others"
+  - "* /api/v1/auth/2fa/**"
+  - "* /api/v1/auth/oidc/**"
+  - "* /api/v1/auth/setup"
+  - "* /api/v1/auth/forgot-password"
+  - "* /api/v1/auth/reset-password/**"
+  - "* /api/v1/auth/invites/**"
+  - "* /api/v1/auth/devices/**"
+  - "* /api/v1/auth/api-tokens/**"
+  - "* /api/v1/auth/users/**"
+  - "* /api/v1/auth/me/password"
+  - "* /api/v1/auth/me/profile"
+  - "* /api/v1/auth/me/avatar/**"
+  - "* /api/v1/auth/me/sign-in-changes"
+  - "* /api/v1/auth/onboarding-seen"
+  - "* /api/v1/auth/changelog-seen"
+  # The people of the household with their phone numbers and birthdays, new people, and who may do what. The names
+  # needed for a task or an event come with GET /api/v1/tasks/meta/options.
+  - GET /api/v1/family/members
+  - "* /api/v1/split-expenses/groups/*/guests"
+  - POST /api/v1/housekeeping/worker
+  - "* /api/v1/permissions/**"
+  - PUT /api/v1/health/caregivers/*
+  # Backups, extensions, the server itself.
+  - "* /api/v1/backup/**"
+  - "* /api/v1/modules/**"
+  - "* /api/v1/system/**"
+  - "* /api/v1/displays/**"
+  # The address of a calendar feed opens it without signing in.
+  - "* /api/v1/calendar/feed/**"
+  - "* /api/v1/calendar/calendars/*/feed/**"
+  - "* /api/v1/birthdays/feed/**"
+  - "* /api/v1/meals/feed/**"
+  - "* /api/v1/waste/feed/**"
+  - "* /api/v1/schedule/feed/**"
+  - "* /api/v1/inventory/deadlines-feed/**"
+  - "* /api/v1/health/cycle/feed/**"
+  # Calendars taken from an address: the address is often a secret of its own.
+  - "* /api/v1/calendar/subscriptions/**"
+  - "* /api/v1/waste/sources/**"
+  - "* /api/v1/waste/import/**"
+  # Connections to other services with their passwords and keys.
+  - "* /api/v1/email/**"
+  - "* /api/v1/notifications/**"
+  - "* /api/v1/recipe-providers/accounts/**"
+  - "* /api/v1/screensaver/config"
+  - "* /api/v1/screensaver/test"
+  - "* /api/v1/documents/storage/**"
+  - "* /api/v1/documents/dms/accounts/**"
+  - "* /api/v1/documents/dms/paperless/live-settings/**"
+  - "* /api/v1/calendar/google/auth"
+  - "* /api/v1/calendar/google/callback"
+  - "* /api/v1/calendar/google/disconnect"
+  - "* /api/v1/calendar/google/mirrored-events"
+  - "* /api/v1/calendar/apple/connect"
+  - "* /api/v1/calendar/apple/disconnect"
+  - "* /api/v1/calendar/apple/mirrored-events"
+  - "* /api/v1/calendar/outlook/auth"
+  - "* /api/v1/calendar/outlook/callback"
+  - DELETE /api/v1/calendar/outlook/accounts/*
+  - POST /api/v1/calendar/caldav/accounts
+  - PUT /api/v1/calendar/caldav/accounts/*
+  - DELETE /api/v1/calendar/caldav/accounts/*
+  - POST /api/v1/contacts/cardav/accounts
+  - PUT /api/v1/contacts/cardav/accounts/*
+  - DELETE /api/v1/contacts/cardav/accounts/*
+  # This device's notifications.
+  - "* /api/v1/push/subscribe"
+  - "* /api/v1/push/unsubscribe"
+  - "* /api/v1/push/wall-mode"
+  - "* /api/v1/push/test"
+  - "* /api/v1/push/vapid-public-key"
+# An admin's key shows the feed addresses of the household's calendars.
+mask: [feed_url]

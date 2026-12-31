@@ -96,3 +96,6 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
   `${database.url}` has a password.
 - 2026-12-30 (1.115.1.2), who is asking: `FORWARDED_ALLOW_IPS` is Caddy's one address (`${app.proxy_address}`). Before, the
   password limit (`proxy/auth/login_throttle.py`), the logs and a key's `allowed_ips` saw Caddy for everybody.
+- 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` is written by hand from `litellm/proxy/` of v1.115.1;
+  LiteLLM's own guide is too large for YouEye and nearly all administration. On updates compare the thirteen calls in
+  it with the source, and that `/v1/chat/completions` runs the server's MCP tools only when `tools` names them.

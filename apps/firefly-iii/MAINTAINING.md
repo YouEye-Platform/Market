@@ -32,3 +32,7 @@
 - 6.7.25 also refuses `start` without `end`, and a range of one day (`start` = `end`: 422 "The start must be a date before end", `DateRangeRequest`), in that list. Not patched: it is upstream's rule for its other lists too. The tool's description says how to ask for one day; look again when the rule changes.
 - On every update ask the API what our `api.tools` ask, with exactly their parameters, before and after: the start page and the tests of the app stay green when a list is silently empty.
 - Test webhooks with a receiver inside the container (`php -S 127.0.0.1:<port>`): Firefly allows 127.0.0.0/8, so nothing leaves the box. Give it a `timeout`: s6 waits for every process left in the container, so a forgotten one blocks each stop and update ("did not stop in time"). Upstream's own tests don't run on PostgreSQL: read changed queries for aliases in HAVING.
+- 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` comes from the repository firefly-iii/api-docs, whose
+  newest file is for 6.7.8. Compared with `routes/api.php` and `app/Api/V1/Requests` of 6.7.25: calls and fields were
+  only added (not in the guide, so agents can't use them), and one webhook call is gone. On updates look for a newer
+  `dist/firefly-iii-v*-v1.yaml` and compare the routes again.

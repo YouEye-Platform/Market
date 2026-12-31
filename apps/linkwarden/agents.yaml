@@ -1,0 +1,15 @@
+# What AI agents may do through Linkwarden's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Linkwarden has no guide. This one is written from its source, for the version we ship. No agent can call what it
+# leaves out: accounts and people, sign-ins, access tokens, payments, the backup of all data and bringing one in,
+# uploads of files and the public pages.
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # A collection can be opened to anybody, or shared with other people, with this call only.
+  - PUT /api/v1/collections/*
+  # Several links or tags at once.
+  - PUT /api/v1/links
+  - PUT /api/v1/tags/merge
+  # The saved copies of the page are thrown away first. A page that is gone can't be saved again.
+  - PUT /api/v1/links/*/archive

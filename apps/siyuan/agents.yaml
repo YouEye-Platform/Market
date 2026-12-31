@@ -1,0 +1,45 @@
+# What AI agents may do through SiYuan's own API, with the app's one key (docs/agents.md).
+schema: youeye.app-agents.v1
+# SiYuan describes its API in words only. This guide is written from that and its source, for the version we ship. No
+# agent can call what it leaves out. SiYuan's one key opens everything, so that is a lot: reading and writing any file
+# of the app (/api/file), requests to other addresses from the box (/api/network), database statements (/api/query),
+# settings, the key and the access code, restarts, synchronising, snapshots and the cloud account, imports and exports
+# as files, plugins, themes and templates, AI, locked notebooks, and what visitors without an account can read
+# (publishing).
+guide: {file: agents-guide.json}
+base: /
+ask:
+  # SiYuan deletes with a POST.
+  - POST /api/notebook/removeNotebook
+  - POST /api/filetree/removeDocByID
+  - POST /api/block/deleteBlock
+  # In every note at once.
+  - POST /api/tag/renameTag
+  - POST /api/tag/removeTag
+look:
+  # SiYuan reads with a POST too. Each of these only answers.
+  - POST /api/search/fullTextSearchBlock
+  - POST /api/search/searchTag
+  - POST /api/filetree/searchDocs
+  - POST /api/filetree/listDocsByPath
+  - POST /api/filetree/getHPathByID
+  - POST /api/filetree/getPathByID
+  - POST /api/filetree/getIDsByHPath
+  - POST /api/storage/getRecentDocs
+  - POST /api/notebook/lsNotebooks
+  - POST /api/export/exportMdContent
+  - POST /api/outline/getDocOutline
+  - POST /api/ref/getBacklink2
+  - POST /api/block/getDocInfo
+  - POST /api/block/getBlockKramdown
+  - POST /api/block/getChildBlocks
+  - POST /api/block/getBlockInfo
+  - POST /api/block/getBlockBreadcrumb
+  - POST /api/attr/getBlockAttrs
+only:
+  # "method" turns the words into a database statement or a pattern; without it SiYuan looks for the words.
+  POST /api/search/fullTextSearchBlock:
+    method: []
+  # A template file can run its own statements.
+  POST /api/filetree/createDocWithMd:
+    docCreateTemplatePath: []

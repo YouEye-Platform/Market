@@ -1,0 +1,40 @@
+# What AI agents may do through Homebox's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Homebox serves this guide itself (/swagger/doc.json). Ours has clearer summaries, above all that a PUT empties what is
+# left out. Uploads of files are not in it.
+guide: {file: agents-guide.json}
+ask:
+  # The name and the currency of the collection, for everybody in it.
+  - PUT /api/v1/groups
+  # These go over all things at once.
+  - POST /api/v1/actions/ensure-asset-ids
+  - POST /api/v1/actions/ensure-import-refs
+  - POST /api/v1/actions/set-primary-photos
+  - POST /api/v1/actions/zero-item-time-fields
+  - POST /api/v1/actions/create-missing-thumbnails
+  # The person's settings in Homebox.
+  - PUT /api/v1/users/self/settings
+never:
+  # Empties the whole collection.
+  - "* /api/v1/actions/wipe-inventory"
+  # Signing in, the account, passwords and API keys.
+  - "* /api/v1/users/register"
+  - "* /api/v1/users/login/**"
+  - "* /api/v1/users/logout/**"
+  - "* /api/v1/users/refresh"
+  - "* /api/v1/users/self/change-password"
+  - "* /api/v1/users/forgot-password"
+  - "* /api/v1/users/reset-password"
+  - "* /api/v1/users/self/api-keys/**"
+  - PUT /api/v1/users/self
+  - DELETE /api/v1/users/self
+  # The people of a collection, invitations, and whole collections.
+  - "* /api/v1/groups/members/**"
+  - "* /api/v1/groups/invitations/**"
+  - POST /api/v1/groups
+  - DELETE /api/v1/groups
+  # Backups of the whole collection, and bringing one back.
+  - "* /api/v1/group/exports/**"
+  - "* /api/v1/group/import"
+  # The address of a notifier holds its password or key.
+  - "* /api/v1/notifiers/**"

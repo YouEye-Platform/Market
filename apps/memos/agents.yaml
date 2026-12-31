@@ -1,0 +1,56 @@
+# What AI agents may do through Memos's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Memos serves no guide; this is the one in its repository, for the version we ship, as JSON, with a summary for each
+# call. Memos's own MCP server is a part of the same calls.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Reads the title and picture of some web pages.
+  - POST /api/memos/-/linkMetadata:batchGet
+  # Only answers.
+  - POST /api/ai:suggestTags
+  - POST /api/ai:transcribe
+ask:
+  # A file left out of the list is deleted for good.
+  - PATCH /api/memos/*/attachments
+  - POST /api/attachments:batchDelete
+  # A link anybody can open.
+  - POST /api/memos/*/shares
+  # Who belongs to a space: inviting, accepting, declining, and what a member may do.
+  - POST /api/spaces/*/invitations/**
+  - PATCH /api/spaces/*/members/*
+  # The person's settings, also who sees new memos, and what sends to other places.
+  - PATCH /api/users/*/settings/*
+  - POST /api/users/*/webhooks
+  - PATCH /api/users/*/webhooks/*
+only:
+  # PUBLIC opens a memo to anybody without signing in; the person does that in Memos. A new memo may take over files.
+  POST /api/memos:
+    visibility: [PRIVATE, PROTECTED, SPACE]
+  # Files have a call of their own, which asks. Without updateMask Memos takes the fields in the body.
+  PATCH /api/memos/*:
+    visibility: [PRIVATE, PROTECTED, SPACE]
+    attachments: []
+    updateMask: []
+never:
+  - "* /api/auth/signin"
+  - "* /api/auth/signout"
+  - "* /api/auth/refresh"
+  - "* /api/identity-providers/**"
+  # The people who use Memos: the list, new ones, and changing or removing one. Also the import of memos.
+  - "* /api/users"
+  - POST /api/users:batchGet
+  - POST /api/users/*
+  - PATCH /api/users/*
+  - DELETE /api/users/*
+  - "* /api/users/*/personalAccessTokens/**"
+  - "* /api/users/*/linkedIdentities/**"
+  # A webhook's signing secret.
+  - GET /api/users/*/webhooks/*
+  # How people sign in, and the keys of the storage, the e-mail and the AI.
+  - "* /api/instance/settings/**"
+  - POST /api/instance/settings:batchGet
+  - GET /api/instance/configuration
+  # A link that exists opens its memo without signing in. Making one asks.
+  - GET /api/memos/*/shares
+  - GET /api/shares/**

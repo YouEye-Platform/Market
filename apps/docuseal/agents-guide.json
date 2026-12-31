@@ -1,0 +1,5104 @@
+{
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "https://api.docuseal.com",
+      "description": "Global Server"
+    },
+    {
+      "url": "https://api.docuseal.eu",
+      "description": "EU Server"
+    }
+  ],
+  "info": {
+    "version": "1.0.0",
+    "title": "DocuSeal API",
+    "description": "DocuSeal API specs",
+    "contact": {
+      "name": "DocuSeal",
+      "email": "admin@docuseal.com",
+      "url": "https://www.docuseal.com"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AuthToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Auth-Token"
+      }
+    },
+    "schemas": {
+      "CreateSubmissionSubmitterFieldValidationParams": {
+        "type": "object",
+        "description": "Field validation rules.",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "HTML field validation pattern string based on https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/pattern specification.",
+            "examples": [
+              "[A-Z]{4}"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "A custom error message to display on validation failure."
+          },
+          "min": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Minimum allowed number value or date depending on field type."
+          },
+          "max": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Maximum allowed number value or date depending on field type."
+          },
+          "step": {
+            "type": "number",
+            "description": "Increment step for number field. Pass 1 to accept only integers, or 0.01 to accept decimal currency."
+          }
+        }
+      },
+      "CreateSubmissionSubmitterFieldPreferencesParams": {
+        "type": "object",
+        "description": "Field display preferences.",
+        "properties": {
+          "font_size": {
+            "type": "integer",
+            "description": "Font size of the field value in pixels.",
+            "examples": [
+              12
+            ]
+          },
+          "font_type": {
+            "description": "Font type of the field value.",
+            "$ref": "#/components/schemas/FieldFontType"
+          },
+          "font": {
+            "description": "Font family of the field value.",
+            "$ref": "#/components/schemas/FieldFont"
+          },
+          "color": {
+            "type": "string",
+            "description": "Font color of the field value.",
+            "examples": [
+              "black",
+              "white",
+              "blue",
+              "#FF0000"
+            ],
+            "default": "black"
+          },
+          "background": {
+            "type": "string",
+            "description": "Field box background color.",
+            "examples": [
+              "black",
+              "white",
+              "blue",
+              "#FF0000"
+            ]
+          },
+          "align": {
+            "description": "Horizontal alignment of the field text value.",
+            "$ref": "#/components/schemas/FieldAlign",
+            "default": "left"
+          },
+          "valign": {
+            "description": "Vertical alignment of the field text value.",
+            "$ref": "#/components/schemas/FieldValign",
+            "default": "center"
+          },
+          "format": {
+            "type": "string",
+            "description": "The data format for different field types.<br>- Date field: accepts formats such as DD/MM/YYYY (default: MM/DD/YYYY for US English accounts, DD/MM/YYYY for others).<br>- Signature field: accepts drawn, typed, drawn_or_typed, drawn_or_upload, or upload (all options are available by default).<br>- Number field: accepts currency formats such as usd, eur, gbp.",
+            "examples": [
+              "DD/MM/YYYY"
+            ]
+          },
+          "price": {
+            "type": "number",
+            "description": "Price value of the payment field. Only for payment fields.",
+            "examples": [
+              99.99
+            ]
+          },
+          "currency": {
+            "description": "Currency value of the payment field. Only for payment fields.",
+            "$ref": "#/components/schemas/Currency",
+            "default": "USD"
+          },
+          "mask": {
+            "description": "Set `true` to make sensitive data masked on the document. Pass a number to keep the first characters visible (e.g., 4), or a negative number to keep the last ones (e.g., -4).",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "default": false
+          },
+          "reasons": {
+            "description": "An array of signature reasons to choose from.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateSubmissionSubmitterFieldParams": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Document template field name.",
+            "examples": [
+              "First Name"
+            ]
+          },
+          "default_value": {
+            "$ref": "#/components/schemas/DefaultValue"
+          },
+          "readonly": {
+            "type": "boolean",
+            "description": "Set `true` to make it impossible for the submitter to edit predefined field value.",
+            "default": false
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Set `true` to make the field required."
+          },
+          "title": {
+            "type": "string",
+            "description": "Field title displayed to the user instead of the name, shown on the signing form. Supports Markdown."
+          },
+          "description": {
+            "type": "string",
+            "description": "Field description displayed on the signing form. Supports Markdown."
+          },
+          "validation": {
+            "$ref": "#/components/schemas/CreateSubmissionSubmitterFieldValidationParams"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/CreateSubmissionSubmitterFieldPreferencesParams"
+          }
+        }
+      },
+      "CreateSubmissionSubmitterMessageParams": {
+        "type": "object",
+        "description": "Custom signature request email message for the submitter.",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Custom signature request email subject for the submitter."
+          },
+          "body": {
+            "type": "string",
+            "description": "Custom signature request email body for the submitter. Can include variables such as {{template.name}}, {{submission.name}}, {{submitter.link}}, {{account.name}}."
+          }
+        }
+      },
+      "CreateSubmissionSubmitterParams": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the submitter."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role name or title of the submitter.",
+            "examples": [
+              "First Party"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the submitter.",
+            "format": "email",
+            "examples": [
+              "john.doe@example.com"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "The phone number of the submitter, formatted according to the E.164 standard.",
+            "examples": [
+              "+1234567890"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "description": "An object with pre-filled values for the submission. Use field names for keys of the object. For more configurations see `fields` param."
+          },
+          "external_id": {
+            "type": "string",
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Pass `true` to mark submitter as completed and auto-signed via API."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information.",
+            "examples": [
+              {
+                "customField": "value"
+              }
+            ]
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "Set `false` to disable signature request emails sending only for this submitter.",
+            "default": true
+          },
+          "send_sms": {
+            "type": "boolean",
+            "description": "Set `true` to send signature request via phone number and SMS.",
+            "default": false
+          },
+          "reply_to": {
+            "type": "string",
+            "description": "Specify Reply-To address to use in the notification emails for this submitter."
+          },
+          "completed_redirect_url": {
+            "type": "string",
+            "description": "Submitter specific URL to redirect to after the submission completion."
+          },
+          "order": {
+            "type": "integer",
+            "description": "The order of the submitter in the workflow (e.g., 0 for the first signer, 1 for the second, etc.). Use the same order number to create order groups. By default, submitters are ordered as in the submitters array."
+          },
+          "require_phone_2fa": {
+            "type": "boolean",
+            "description": "Set to `true` to require phone 2FA verification via a one-time code sent to the phone number in order to access the documents.",
+            "default": false
+          },
+          "require_email_2fa": {
+            "type": "boolean",
+            "description": "Set to `true` to require email 2FA verification via a one-time code sent to the email address in order to access the documents.",
+            "default": false
+          },
+          "invite_by": {
+            "type": "string",
+            "description": "Set the role name of the previous party that should invite this party via email."
+          },
+          "message": {
+            "$ref": "#/components/schemas/CreateSubmissionSubmitterMessageParams"
+          },
+          "fields": {
+            "type": "array",
+            "description": "A list of configurations for template document form fields.",
+            "items": {
+              "$ref": "#/components/schemas/CreateSubmissionSubmitterFieldParams"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "description": "A list of roles for the submitter. Use this param to merge multiple roles into one submitter.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateSubmissionMessageParams": {
+        "type": "object",
+        "description": "Custom signature request email message.",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Custom signature request email subject."
+          },
+          "body": {
+            "type": "string",
+            "description": "Custom signature request email body. Can include variables such as {{template.name}}, {{submission.name}}, {{submitter.link}}, {{account.name}}."
+          }
+        }
+      },
+      "UpdateSubmitterFieldParams": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Document template field name.",
+            "examples": [
+              "First Name"
+            ]
+          },
+          "default_value": {
+            "$ref": "#/components/schemas/DefaultValue"
+          },
+          "readonly": {
+            "type": "boolean",
+            "description": "Set `true` to make it impossible for the submitter to edit predefined field value.",
+            "default": false
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Set `true` to make the field required."
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/UpdateSubmitterFieldPreferencesParams"
+          }
+        }
+      },
+      "UpdateSubmitterMessageParams": {
+        "type": "object",
+        "description": "Custom signature request email message.",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Custom signature request email subject."
+          },
+          "body": {
+            "type": "string",
+            "description": "Custom signature request email body. Can include the following variables: {{template.name}}, {{submitter.link}}, {{account.name}}."
+          }
+        }
+      },
+      "UpdateSubmitterFieldPreferencesParams": {
+        "type": "object",
+        "description": "Field display preferences.",
+        "properties": {
+          "font_size": {
+            "type": "integer",
+            "description": "Font size of the field value in pixels.",
+            "examples": [
+              12
+            ]
+          },
+          "font_type": {
+            "description": "Font type of the field value.",
+            "$ref": "#/components/schemas/FieldFontType"
+          },
+          "font": {
+            "description": "Font family of the field value.",
+            "$ref": "#/components/schemas/FieldFont"
+          },
+          "color": {
+            "type": "string",
+            "description": "Font color of the field value.",
+            "examples": [
+              "black",
+              "white",
+              "blue",
+              "#FF0000"
+            ],
+            "default": "black"
+          },
+          "background": {
+            "type": "string",
+            "description": "Field box background color.",
+            "examples": [
+              "black",
+              "white",
+              "blue",
+              "#FF0000"
+            ]
+          },
+          "align": {
+            "description": "Horizontal alignment of the field text value.",
+            "$ref": "#/components/schemas/FieldAlign",
+            "default": "left"
+          },
+          "valign": {
+            "description": "Vertical alignment of the field text value.",
+            "$ref": "#/components/schemas/FieldValign",
+            "default": "center"
+          },
+          "format": {
+            "type": "string",
+            "description": "The data format for different field types.<br>- Date field: accepts formats such as DD/MM/YYYY (default: MM/DD/YYYY for US English accounts, DD/MM/YYYY for others).<br>- Signature field: accepts drawn, typed, drawn_or_typed, drawn_or_upload, or upload (all options are available by default).<br>- Number field: accepts currency formats such as usd, eur, gbp.",
+            "examples": [
+              "DD/MM/YYYY"
+            ]
+          },
+          "price": {
+            "type": "number",
+            "description": "Price value of the payment field. Only for payment fields.",
+            "examples": [
+              99.99
+            ]
+          },
+          "currency": {
+            "description": "Currency value of the payment field. Only for payment fields.",
+            "$ref": "#/components/schemas/Currency",
+            "default": "USD"
+          },
+          "mask": {
+            "description": "Set `true` to make sensitive data masked on the document. Pass a number to keep the first characters visible (e.g., 4), or a negative number to keep the last ones (e.g., -4).",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "default": false
+          },
+          "reasons": {
+            "description": "An array of signature reasons to choose from.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "required": [
+          "count",
+          "next",
+          "prev"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Items count."
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The ID of the item after which the next page starts."
+          },
+          "prev": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The ID of the item before which the previous page ends."
+          }
+        }
+      },
+      "SubmissionEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "submitter_id",
+          "event_type",
+          "event_timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission event unique ID number."
+          },
+          "submitter_id": {
+            "type": "integer",
+            "description": "Unique identifier of the submitter that triggered the event."
+          },
+          "event_type": {
+            "description": "Event type.",
+            "$ref": "#/components/schemas/SubmissionEventType"
+          },
+          "event_timestamp": {
+            "type": "string",
+            "description": "Date and time when the event was triggered."
+          },
+          "data": {
+            "type": "object",
+            "description": "Additional event details object."
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Document name."
+          },
+          "url": {
+            "type": "string",
+            "description": "Document URL."
+          }
+        }
+      },
+      "FieldValue": {
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Document template field name."
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pre-filled value of the field."
+          }
+        }
+      },
+      "DefaultValueItem": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "DefaultValue": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DefaultValueItem"
+            }
+          }
+        ],
+        "description": "Default value of the field. Use base64 encoded file or a public URL to the image file to set default signature or image fields.",
+        "examples": [
+          "Acme"
+        ]
+      },
+      "TemplateSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "external_id",
+          "folder_name",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier of the document template."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the template."
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this template within your app."
+          },
+          "folder_name": {
+            "type": "string",
+            "description": "Folder name where the template is located."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the template was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the template was last updated."
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier of the user."
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first name of the user."
+          },
+          "last_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last name of the user."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the user."
+          }
+        }
+      },
+      "SchemaDocument": {
+        "type": "object",
+        "required": [
+          "attachment_uuid",
+          "name"
+        ],
+        "properties": {
+          "attachment_uuid": {
+            "type": "string",
+            "description": "Unique identifier of the attached document."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the attached document."
+          }
+        }
+      },
+      "Field": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "submitter_uuid",
+          "name",
+          "type"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "Unique identifier of the field."
+          },
+          "submitter_uuid": {
+            "type": "string",
+            "description": "Unique identifier of the submitter that filled the field."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Field name."
+          },
+          "type": {
+            "description": "Type of the field (e.g., text, signature, date, initials).",
+            "$ref": "#/components/schemas/FieldType"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Indicates if the field is required."
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/FieldPreferences"
+          },
+          "areas": {
+            "type": "array",
+            "description": "List of areas where the field is located in the document.",
+            "items": {
+              "$ref": "#/components/schemas/FieldArea"
+            }
+          }
+        }
+      },
+      "FieldPreferences": {
+        "type": "object",
+        "description": "Field display preferences.",
+        "properties": {
+          "font_size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Font size of the field value in pixels."
+          },
+          "font_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Font type of the field value."
+          },
+          "font": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Font family of the field value."
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Font color of the field value."
+          },
+          "background": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Field box background color."
+          },
+          "align": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Horizontal alignment of the field text value."
+          },
+          "valign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Vertical alignment of the field text value."
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The data format for different field types."
+          },
+          "price": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Price value of the payment field. Only for payment fields."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Currency value of the payment field. Only for payment fields."
+          },
+          "mask": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Indicates if the field is masked on the document."
+          },
+          "reasons": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "An array of signature reasons to choose from.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FieldArea": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "attachment_uuid",
+          "page"
+        ],
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "X coordinate of the area where the field is located in the document."
+          },
+          "y": {
+            "type": "number",
+            "description": "Y coordinate of the area where the field is located in the document."
+          },
+          "w": {
+            "type": "number",
+            "description": "Width of the area where the field is located in the document."
+          },
+          "h": {
+            "type": "number",
+            "description": "Height of the area where the field is located in the document."
+          },
+          "attachment_uuid": {
+            "type": "string",
+            "description": "Unique identifier of the attached document where the field is located."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number of the attached document where the field is located."
+          }
+        }
+      },
+      "TemplateSubmitter": {
+        "type": "object",
+        "required": [
+          "name",
+          "uuid"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the submitter."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Unique identifier of the submitter."
+          }
+        }
+      },
+      "TemplateDocument": {
+        "type": "object",
+        "required": [
+          "id",
+          "uuid",
+          "url",
+          "preview_image_url",
+          "filename"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier of the document."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Unique identifier of the document."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the document."
+          },
+          "preview_image_url": {
+            "type": "string",
+            "description": "Document preview image URL."
+          },
+          "filename": {
+            "type": "string",
+            "description": "Document filename."
+          }
+        }
+      },
+      "SubmitterSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "submission_id",
+          "uuid",
+          "email",
+          "slug",
+          "sent_at",
+          "opened_at",
+          "completed_at",
+          "declined_at",
+          "created_at",
+          "updated_at",
+          "name",
+          "phone",
+          "external_id",
+          "status",
+          "role",
+          "metadata",
+          "preferences"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submitter unique ID number."
+          },
+          "submission_id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Submitter UUID."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The email address of the submitter."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique key to be used in the form signing link and embedded form."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the signing request was sent to the submitter."
+          },
+          "opened_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter opened the signing form."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter completed the signing form."
+          },
+          "declined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter declined the signing form."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was last updated."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the submitter."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The phone number of the submitter."
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "status": {
+            "description": "The status of signing request for the submitter.",
+            "$ref": "#/components/schemas/SubmitterStatus"
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the submitter in the signing process."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Submitter preferences."
+          }
+        }
+      },
+      "SubmissionSubmitter": {
+        "type": "object",
+        "required": [
+          "id",
+          "submission_id",
+          "uuid",
+          "email",
+          "slug",
+          "sent_at",
+          "opened_at",
+          "completed_at",
+          "declined_at",
+          "created_at",
+          "updated_at",
+          "name",
+          "phone",
+          "external_id",
+          "status",
+          "values",
+          "documents",
+          "role",
+          "metadata",
+          "preferences"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submitter unique ID number."
+          },
+          "submission_id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Submitter UUID."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The email address of the submitter."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique key to be used in the form signing link and embedded form."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the signing request was sent to the submitter."
+          },
+          "opened_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter opened the signing form."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter completed the signing form."
+          },
+          "declined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter declined the signing form."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was last updated."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the submitter."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The phone number of the submitter."
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "status": {
+            "description": "The status of signing request for the submitter.",
+            "$ref": "#/components/schemas/SubmitterStatus"
+          },
+          "values": {
+            "type": "array",
+            "description": "An array of pre-filled values for the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/FieldValue"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents by the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the submitter in the signing process."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Submitter preferences."
+          }
+        }
+      },
+      "SubmitterCreateResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "submission_id",
+          "uuid",
+          "email",
+          "slug",
+          "status",
+          "values",
+          "metadata",
+          "sent_at",
+          "opened_at",
+          "completed_at",
+          "declined_at",
+          "created_at",
+          "updated_at",
+          "name",
+          "phone",
+          "external_id",
+          "preferences",
+          "role",
+          "embed_src"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submitter unique ID number."
+          },
+          "submission_id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Submitter UUID."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The email address of the submitter."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique key to be used in the form signing link and embedded form."
+          },
+          "status": {
+            "description": "The status of signing request for the submitter.",
+            "$ref": "#/components/schemas/SubmitterStatus"
+          },
+          "values": {
+            "type": "array",
+            "description": "An array of pre-filled values for the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/FieldValue"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the signing request was sent to the submitter."
+          },
+          "opened_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter opened the signing form."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter completed the signing form."
+          },
+          "declined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter declined the signing form."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was last updated."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the submitter."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The phone number of the submitter."
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Submitter preferences."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the submitter in the signing process."
+          },
+          "embed_src": {
+            "type": "string",
+            "description": "The `src` URL value to embed the signing form or sign via a link."
+          }
+        }
+      },
+      "SubmissionListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "source",
+          "slug",
+          "status",
+          "submitters_order",
+          "expire_at",
+          "variables",
+          "audit_log_url",
+          "combined_document_url",
+          "completed_at",
+          "created_at",
+          "updated_at",
+          "archived_at",
+          "submitters",
+          "created_by_user"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the document submission.",
+            "examples": [
+              "Test Submission Document"
+            ]
+          },
+          "source": {
+            "description": "The source of the submission.",
+            "$ref": "#/components/schemas/SubmissionSource"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique slug of the submission."
+          },
+          "status": {
+            "description": "The status of the submission.",
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
+          "submitters_order": {
+            "description": "The order of submitters.",
+            "$ref": "#/components/schemas/SubmittersOrder"
+          },
+          "audit_log_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Audit log file URL."
+          },
+          "combined_document_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Combined PDF file URL with documents and Audit Log."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was completed."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submission was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submission was last updated."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was archived."
+          },
+          "expire_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission will expire and no longer be available for signing."
+          },
+          "variables": {
+            "type": "object",
+            "description": "Dynamic content variables object used in dynamic template documents."
+          },
+          "submitters": {
+            "type": "array",
+            "description": "The list of submitters.",
+            "items": {
+              "$ref": "#/components/schemas/SubmitterSummary"
+            }
+          },
+          "template": {
+            "$ref": "#/components/schemas/TemplateSummary"
+          },
+          "created_by_user": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SubmitterTemplate": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "Base template details.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier of the document template."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the template."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time when the template was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time when the template was last updated."
+          }
+        }
+      },
+      "SubmissionStatus": {
+        "type": "string",
+        "enum": [
+          "completed",
+          "declined",
+          "expired",
+          "pending"
+        ]
+      },
+      "SubmitterStatus": {
+        "type": "string",
+        "enum": [
+          "completed",
+          "declined",
+          "opened",
+          "sent",
+          "awaiting"
+        ]
+      },
+      "SubmissionSource": {
+        "type": "string",
+        "enum": [
+          "invite",
+          "bulk",
+          "api",
+          "embed",
+          "mcp",
+          "link",
+          "self"
+        ]
+      },
+      "TemplateSource": {
+        "type": "string",
+        "enum": [
+          "native",
+          "api",
+          "embed",
+          "mcp"
+        ]
+      },
+      "SubmittersOrder": {
+        "type": "string",
+        "enum": [
+          "random",
+          "preserved"
+        ]
+      },
+      "FieldType": {
+        "type": "string",
+        "enum": [
+          "heading",
+          "text",
+          "signature",
+          "initials",
+          "date",
+          "number",
+          "image",
+          "checkbox",
+          "multiple",
+          "file",
+          "radio",
+          "select",
+          "cells",
+          "stamp",
+          "payment",
+          "phone",
+          "verification",
+          "kba",
+          "strikethrough"
+        ]
+      },
+      "SubmissionEventType": {
+        "type": "string",
+        "enum": [
+          "send_email",
+          "bounce_email",
+          "complaint_email",
+          "fail_sms",
+          "send_reminder_email",
+          "send_sms",
+          "send_2fa_sms",
+          "send_2fa_email",
+          "open_email",
+          "click_email",
+          "click_sms",
+          "phone_verified",
+          "email_verified",
+          "start_form",
+          "start_verification",
+          "complete_verification",
+          "start_kba",
+          "complete_kba",
+          "fail_kba",
+          "view_form",
+          "invite_party",
+          "complete_form",
+          "decline_form",
+          "delegate_form",
+          "api_complete_form"
+        ]
+      },
+      "FieldFontType": {
+        "type": "string",
+        "enum": [
+          "bold",
+          "italic",
+          "bold_italic"
+        ]
+      },
+      "FieldFont": {
+        "type": "string",
+        "enum": [
+          "Times",
+          "Helvetica",
+          "Courier"
+        ]
+      },
+      "FieldAlign": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "FieldValign": {
+        "type": "string",
+        "enum": [
+          "top",
+          "center",
+          "bottom"
+        ]
+      },
+      "Currency": {
+        "type": "string",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CAD",
+          "AUD",
+          "CHF",
+          "SEK"
+        ]
+      },
+      "TemplateList": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "List of templates.",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Template": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "preferences",
+          "schema",
+          "fields",
+          "variables_schema",
+          "submitters",
+          "author_id",
+          "archived_at",
+          "created_at",
+          "updated_at",
+          "source",
+          "external_id",
+          "folder_id",
+          "folder_name",
+          "author",
+          "documents"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier of the document template."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique slug of the document template."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the template."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Template preferences."
+          },
+          "schema": {
+            "type": "array",
+            "description": "List of documents attached to the template.",
+            "items": {
+              "$ref": "#/components/schemas/SchemaDocument"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "description": "List of fields to be filled in the template.",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "variables_schema": {
+            "type": "object",
+            "description": "Schema of the dynamic document content variables used in the template."
+          },
+          "submitters": {
+            "type": "array",
+            "description": "The list of submitters for the template.",
+            "items": {
+              "$ref": "#/components/schemas/TemplateSubmitter"
+            }
+          },
+          "author_id": {
+            "type": "integer",
+            "description": "Unique identifier of the author of the template."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date and time when the template was archived."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the template was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the template was last updated."
+          },
+          "source": {
+            "description": "Source of the template.",
+            "$ref": "#/components/schemas/TemplateSource"
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this template within your app."
+          },
+          "folder_id": {
+            "type": "integer",
+            "description": "Unique identifier of the folder where the template is located."
+          },
+          "folder_name": {
+            "type": "string",
+            "description": "Folder name where the template is located."
+          },
+          "shared_link": {
+            "type": "boolean",
+            "description": "Indicates if the template is accessible by link."
+          },
+          "author": {
+            "$ref": "#/components/schemas/User"
+          },
+          "documents": {
+            "type": "array",
+            "description": "List of documents attached to the template.",
+            "items": {
+              "$ref": "#/components/schemas/TemplateDocument"
+            }
+          }
+        }
+      },
+      "TemplateArchiveResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "archived_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Template unique ID number."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date and time when the template was archived."
+          }
+        }
+      },
+      "UpdateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the template.",
+            "examples": [
+              "New Document Name"
+            ]
+          },
+          "external_id": {
+            "type": "string",
+            "description": "Your application-specific unique string key to identify this template within your app."
+          },
+          "folder_name": {
+            "type": "string",
+            "description": "The folder's name to which the template should be moved.",
+            "examples": [
+              "New Folder"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "description": "An array of submitter role names to update the template with.",
+            "items": {
+              "type": "string"
+            },
+            "examples": [
+              [
+                "Agent",
+                "Customer"
+              ]
+            ]
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Set `false` to unarchive template."
+          }
+        }
+      },
+      "TemplateUpdateResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Template unique ID number."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Date and time when the template was last updated."
+          }
+        }
+      },
+      "SubmissionList": {
+        "type": "object",
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionListItem"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Submission": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "source",
+          "submitters_order",
+          "expire_at",
+          "variables",
+          "audit_log_url",
+          "combined_document_url",
+          "created_at",
+          "updated_at",
+          "archived_at",
+          "submitters",
+          "submission_events",
+          "documents",
+          "status",
+          "completed_at",
+          "created_by_user"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the document submission.",
+            "examples": [
+              "Test Submission Document"
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique slug of the submission."
+          },
+          "source": {
+            "description": "The source of the submission.",
+            "$ref": "#/components/schemas/SubmissionSource"
+          },
+          "submitters_order": {
+            "description": "The order of submitters.",
+            "$ref": "#/components/schemas/SubmittersOrder"
+          },
+          "audit_log_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Audit log file URL."
+          },
+          "combined_document_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Combined PDF file URL with documents and Audit Log."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submission was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submission was last updated."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was archived."
+          },
+          "expire_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission will expire and no longer be available for signing."
+          },
+          "variables": {
+            "type": "object",
+            "description": "Dynamic content variables object used in dynamic template documents."
+          },
+          "submitters": {
+            "type": "array",
+            "description": "The list of submitters.",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionSubmitter"
+            }
+          },
+          "template": {
+            "$ref": "#/components/schemas/TemplateSummary"
+          },
+          "created_by_user": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submission_events": {
+            "type": "array",
+            "description": "An array of events related to the submission.",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionEvent"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents of the submission.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "status": {
+            "description": "The status of the submission.",
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was completed."
+          }
+        }
+      },
+      "SubmissionDocuments": {
+        "type": "object",
+        "required": [
+          "id",
+          "documents"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents of the submission.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          }
+        }
+      },
+      "SubmissionArchiveResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "archived_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date and time when the submission was archived."
+          }
+        }
+      },
+      "UpdateSubmissionRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the submission.",
+            "examples": [
+              "New Submission Name"
+            ]
+          },
+          "expire_at": {
+            "type": [
+              "string"
+            ],
+            "description": "The date and time when the submission will expire and no longer be available. Pass `null` to remove the expiration.",
+            "examples": [
+              "2024-09-01 12:00:00 UTC"
+            ]
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Set `true` to archive the submission or `false` to unarchive it."
+          }
+        }
+      },
+      "SubmissionUpdateResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "source",
+          "submitters_order",
+          "expire_at",
+          "variables",
+          "audit_log_url",
+          "combined_document_url",
+          "created_at",
+          "updated_at",
+          "archived_at",
+          "submitters",
+          "documents",
+          "status",
+          "completed_at",
+          "created_by_user"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the document submission.",
+            "examples": [
+              "Test Submission Document"
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique slug of the submission."
+          },
+          "source": {
+            "description": "The source of the submission.",
+            "$ref": "#/components/schemas/SubmissionSource"
+          },
+          "submitters_order": {
+            "description": "The order of submitters.",
+            "$ref": "#/components/schemas/SubmittersOrder"
+          },
+          "audit_log_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Audit log file URL."
+          },
+          "combined_document_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Combined PDF file URL with documents and Audit Log."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submission was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submission was last updated."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was archived."
+          },
+          "expire_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission will expire and no longer be available for signing."
+          },
+          "variables": {
+            "type": "object",
+            "description": "Dynamic content variables object used in dynamic template documents."
+          },
+          "submitters": {
+            "type": "array",
+            "description": "The list of submitters.",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionSubmitter"
+            }
+          },
+          "template": {
+            "$ref": "#/components/schemas/TemplateSummary"
+          },
+          "created_by_user": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents of the submission.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "status": {
+            "description": "The status of the submission.",
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submission was completed."
+          }
+        }
+      },
+      "CreateSubmissionsFromEmailsRequest": {
+        "type": "object",
+        "required": [
+          "template_id",
+          "emails"
+        ],
+        "properties": {
+          "template_id": {
+            "type": "integer",
+            "description": "The unique identifier of the template.",
+            "examples": [
+              1000001
+            ]
+          },
+          "emails": {
+            "type": "string",
+            "description": "A comma-separated list of email addresses to send the submission to.",
+            "examples": [
+              "{{emails}}"
+            ]
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "Set `false` to disable signature request emails sending.",
+            "default": true
+          },
+          "message": {
+            "$ref": "#/components/schemas/CreateSubmissionMessageParams"
+          }
+        }
+      },
+      "CreateSubmissionRequest": {
+        "type": "object",
+        "required": [
+          "template_id",
+          "submitters"
+        ],
+        "properties": {
+          "template_id": {
+            "type": "integer",
+            "description": "The unique identifier of the template. Document template forms can be created via the Web UI, <a href=\"https://www.docuseal.com/guides/use-embedded-text-field-tags-in-the-pdf-to-create-a-fillable-form\" class=\"link\">PDF and DOCX API</a>, or <a href=\"https://www.docuseal.com/guides/create-pdf-document-fillable-form-with-html-api\" class=\"link\">HTML API</a>.",
+            "examples": [
+              1000001
+            ]
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "Set `false` to disable signature request emails sending.",
+            "default": true
+          },
+          "send_sms": {
+            "type": "boolean",
+            "description": "Set `true` to send signature request via phone number and SMS.",
+            "default": false
+          },
+          "order": {
+            "description": "Pass `random` to send signature request emails to all parties right away. The order is `preserved` by default so the second party will receive a signature request email only after the document is signed by the first party.",
+            "default": "preserved",
+            "$ref": "#/components/schemas/SubmittersOrder"
+          },
+          "completed_redirect_url": {
+            "type": "string",
+            "description": "Specify URL to redirect to after the submission completion."
+          },
+          "bcc_completed": {
+            "type": "string",
+            "description": "Specify BCC address to send signed documents to after the completion."
+          },
+          "reply_to": {
+            "type": "string",
+            "description": "Specify Reply-To address to use in the notification emails."
+          },
+          "expire_at": {
+            "type": "string",
+            "description": "Specify the expiration date and time after which the submission becomes unavailable for signature.",
+            "examples": [
+              "2024-09-01 12:00:00 UTC"
+            ]
+          },
+          "variables": {
+            "type": "object",
+            "description": "Dynamic content variables object. Variable values can be strings, numbers, arrays, objects, or HTML content used to generate styled text, paragraphs, and tables in dynamic template documents.",
+            "examples": [
+              {
+                "variable_name": "value"
+              }
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/CreateSubmissionMessageParams"
+          },
+          "submitters": {
+            "type": "array",
+            "description": "The list of submitters for the submission.",
+            "items": {
+              "$ref": "#/components/schemas/CreateSubmissionSubmitterParams"
+            }
+          }
+        }
+      },
+      "Submitter": {
+        "type": "object",
+        "required": [
+          "id",
+          "submission_id",
+          "uuid",
+          "email",
+          "slug",
+          "sent_at",
+          "opened_at",
+          "completed_at",
+          "declined_at",
+          "created_at",
+          "updated_at",
+          "name",
+          "phone",
+          "status",
+          "external_id",
+          "metadata",
+          "preferences",
+          "template",
+          "submission_events",
+          "values",
+          "documents",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submitter unique ID number."
+          },
+          "submission_id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Submitter UUID."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The email address of the submitter."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique key to be used in the form signing link and embedded form."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the signing request was sent to the submitter."
+          },
+          "opened_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter opened the signing form."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter completed the signing form."
+          },
+          "declined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter declined the signing form."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was last updated."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the submitter."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The phone number of the submitter."
+          },
+          "status": {
+            "description": "The status of signing request for the submitter.",
+            "$ref": "#/components/schemas/SubmitterStatus"
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Submitter preferences."
+          },
+          "template": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SubmitterTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submission_events": {
+            "type": "array",
+            "description": "An array of events related to the submission.",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionEvent"
+            }
+          },
+          "values": {
+            "type": "array",
+            "description": "An array of pre-filled values for the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/FieldValue"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents by the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the submitter in the signing process."
+          }
+        }
+      },
+      "UpdateSubmitterRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the submitter."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the submitter.",
+            "format": "email",
+            "examples": [
+              "john.doe@example.com"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "The phone number of the submitter, formatted according to the E.164 standard.",
+            "examples": [
+              "+1234567890"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "description": "An object with pre-filled values for the submission. Use field names for keys of the object. For more configurations see `fields` param."
+          },
+          "external_id": {
+            "type": "string",
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "send_email": {
+            "type": "boolean",
+            "description": "Set `true` to re-send signature request emails."
+          },
+          "send_sms": {
+            "type": "boolean",
+            "description": "Set `true` to re-send signature request via phone number SMS.",
+            "default": false
+          },
+          "reply_to": {
+            "type": "string",
+            "description": "Specify Reply-To address to use in the notification emails."
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Pass `true` to mark submitter as completed and auto-signed via API."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information.",
+            "examples": [
+              {
+                "customField": "value"
+              }
+            ]
+          },
+          "completed_redirect_url": {
+            "type": "string",
+            "description": "Submitter specific URL to redirect to after the submission completion."
+          },
+          "require_phone_2fa": {
+            "type": "boolean",
+            "description": "Set to `true` to require phone 2FA verification via a one-time code sent to the phone number in order to access the documents.",
+            "default": false
+          },
+          "require_email_2fa": {
+            "type": "boolean",
+            "description": "Set to `true` to require email 2FA verification via a one-time code sent to the email address in order to access the documents.",
+            "default": false
+          },
+          "message": {
+            "$ref": "#/components/schemas/UpdateSubmitterMessageParams"
+          },
+          "fields": {
+            "type": "array",
+            "description": "A list of configurations for template document form fields.",
+            "items": {
+              "$ref": "#/components/schemas/UpdateSubmitterFieldParams"
+            }
+          }
+        }
+      },
+      "SubmitterUpdateResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "submission_id",
+          "uuid",
+          "email",
+          "slug",
+          "sent_at",
+          "opened_at",
+          "completed_at",
+          "declined_at",
+          "created_at",
+          "updated_at",
+          "name",
+          "phone",
+          "status",
+          "external_id",
+          "metadata",
+          "preferences",
+          "values",
+          "documents",
+          "role",
+          "embed_src"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Submitter unique ID number."
+          },
+          "submission_id": {
+            "type": "integer",
+            "description": "Submission unique ID number."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Submitter UUID."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The email address of the submitter."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique key to be used in the form signing link and embedded form."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the signing request was sent to the submitter."
+          },
+          "opened_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter opened the signing form."
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter completed the signing form."
+          },
+          "declined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The date and time when the submitter declined the signing form."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "The date and time when the submitter was last updated."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the submitter."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The phone number of the submitter."
+          },
+          "status": {
+            "description": "The status of signing request for the submitter.",
+            "$ref": "#/components/schemas/SubmitterStatus"
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Your application-specific unique string key to identify this submitter within your app."
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Metadata object with additional submitter information."
+          },
+          "preferences": {
+            "type": "object",
+            "description": "Submitter preferences."
+          },
+          "values": {
+            "type": "array",
+            "description": "An array of pre-filled values for the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/FieldValue"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "description": "An array of completed or signed documents by the submitter.",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "role": {
+            "type": "string",
+            "description": "The role of the submitter in the signing process."
+          },
+          "embed_src": {
+            "type": "string",
+            "description": "The `src` URL value to embed the signing form or sign via a link."
+          }
+        }
+      },
+      "SubmitterList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Submitter"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "CloneTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Template name. Existing name with (Clone) suffix will be used if not specified.",
+            "examples": [
+              "Cloned Template"
+            ]
+          },
+          "folder_name": {
+            "type": "string",
+            "description": "The folder's name to which the template should be cloned."
+          },
+          "external_id": {
+            "type": "string",
+            "description": "Your application-specific unique string key to identify this template within your app."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Submissions",
+      "description": "Signature requests can be initiated with Submissions API. Submissions can contain one submitter if signed by a single party or multiple submitters if the document template form contains signatures and fields to be collected and filled by multiple parties. Initiate new submissions to request signatures for specified submitters via email or phone number."
+    },
+    {
+      "name": "Submitters",
+      "description": "Submitters API allows you to load all details provided by the signer of the document."
+    },
+    {
+      "name": "Templates",
+      "description": "Templates represent reusable document signing forms with fields and signatures to be collected. It's possible to create unique template forms with fields and signatures using HTML or with tagged PDFs."
+    }
+  ],
+  "paths": {
+    "/templates": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Templates"
+        ],
+        "summary": "List all templates",
+        "description": "List the document templates: name, folder, who has to sign (roles) and the fields to fill in.",
+        "operationId": "getTemplates",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter templates based on the name partial match."
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter templates by unique slug.",
+            "example": "opaKWh8WWTAcVG"
+          },
+          {
+            "name": "external_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The unique application-specific identifier provided for the template via API or Embedded template form builder. It allows you to receive only templates with your specified external ID."
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter templates by folder name."
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "List only archived templates instead of active ones."
+          },
+          {
+            "name": "shared",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "List templates shared with test mode."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of templates to return. Default value is 10. Maximum value is 100."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the template to start the list from. It allows you to receive only templates with an ID less than the specified value. Pass ID value from the `pagination.next` response to load the next batch of templates."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the template to end the list with. It allows you to receive only templates with an ID greater than the specified value."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 1,
+                      "slug": "iRgjDX7WDK6BRo",
+                      "name": "Example Template",
+                      "preferences": {},
+                      "variables_schema": {},
+                      "schema": [
+                        {
+                          "attachment_uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                          "name": "sample-document"
+                        }
+                      ],
+                      "fields": [
+                        {
+                          "uuid": "594bdf04-d941-4ca6-aa73-93e61d625c02",
+                          "submitter_uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                          "name": "Full Name",
+                          "type": "text",
+                          "required": true,
+                          "preferences": {},
+                          "areas": [
+                            {
+                              "x": 0.2638888888888889,
+                              "y": 0.168958742632613,
+                              "w": 0.325,
+                              "h": 0.04616895874263263,
+                              "attachment_uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                              "page": 0
+                            }
+                          ]
+                        }
+                      ],
+                      "submitters": [
+                        {
+                          "name": "First Party",
+                          "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0"
+                        }
+                      ],
+                      "author_id": 1,
+                      "archived_at": null,
+                      "created_at": "2023-12-14T15:21:57.375Z",
+                      "updated_at": "2023-12-14T15:22:55.094Z",
+                      "source": "native",
+                      "folder_id": 1,
+                      "folder_name": "Default",
+                      "external_id": "c248ffba-ef81-48b7-8e17-e3cecda1c1c5",
+                      "shared_link": true,
+                      "author": {
+                        "id": 1,
+                        "first_name": "John",
+                        "last_name": "Doe",
+                        "email": "john.doe@example.com"
+                      },
+                      "documents": [
+                        {
+                          "id": 5,
+                          "uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                          "url": "https://docuseal.com/file/hash/sample-document.pdf",
+                          "preview_image_url": "https://docuseal.com/file/hash/0.jpg",
+                          "filename": "sample-document.pdf"
+                        }
+                      ]
+                    }
+                  ],
+                  "pagination": {
+                    "count": 1,
+                    "next": 1,
+                    "prev": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/{id}": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Get a template",
+        "description": "One document template: its fields, the roles that sign it and its folder.",
+        "operationId": "getTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the document template.",
+            "example": 1000001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                },
+                "example": {
+                  "id": 1,
+                  "slug": "iRgjDX7WDK6BRo",
+                  "name": "Example Template",
+                  "preferences": {},
+                  "variables_schema": {},
+                  "schema": [
+                    {
+                      "attachment_uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                      "name": "sample-document"
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "uuid": "594bdf04-d941-4ca6-aa73-93e61d625c02",
+                      "submitter_uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                      "name": "Full Name",
+                      "type": "text",
+                      "required": true,
+                      "preferences": {},
+                      "areas": [
+                        {
+                          "x": 0.2638888888888889,
+                          "y": 0.168958742632613,
+                          "w": 0.325,
+                          "h": 0.04616895874263263,
+                          "attachment_uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                          "page": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "submitters": [
+                    {
+                      "name": "First Party",
+                      "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0"
+                    }
+                  ],
+                  "author_id": 1,
+                  "archived_at": null,
+                  "created_at": "2023-12-14T15:21:57.375Z",
+                  "updated_at": "2023-12-14T15:22:55.094Z",
+                  "source": "native",
+                  "folder_id": 1,
+                  "folder_name": "Default",
+                  "external_id": "c248ffba-ef81-48b7-8e17-e3cecda1c1c5",
+                  "shared_link": true,
+                  "author": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "documents": [
+                    {
+                      "id": 5,
+                      "uuid": "d94e615f-76e3-46d5-8f98-36bdacb8664a",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf",
+                      "preview_image_url": "https://docuseal.com/file/hash/0.jpg",
+                      "filename": "sample-document.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Archive a template",
+        "description": "Move a document template to the archive. PUT with `archived`: false brings it back.",
+        "operationId": "archiveTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the document template.",
+            "example": 1000001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateArchiveResult"
+                },
+                "example": {
+                  "id": 1,
+                  "archived_at": "2023-12-14T15:50:21.799Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Update a template",
+        "description": "Rename a document template, move it to another folder, rename its roles, or take it out of the archive (`archived`: false).",
+        "operationId": "updateTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the document template.",
+            "example": 1000001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateUpdateResult"
+                },
+                "example": {
+                  "id": 1,
+                  "updated_at": "2023-12-14T15:50:21.799Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "List all submissions",
+        "description": "List the documents sent for signing, newest first, with who has signed and who hasn't.",
+        "operationId": "getSubmissions",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The template ID allows you to receive only the submissions created from that specific template."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SubmissionStatus"
+            },
+            "description": "Filter submissions by status."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter submissions based on submitter's name, email or phone partial match."
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter submissions by unique slug.",
+            "example": "NtLDQM7eJX2ZMd"
+          },
+          {
+            "name": "template_folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter submissions by template folder name."
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Returns only archived submissions when `true` and only active submissions when `false`."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of submissions to return. Default value is 10. Maximum value is 100."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission to start the list from. It allows you to receive only submissions with an ID less than the specified value. Pass ID value from the `pagination.next` response to load the next batch of submissions."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission that marks the end of the list. It allows you to receive only submissions with an ID greater than the specified value."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 1,
+                      "name": null,
+                      "source": "link",
+                      "submitters_order": "random",
+                      "slug": "VyL4szTwYoSvXq",
+                      "status": "completed",
+                      "audit_log_url": "https://docuseal.com/file/hash/example.pdf",
+                      "combined_document_url": null,
+                      "expire_at": null,
+                      "variables": {},
+                      "completed_at": "2023-12-10T15:49:21.895Z",
+                      "created_at": "2023-12-10T15:48:17.166Z",
+                      "updated_at": "2023-12-10T15:49:21.895Z",
+                      "archived_at": null,
+                      "submitters": [
+                        {
+                          "id": 1,
+                          "submission_id": 1,
+                          "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                          "email": "submitter@example.com",
+                          "slug": "dsEeWrhRD8yDXT",
+                          "sent_at": "2023-12-14T15:45:49.011Z",
+                          "opened_at": "2023-12-14T15:48:23.011Z",
+                          "completed_at": "2023-12-14T15:49:21.701Z",
+                          "declined_at": null,
+                          "created_at": "2023-12-10T15:48:17.173Z",
+                          "updated_at": "2023-12-14T15:50:21.799Z",
+                          "name": "John Doe",
+                          "phone": "+1234567890",
+                          "external_id": null,
+                          "status": "completed",
+                          "role": "First Party",
+                          "metadata": {},
+                          "preferences": {}
+                        }
+                      ],
+                      "template": {
+                        "id": 1,
+                        "name": "Example Template",
+                        "external_id": "Temp123",
+                        "folder_name": "Default",
+                        "created_at": "2023-12-14T15:50:21.799Z",
+                        "updated_at": "2023-12-14T15:50:21.799Z"
+                      },
+                      "created_by_user": {
+                        "id": 1,
+                        "first_name": "Bob",
+                        "last_name": "Smith",
+                        "email": "bob.smith@example.com"
+                      }
+                    }
+                  ],
+                  "pagination": {
+                    "count": 1,
+                    "next": 1,
+                    "prev": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Create a submission",
+        "description": "Send a document to people for signing. `template_id` is the template, `submitters` are the people, each with `email` and the `role` from the template. They get an e-mail unless `send_email` is false.",
+        "operationId": "createSubmission",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmitterCreateResult"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "submission_id": 1,
+                    "uuid": "884d545b-3396-49f1-8c07-05b8b2a78755",
+                    "email": "john.doe@example.com",
+                    "slug": "pAMimKcyrLjqVt",
+                    "sent_at": "2023-12-13T23:04:04.252Z",
+                    "opened_at": null,
+                    "completed_at": null,
+                    "declined_at": null,
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z",
+                    "name": "string",
+                    "phone": "+1234567890",
+                    "external_id": "2321",
+                    "metadata": {
+                      "customData": "custom value"
+                    },
+                    "status": "sent",
+                    "values": [
+                      {
+                        "field": "Full Name",
+                        "value": "John Doe"
+                      }
+                    ],
+                    "preferences": {
+                      "send_email": true,
+                      "send_sms": false
+                    },
+                    "role": "First Party",
+                    "embed_src": "https://docuseal.com/s/pAMimKcyrLjqVt"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/{id}": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Get a submission",
+        "description": "One document sent for signing: its signers, what they filled in and when they signed.",
+        "operationId": "getSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission.",
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submission"
+                },
+                "example": {
+                  "id": 1,
+                  "name": null,
+                  "source": "link",
+                  "submitters_order": "random",
+                  "slug": "VyL4szTwYoSvXq",
+                  "audit_log_url": "https://docuseal.com/file/hash/example.pdf",
+                  "combined_document_url": null,
+                  "completed_at": "2023-12-14T15:49:21.701Z",
+                  "expire_at": null,
+                  "variables": {},
+                  "created_at": "2023-12-10T15:48:17.166Z",
+                  "updated_at": "2023-12-10T15:49:21.895Z",
+                  "archived_at": null,
+                  "submitters": [
+                    {
+                      "id": 1,
+                      "submission_id": 1,
+                      "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                      "email": "submitter@example.com",
+                      "slug": "dsEeWrhRD8yDXT",
+                      "sent_at": "2023-12-14T15:45:49.011Z",
+                      "opened_at": "2023-12-14T15:48:23.011Z",
+                      "completed_at": "2023-12-14T15:49:21.701Z",
+                      "declined_at": null,
+                      "created_at": "2023-12-14T15:48:17.173Z",
+                      "updated_at": "2023-12-14T15:50:21.799Z",
+                      "name": "John Doe",
+                      "phone": "+1234567890",
+                      "external_id": null,
+                      "status": "completed",
+                      "metadata": {},
+                      "preferences": {},
+                      "values": [
+                        {
+                          "field": "Full Name",
+                          "value": "John Doe"
+                        }
+                      ],
+                      "documents": [
+                        {
+                          "name": "example",
+                          "url": "https://docuseal.com/file/hash/example.pdf"
+                        }
+                      ],
+                      "role": "First Party"
+                    }
+                  ],
+                  "template": {
+                    "id": 1,
+                    "name": "Example Template",
+                    "external_id": "Temp123",
+                    "folder_name": "Default",
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z"
+                  },
+                  "created_by_user": {
+                    "id": 1,
+                    "first_name": "Bob",
+                    "last_name": "Smith",
+                    "email": "bob.smith@example.com"
+                  },
+                  "submission_events": [
+                    {
+                      "id": 1,
+                      "submitter_id": 1,
+                      "event_type": "view_form",
+                      "event_timestamp": "2023-12-14T15:47:24.566Z",
+                      "data": {}
+                    }
+                  ],
+                  "documents": [
+                    {
+                      "name": "example",
+                      "url": "https://docuseal.com/file/hash/example.pdf"
+                    }
+                  ],
+                  "status": "completed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Archive a submission",
+        "description": "Move a document sent for signing to the archive; nobody can sign it then. PUT with `archived`: false brings it back.",
+        "operationId": "archiveSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission.",
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionArchiveResult"
+                },
+                "example": {
+                  "id": 1,
+                  "archived_at": "2023-12-14T15:50:21.799Z"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Update a submission",
+        "description": "Rename a document sent for signing, change until when it can be signed, or take it out of the archive (`archived`: false).",
+        "operationId": "updateSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission.",
+            "example": 1001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionUpdateResult"
+                },
+                "example": {
+                  "id": 1,
+                  "name": null,
+                  "source": "link",
+                  "submitters_order": "random",
+                  "slug": "VyL4szTwYoSvXq",
+                  "audit_log_url": "https://docuseal.com/file/hash/example.pdf",
+                  "combined_document_url": null,
+                  "completed_at": "2023-12-14T15:49:21.701Z",
+                  "expire_at": null,
+                  "variables": {},
+                  "created_at": "2023-12-10T15:48:17.166Z",
+                  "updated_at": "2023-12-10T15:49:21.895Z",
+                  "archived_at": null,
+                  "submitters": [
+                    {
+                      "id": 1,
+                      "submission_id": 1,
+                      "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                      "email": "submitter@example.com",
+                      "slug": "dsEeWrhRD8yDXT",
+                      "sent_at": "2023-12-14T15:45:49.011Z",
+                      "opened_at": "2023-12-14T15:48:23.011Z",
+                      "completed_at": "2023-12-14T15:49:21.701Z",
+                      "declined_at": null,
+                      "created_at": "2023-12-14T15:48:17.173Z",
+                      "updated_at": "2023-12-14T15:50:21.799Z",
+                      "name": "John Doe",
+                      "phone": "+1234567890",
+                      "external_id": null,
+                      "status": "completed",
+                      "metadata": {},
+                      "preferences": {},
+                      "values": [
+                        {
+                          "field": "Full Name",
+                          "value": "John Doe"
+                        }
+                      ],
+                      "documents": [
+                        {
+                          "name": "example",
+                          "url": "https://docuseal.com/file/hash/example.pdf"
+                        }
+                      ],
+                      "role": "First Party"
+                    }
+                  ],
+                  "template": {
+                    "id": 1,
+                    "name": "Example Template",
+                    "external_id": "Temp123",
+                    "folder_name": "Default",
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z"
+                  },
+                  "created_by_user": {
+                    "id": 1,
+                    "first_name": "Bob",
+                    "last_name": "Smith",
+                    "email": "bob.smith@example.com"
+                  },
+                  "documents": [
+                    {
+                      "name": "example",
+                      "url": "https://docuseal.com/file/hash/example.pdf"
+                    }
+                  ],
+                  "status": "completed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/{id}/documents": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Get submission documents",
+        "description": "This endpoint returns a list of partially filled documents for a submission. If the submission has been completed, the final signed documents are returned.",
+        "operationId": "getSubmissionDocuments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submission.",
+            "example": 1001
+          },
+          {
+            "name": "merge",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "When `true`, merges all documents into a single PDF.",
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionDocuments"
+                },
+                "example": {
+                  "id": 1,
+                  "documents": [
+                    {
+                      "name": "example",
+                      "url": "https://docuseal.com/file/hash/example.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submissions/emails": {
+      "post": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submissions"
+        ],
+        "summary": "Create submissions from emails",
+        "description": "Send a document to several people at once: each gets a copy of their own to sign. `emails` are their addresses, with commas between.",
+        "operationId": "createSubmissionsFromEmails",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubmissionsFromEmailsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmitterCreateResult"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "submission_id": 1,
+                    "uuid": "884d545b-3396-49f1-8c07-05b8b2a78755",
+                    "email": "john.doe@example.com",
+                    "slug": "pAMimKcyrLjqVt",
+                    "sent_at": "2023-12-13T23:04:04.252Z",
+                    "opened_at": null,
+                    "completed_at": null,
+                    "declined_at": null,
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z",
+                    "name": "string",
+                    "phone": "+1234567890",
+                    "external_id": "2321",
+                    "metadata": {
+                      "customData": "custom value"
+                    },
+                    "status": "sent",
+                    "values": [
+                      {
+                        "field": "Full Name",
+                        "value": "John Doe"
+                      }
+                    ],
+                    "preferences": {
+                      "send_email": true,
+                      "send_sms": false
+                    },
+                    "role": "First Party",
+                    "embed_src": "https://docuseal.com/s/pAMimKcyrLjqVt"
+                  },
+                  {
+                    "id": 2,
+                    "submission_id": 2,
+                    "uuid": "884d545b-3396-49f1-8c07-05b8b2a78755",
+                    "email": "alan.smith@example.com",
+                    "slug": "SEwc65vHNDH3QS",
+                    "sent_at": "2023-12-13T23:04:04.252Z",
+                    "opened_at": null,
+                    "completed_at": null,
+                    "declined_at": null,
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z",
+                    "name": "string",
+                    "phone": "+1234567890",
+                    "external_id": "2321",
+                    "metadata": {
+                      "customData": "custom value"
+                    },
+                    "status": "sent",
+                    "values": [
+                      {
+                        "field": "Full Name",
+                        "value": "Roe Moe"
+                      }
+                    ],
+                    "preferences": {
+                      "send_email": true,
+                      "send_sms": false
+                    },
+                    "role": "First Party",
+                    "embed_src": "https://docuseal.com/s/SEwc65vHNDH3QS"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submitters/{id}": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submitters"
+        ],
+        "summary": "Get a submitter",
+        "description": "One person asked to sign (submitter), with their answers and when they signed.",
+        "operationId": "getSubmitter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submitter.",
+            "example": 500001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitter"
+                },
+                "example": {
+                  "id": 7,
+                  "submission_id": 3,
+                  "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                  "email": "submitter@example.com",
+                  "slug": "dsEeWrhRD8yDXT",
+                  "sent_at": "2023-12-14T15:45:49.011Z",
+                  "opened_at": "2023-12-14T15:48:23.011Z",
+                  "completed_at": "2023-12-10T15:49:21.701Z",
+                  "declined_at": null,
+                  "created_at": "2023-12-14T15:48:17.173Z",
+                  "updated_at": "2023-12-14T15:50:21.799Z",
+                  "name": "John Doe",
+                  "phone": "+1234567890",
+                  "status": "completed",
+                  "external_id": null,
+                  "metadata": {},
+                  "preferences": {},
+                  "template": {
+                    "id": 2,
+                    "name": "Example Template",
+                    "created_at": "2023-12-14T15:50:21.799Z",
+                    "updated_at": "2023-12-14T15:50:21.799Z"
+                  },
+                  "submission_events": [
+                    {
+                      "id": 12,
+                      "submitter_id": 7,
+                      "event_type": "view_form",
+                      "event_timestamp": "2023-12-14T15:47:17.351Z",
+                      "data": {}
+                    }
+                  ],
+                  "values": [
+                    {
+                      "field": "Full Name",
+                      "value": "John Doe"
+                    }
+                  ],
+                  "documents": [
+                    {
+                      "name": "sample-document",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf"
+                    }
+                  ],
+                  "role": "First Party"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submitters"
+        ],
+        "summary": "Update a submitter",
+        "description": "Correct a signer's name, e-mail address or prepared answers before they sign, and send the e-mail again (`send_email`: true).",
+        "operationId": "updateSubmitter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submitter.",
+            "example": 500001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubmitterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitterUpdateResult"
+                },
+                "example": {
+                  "id": 1,
+                  "submission_id": 12,
+                  "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                  "email": "submitter@example.com",
+                  "slug": "dsEeWrhRD8yDXT",
+                  "sent_at": "2023-12-14T15:45:49.011Z",
+                  "opened_at": "2023-12-14T15:48:23.011Z",
+                  "completed_at": "2023-12-10T15:49:21.701Z",
+                  "declined_at": null,
+                  "created_at": "2023-12-14T15:48:17.173Z",
+                  "updated_at": "2023-12-14T15:50:21.799Z",
+                  "name": "John Doe",
+                  "phone": "+1234567890",
+                  "status": "completed",
+                  "external_id": null,
+                  "metadata": {},
+                  "preferences": {},
+                  "values": [
+                    {
+                      "field": "Full Name",
+                      "value": "John Doe"
+                    }
+                  ],
+                  "documents": [],
+                  "role": "First Party",
+                  "embed_src": "https://docuseal.com/s/dsEeWrhRD8yDXT"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submitters": {
+      "get": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Submitters"
+        ],
+        "summary": "List all submitters",
+        "description": "List the people asked to sign (submitters), with their documents, answers and when they signed.",
+        "operationId": "getSubmitters",
+        "parameters": [
+          {
+            "name": "submission_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The submission ID allows you to receive only the submitters related to that specific submission."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter submitters on name, email or phone partial match."
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter submitters by unique slug.",
+            "example": "zAyL9fH36Havvm"
+          },
+          {
+            "name": "completed_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2024-03-05 9:32:20",
+            "description": "The date and time string value to filter submitters that completed the submission after the specified date and time."
+          },
+          {
+            "name": "completed_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2024-03-06 19:32:20",
+            "description": "The date and time string value to filter submitters that completed the submission before the specified date and time."
+          },
+          {
+            "name": "external_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The unique application-specific identifier provided for a submitter when initializing a signature request. It allows you to receive only submitters with a specified external ID."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of submitters to return. Default value is 10. Maximum value is 100."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submitter to start the list from. It allows you to receive only submitters with an ID less than the specified value. Pass ID value from the `pagination.next` response to load the next batch of submitters."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the submitter to end the list with. It allows you to receive only submitters with an ID greater than the specified value."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitterList"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 1,
+                      "submission_id": 3,
+                      "uuid": "0954d146-db8c-4772-aafe-2effc7c0e0c0",
+                      "email": "submitter@example.com",
+                      "slug": "dsEeWrhRD8yDXT",
+                      "sent_at": "2023-12-14T15:45:49.011Z",
+                      "opened_at": "2023-12-14T15:48:23.011Z",
+                      "completed_at": "2023-12-14T15:49:21.701Z",
+                      "declined_at": null,
+                      "created_at": "2023-12-14T15:48:17.173Z",
+                      "updated_at": "2023-12-14T15:50:21.799Z",
+                      "name": "John Doe",
+                      "phone": "+1234567890",
+                      "status": "completed",
+                      "external_id": null,
+                      "preferences": {},
+                      "metadata": {},
+                      "template": {
+                        "id": 2,
+                        "name": "Example Template",
+                        "created_at": "2023-12-14T15:50:21.799Z",
+                        "updated_at": "2023-12-14T15:50:21.799Z"
+                      },
+                      "submission_events": [
+                        {
+                          "id": 12,
+                          "submitter_id": 1,
+                          "event_type": "view_form",
+                          "event_timestamp": "2023-12-14T15:48:17.351Z",
+                          "data": {}
+                        }
+                      ],
+                      "values": [
+                        {
+                          "field": "Full Name",
+                          "value": "John Doe"
+                        }
+                      ],
+                      "documents": [
+                        {
+                          "name": "sample-document",
+                          "url": "https://docuseal.com/file/eyJfcmFpbHMiOnsiIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--f9758362acced0f3c86cdffad02800e/sample-document.pdf"
+                        }
+                      ],
+                      "role": "First Party"
+                    }
+                  ],
+                  "pagination": {
+                    "count": 1,
+                    "next": 1,
+                    "prev": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/{id}/clone": {
+      "post": {
+        "security": [
+          {
+            "AuthToken": []
+          }
+        ],
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Clone a template",
+        "description": "Make a copy of a document template, with its documents and fields.",
+        "operationId": "cloneTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The unique identifier of the document template.",
+            "example": 1000001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                },
+                "example": {
+                  "id": 6,
+                  "slug": "Xc7opTqwwV9P7x",
+                  "name": "Cloned Template",
+                  "preferences": {},
+                  "variables_schema": {},
+                  "schema": [
+                    {
+                      "attachment_uuid": "ded62277-9705-4fac-b5dc-58325d4102eb",
+                      "name": "sample-document"
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "uuid": "93c7065b-1b19-4551-b67b-9946bf1c11c9",
+                      "submitter_uuid": "ad128012-756d-4d17-b728-6f6b1d482bb5",
+                      "name": "Name",
+                      "type": "text",
+                      "required": true,
+                      "areas": [
+                        {
+                          "page": 0,
+                          "attachment_uuid": "ded62277-9705-4fac-b5dc-58325d4102eb",
+                          "x": 0.403158189124654,
+                          "y": 0.04211750189825361,
+                          "w": 0.100684625476058,
+                          "h": 0.01423690205011389
+                        }
+                      ]
+                    }
+                  ],
+                  "submitters": [
+                    {
+                      "name": "First Party",
+                      "uuid": "ad128012-756d-4d17-b728-6f6b1d482bb5"
+                    }
+                  ],
+                  "author_id": 1,
+                  "archived_at": null,
+                  "created_at": "2023-12-14T15:50:21.799Z",
+                  "updated_at": "2023-12-14T15:50:21.799Z",
+                  "source": "api",
+                  "folder_id": 2,
+                  "folder_name": "Default",
+                  "external_id": null,
+                  "shared_link": true,
+                  "author": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "documents": [
+                    {
+                      "id": 9,
+                      "uuid": "ded62277-9705-4fac-b5dc-58325d4102eb",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf",
+                      "preview_image_url": "https://docuseal.com/file/hash/0.jpg",
+                      "filename": "sample-document.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "formViewedWebhook": {
+      "post": {
+        "summary": "Form Viewed Webhook",
+        "description": "The <strong>'form.viewed'</strong> event is triggered each time the submitter opens the form.",
+        "operationId": "formViewedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormViewedEvent"
+              },
+              "example": {
+                "event_type": "form.viewed",
+                "timestamp": "2023-09-24T13:48:36Z",
+                "data": {
+                  "id": 1,
+                  "submission_id": 12,
+                  "email": "john.doe@example.com",
+                  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36",
+                  "ip": "132.216.88.83",
+                  "sent_at": "2023-08-20T10:09:05.459Z",
+                  "opened_at": "2023-08-20T10:10:00.451Z",
+                  "completed_at": null,
+                  "declined_at": null,
+                  "created_at": "2023-08-20T10:09:02.459Z",
+                  "updated_at": "2023-08-20T10:12:47.907Z",
+                  "name": null,
+                  "phone": null,
+                  "role": "First Party",
+                  "external_id": null,
+                  "decline_reason": null,
+                  "status": "opened",
+                  "preferences": {
+                    "send_email": true,
+                    "send_sms": false
+                  },
+                  "submission": {
+                    "id": 12,
+                    "audit_log_url": null,
+                    "combined_document_url": null,
+                    "status": "pending",
+                    "url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                    "variables": {
+                      "custom_variable": "value"
+                    },
+                    "created_at": "2023-08-20T10:09:05.258Z"
+                  },
+                  "template": {
+                    "id": 6,
+                    "name": "Invoice",
+                    "external_id": null,
+                    "created_at": "2023-08-19T11:09:21.487Z",
+                    "updated_at": "2023-08-19T11:11:47.804Z",
+                    "folder_name": "Default"
+                  },
+                  "values": [],
+                  "metadata": {
+                    "customData": "custom value"
+                  },
+                  "audit_log_url": null,
+                  "submission_url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                  "documents": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "formStartedWebhook": {
+      "post": {
+        "summary": "Form Started Webhook",
+        "description": "The <strong>'form.started'</strong> event is triggered when the submitter initiates filling out the form.",
+        "operationId": "formStartedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormStartedEvent"
+              },
+              "example": {
+                "event_type": "form.started",
+                "timestamp": "2023-09-24T13:48:36Z",
+                "data": {
+                  "id": 1,
+                  "submission_id": 12,
+                  "email": "john.doe@example.com",
+                  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36",
+                  "ip": "132.216.88.83",
+                  "sent_at": "2023-08-20T10:09:05.459Z",
+                  "opened_at": "2023-08-20T10:10:00.451Z",
+                  "completed_at": null,
+                  "declined_at": null,
+                  "created_at": "2023-08-20T10:09:02.459Z",
+                  "updated_at": "2023-08-20T10:12:47.907Z",
+                  "name": null,
+                  "phone": null,
+                  "role": "First Party",
+                  "external_id": null,
+                  "decline_reason": null,
+                  "status": "opened",
+                  "preferences": {
+                    "send_email": true,
+                    "send_sms": false
+                  },
+                  "submission": {
+                    "id": 12,
+                    "audit_log_url": null,
+                    "combined_document_url": null,
+                    "status": "pending",
+                    "url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                    "variables": {
+                      "custom_variable": "value"
+                    },
+                    "created_at": "2023-08-20T10:09:05.258Z"
+                  },
+                  "template": {
+                    "id": 6,
+                    "name": "Invoice",
+                    "external_id": null,
+                    "created_at": "2023-08-19T11:09:21.487Z",
+                    "updated_at": "2023-08-19T11:11:47.804Z",
+                    "folder_name": "Default"
+                  },
+                  "values": [],
+                  "metadata": {
+                    "customData": "custom value"
+                  },
+                  "audit_log_url": null,
+                  "submission_url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                  "documents": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "formCompletedWebhook": {
+      "post": {
+        "summary": "Form Completed Webhook",
+        "description": "The <strong>'form.completed'</strong> event is triggered upon successful form completion and signing by one of the parties.",
+        "operationId": "formCompletedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormCompletedEvent"
+              },
+              "example": {
+                "event_type": "form.completed",
+                "timestamp": "2023-09-24T13:48:36Z",
+                "data": {
+                  "id": 1,
+                  "submission_id": 12,
+                  "email": "john.doe@example.com",
+                  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36",
+                  "ip": "132.216.88.83",
+                  "sent_at": "2023-08-20T10:09:05.459Z",
+                  "opened_at": "2023-08-20T10:10:00.451Z",
+                  "completed_at": "2023-08-20T10:12:47.579Z",
+                  "declined_at": null,
+                  "created_at": "2023-08-20T10:09:02.459Z",
+                  "updated_at": "2023-08-20T10:12:47.907Z",
+                  "name": null,
+                  "phone": null,
+                  "role": "First Party",
+                  "external_id": null,
+                  "decline_reason": null,
+                  "status": "completed",
+                  "preferences": {
+                    "send_email": true,
+                    "send_sms": false
+                  },
+                  "submission": {
+                    "id": 12,
+                    "audit_log_url": "https://docuseal.com/file/eyJfcmFpbHMiOnsib/audit-log.pdf",
+                    "combined_document_url": "https://docuseal.com/file/eyJfcmFpbHMiOnsib/document.pdf",
+                    "status": "completed",
+                    "url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                    "variables": {
+                      "custom_variable": "value"
+                    },
+                    "created_at": "2023-08-20T10:09:05.258Z"
+                  },
+                  "template": {
+                    "id": 6,
+                    "name": "Invoice",
+                    "external_id": null,
+                    "created_at": "2023-08-19T11:09:21.487Z",
+                    "updated_at": "2023-08-19T11:11:47.804Z",
+                    "folder_name": "Default"
+                  },
+                  "values": [
+                    {
+                      "field": "First Name",
+                      "value": "John"
+                    },
+                    {
+                      "field": "Last Name",
+                      "value": "Doe"
+                    },
+                    {
+                      "field": "Signature",
+                      "value": "https://docuseal.com/file/eyJfcmFpbHMiOnsib/signature.png"
+                    }
+                  ],
+                  "metadata": {
+                    "customData": "custom value"
+                  },
+                  "audit_log_url": "https://docuseal.com/file/eyJfcmFpbHMiOnsib/audit-log.pdf",
+                  "submission_url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                  "documents": [
+                    {
+                      "name": "sample-document",
+                      "url": "https://docuseal.com/file/eyJfcmFpbHMiOnsib/sample-document.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "formDeclinedWebhook": {
+      "post": {
+        "summary": "Form Declined Webhook",
+        "description": "The <strong>'form.declined'</strong> event is triggered when a signer declines to sign the form.",
+        "operationId": "formDeclinedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormDeclinedEvent"
+              },
+              "example": {
+                "event_type": "form.declined",
+                "timestamp": "2023-09-24T13:48:36Z",
+                "data": {
+                  "id": 1,
+                  "submission_id": 12,
+                  "email": "john.doe@example.com",
+                  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36",
+                  "ip": "132.216.88.83",
+                  "sent_at": "2023-08-20T10:09:05.459Z",
+                  "opened_at": "2023-08-20T10:10:00.451Z",
+                  "completed_at": null,
+                  "declined_at": "2023-08-20T10:12:47.579Z",
+                  "created_at": "2023-08-20T10:09:02.459Z",
+                  "updated_at": "2023-08-20T10:12:47.907Z",
+                  "name": null,
+                  "phone": null,
+                  "role": "First Party",
+                  "external_id": null,
+                  "decline_reason": "Incorrect terms",
+                  "status": "declined",
+                  "preferences": {
+                    "send_email": true,
+                    "send_sms": false
+                  },
+                  "submission": {
+                    "id": 12,
+                    "audit_log_url": null,
+                    "combined_document_url": null,
+                    "status": "declined",
+                    "url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                    "variables": {
+                      "custom_variable": "value"
+                    },
+                    "created_at": "2023-08-20T10:09:05.258Z"
+                  },
+                  "template": {
+                    "id": 6,
+                    "name": "Invoice",
+                    "external_id": null,
+                    "created_at": "2023-08-19T11:09:21.487Z",
+                    "updated_at": "2023-08-19T11:11:47.804Z",
+                    "folder_name": "Default"
+                  },
+                  "values": [],
+                  "metadata": {
+                    "customData": "custom value"
+                  },
+                  "audit_log_url": null,
+                  "submission_url": "https://docuseal.com/e/N5JsdkFGPeQF7J",
+                  "documents": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "submissionCreatedWebhook": {
+      "post": {
+        "summary": "Submission Created Webhook",
+        "description": "The <strong>'submission.created'</strong> event is triggered when the submission is created.",
+        "operationId": "submissionCreatedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionCreatedEvent"
+              },
+              "example": {
+                "event_type": "submission.created",
+                "timestamp": "2024-05-26T17:32:33.518Z",
+                "data": {
+                  "id": 1,
+                  "name": "Sample Submission",
+                  "slug": "VyL4szTwYoSvXq",
+                  "expire_at": null,
+                  "archived_at": null,
+                  "created_at": "2024-05-26T17:32:33.447Z",
+                  "updated_at": "2024-05-26T17:32:33.447Z",
+                  "source": "invite",
+                  "submitters_order": "random",
+                  "audit_log_url": null,
+                  "combined_document_url": null,
+                  "submitters": [
+                    {
+                      "id": 1,
+                      "submission_id": 1,
+                      "uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "email": "mike@example.com",
+                      "slug": "S6fWFYRZus6suW",
+                      "sent_at": null,
+                      "opened_at": null,
+                      "completed_at": null,
+                      "declined_at": null,
+                      "created_at": "2024-05-26T17:32:33.466Z",
+                      "updated_at": "2024-05-26T17:32:33.466Z",
+                      "name": null,
+                      "phone": null,
+                      "external_id": null,
+                      "metadata": {},
+                      "status": "awaiting",
+                      "values": [],
+                      "documents": [],
+                      "preferences": {},
+                      "role": "First Party"
+                    }
+                  ],
+                  "template": {
+                    "id": 1,
+                    "name": "Sample Document",
+                    "created_at": "2024-05-26T16:57:28.092Z",
+                    "updated_at": "2024-05-26T16:58:07.314Z",
+                    "external_id": null,
+                    "folder_name": "Default"
+                  },
+                  "variables": {
+                    "custom_variable": "value"
+                  },
+                  "created_by_user": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "submission_events": [],
+                  "documents": [],
+                  "status": "pending",
+                  "completed_at": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "submissionCompletedWebhook": {
+      "post": {
+        "summary": "Submission Completed Webhook",
+        "description": "The <strong>'submission.completed'</strong> event is triggered when the submission is completed by all signing parties.",
+        "operationId": "submissionCompletedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionCompletedEvent"
+              },
+              "example": {
+                "event_type": "submission.completed",
+                "timestamp": "2024-05-26T17:45:13.518Z",
+                "data": {
+                  "id": 1,
+                  "name": "Sample Submission",
+                  "slug": "VyL4szTwYoSvXq",
+                  "expire_at": null,
+                  "archived_at": null,
+                  "created_at": "2024-05-26T17:32:33.447Z",
+                  "updated_at": "2024-05-26T17:32:33.447Z",
+                  "source": "invite",
+                  "submitters_order": "random",
+                  "audit_log_url": "https://docuseal.com/file/hash/audit-log.pdf",
+                  "combined_document_url": null,
+                  "submitters": [
+                    {
+                      "id": 1,
+                      "submission_id": 1,
+                      "uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "email": "mike@example.com",
+                      "slug": "S6fWFYRZus6suW",
+                      "sent_at": "2024-05-26T17:32:34.466Z",
+                      "opened_at": "2024-05-26T17:44:05.466Z",
+                      "completed_at": "2024-05-26T17:45:12.447Z",
+                      "declined_at": null,
+                      "created_at": "2024-05-26T17:32:33.466Z",
+                      "updated_at": "2024-05-26T17:32:33.466Z",
+                      "name": null,
+                      "phone": null,
+                      "external_id": null,
+                      "metadata": {},
+                      "status": "completed",
+                      "values": [
+                        {
+                          "field": "First Name",
+                          "value": "Mike"
+                        }
+                      ],
+                      "documents": [
+                        {
+                          "name": "sample-document",
+                          "url": "https://docuseal.com/file/hash/sample-document.pdf"
+                        }
+                      ],
+                      "preferences": {},
+                      "role": "First Party"
+                    }
+                  ],
+                  "template": {
+                    "id": 1,
+                    "name": "Sample Document",
+                    "created_at": "2024-05-26T16:57:28.092Z",
+                    "updated_at": "2024-05-26T16:58:07.314Z",
+                    "external_id": null,
+                    "folder_name": "Default"
+                  },
+                  "variables": {
+                    "custom_variable": "value"
+                  },
+                  "created_by_user": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "submission_events": [],
+                  "documents": [
+                    {
+                      "name": "sample-document",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf"
+                    }
+                  ],
+                  "status": "completed",
+                  "completed_at": "2024-05-26T17:45:12.447Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "submissionExpiredWebhook": {
+      "post": {
+        "summary": "Submission Expired Webhook",
+        "description": "The <strong>'submission.expired'</strong> event is triggered when the submission expires.",
+        "operationId": "submissionExpiredWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionExpiredEvent"
+              },
+              "example": {
+                "event_type": "submission.expired",
+                "timestamp": "2024-05-27T17:32:34.518Z",
+                "data": {
+                  "id": 1,
+                  "name": "Sample Submission",
+                  "slug": "VyL4szTwYoSvXq",
+                  "expire_at": "2024-05-27T17:32:33.000Z",
+                  "archived_at": null,
+                  "created_at": "2024-05-26T17:32:33.447Z",
+                  "updated_at": "2024-05-26T17:32:33.447Z",
+                  "source": "invite",
+                  "submitters_order": "random",
+                  "audit_log_url": null,
+                  "combined_document_url": null,
+                  "submitters": [
+                    {
+                      "id": 1,
+                      "submission_id": 1,
+                      "uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "email": "mike@example.com",
+                      "slug": "S6fWFYRZus6suW",
+                      "sent_at": null,
+                      "opened_at": null,
+                      "completed_at": null,
+                      "declined_at": null,
+                      "created_at": "2024-05-26T17:32:33.466Z",
+                      "updated_at": "2024-05-26T17:32:33.466Z",
+                      "name": null,
+                      "phone": null,
+                      "external_id": null,
+                      "metadata": {},
+                      "status": "awaiting",
+                      "values": [],
+                      "documents": [],
+                      "preferences": {},
+                      "role": "First Party"
+                    }
+                  ],
+                  "template": {
+                    "id": 1,
+                    "name": "Sample Document",
+                    "created_at": "2024-05-26T16:57:28.092Z",
+                    "updated_at": "2024-05-26T16:58:07.314Z",
+                    "external_id": null,
+                    "folder_name": "Default"
+                  },
+                  "variables": {
+                    "custom_variable": "value"
+                  },
+                  "created_by_user": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "submission_events": [],
+                  "documents": [],
+                  "status": "expired",
+                  "completed_at": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "submissionArchivedWebhook": {
+      "post": {
+        "summary": "Submission Archived Webhook",
+        "description": "The <strong>'submission.archived'</strong> event is triggered when the submission is archived.",
+        "operationId": "submissionArchivedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionArchivedEvent"
+              },
+              "example": {
+                "event_type": "submission.archived",
+                "timestamp": "2024-05-26T17:32:33.518Z",
+                "data": {
+                  "id": 1,
+                  "archived_at": "2024-05-26T17:32:33.447Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "templateCreatedWebhook": {
+      "post": {
+        "summary": "Template Created Webhook",
+        "description": "The <strong>'template.created'</strong> event is triggered when the template is created.",
+        "operationId": "templateCreatedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreatedEvent"
+              },
+              "example": {
+                "event_type": "template.created",
+                "timestamp": "2024-05-26T16:59:47.237Z",
+                "data": {
+                  "id": 1,
+                  "slug": "UwRU9ir5dvhSRY",
+                  "name": "Sample Document",
+                  "schema": [
+                    {
+                      "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                      "name": "sample-document"
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "uuid": "f86dbf07-2d84-490c-b372-1aaaaf0549c1",
+                      "submitter_uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "name": "First Name",
+                      "type": "text",
+                      "required": true,
+                      "preferences": {},
+                      "areas": [
+                        {
+                          "x": 0.2541666666666667,
+                          "y": 0.2266854052667579,
+                          "w": 0.3132975260416667,
+                          "h": 0.04878270348837208,
+                          "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                          "page": 0
+                        }
+                      ]
+                    },
+                    {
+                      "uuid": "1b41711b-f765-41c5-b2b9-000b88b96c6e",
+                      "submitter_uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "name": "Last Name",
+                      "type": "text",
+                      "required": true,
+                      "preferences": {},
+                      "areas": [
+                        {
+                          "x": 0.5419813368055556,
+                          "y": 0.3057829599863201,
+                          "w": 0.2188802083333333,
+                          "h": 0.05516843365253077,
+                          "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                          "page": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "submitters": [
+                    {
+                      "name": "First Party",
+                      "uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030"
+                    }
+                  ],
+                  "author_id": 1,
+                  "archived_at": null,
+                  "created_at": "2024-05-26T16:57:28.092Z",
+                  "updated_at": "2024-05-26T16:57:28.092Z",
+                  "source": "native",
+                  "folder_id": 1,
+                  "external_id": null,
+                  "preferences": {},
+                  "variables_schema": {},
+                  "shared_link": false,
+                  "folder_name": "Default",
+                  "author": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "documents": [
+                    {
+                      "id": 12,
+                      "uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf",
+                      "preview_image_url": "https://docuseal.com/file/hash/0.jpg",
+                      "filename": "sample-document.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "templateUpdatedWebhook": {
+      "post": {
+        "summary": "Template Updated Webhook",
+        "description": "The <strong>'template.updated'</strong> event is triggered when the template is updated.",
+        "operationId": "templateUpdatedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateUpdatedEvent"
+              },
+              "example": {
+                "event_type": "template.updated",
+                "timestamp": "2024-05-26T16:59:47.237Z",
+                "data": {
+                  "id": 1,
+                  "slug": "UwRU9ir5dvhSRY",
+                  "name": "Sample Document",
+                  "schema": [
+                    {
+                      "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                      "name": "sample-document"
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "uuid": "f86dbf07-2d84-490c-b372-1aaaaf0549c1",
+                      "submitter_uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "name": "First Name",
+                      "type": "text",
+                      "required": true,
+                      "preferences": {},
+                      "areas": [
+                        {
+                          "x": 0.2541666666666667,
+                          "y": 0.2266854052667579,
+                          "w": 0.3132975260416667,
+                          "h": 0.04878270348837208,
+                          "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                          "page": 0
+                        }
+                      ]
+                    },
+                    {
+                      "uuid": "1b41711b-f765-41c5-b2b9-000b88b96c6e",
+                      "submitter_uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030",
+                      "name": "Last Name",
+                      "type": "text",
+                      "required": true,
+                      "preferences": {},
+                      "areas": [
+                        {
+                          "x": 0.5419813368055556,
+                          "y": 0.3057829599863201,
+                          "w": 0.2188802083333333,
+                          "h": 0.05516843365253077,
+                          "attachment_uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                          "page": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "submitters": [
+                    {
+                      "name": "First Party",
+                      "uuid": "6b92a2d0-b511-4678-bccf-1e8a131f5030"
+                    }
+                  ],
+                  "author_id": 1,
+                  "archived_at": null,
+                  "created_at": "2024-05-26T16:57:28.092Z",
+                  "updated_at": "2024-05-26T16:57:28.092Z",
+                  "source": "native",
+                  "folder_id": 1,
+                  "external_id": null,
+                  "preferences": {},
+                  "variables_schema": {},
+                  "shared_link": false,
+                  "folder_name": "Default",
+                  "author": {
+                    "id": 1,
+                    "first_name": "John",
+                    "last_name": "Doe",
+                    "email": "john.doe@example.com"
+                  },
+                  "documents": [
+                    {
+                      "id": 12,
+                      "uuid": "84fa7c01-8b89-47e2-83f0-8623e7e4aa1c",
+                      "url": "https://docuseal.com/file/hash/sample-document.pdf",
+                      "preview_image_url": "https://docuseal.com/file/hash/0.jpg",
+                      "filename": "sample-document.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    },
+    "templateArchivedWebhook": {
+      "post": {
+        "summary": "Template Archived Webhook",
+        "description": "The <strong>'template.archived'</strong> event is triggered when the template is archived.",
+        "operationId": "templateArchivedWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateArchivedEvent"
+              },
+              "example": {
+                "event_type": "template.archived",
+                "timestamp": "2024-05-26T17:32:33.518Z",
+                "data": {
+                  "id": 1,
+                  "archived_at": "2024-05-26T17:32:33.447Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return a 200 response to acknowledge successful receipt of the webhook event."
+          }
+        }
+      }
+    }
+  }
+}

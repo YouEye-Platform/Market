@@ -12,6 +12,12 @@ https://github.com/docusealco/docuseal/blob/3.4.5/README.md
 
 The recipient signing form is a YouEye capture from DocuSeal 3.4.0 using a demo agreement. The upstream licence and attribution terms are reproduced below.
 
+agents-guide.json is DocuSeal's own API description, from
+https://raw.githubusercontent.com/docusealco/docuseal/3.4.5/docs/openapi.json
+(AGPL-3.0 with the additional terms below, like the rest of the repository). Changed by YouEye on 2026-12-31: the
+eight calls that only DocuSeal's paid edition has were left out, and summaries and descriptions were rewritten. The
+Market publishes a shortened form of it (docs/agents.md).
+
 - [DocuSeal 3.4.5 source](https://github.com/docusealco/docuseal/tree/3.4.5)
 - [AGPLv3 licence](https://raw.githubusercontent.com/docusealco/docuseal/3.4.5/LICENSE)
 - [Section 7(b) additional terms](https://raw.githubusercontent.com/docusealco/docuseal/3.4.5/LICENSE_ADDITIONAL_TERMS)

@@ -1,0 +1,88 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "TREK",
+  "version": "5.3.1",
+  "description": "What a personal key opens in TREK, written out from its source for this version. It only reads. At most 120 calls a minute."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/v1/trips": {
+   "get": {
+    "tags": [
+     "Trips"
+    ],
+    "summary": "List the trips the person owns or takes part in",
+    "description": "With their ids, titles and dates.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/trips/{id}": {
+   "get": {
+    "tags": [
+     "Trips"
+    ],
+    "summary": "One trip with its days, places, notes, bookings and places to stay",
+    "description": "Without include everything the key may read comes. A trip the person has no part in answers 404. What a trip cost, packing lists and files are only in TREK itself.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The trip's id, from the list of trips"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "What to answer, with commas between: days, places, notes, reservations, accommodations, travellers"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/bucket-list": {
+   "get": {
+    "tags": [
+     "Trips"
+    ],
+    "summary": "List the places the person wants to see one day",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/stats": {
+   "get": {
+    "tags": [
+     "Trips"
+    ],
+    "summary": "How much the person travelled: numbers of trips, countries, cities and days, the distance, and the last and the next trip",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}

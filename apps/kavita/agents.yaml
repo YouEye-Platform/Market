@@ -1,0 +1,53 @@
+# What AI agents may do through Kavita's own API, with the person's key (docs/agents.md).
+schema: youeye.app-agents.v1
+# Kavita shows its guide only in the makers' test builds; this is the one in its repository, for the version we ship,
+# with plainer words. What it leaves out is closed: people, passwords, keys and their ways in, the server's settings,
+# tasks, logs and backups, folders on the disk, accounts at other services, Kavita+ and what it costs, files and
+# pictures.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Kavita asks for these lists with a POST; nothing changes.
+  - POST /api/Series/v2
+  - POST /api/Series/all-v2
+  - POST /api/Series/on-deck
+  - POST /api/Series/recently-added-v2
+  - POST /api/Series/recently-updated-series
+  - POST /api/Series/series-by-ids
+  - POST /api/ReadingList/lists
+  - POST /api/ReadingList/all
+  - POST /api/want-to-read/v2
+  - POST /api/Reader/all-bookmarks
+  - POST /api/Annotation/all-filtered
+  - POST /api/Person/all
+ask:
+  # The libraries of the whole household.
+  - POST /api/Library/create
+  - POST /api/Library/update
+  # Deletes that are no DELETE. Kavita has no trash: everybody's progress goes with a series.
+  - POST /api/Series/delete-multiple
+  - POST /api/Volume/multiple
+  - POST /api/Chapter/delete-multiple
+  - POST /api/Collection/delete-multiple
+  - POST /api/ReadingList/delete-multiple
+  - POST /api/ReadingList/remove-read
+  - POST /api/Annotation/bulk-delete
+  - POST /api/Reader/remove-bookmarks
+  - POST /api/Reader/bulk-remove-bookmarks
+  # Taking the last series out of a collection deletes the collection.
+  - POST /api/Collection/update-series
+  # The pages the person was on are forgotten.
+  - POST /api/Reader/mark-unread
+  - POST /api/Reader/mark-volume-unread
+  - POST /api/Reader/mark-multiple-unread
+  - POST /api/Reader/mark-multiple-series-unread
+  # Many series at once.
+  - POST /api/Reader/mark-multiple-series-read
+  # Two people become one for good.
+  - POST /api/Person/merge
+  # Shows them to everybody on the server.
+  - POST /api/Collection/promote-multiple
+  - POST /api/ReadingList/promote-multiple
+  # Leaves the house by e-mail.
+  - POST /api/Device/send-to
+  - POST /api/Device/send-series-to

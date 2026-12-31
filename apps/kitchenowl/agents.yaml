@@ -1,0 +1,29 @@
+# What AI agents may do through KitchenOwl's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# KitchenOwl has no guide. This one is written from its source, for the version we ship. No agent can call what it
+# leaves out: accounts, sign-ins, tokens, who belongs to a household and its settings, exports and imports, pictures,
+# recipes of other households, and two GETs that change something (refresh-suggested-recipes, recalculate-balances).
+guide: {file: agents-guide.json}
+base: /
+look:
+  - POST /api/household/*/recipe/filter
+  # Reads a recipe from a web page and saves nothing.
+  - POST /api/household/*/recipe/scrape
+trash:
+  # Ticking off: the item stays among those bought lately, with its amount, and can be put back.
+  - DELETE /api/shoppinglist/*/item
+only:
+  # Opens a recipe to people outside the household; the person does that in KitchenOwl.
+  POST /api/household/*/recipe:
+    visibility: []
+  POST /api/recipe/*:
+    visibility: []
+  # Merging removes the other one for good.
+  POST /api/item/*:
+    merge_item_id: []
+  POST /api/category/*:
+    merge_category_id: []
+  POST /api/tag/*:
+    merge_tag_id: []
+  POST /api/expense/categories/*:
+    merge_category_id: []

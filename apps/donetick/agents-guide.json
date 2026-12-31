@@ -1,0 +1,3619 @@
+{
+ "swagger": "2.0",
+ "info": {
+  "title": "Donetick",
+  "version": "0.1.89",
+  "description": "The API description of Donetick 0.1.89. YouEye wrote many of the summaries and added calls the description leaves out, from the source."
+ },
+ "paths": {
+  "/api/v1/chores/archived": {
+   "get": {
+    "summary": "List the archived chores",
+    "description": "Retrieves all archived chores for the current user's circle",
+    "tags": [
+     "chores"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/calendar/url": {
+   "get": {
+    "description": "Returns the current user's existing iCal calendar subscription URL. Returns 404 if none has been generated yet.",
+    "tags": [
+     "chores"
+    ],
+    "summary": "Get calendar subscription URL",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "description": "Generates a calendar subscription URL for the current user. Idempotent: returns the existing URL if one was already generated.",
+    "tags": [
+     "chores"
+    ],
+    "summary": "Generate calendar subscription URL",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "description": "Revokes the current user's calendar subscription URL. Existing subscriptions stop working immediately.",
+    "tags": [
+     "chores"
+    ],
+    "summary": "Revoke calendar subscription URL",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/calendar/url/rotate": {
+   "post": {
+    "description": "Issues a new calendar subscription URL and immediately invalidates the previous one.",
+    "tags": [
+     "chores"
+    ],
+    "summary": "Rotate calendar subscription URL",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/history": {
+   "get": {
+    "summary": "What was done lately: the completed chores of the last days",
+    "description": "Retrieves completion history for all chores for the current user",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Number of days to retrieve history (default: 7)",
+      "name": "limit",
+      "in": "query"
+     },
+     {
+      "type": "boolean",
+      "description": "Include other circle members' history",
+      "name": "members",
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}": {
+   "get": {
+    "summary": "Read one chore with all its details",
+    "description": "Retrieves detailed information about a specific chore by ID",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a chore for good",
+    "description": "It cannot be brought back. PUT /api/v1/chores/{id}/archive puts it away instead.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/approve": {
+   "post": {
+    "summary": "Approve that a chore was done",
+    "description": "Approves a pending chore completion (admin/manager only)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/archive": {
+   "put": {
+    "summary": "Archive a chore: put it away without deleting it",
+    "description": "Archives a chore, hiding it from the main list",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/assignee": {
+   "put": {
+    "summary": "Change who does a chore",
+    "description": "assignee is a userId from GET /api/v1/circles/members; updatedAt is the chore's own updatedAt.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Assignee update request",
+      "name": "assignee",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.AssigneeReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/details": {
+   "get": {
+    "summary": "Read one chore with when it was last done, by whom and how often",
+    "description": "Retrieves comprehensive details about a chore including metadata",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/do": {
+   "post": {
+    "summary": "Mark a chore as done (complete it, tick it off)",
+    "description": "A repeating chore gets its next due date. All values are optional; {} is enough.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Completion details",
+      "name": "completion",
+      "in": "body",
+      "schema": {
+       "$ref": "#/definitions/chore.CompleteChoreReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/dueDate": {
+   "put": {
+    "summary": "Change when a chore is due (reschedule)",
+    "description": "updatedAt is the chore's own updatedAt from GET /api/v1/chores/{id}. dueDate is a time such as 2027-01-31T18:00:00Z, or null for none. The answer still shows the old date; GET the chore to see the new one.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Due date update request",
+      "name": "dueDate",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.DueDateReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/history": {
+   "get": {
+    "summary": "When a chore was done, and by whom",
+    "description": "Retrieves the completion history for a specific chore",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/history/{history_id}": {
+   "put": {
+    "summary": "Correct when a chore was done, or the note about it",
+    "description": "Updates a specific chore history entry (performed date, due date, notes)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "History ID",
+      "name": "history_id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "History modification request",
+      "name": "history",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.ModifyHistoryReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete an entry of a chore's history for good",
+    "description": "Deletes a specific chore history entry (creator only)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "History ID",
+      "name": "history_id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/nudge": {
+   "post": {
+    "summary": "Send a reminder about a chore to who does it",
+    "description": "Sends a reminder notification to chore assignee(s)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Nudge request",
+      "name": "nudge",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.NudgeRequest"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/pause": {
+   "put": {
+    "summary": "Pause the timer of a chore",
+    "description": "Pauses an active chore timer session (supports impersonation)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/priority": {
+   "put": {
+    "summary": "Change how important a chore is (0 none, 1 highest, 4 lowest)",
+    "description": "Updates the priority level of a chore (0-4)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Priority value (0-4)",
+      "name": "priority",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.PriorityReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/reject": {
+   "post": {
+    "summary": "Reject that a chore was done: it is open again",
+    "description": "Rejects a pending chore completion and returns it to no status (admin/manager only)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Rejection details",
+      "name": "rejection",
+      "in": "body",
+      "schema": {
+       "$ref": "#/definitions/chore.RejectChoreReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/skip": {
+   "post": {
+    "summary": "Skip a chore this time: it moves to its next due date",
+    "description": "Skips the current chore iteration and schedules the next due date (supports impersonation)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/start": {
+   "put": {
+    "summary": "Start the timer of a chore",
+    "description": "Starts or resumes a chore timer session (supports impersonation)",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/subtask": {
+   "put": {
+    "summary": "Tick off a subtask of a chore, or take the tick off",
+    "description": "id is the subtask, choreId the chore; completedAt is the time it was done, or null.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Subtask completion request",
+      "name": "subtask",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.SubtaskReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/timer": {
+   "get": {
+    "summary": "How long people worked on a chore",
+    "description": "Retrieves all time tracking sessions for a chore",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "Filter by specific history ID",
+      "name": "choreHistoryId",
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/timer/reset": {
+   "put": {
+    "summary": "Set the timer of a chore back to zero; the time so far is lost",
+    "description": "Resets the chore timer to zero and starts a new session",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/timer/{session_id}": {
+   "put": {
+    "summary": "Correct a time that was worked on a chore",
+    "description": "Updates start time, end time, or pause log for a time session",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "Session ID",
+      "name": "session_id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Time session update request",
+      "name": "session",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.UpdateTimeSessionReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a time that was worked on a chore",
+    "description": "Deletes a specific time tracking session",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "Session ID",
+      "name": "session_id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/unarchive": {
+   "put": {
+    "summary": "Bring an archived chore back",
+    "description": "Restores an archived chore to the main list",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/{id}/undo": {
+   "post": {
+    "summary": "Undo the last thing done to a chore",
+    "description": "Only the person's own completion, skip or rejection of the last 5 minutes.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Chore ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/join": {
+   "post": {
+    "description": "Requests to join a circle using an invite code",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Request to join a circle",
+    "parameters": [
+     {
+      "type": "string",
+      "description": "Invite code",
+      "name": "invite_code",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/leave": {
+   "delete": {
+    "description": "Removes the current user from a circle and restores their original circle",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Leave a circle",
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Circle ID",
+      "name": "circle_id",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/members": {
+   "get": {
+    "summary": "List the people of the household (circle) with their user ids and points",
+    "description": "Retrieves all members of the current user's circle",
+    "tags": [
+     "circles"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/members/requests": {
+   "get": {
+    "description": "Retrieves pending circle join requests (admin only)",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Get pending join requests",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/members/requests/accept": {
+   "put": {
+    "description": "Accepts a pending circle join request (admin only)",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Accept a join request",
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Request ID",
+      "name": "requestId",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/members/role": {
+   "put": {
+    "description": "Changes the role of a circle member (admin only)",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Change member role",
+    "parameters": [
+     {
+      "description": "Role change request",
+      "name": "role",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "memberId": {
+         "type": "integer"
+        },
+        "role": {
+         "$ref": "#/definitions/circle.Role"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/{id}/members/delete": {
+   "delete": {
+    "description": "Removes a member from a circle (admin only)",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Delete a circle member",
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Circle ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "Member ID to delete",
+      "name": "member_id",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/{id}/members/points/redeem": {
+   "post": {
+    "summary": "Take points off a member of the circle, because they used them",
+    "description": "Redeems points for a circle member (admin only)",
+    "tags": [
+     "circles"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Circle ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Points redemption request",
+      "name": "points",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "points": {
+         "type": "integer"
+        },
+        "userId": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/filters": {
+   "get": {
+    "summary": "List the saved filters for chores",
+    "description": "Gets all filters for the current user's circle",
+    "tags": [
+     "filters"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Save a filter for chores",
+    "description": "Creates a new filter for the current user's circle",
+    "tags": [
+     "filters"
+    ],
+    "parameters": [
+     {
+      "description": "Filter creation request",
+      "name": "filter",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/model.FilterReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/filters/by-usage": {
+   "get": {
+    "description": "Gets filters sorted by usage for the current user's circle",
+    "tags": [
+     "filters"
+    ],
+    "summary": "Get filters by usage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/filters/pinned": {
+   "get": {
+    "description": "Gets all pinned filters for the current user's circle",
+    "tags": [
+     "filters"
+    ],
+    "summary": "Get pinned filters",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/filters/{id}": {
+   "get": {
+    "description": "Gets a specific filter by ID",
+    "tags": [
+     "filters"
+    ],
+    "summary": "Get filter by ID",
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Filter ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Change a saved filter",
+    "description": "Updates an existing filter by ID",
+    "tags": [
+     "filters"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Filter ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Filter update request",
+      "name": "filter",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/model.FilterReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a saved filter",
+    "description": "Deletes a filter by ID",
+    "tags": [
+     "filters"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Filter ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/filters/{id}/toggle-pin": {
+   "post": {
+    "description": "Toggles the pin status of a filter by ID",
+    "tags": [
+     "filters"
+    ],
+    "summary": "Toggle filter pin status",
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Filter ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects": {
+   "get": {
+    "summary": "List the projects chores are sorted into",
+    "description": "Retrieves all projects for the current user's circle",
+    "tags": [
+     "projects"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a new project for chores",
+    "description": "Everyone in the circle sees it unless visibility is private, or members with memberIds.",
+    "tags": [
+     "projects"
+    ],
+    "parameters": [
+     {
+      "description": "Project creation request",
+      "name": "project",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/model.ProjectReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}": {
+   "put": {
+    "summary": "Rename a project, or change who sees it",
+    "description": "What is left out stays as it is.",
+    "tags": [
+     "projects"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Project ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "description": "Project update request",
+      "name": "project",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/model.ProjectReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a project for good",
+    "description": "Deletes a project by ID; restricted to the current user's circle",
+    "tags": [
+     "projects"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Project ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/sync/changes": {
+   "get": {
+    "summary": "What changed in the chores since the last time; since=0 gives everything",
+    "description": "Returns chores and chore histories that have changed since the given sync version cursor, along with deleted entity IDs. Paginated — call repeatedly while hasMore is true using the returned cursor.",
+    "tags": [
+     "sync"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "format": "int64",
+      "default": 0,
+      "description": "Sync version cursor (0 for initial full sync)",
+      "name": "since",
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/things": {
+   "get": {
+    "summary": "List the things: values Donetick keeps, such as a number or an on/off state",
+    "description": "Retrieves all things belonging to the current user",
+    "tags": [
+     "things"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Rename a thing or change its value",
+    "description": "Updates the name, type, and optionally the state of an existing thing",
+    "tags": [
+     "things"
+    ],
+    "parameters": [
+     {
+      "description": "Thing update request",
+      "name": "thing",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/thing.ThingRequest"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Add a thing: a value Donetick keeps",
+    "description": "type is number, boolean or text.",
+    "tags": [
+     "things"
+    ],
+    "parameters": [
+     {
+      "description": "Thing creation request",
+      "name": "thing",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/thing.ThingRequest"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/things/{id}": {
+   "delete": {
+    "summary": "Delete a thing for good",
+    "description": "Deletes a thing by ID; fails if there are chores still associated with it",
+    "tags": [
+     "things"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Thing ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/things/{id}/history": {
+   "get": {
+    "summary": "The earlier values of a thing",
+    "description": "Retrieves the state change history for a specific thing with pagination offset",
+    "tags": [
+     "things"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Thing ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "integer",
+      "description": "Pagination offset",
+      "name": "offset",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/things/{id}/state": {
+   "put": {
+    "summary": "Set the value of a thing",
+    "description": "A chore that waits for this value becomes due.",
+    "tags": [
+     "things"
+    ],
+    "parameters": [
+     {
+      "type": "integer",
+      "description": "Thing ID",
+      "name": "id",
+      "in": "path",
+      "required": true
+     },
+     {
+      "type": "string",
+      "description": "New state value",
+      "name": "value",
+      "in": "query",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/": {
+   "get": {
+    "summary": "List the open chores and tasks of the household (circle), with due date and who does them",
+    "description": "Give includeArchived=true for the archived ones too.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "type": "boolean",
+      "description": "Include archived chores",
+      "name": "includeArchived",
+      "in": "query"
+     },
+     {
+      "type": "boolean",
+      "description": "Include subtasks for chore",
+      "name": "includeSubtasks",
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Change everything about a chore: repeating, who does it, labels, subtasks",
+    "description": "The body is the whole chore with its id and updatedAt: read it first with GET /api/v1/chores/{id} and send it back changed. What is left out is emptied, except labels, subtasks, priority and the due date. To change only the name, description or due date use PUT /eapi/v1/chore/{id}.",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "description": "Chore update request",
+      "name": "chore",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.ChoreReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Add a chore or task with all details: repeating, labels, subtasks, points, who does it",
+    "description": "For a simple one-time task POST /eapi/v1/chore is shorter. name, frequencyType (once, daily, weekly, monthly, days_of_the_week …) and assignStrategy (no_assignee, keep_last_assigned, round_robin …) are needed. nextDueDate is a time such as 2027-01-31T18:00:00Z. assignees is [{\"userId\": 1}] from GET /api/v1/circles/members; assignedTo is one of them. labelsV2 is [{\"id\": 1}].",
+    "tags": [
+     "chores"
+    ],
+    "parameters": [
+     {
+      "description": "Chore creation request",
+      "name": "chore",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/chore.ChoreReq"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/circles/": {
+   "get": {
+    "description": "Retrieves all circles the current user belongs to",
+    "tags": [
+     "circles"
+    ],
+    "summary": "Get user circles",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/eapi/v1/chore": {
+   "post": {
+    "tags": [
+     "chores"
+    ],
+    "summary": "Add a one-time task or chore for the person",
+    "description": "The person does it. For a repeating chore or somebody else use POST /api/v1/chores/.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "What to do"
+        },
+        "description": {
+         "type": "string",
+         "description": "More about it"
+        },
+        "dueDate": {
+         "type": "string",
+         "description": "When it is due, with the time and the person's time zone, such as 2027-01-31T18:00:00+10:00. A day alone gets the time of day it is now."
+        },
+        "projectId": {
+         "type": "integer",
+         "description": "From GET /api/v1/projects"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/eapi/v1/chore/{id}": {
+   "put": {
+    "tags": [
+     "chores"
+    ],
+    "summary": "Change the name, the description or the due date of a chore",
+    "description": "What is left out stays as it is.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "dueDate": {
+         "type": "string",
+         "description": "A day or a time, such as 2027-01-31 or 2027-01-31T18:00:00Z"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/chores/bulk": {
+   "post": {
+    "tags": [
+     "chores"
+    ],
+    "summary": "Add several chores at once",
+    "description": "Up to 100, each like the body of POST /api/v1/chores/.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "chores"
+       ],
+       "properties": {
+        "chores": {
+         "type": "array",
+         "items": {
+          "$ref": "#/definitions/chore.ChoreReq"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/labels": {
+   "get": {
+    "tags": [
+     "labels"
+    ],
+    "summary": "List the labels for chores",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "labels"
+    ],
+    "summary": "Make a new label for chores",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "color": {
+         "type": "string",
+         "description": "Such as #2196f3"
+        },
+        "isShared": {
+         "type": "boolean",
+         "description": "true: everyone in the circle can use it"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "labels"
+    ],
+    "summary": "Rename a label or change its colour",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "id",
+        "name"
+       ],
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "color": {
+         "type": "string"
+        },
+        "isShared": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/labels/{id}": {
+   "delete": {
+    "tags": [
+     "labels"
+    ],
+    "summary": "Delete a label for good",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/sections": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "List the columns (sections) of a project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Add a column (section) to a project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/sections/{sectionId}": {
+   "put": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Rename a column of a project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The project",
+      "type": "integer"
+     },
+     {
+      "name": "sectionId",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Delete a column of a project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The project",
+      "type": "integer"
+     },
+     {
+      "name": "sectionId",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/sections/{sectionId}/move": {
+   "put": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Move a column of a project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The project",
+      "type": "integer"
+     },
+     {
+      "name": "sectionId",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "afterSectionId": {
+         "type": "integer",
+         "description": "The column it comes after; left out: first"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/board/chores/{choreId}/move": {
+   "put": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Move a chore to another column of its project's board",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The project",
+      "type": "integer"
+     },
+     {
+      "name": "choreId",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "sectionId"
+       ],
+       "properties": {
+        "sectionId": {
+         "type": "integer"
+        },
+        "afterChoreId": {
+         "type": "integer",
+         "description": "The chore it comes after; left out: first"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{id}/access-preview": {
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "See who would gain or lose a project before changing who sees it",
+    "description": "Changes nothing.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "visibility": {
+         "type": "string",
+         "enum": [
+          "private",
+          "members",
+          "circle"
+         ]
+        },
+        "memberIds": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rewards": {
+   "get": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "List the rewards people can get for their points",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Add a reward for points",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name",
+        "pointsCost"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "pointsCost": {
+         "type": "integer",
+         "description": "How many points it costs"
+        },
+        "isActive": {
+         "type": "boolean"
+        },
+        "autoApprove": {
+         "type": "boolean",
+         "description": "true: no admin has to approve it"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/rewards/{id}": {
+   "put": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Change a reward",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "required": [
+        "name",
+        "pointsCost"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "pointsCost": {
+         "type": "integer",
+         "description": "How many points it costs"
+        },
+        "isActive": {
+         "type": "boolean"
+        },
+        "autoApprove": {
+         "type": "boolean",
+         "description": "true: no admin has to approve it"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Delete a reward for good",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rewards/{id}/redeem": {
+   "post": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Ask for a reward: it costs the person's points",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rewards/redemptions": {
+   "get": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "List the rewards people asked for",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "type": "string",
+      "enum": [
+       "pending",
+       "approved",
+       "rejected"
+      ]
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rewards/redemptions/{id}/approve": {
+   "post": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Approve a reward somebody asked for: their points are taken",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/rewards/redemptions/{id}/reject": {
+   "post": {
+    "tags": [
+     "rewards"
+    ],
+    "summary": "Refuse a reward somebody asked for",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "type": "integer"
+     },
+     {
+      "name": "body",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "type": "object",
+       "properties": {
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/users/profile": {
+   "get": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Who the person is in Donetick: name, user id and circle",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ },
+ "definitions": {
+  "chore.ActionOptions": {
+   "type": "object",
+   "properties": {
+    "createdAt": {
+     "type": "string"
+    },
+    "nextDueDate": {
+     "type": "string"
+    },
+    "syncVersion": {
+     "type": "integer"
+    }
+   }
+  },
+  "chore.AssigneeReq": {
+   "type": "object",
+   "required": [
+    "assignee",
+    "updatedAt"
+   ],
+   "properties": {
+    "assignee": {
+     "type": "integer"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "chore.ChoreReq": {
+   "type": "object",
+   "required": [
+    "assignStrategy",
+    "frequencyType",
+    "name"
+   ],
+   "properties": {
+    "assignStrategy": {
+     "enum": [
+      "no_assignee",
+      "least_assigned",
+      "least_completed",
+      "random",
+      "keep_last_assigned",
+      "random_except_last_assigned",
+      "round_robin"
+     ],
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.AssignmentStrategy"
+      }
+     ]
+    },
+    "assignedTo": {
+     "type": "integer"
+    },
+    "assignees": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.ChoreAssignees"
+     }
+    },
+    "completionWindow": {
+     "type": "integer"
+    },
+    "description": {
+     "type": "string"
+    },
+    "draftId": {
+     "type": "string"
+    },
+    "frequency": {
+     "type": "integer"
+    },
+    "frequencyMetadata": {
+     "$ref": "#/definitions/model.FrequencyMetadata"
+    },
+    "frequencyType": {
+     "enum": [
+      "once",
+      "daily",
+      "weekly",
+      "monthly",
+      "yearly",
+      "adaptive",
+      "interval",
+      "days_of_the_week",
+      "day_of_the_month",
+      "trigger",
+      "no_repeat",
+      "always"
+     ],
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.FrequencyType"
+      }
+     ]
+    },
+    "id": {
+     "type": "integer"
+    },
+    "isActive": {
+     "type": "boolean"
+    },
+    "isPrivate": {
+     "type": "boolean"
+    },
+    "isRolling": {
+     "type": "boolean"
+    },
+    "labelsV2": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/definitions/model.LabelReq"
+     }
+    },
+    "name": {
+     "type": "string"
+    },
+    "nextDueDate": {
+     "description": "Next due date in RFC3339 format",
+     "type": "string"
+    },
+    "notification": {
+     "type": "boolean"
+    },
+    "notificationMetadata": {
+     "$ref": "#/definitions/model.NotificationMetadata"
+    },
+    "points": {
+     "type": "integer"
+    },
+    "priority": {
+     "type": "integer"
+    },
+    "projectId": {
+     "type": "integer"
+    },
+    "requireApproval": {
+     "type": "boolean"
+    },
+    "subTasks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.SubTask"
+     }
+    },
+    "thingTrigger": {
+     "$ref": "#/definitions/model.ThingTrigger"
+    },
+    "updatedAt": {
+     "type": "string"
+    },
+    "sectionId": {
+     "type": "integer",
+     "description": "The column of the project's board; only for a new chore"
+    },
+    "completionActions": {
+     "type": "array",
+     "description": "What a completed chore does to things",
+     "items": {
+      "type": "object",
+      "properties": {
+       "thingId": {
+        "type": "integer"
+       },
+       "operation": {
+        "type": "string"
+       },
+       "value": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "chore.CompleteChoreReq": {
+   "type": "object",
+   "properties": {
+    "actionOptions": {
+     "$ref": "#/definitions/chore.ActionOptions"
+    },
+    "completedBy": {
+     "description": "The completed by only can be populated by the admin or super user.",
+     "type": "integer"
+    },
+    "completedTime": {
+     "description": "Completion date in RFC3339 format (defaults to now).",
+     "type": "string"
+    },
+    "note": {
+     "description": "This is going to be deprecated in future release, use \"Notes\" instead.",
+     "type": "string",
+     "minLength": 1
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "chore.DueDateReq": {
+   "type": "object",
+   "required": [
+    "updatedAt"
+   ],
+   "properties": {
+    "dueDate": {
+     "type": "string"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "chore.ModifyHistoryReq": {
+   "type": "object",
+   "properties": {
+    "dueDate": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    },
+    "performedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "chore.NudgeRequest": {
+   "type": "object",
+   "properties": {
+    "all_assignees": {
+     "description": "If true, send to all assignees; if false, send to current assignee",
+     "type": "boolean"
+    },
+    "message": {
+     "description": "Optional custom message",
+     "type": "string"
+    }
+   }
+  },
+  "chore.PriorityReq": {
+   "type": "object",
+   "required": [
+    "priority"
+   ],
+   "properties": {
+    "priority": {
+     "type": "integer"
+    }
+   }
+  },
+  "chore.RejectChoreReq": {
+   "type": "object",
+   "properties": {
+    "actionOptions": {
+     "$ref": "#/definitions/chore.ActionOptions"
+    },
+    "note": {
+     "description": "This is going to be deprecated in future release, use \"Notes\" instead.",
+     "type": "string",
+     "minLength": 1
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "chore.StatusUpdateReq": {
+   "type": "object",
+   "required": [
+    "status",
+    "updatedAt"
+   ],
+   "properties": {
+    "status": {
+     "$ref": "#/definitions/model.Status"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "chore.SubtaskReq": {
+   "type": "object",
+   "properties": {
+    "choreId": {
+     "type": "integer"
+    },
+    "completedAt": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    }
+   }
+  },
+  "chore.TimerUpdateReq": {
+   "type": "object",
+   "required": [
+    "duration",
+    "updatedAt"
+   ],
+   "properties": {
+    "duration": {
+     "type": "integer"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "chore.UpdateTimeSessionReq": {
+   "type": "object",
+   "properties": {
+    "endTime": {
+     "type": "string"
+    },
+    "pauseLog": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.PauseLogEntry"
+     }
+    },
+    "startTime": {
+     "type": "string"
+    }
+   }
+  },
+  "circle.Circle": {
+   "type": "object",
+   "properties": {
+    "created_at": {
+     "description": "Created at",
+     "type": "string"
+    },
+    "created_by": {
+     "description": "Created by",
+     "type": "integer"
+    },
+    "disabled": {
+     "description": "Disabled",
+     "type": "boolean"
+    },
+    "expiredAt": {
+     "description": "read one column",
+     "type": "string"
+    },
+    "id": {
+     "description": "Unique identifier",
+     "type": "integer"
+    },
+    "invite_code": {
+     "description": "Invite code",
+     "type": "string"
+    },
+    "name": {
+     "description": "Full name",
+     "type": "string"
+    },
+    "subscriptionStatus": {
+     "description": "read one column",
+     "type": "string"
+    },
+    "updated_at": {
+     "description": "Updated at",
+     "type": "string"
+    },
+    "webhook_url": {
+     "description": "Webhook URL",
+     "type": "string"
+    }
+   }
+  },
+  "circle.Role": {
+   "type": "string",
+   "enum": [
+    "admin",
+    "member",
+    "manager"
+   ],
+   "x-enum-varnames": [
+    "RoleAdmin",
+    "RoleMember",
+    "RoleManager"
+   ]
+  },
+  "circle.UserCircleDetail": {
+   "type": "object",
+   "properties": {
+    "circleId": {
+     "description": "Circle ID",
+     "type": "integer"
+    },
+    "createdAt": {
+     "description": "Created at",
+     "type": "string"
+    },
+    "displayName": {
+     "type": "string"
+    },
+    "id": {
+     "description": "Unique identifier",
+     "type": "integer"
+    },
+    "image": {
+     "description": "Image",
+     "type": "string"
+    },
+    "isActive": {
+     "type": "boolean"
+    },
+    "points": {
+     "description": "Points",
+     "type": "integer"
+    },
+    "pointsRedeemed": {
+     "description": "Points Redeemed",
+     "type": "integer"
+    },
+    "role": {
+     "description": "Role",
+     "allOf": [
+      {
+       "$ref": "#/definitions/circle.UserRole"
+      }
+     ]
+    },
+    "updatedAt": {
+     "description": "Updated at",
+     "type": "string"
+    },
+    "userId": {
+     "description": "User ID",
+     "type": "integer"
+    },
+    "username": {
+     "type": "string"
+    }
+   }
+  },
+  "circle.UserRole": {
+   "type": "string",
+   "enum": [
+    "admin",
+    "member",
+    "manager"
+   ],
+   "x-enum-varnames": [
+    "UserRoleAdmin",
+    "UserRoleMember",
+    "UserRoleManager"
+   ]
+  },
+  "donetick_com_core_internal_storage_model.EntityType": {
+   "type": "integer",
+   "enum": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x-enum-varnames": [
+    "EntityTypeUnknown",
+    "EntityTypeChoreDescription",
+    "EntityTypeChoreHistory",
+    "EntityTypeThing",
+    "EntityTypeChoreAttachment",
+    "EntityTypeChoreAttachmentDraft",
+    "EntityTypeChoreDescriptionDraft"
+   ]
+  },
+  "model.AssignmentStrategy": {
+   "type": "string",
+   "enum": [
+    "random",
+    "least_assigned",
+    "least_completed",
+    "keep_last_assigned",
+    "random_except_last_assigned",
+    "round_robin",
+    "no_assignee"
+   ],
+   "x-enum-varnames": [
+    "AssignmentStrategyRandom",
+    "AssignmentStrategyLeastAssigned",
+    "AssignmentStrategyLeastCompleted",
+    "AssignmentStrategyKeepLastAssigned",
+    "AssignmentStrategyRandomExceptLastAssigned",
+    "AssignmentStrategyRoundRobin",
+    "AssignmentStrategyNoAssignee"
+   ]
+  },
+  "model.Chore": {
+   "type": "object",
+   "properties": {
+    "assignStrategy": {
+     "description": "How the chore is assigned",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.AssignmentStrategy"
+      }
+     ]
+    },
+    "assignedTo": {
+     "description": "Who the chore is assigned to",
+     "type": "integer"
+    },
+    "assignees": {
+     "description": "Assignees of the chore",
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.ChoreAssignees"
+     }
+    },
+    "attachments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.StorageFile"
+     }
+    },
+    "circleId": {
+     "description": "The circle this chore is in",
+     "type": "integer"
+    },
+    "completionWindow": {
+     "description": "Number seconds before the chore is due that it can be completed",
+     "type": "integer"
+    },
+    "createdAt": {
+     "description": "When the chore was created",
+     "type": "string"
+    },
+    "createdBy": {
+     "description": "Who created the chore",
+     "type": "integer"
+    },
+    "description": {
+     "description": "Description of the chore",
+     "type": "string"
+    },
+    "frequency": {
+     "description": "Number of days, weeks, months, or years between chores",
+     "type": "integer"
+    },
+    "frequencyMetadata": {
+     "description": "Additional frequency information for v2 (if used)",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.FrequencyMetadata"
+      }
+     ]
+    },
+    "frequencyType": {
+     "description": "\"daily\", \"weekly\", \"monthly\", \"yearly\", \"adaptive\",or \"custom\"",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.FrequencyType"
+      }
+     ]
+    },
+    "id": {
+     "type": "integer"
+    },
+    "isActive": {
+     "description": "Whether the chore is active",
+     "type": "boolean"
+    },
+    "isPrivate": {
+     "description": "Whether the chore is private",
+     "type": "boolean"
+    },
+    "isRolling": {
+     "description": "Whether the chore is rolling",
+     "type": "boolean"
+    },
+    "labelsV2": {
+     "description": "Labels for the chore",
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.Label"
+     }
+    },
+    "name": {
+     "description": "Chore description",
+     "type": "string"
+    },
+    "nextDueDate": {
+     "description": "When the chore is due",
+     "type": "string"
+    },
+    "notification": {
+     "description": "Whether the chore has notification",
+     "type": "boolean"
+    },
+    "notificationMetadata": {
+     "description": "Additional notification information",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.NotificationMetadata"
+      }
+     ]
+    },
+    "points": {
+     "description": "Points for completing the chore",
+     "type": "integer"
+    },
+    "priority": {
+     "type": "integer"
+    },
+    "project": {
+     "description": "Project relationship",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.Project"
+      }
+     ]
+    },
+    "projectId": {
+     "description": "The project this chore belongs to",
+     "type": "integer"
+    },
+    "requireApproval": {
+     "description": "Whether chore completion requires admin approval",
+     "type": "boolean"
+    },
+    "status": {
+     "$ref": "#/definitions/model.Status"
+    },
+    "subTasks": {
+     "description": "Subtasks for the chore",
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.SubTask"
+     }
+    },
+    "syncVersion": {
+     "type": "integer"
+    },
+    "thingChore": {
+     "description": "ThingChore relationship",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.ThingChore"
+      }
+     ]
+    },
+    "updatedAt": {
+     "description": "When the chore was last updated",
+     "type": "string"
+    },
+    "updatedBy": {
+     "description": "Who last updated the chore",
+     "type": "integer"
+    }
+   }
+  },
+  "model.ChoreAssignees": {
+   "type": "object",
+   "properties": {
+    "userId": {
+     "description": "The user this assignee is for",
+     "type": "integer"
+    }
+   }
+  },
+  "model.ChoreHistory": {
+   "type": "object",
+   "properties": {
+    "assignedTo": {
+     "description": "Who the chore was assigned to",
+     "type": "integer"
+    },
+    "choreId": {
+     "description": "The chore this history is for",
+     "type": "integer"
+    },
+    "completedBy": {
+     "description": "Who completed the chore",
+     "type": "integer"
+    },
+    "createdAt": {
+     "description": "When the record was created (immutable after insert)",
+     "type": "string"
+    },
+    "dueDate": {
+     "description": "When the chore was due",
+     "type": "string"
+    },
+    "duration": {
+     "description": "Duration in seconds calculated from query (read-only, no DB column)",
+     "type": "integer"
+    },
+    "id": {
+     "description": "Unique identifier",
+     "type": "integer"
+    },
+    "notes": {
+     "description": "Notes about the chore",
+     "type": "string"
+    },
+    "performedAt": {
+     "description": "When the chore was performed (completed or skipped)",
+     "type": "string"
+    },
+    "points": {
+     "description": "Points for completing the chore",
+     "type": "integer"
+    },
+    "status": {
+     "description": "Status of the chore (1=completed, 2=skipped)",
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.ChoreHistoryStatus"
+      }
+     ]
+    },
+    "syncVersion": {
+     "type": "integer"
+    },
+    "updatedAt": {
+     "description": "When the record was last updated",
+     "type": "string"
+    }
+   }
+  },
+  "model.ChoreHistoryStatus": {
+   "type": "integer",
+   "format": "int32",
+   "enum": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x-enum-varnames": [
+    "ChoreHistoryStatusStarted",
+    "ChoreHistoryStatusCompleted",
+    "ChoreHistoryStatusSkipped",
+    "ChoreHistoryStatusPendingApproval",
+    "ChoreHistoryStatusRejected",
+    "ChoreHistoryStatusMissed",
+    "ChoreHistoryStatusRescheduled"
+   ]
+  },
+  "model.Filter": {
+   "type": "object",
+   "properties": {
+    "circleId": {
+     "type": "integer"
+    },
+    "color": {
+     "type": "string"
+    },
+    "conditions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.FilterCondition"
+     }
+    },
+    "createdAt": {
+     "type": "string"
+    },
+    "createdBy": {
+     "type": "integer"
+    },
+    "description": {
+     "type": "string"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "isPinned": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    },
+    "operator": {
+     "$ref": "#/definitions/model.LogicalOperator"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "model.FilterCondition": {
+   "type": "object",
+   "required": [
+    "operator",
+    "type"
+   ],
+   "properties": {
+    "operator": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "assignee",
+      "createdBy",
+      "priority",
+      "status",
+      "dueDate",
+      "label",
+      "project",
+      "points"
+     ]
+    },
+    "value": {}
+   }
+  },
+  "model.FilterReq": {
+   "type": "object",
+   "required": [
+    "conditions",
+    "name"
+   ],
+   "properties": {
+    "color": {
+     "type": "string"
+    },
+    "conditions": {
+     "type": "array",
+     "maxItems": 20,
+     "minItems": 1,
+     "items": {
+      "$ref": "#/definitions/model.FilterCondition"
+     }
+    },
+    "description": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "icon": {
+     "type": "string",
+     "maxLength": 50
+    },
+    "isPinned": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 100,
+     "minLength": 1
+    },
+    "operator": {
+     "enum": [
+      "AND",
+      "OR"
+     ],
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.LogicalOperator"
+      }
+     ]
+    }
+   }
+  },
+  "model.FrequencyMetadata": {
+   "type": "object",
+   "properties": {
+    "days": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "months": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "occurrences": {
+     "description": "e.g. [\"1\",\"3\",\"last\"] for 1st, 3rd, and last occurrence of the day",
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "time": {
+     "type": "string"
+    },
+    "timezone": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string",
+     "enum": [
+      "hours",
+      "days",
+      "weeks",
+      "months",
+      "years"
+     ]
+    },
+    "weekNumbers": {
+     "description": "DEPRECATED: use Occurrences instead",
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "weekPattern": {
+     "enum": [
+      "every_week",
+      "week_of_month",
+      "week_of_quarter"
+     ],
+     "allOf": [
+      {
+       "$ref": "#/definitions/model.Weekpattern"
+      }
+     ]
+    }
+   }
+  },
+  "model.FrequencyType": {
+   "type": "string",
+   "enum": [
+    "once",
+    "daily",
+    "weekly",
+    "monthly",
+    "yearly",
+    "adaptive",
+    "interval",
+    "days_of_the_week",
+    "day_of_the_month",
+    "trigger",
+    "no_repeat",
+    "always"
+   ],
+   "x-enum-varnames": [
+    "FrequencyTypeOnce",
+    "FrequencyTypeDaily",
+    "FrequencyTypeWeekly",
+    "FrequencyTypeMonthly",
+    "FrequencyTypeYearly",
+    "FrequencyTypeAdaptive",
+    "FrequencyTypeInterval",
+    "FrequencyTypeDayOfTheWeek",
+    "FrequencyTypeDayOfTheMonth",
+    "FrequencyTypeTrigger",
+    "FrequencyTypeNoRepeat",
+    "FrequencyTypeAlways"
+   ]
+  },
+  "model.Label": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string"
+    },
+    "created_by": {
+     "type": "integer"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "model.LabelReq": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.LogicalOperator": {
+   "type": "string",
+   "enum": [
+    "AND",
+    "OR"
+   ],
+   "x-enum-varnames": [
+    "LogicalOperatorAND",
+    "LogicalOperatorOR"
+   ]
+  },
+  "model.NotificationMetadata": {
+   "type": "object",
+   "properties": {
+    "circleGroup": {
+     "type": "boolean"
+    },
+    "circleGroupID": {
+     "type": "integer"
+    },
+    "completion": {
+     "type": "boolean"
+    },
+    "dueDate": {
+     "type": "boolean"
+    },
+    "nagging": {
+     "type": "boolean"
+    },
+    "predue": {
+     "type": "boolean"
+    },
+    "templates": {
+     "description": "Template for notification",
+     "type": "array",
+     "maxItems": 5,
+     "items": {
+      "$ref": "#/definitions/model.NotificationTemplate"
+     }
+    }
+   }
+  },
+  "model.NotificationTemplate": {
+   "type": "object",
+   "properties": {
+    "unit": {
+     "$ref": "#/definitions/model.NotificationTemplateUnit"
+    },
+    "value": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.NotificationTemplateUnit": {
+   "type": "string",
+   "enum": [
+    "m",
+    "h",
+    "d"
+   ],
+   "x-enum-varnames": [
+    "NotificationTemplateUnitMinute",
+    "NotificationTemplateUnitHour",
+    "NotificationTemplateUnitDay"
+   ]
+  },
+  "model.PauseLogEntry": {
+   "type": "object",
+   "properties": {
+    "duration": {
+     "type": "integer"
+    },
+    "end": {
+     "type": "string"
+    },
+    "start": {
+     "type": "string"
+    },
+    "updatedBy": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.Project": {
+   "type": "object",
+   "properties": {
+    "circleId": {
+     "type": "integer"
+    },
+    "color": {
+     "type": "string"
+    },
+    "createdAt": {
+     "type": "string"
+    },
+    "created_by": {
+     "type": "integer"
+    },
+    "description": {
+     "type": "string"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "isDefault": {
+     "type": "boolean"
+    },
+    "isPrivate": {
+     "description": "Whether the project is only visible to its creator",
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    },
+    "updatedAt": {
+     "type": "string"
+    }
+   }
+  },
+  "model.ProjectReq": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "isPrivate": {
+     "description": "IsPrivate is optional: when omitted on update the current value is kept, so\nolder clients that don't know about the field can't accidentally unset it.",
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    },
+    "visibility": {
+     "type": "string",
+     "enum": [
+      "private",
+      "members",
+      "circle"
+     ],
+     "description": "Who sees it: only the owner, some members, or the whole circle"
+    },
+    "memberIds": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "description": "User ids, with visibility members"
+    },
+    "view": {
+     "type": "string",
+     "description": "How the person sees it: board, list, default, compact or calendar"
+    }
+   }
+  },
+  "model.Status": {
+   "type": "integer",
+   "format": "int32",
+   "enum": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "x-enum-varnames": [
+    "ChoreStatusNoStatus",
+    "ChoreStatusInProgress",
+    "ChoreStatusPaused",
+    "ChoreStatusPendingApproval"
+   ]
+  },
+  "model.StorageFile": {
+   "type": "object",
+   "properties": {
+    "created_at": {
+     "type": "integer"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "entity_id": {
+     "type": "integer"
+    },
+    "entity_type": {
+     "$ref": "#/definitions/donetick_com_core_internal_storage_model.EntityType"
+    },
+    "file_name": {
+     "type": "string"
+    },
+    "file_path": {
+     "type": "string"
+    },
+    "sign": {
+     "description": "Sign is a fetchable (signed) URL populated at serialization time; never stored.",
+     "type": "string"
+    },
+    "size_bytes": {
+     "type": "integer"
+    },
+    "user_id": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.SubTask": {
+   "type": "object",
+   "properties": {
+    "completedAt": {
+     "type": "string"
+    },
+    "completedBy": {
+     "type": "integer"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "orderId": {
+     "type": "integer"
+    },
+    "parentId": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.Thing": {
+   "type": "object",
+   "properties": {
+    "circleId": {
+     "type": "integer"
+    },
+    "createdAt": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "state": {
+     "type": "string"
+    },
+    "thingChores": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.ThingChore"
+     }
+    },
+    "type": {
+     "type": "string"
+    },
+    "updatedAt": {
+     "type": "string"
+    },
+    "userID": {
+     "type": "integer"
+    }
+   }
+  },
+  "model.ThingChore": {
+   "type": "object",
+   "properties": {
+    "choreId": {
+     "type": "integer"
+    },
+    "condition": {
+     "type": "string"
+    },
+    "thingId": {
+     "type": "integer"
+    },
+    "triggerState": {
+     "type": "string"
+    }
+   }
+  },
+  "model.ThingTrigger": {
+   "type": "object",
+   "required": [
+    "thingID",
+    "triggerState"
+   ],
+   "properties": {
+    "condition": {
+     "type": "string"
+    },
+    "thingID": {
+     "type": "integer"
+    },
+    "triggerState": {
+     "type": "string"
+    }
+   }
+  },
+  "model.TimeSession": {
+   "type": "object",
+   "properties": {
+    "choreHistoryId": {
+     "description": "The chore history this session is for",
+     "type": "integer"
+    },
+    "choreId": {
+     "type": "integer"
+    },
+    "duration": {
+     "type": "integer"
+    },
+    "endTime": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "pauseLog": {
+     "description": "Track pause/resume times",
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/model.PauseLogEntry"
+     }
+    },
+    "startTime": {
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/definitions/model.TimeSessionStatus"
+    },
+    "updatedAt": {
+     "description": "When the session was last updated",
+     "type": "string"
+    },
+    "updatedBy": {
+     "description": "Who last updated the session",
+     "type": "integer"
+    }
+   }
+  },
+  "model.TimeSessionStatus": {
+   "type": "integer",
+   "format": "int32",
+   "enum": [
+    0,
+    1,
+    2
+   ],
+   "x-enum-varnames": [
+    "TimeSessionStatusActive",
+    "TimeSessionStatusPaused",
+    "TimeSessionStatusCompleted"
+   ]
+  },
+  "model.Weekpattern": {
+   "type": "string",
+   "enum": [
+    "every_week",
+    "week_of_month",
+    "week_of_quarter"
+   ],
+   "x-enum-comments": {
+    "WeekPatternWeekOfMonth": "e.g. [\"1\",\"3\",\"last\"] for 1st, 3rd, and last occurrence of the day in the month",
+    "WeekPatternWeekOfQuarter": "e.g. [\"1\",\"2\",\"3\"] for 1st, 2nd, and 3rd occurrence of the day in the quarter"
+   },
+   "x-enum-descriptions": [
+    "",
+    "e.g. [\"1\",\"3\",\"last\"] for 1st, 3rd, and last occurrence of the day in the month",
+    "e.g. [\"1\",\"2\",\"3\"] for 1st, 2nd, and 3rd occurrence of the day in the quarter"
+   ],
+   "x-enum-varnames": [
+    "WeekpatternEveryWeek",
+    "WeekPatternWeekOfMonth",
+    "WeekPatternWeekOfQuarter"
+   ]
+  },
+  "thing.ThingRequest": {
+   "type": "object",
+   "required": [
+    "name",
+    "type"
+   ],
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "state": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "basePath": "/",
+ "consumes": [
+  "application/json"
+ ]
+}

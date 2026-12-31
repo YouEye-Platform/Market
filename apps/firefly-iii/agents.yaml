@@ -1,0 +1,40 @@
+# What AI agents may do through Firefly III's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Firefly III serves no guide of its own; its makers keep one beside the app, in their api-docs repository.
+guide: {file: agents-guide.json}
+base: /api
+# Firefly III has no bin to take things back from, so every delete asks (there is no "trash" here).
+ask:
+  # Changes many transactions at once.
+  - POST /api/v1/data/bulk/transactions
+  - POST /api/v1/batch/finish
+  - POST /api/v1/rules/*/trigger
+  - POST /api/v1/rule-groups/*/trigger
+  # Rules go on changing transactions by themselves, and can delete them.
+  - POST /api/v1/rules
+  - PUT /api/v1/rules/*
+  - POST /api/v1/rule-groups
+  - PUT /api/v1/rule-groups/*
+  # Send transactions to other servers.
+  - POST /api/v1/webhooks/**
+  - PUT /api/v1/webhooks/*
+  # Settings: the currencies and kinds of links are everybody's, the main currency counts all sums anew.
+  - POST /api/v1/currencies/**
+  - PUT /api/v1/currencies/*
+  - POST /api/v1/link-types
+  - PUT /api/v1/link-types/*
+  - PUT /api/v1/user-groups/*
+never:
+  # Everybody's accounts, and the settings of the whole app.
+  - "* /api/v1/users/**"
+  - "* /api/v1/configuration/**"
+  # The person's settings hold the keys of their notification services under plain names.
+  - "* /api/v1/preferences/**"
+  # Wipes everything of one kind, or what was deleted before.
+  - DELETE /api/v1/data/destroy
+  - DELETE /api/v1/data/purge
+  # The nightly work, started with a key in the address.
+  - GET /api/v1/cron/*
+mask:
+  # Where a webhook sends to: such an address is often a key itself.
+  - url

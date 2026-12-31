@@ -1,0 +1,340 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "openGym",
+  "version": "1.4.7",
+  "description": "What a personal key opens in openGym: the person's own training data, as far as the key may see it. The key sees or changes only what was chosen for it in openGym."
+ },
+ "servers": [
+  {
+   "url": "/"
+  }
+ ],
+ "paths": {
+  "/api/token/me": {
+   "get": {
+    "summary": "Whose data the key opens, and what it may see or change",
+    "tags": [
+     "Training data"
+    ],
+    "operationId": "tokenMe",
+    "security": [
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The profile (id, name) and the token (id, name, scopes, expiry).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            }
+           }
+          },
+          "token": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "scopes": {
+             "$ref": "#/components/schemas/TokenScopes"
+            },
+            "exp": {
+             "type": "integer",
+             "nullable": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/TokenRefused"
+     },
+     "429": {
+      "description": "Too many reads with this token this minute (`TOKEN_READS_PER_MIN`",
+      "120).": null
+     }
+    }
+   }
+  },
+  "/api/token/data": {
+   "get": {
+    "summary": "Read the person's training data: workouts, exercises, plans, routines, goals (the month's challenges), body weight and what else the key may see",
+    "description": "One document; nothing can be searched or left out. state holds the data, rev its revision. workouts is the history. Dates and weights are in the person's own units, which stand in the same document.",
+    "tags": [
+     "Training data"
+    ],
+    "operationId": "tokenData",
+    "security": [
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The scoped document (null before the profile first synced) and its revision.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "state": {
+           "type": "object",
+           "nullable": true
+          },
+          "rev": {
+           "type": "integer"
+          },
+          "wid": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/TokenRefused"
+     },
+     "429": {
+      "description": "Too many reads with this token this minute."
+     }
+    }
+   },
+   "put": {
+    "summary": "Change the training data the key may change",
+    "description": "Usual keys only read: then this answers 403. Read the document first and send its rev as baseRev. In state, send only the parts you change (such as queue or routines), each one WHOLE: what is missing inside a part you send is deleted. Never send back workouts from an answer that was cut off. 409 means it changed in between: read again.",
+    "tags": [
+     "Training data"
+    ],
+    "operationId": "tokenDataPut",
+    "security": [
+     {
+      "tokenAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "state",
+         "baseRev"
+        ],
+        "properties": {
+         "state": {
+          "type": "object"
+         },
+         "baseRev": {
+          "type": "integer"
+         },
+         "baseWid": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Saved (or `unchanged`), with the new revision.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "unchanged": {
+           "type": "boolean"
+          },
+          "rev": {
+           "type": "integer"
+          },
+          "wid": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "No state, no `baseRev` (`base-rev`), or an invalid document."
+     },
+     "401": {
+      "$ref": "#/components/responses/TokenRefused"
+     },
+     "403": {
+      "description": "A key outside what the token may change (`scope`)."
+     },
+     "409": {
+      "description": "The revision moved (body has `state` and `rev`), or the profile never synced (`not-synced`)."
+     },
+     "429": {
+      "description": "Too many writes with this token this hour."
+     }
+    }
+   }
+  },
+  "/api/token/data/rev": {
+   "get": {
+    "summary": "Only the revision, to see whether the data changed",
+    "tags": [
+     "Training data"
+    ],
+    "operationId": "tokenDataRev",
+    "security": [
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The revision and write id.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "rev": {
+           "type": "integer"
+          },
+          "wid": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/TokenRefused"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "TokenScopes": {
+    "type": "object",
+    "description": "Per category `off`, `view` or `apply` (notes at most `view`). Missing is `off`.",
+    "properties": {
+     "workouts": {
+      "type": "string",
+      "enum": [
+       false,
+       "view",
+       "apply"
+      ]
+     },
+     "plans": {
+      "type": "string",
+      "enum": [
+       false,
+       "view",
+       "apply"
+      ]
+     },
+     "bodyweight": {
+      "type": "string",
+      "enum": [
+       false,
+       "view",
+       "apply"
+      ]
+     },
+     "measurements": {
+      "type": "string",
+      "enum": [
+       false,
+       "view",
+       "apply"
+      ]
+     },
+     "notes": {
+      "type": "string",
+      "enum": [
+       false,
+       "view"
+      ]
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "properties": {
+     "error": {
+      "type": "string",
+      "description": "Human-readable message. This is the only error shape the API has."
+     },
+     "code": {
+      "type": "string",
+      "description": "A stable reason on the password, throttle and media routes, for a client to word in its own language (`bad-credentials`, `locked`, `too-short`, `media-quota`, …). Media refusals add the numbers to word it with (`maxMB`, `maxSec`, `usedMB`, `quotaMB`)."
+     },
+     "retryAfter": {
+      "type": "integer",
+      "description": "429 only. The same number of seconds as the Retry-After header."
+     }
+    }
+   }
+  },
+  "responses": {
+   "TokenRefused": {
+    "description": "No token, an unknown, expired or revoked one, or its profile signed out everywhere or is disabled.",
+    "headers": {
+     "WWW-Authenticate": {
+      "schema": {
+       "type": "string"
+      },
+      "description": "Bearer error=\"invalid_token\""
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": "token not accepted",
+       "code": "token-invalid"
+      }
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "tokenAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "A scoped token (`ogt_…`, Settings → API tokens), as `Authorization: Bearer ogt_…`. Only the `/api/token/*` routes accept it."
+   }
+  }
+ }
+}

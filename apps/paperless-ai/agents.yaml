@@ -1,0 +1,46 @@
+# What AI agents may do through Paperless-AI's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# The guide Paperless-AI makes of itself (/api-docs) has hardly a word on what a call does and is full of
+# administration, so this one was written from its source for the version we ship. The person's key has no
+# administrator rights: settings, people, backups and changes to workflows are refused by Paperless-AI as well.
+guide: {file: agents-guide.json}
+look:
+  # Search by meaning, and an answer from the documents. Neither changes anything.
+  - POST /api/rag/search
+  - POST /api/rag/ask
+trash:
+  # Goes to the Trash, also with Paperless-ngx connected.
+  - DELETE /api/documents/*
+ask:
+  # Many documents at once, also deleting them.
+  - POST /api/documents/bulk
+  # Deletes for good.
+  - POST /api/trash/purge
+  # The AI, or a workflow, changes documents by itself.
+  - POST /api/processing/documents
+  - POST /api/workflows/*/run
+  # Also takes back what somebody corrected after the AI.
+  - POST /api/history/revert
+  # Changes every document that has one of them, and deletes the others.
+  - POST /api/tags/merge
+  - POST /api/correspondents/merge
+  - POST /api/document-types/merge
+  - POST /api/custom-fields/merge
+  # A link anybody can open without signing in.
+  - POST /api/documents/*/share-links
+never:
+  # The addresses of public links open the documents to anybody who has them.
+  - GET /api/share-links
+  - GET /api/documents/*/share-links
+only:
+  # Moving a document to another library changes who can see it.
+  PATCH /api/documents/*:
+    libraryId: []
+  # Would delete the documents it was made from. The agent can delete them afterwards, one by one.
+  POST /api/documents/*/split:
+    deleteOriginal: []
+  POST /api/documents/merge:
+    deleteOriginals: []
+  # A saved search in a library is there for everyone in it.
+  "* /api/saved-views/**":
+    libraryId: []
