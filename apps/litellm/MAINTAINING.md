@@ -99,3 +99,11 @@ A failed check means: don't ship, tell the owner. 2026-12-13: v1.113.4 `sha256:8
 - 2026-12-31: AI agents (`agents.yaml`): `agents-guide.json` is written by hand from `litellm/proxy/` of v1.115.1;
   LiteLLM's own guide is too large for YouEye and nearly all administration. On updates compare the thirteen calls in
   it with the source, and that `/v1/chat/completions` runs the server's MCP tools only when `tools` names them.
+- 2026-12-31: v1.116.0 `sha256:3da50b8a…` passed keyless verification (cosign). 637 commits, four additive migrations (286
+  → 290: an empty table for comments on artifacts, five nullable or defaulted columns and two indexes on the memory
+  table), no new grant to PUBLIC, same image config and entrypoint. The calls in `agents-guide.json`, the per-person key
+  recipe and `/config/field/*` take and answer the same (`/v2/user/info` gains `max_parallel_requests`, `/user/list`
+  also searches the alias). New alert types `service_alerts` and `spend_alerts` are daily summaries: `setup/notify.yaml`
+  doesn't ask for them. A provider's reported cost now wins over a deployment's own price
+  (`litellm_settings.custom_pricing_overrides_provider_returned_cost: true` turns that round): in the release notes.
+  The update bot stopped on the new empty table; `pg_snapshot` now only shows empty tables and the number of tables.

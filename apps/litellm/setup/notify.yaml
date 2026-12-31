@@ -2,7 +2,7 @@
 # team's), and a model service that keeps failing. Off: slow and failed single requests, reports, new models, keys and
 # people.
 #
-# Upstream (v1.115.1):
+# Upstream (v1.116.0):
 # - Not its own "webhook" alerts (WEBHOOK_URL): they carry budgets only, as fields (event_message, spend, max_budget;
 #   WebhookEvent, types/integrations/slack_alerting.py) with no title or text YouEye could show, so it answers 400.
 # - Its "slack" alerts post {"text": "…"} to any address (integrations/SlackAlerting/slack_alerting.py), which YouEye's

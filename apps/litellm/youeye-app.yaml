@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: litellm
-version: 1.115.1.2
+version: 1.116.0
 name: LiteLLM
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; api.auth (keys people use themselves) 0.11.0.
 # notify: (its messages in YouEye) needs 0.14.0.
@@ -26,6 +26,27 @@ listing:
     LiteLLM can also sign in to a ChatGPT, Claude or Copilot subscription and use it as a model service. Whether to
     do that is your own choice: it may be against those services' terms and can get the account suspended.
   release_notes: |
+    LiteLLM 1.116.0 is a large release of fixes and additions. Your models, provider keys, virtual keys, people and spend
+    stay as they are.
+
+    New:
+    - An admin can change a virtual key's model aliases on LiteLLM's page, and set how many requests a person may run at
+      the same time.
+    - A model's page shows the price LiteLLM really uses, with a switch for a price of your own.
+    - Claude through Google Cloud is a model service of its own.
+
+    Fixed:
+    - Claude models that think and use tools keep the right order of thoughts and text.
+    - Errors that Ollama sends in the middle of an answer are shown as they are, and GIF, WebP and BMP pictures reach it.
+    - Usage: "Last 7 days" and "Last 30 days" cover exactly that many days, and your own budget is back on the spend card.
+    - When you regenerate a key with a grace period, the old key keeps working until that ends.
+
+    Good to know:
+    - When a model service reports what a request cost, LiteLLM now counts that amount, also for a model you gave a price
+      of your own. Budgets then count the reported amount.
+    - OpenAI's old Assistants API, which OpenAI has ended, and LiteLLM Wrapped are gone.
+
+    From 1.115.1.2:
     **LiteLLM sees which device is asking.** Five wrong passwords for a user name on one device no longer keep that user
     out on every other device, and the logs show the real address instead of your server's. If you limited a virtual key
     to certain addresses, check them: they now mean the real devices. Same LiteLLM 1.115.1.
@@ -75,9 +96,9 @@ listing:
   source_code: https://github.com/BerriAI/litellm
   support: https://github.com/BerriAI/litellm/issues
   docs: https://docs.litellm.ai/docs/proxy/quick_start
-# v1.115.1, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
+# v1.116.0, OCI index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check every
 # new digest with cosign before pinning it (MAINTAINING.md); never the latest, main-* or *-database tags.
-image: ghcr.io/berriai/litellm@sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110
+image: ghcr.io/berriai/litellm@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31
 port: 4000
 # The port opens only after the database migrations (prisma migrate deploy) at start; readiness answers 200 with
 # db: connected, and 503 while the database doesn't answer.

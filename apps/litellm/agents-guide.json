@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "LiteLLM",
-    "version": "1.115.1",
-    "description": "Written for the YouEye Market from the source of LiteLLM 1.115.1 (litellm/proxy/): what a person can do with their own virtual key."
+    "version": "1.116.0",
+    "description": "Written for the YouEye Market from the source of LiteLLM 1.116.0 (litellm/proxy/): what a person can do with their own virtual key."
   },
   "paths": {
     "/v1/models": {

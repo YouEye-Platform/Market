@@ -40,7 +40,9 @@ if best:
 }
 
 # pg_snapshot <database> [skipped tables…]: tables of the shared YouEye PostgreSQL (read-only transaction), each with
-# its row count and the md5 of its rows; skipped tables (sessions, logs, caches) print their count with "~ ".
+# its row count and the md5 of its rows; skipped tables (sessions, logs, caches) print their count with "~ ". So do the
+# number of tables and every empty table: an update that only adds a table loses nothing, while a table that loses its
+# rows (or goes) still misses its compared line, and an empty one that gets rows still gains one.
 pg_snapshot() {
   local db=$1; shift
   local skip=" $* "
@@ -48,12 +50,13 @@ pg_snapshot() {
   local tables
   tables=$(echo "select tablename from pg_tables where schemaname='public' order by tablename collate \"C\";" | box "$psql")
   {
-    echo "select 'pg $db tables ' || count(*) from pg_tables where schemaname='public';"
+    echo "select 'pg $db read' from pg_tables where schemaname='public' limit 1;"
+    echo "select '~ pg $db tables ' || count(*) from pg_tables where schemaname='public';"
     for t in $tables; do
       if [[ "$skip" == *" $t "* ]]; then
         echo "select '~ pg $db $t', count(*) from \"$t\";"
       else
-        echo "select 'pg $db $t', count(*), coalesce(md5(string_agg(x::text, E'\n' order by x::text collate \"C\")), md5('')) from \"$t\" x;"
+        echo "select case when count(*) = 0 then '~ ' else '' end || 'pg $db $t', count(*), md5(string_agg(x::text, E'\n' order by x::text collate \"C\")) from \"$t\" x;"
       fi
     done
   } | box "$psql"
