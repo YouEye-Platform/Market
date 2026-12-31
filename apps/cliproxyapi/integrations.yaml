@@ -1,11 +1,11 @@
 # What upstream CLIProxyAPI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "8.1.40"
-checked: 2026-12-29
+upstream: "8.1.41"
+checked: 2026-12-30
 sources:
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.40/README.md
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.40/config.example.yaml
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.40/internal/api/server_routes.go
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.40/.env.example
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/README.md
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/config.example.yaml
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/internal/api/server_routes.go
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/.env.example
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat completions, responses, models) with a client key; YouEye AI uses it

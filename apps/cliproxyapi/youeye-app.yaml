@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cliproxyapi
-version: 8.1.40
+version: 8.1.41
 name: CLIProxyAPI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; jobs is 0.6.24, default_access and lan_access 0.6.22.
 requires: {youeye: ">=0.10.0"}
@@ -39,10 +39,10 @@ listing:
     CLIProxyAPI is free, open source software. YouEye is not made or endorsed by its makers or by any AI service named
     here.
   release_notes: |
-    CLIProxyAPI 8.1.40, a fix release. When every sign-in for a service has reached its limit, the error now names the
-    time the first one is free again. Sound sent to OpenAI with an API key is no longer refused, and Gemini models on
-    Google Vertex no longer refuse some conversations that began on Google AI Studio. The time a sign-in was last
-    renewed is kept after a restart. Your services, keys and sign-ins are kept as they are.
+    CLIProxyAPI 8.1.41, a fix release. Gemini models match each tool's answer to the right question again when a program
+    leaves out the tool call's number. A message to a Claude model is no longer lost when it stands in the same text as
+    a note about today's date. When ChatGPT can't shorten a long conversation, CLIProxyAPI reports it instead of trying
+    again with your other accounts. Your services, keys and sign-ins are kept as they are.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: waypoints
@@ -89,8 +89,8 @@ provides:
   - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8317, scope: service}
 sidecars:
   - name: gateway
-    # eceasy/cli-proxy-api v8.1.40 upstream's own image: linux/amd64, linux/arm64.
-    image: docker.io/eceasy/cli-proxy-api@sha256:700a7be55fe090f152c3fb3ddd94f5ce14474797534c9c611fdbc93e6993f915
+    # eceasy/cli-proxy-api v8.1.41 upstream's own image: linux/amd64, linux/arm64.
+    image: docker.io/eceasy/cli-proxy-api@sha256:46474397d01c8c1e982a252e4abda1def7bd07f4f342629dc9d8c4b9a71b1155
     port: 8317
     health: {path: /healthz, timeout: 120}
     command: [/bin/sh, /youeye/start.sh]

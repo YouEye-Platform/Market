@@ -67,6 +67,6 @@ warning is checked.
 ## Gotchas and past incidents
 - The page shows offers of its makers' sponsors ("Quick Start", "Quick connect") and logos of AI companies: keep both out
   of the screenshots.
-- 2026-12-30, 8.1.40: it still builds with `github.com/andybalholm/brotli` 1.0.6 (GO-2026-6888: a crafted compressed
+- 2026-12-31, 8.1.41: it still builds with `github.com/andybalholm/brotli` 1.0.6 (GO-2026-6888: a crafted compressed
   answer can use up memory; fixed in 1.2.7), as every version before it. Upstream has a pull request open (9420): take
   the release that raises it without waiting for the two weeks.
