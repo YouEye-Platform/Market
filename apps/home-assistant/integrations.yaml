@@ -57,6 +57,10 @@ uses:
     how: Mealie integration (meal plans as calendars, shopping lists as to-do lists)
   - protocol: caldav
     how: CalDAV integration (calendars and to-do lists), wired to Radicale's household account
+  - app: opentodo
+    how: CalDAV integration against OpenTodo's projects, or the OpenTodo integration from HACS, with a person's own token
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - app: siyuan
     how: CalDAV integration against SiYuan's calendars and tasks
     decision: waiting

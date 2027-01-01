@@ -19,6 +19,10 @@ uses:
     how: Generic webhook channel with a bearer token and a payload template (Settings)
   - protocol: caldav
     how: CalDAV calendar accounts, two-way (Settings → Sync)
+  - app: opentodo
+    how: Its CalDAV server, two-way, with a person's own app password
+    decision: waiting
+    on: YouEye connections each person makes for themselves
   - protocol: carddav
     how: CardDAV contact accounts (Settings → Sync)
   - protocol: ical

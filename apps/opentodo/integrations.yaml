@@ -1,0 +1,77 @@
+# What upstream OpenTodo can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.35.0"
+checked: 2027-01-02
+sources:
+  - https://open-todo.app/docs/self-hosting/sso/
+  - https://open-todo.app/docs/assistant-setup/
+  - https://open-todo.app/docs/notification-channels/
+  - https://open-todo.app/docs/calendar-sync/
+  - https://open-todo.app/docs/caldav/
+  - https://open-todo.app/docs/issue-import/
+  - https://open-todo.app/docs/home-assistant/
+  - https://github.com/OpenTodoApp/OpenTodo/tree/v1.35.0/docs
+uses:
+  - protocol: oidc
+    how: Single sign-on (OPENTODO_OIDC_*), accounts made at the first sign-in; no roles from a claim
+  - protocol: smtp
+    how: Invitations, password resets, e-mail digests and routine mails (Settings → Server → Email)
+  - protocol: openai
+    how: The assistant on a compatible endpoint, and speech to text at /v1/audio/transcriptions (Settings → Integrations)
+  - protocol: notifications
+    how: Each person's delivery channels (ntfy, Gotify, Pushover, a signed webhook) for reminders, assignments and mentions
+  - protocol: anthropic
+    how: The assistant with an Anthropic key
+    decision: declined
+    reason: the assistant already uses YouEye AI through the OpenAI-compatible endpoint
+  - protocol: google-ai
+    how: The assistant with a Gemini key
+    decision: declined
+    reason: the assistant already uses YouEye AI through the OpenAI-compatible endpoint
+  - protocol: caldav
+    how: Two-way calendar sync with a person's own calendar account (the owner turns it on, off by default)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: ical
+    how: Calendar feeds of other calendars, shown beside the tasks (the owner turns it on, off by default)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - protocol: webhooks
+    how: Signed webhooks on task and project events, and as a step of a routine
+  - app: forgejo
+    how: Issues assigned to a person become their tasks (Settings → Integrations → Issues, with their own token)
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - app: nextcloud
+    how: Deck cards assigned to a person become their tasks, and two-way calendar sync, with their own app password
+    decision: waiting
+    on: YouEye connections each person makes for themselves
+  - name: IMAP mailbox
+    how: E-mail to task (OPENTODO_IMAP_*, off by default)
+  - name: GitHub, GitLab, Jira, Linear, Trello, Redmine, OpenProject, Azure DevOps, ClickUp
+    how: Issue import with a person's own token
+  - name: Google Calendar and Microsoft 365
+    how: Two-way calendar sync (the owner registers an app with Google or Microsoft)
+  - name: Todoist, TickTick, Things, Microsoft To Do, Google Tasks, Any.do, Asana, Apple Reminders
+    how: Importers
+offers:
+  - protocol: api
+    how: REST API (/api/v1) with a person's own token; YouEye makes it (setup/api-user.yaml)
+  - protocol: mcp
+    how: MCP server at /mcp (the owner turns it on, off by default; a full token reads only)
+  - protocol: caldav
+    how: Projects as task lists for calendar apps (/dav/, app passwords; the owner turns it on, off by default)
+  - protocol: ical
+    how: A person's tasks as a calendar feed (the owner turns feeds on, off by default)
+  - protocol: webhooks
+    how: Incoming addresses that start a routine
+  - name: Home Assistant integration
+    how: To-do lists, counts, calendar and events (an extra integration from HACS, with a person's token)
+  - name: n8n
+    how: Community nodes n8n-nodes-opentodo
+  - name: Obsidian
+    how: Plugin that sends lines from notes and keeps task files in sync
+  - name: OpenTodo Family, OpenTodo Read, OpenTodo Wall
+    how: Companion apps by the same project that use its API
+notes: |
+  OpenTodo Family (chores, meals and shopping) is a separate server that connects to OpenTodo with its API. It is a
+  listing of its own if it is added later, with a connection to this one.

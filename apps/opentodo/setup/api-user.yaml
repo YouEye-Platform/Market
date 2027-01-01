@@ -1,0 +1,35 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own OpenTodo API token, when that person (or a connection or an agent acting for them) needs one.
+# OpenTodo makes a token only for the person who is signed in in the browser (POST /api/v1/tokens refuses a token), so the
+# helper writes it to OpenTodo's database the way OpenTodo does (internal/auth/service.go, createTokenWith): "Full access",
+# which reaches the person's own tasks and not passwords, tokens or other people's accounts. The person is found by their
+# YouEye ID subject (table identities). It is called "YouEye" in Settings → Integrations → API tokens, where they can
+# delete it. Someone who never signed in to OpenTodo has no account yet: the step fails with that reason.
+# Written against OpenTodo 1.35.0 (tables api_tokens, api_token_scopes, identities); every update re-checks it.
+steps:
+  - exec:
+      container: helper
+      run: [python3, -I, /youeye/helper.py, key, '${person.sub}']
+      timeout: 60
+      save: {made: key, user: user, key_id: key_id}
+  # Kept only when it answers as the person it was made for.
+  - http:
+      method: GET
+      path: /api/v1/me
+      headers: {Authorization: 'Bearer ${vars.made}'}
+      save: {owner: user.id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+remove:
+  - exec:
+      container: helper
+      run: [python3, -I, /youeye/helper.py, remove, '${vault.key_id}']
+      timeout: 60

@@ -536,6 +536,41 @@
       "notes": "Exact bytes of the official v1.4.7 screenshots; see the upstream NOTICE.md and ASSET-NOTICES.md for attribution."
     },
     {
+      "path": "apps/opentodo/icon.svg",
+      "sha256": "sha256:98271559532a022d5675ec107e747eaf646d2b32b6feab66a30f2889f8cfd9a9",
+      "source": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/v1.35.0/brand/svg/mark-colour.svg",
+      "evidence": "exact-source",
+      "notes": "OpenTodo's app icon from its brand kit at the v1.35.0 tag, copied byte for byte. Licence: AGPL-3.0 (brand/README.md names the mark as part of OpenTodo)."
+    },
+    {
+      "path": "apps/opentodo/screenshots/assistant.webp",
+      "sha256": "sha256:6e9560b111423f143260b1494a31f1bd4c9bc8125877a252a5afad617ca2916b",
+      "source": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/v1.35.0/docs/images/assistant-chat-light.webp",
+      "evidence": "exact-source",
+      "notes": "The assistant answers a question about today. Picture of OpenTodo's documentation at the v1.35.0 tag, copied byte for byte. Licence: AGPL-3.0 (OpenTodoApp/OpenTodo). Demo data; no passwords, tokens or private addresses. Reviewed visually 2027-01-02."
+    },
+    {
+      "path": "apps/opentodo/screenshots/board.webp",
+      "sha256": "sha256:8174c92369fe63d6b05e937a17d79ac69972d0c623bda9a23bbe12e2aac30a84",
+      "source": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/v1.35.0/docs/images/board-light.webp",
+      "evidence": "exact-source",
+      "notes": "A project as a board. Picture of OpenTodo's documentation at the v1.35.0 tag, copied byte for byte. Licence: AGPL-3.0 (OpenTodoApp/OpenTodo). Demo data; no passwords, tokens or private addresses. Reviewed visually 2027-01-02."
+    },
+    {
+      "path": "apps/opentodo/screenshots/day.webp",
+      "sha256": "sha256:d19fb5354e26eca1aa01d4f396a601e71e09f33f533a7b37147e26471a872e1a",
+      "source": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/v1.35.0/docs/images/day-light.webp",
+      "evidence": "exact-source",
+      "notes": "The Day calendar with timed tasks. Picture of OpenTodo's documentation at the v1.35.0 tag, copied byte for byte. Licence: AGPL-3.0 (OpenTodoApp/OpenTodo). Demo data; no passwords, tokens or private addresses. Reviewed visually 2027-01-02."
+    },
+    {
+      "path": "apps/opentodo/screenshots/today-phone.webp",
+      "sha256": "sha256:79b71610b153a54dbd5213eb61cff91a021dae3dc4c055d361ca4006d40c656b",
+      "source": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/v1.35.0/docs/images/mobile-today-light.webp",
+      "evidence": "exact-source",
+      "notes": "Today on a phone. Picture of OpenTodo's documentation at the v1.35.0 tag, copied byte for byte. Licence: AGPL-3.0 (OpenTodoApp/OpenTodo). Demo data; no passwords, tokens or private addresses. Reviewed visually 2027-01-02."
+    },
+    {
       "path": "apps/paperless-ngx/icon.svg",
       "sha256": "sha256:27a6a4519fa481a1181a3b9b52513763740dce9d0eb073bc874a1a4ae3d7d759",
       "source": "https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg",

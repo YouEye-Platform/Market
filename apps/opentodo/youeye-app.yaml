@@ -1,0 +1,476 @@
+schema: youeye.app.v1
+id: opentodo
+version: 1.35.0
+name: OpenTodo
+listing:
+  tagline: Tasks, notes and habits for you and your household
+  description: To-do lists, calendar, notes and habits that work offline
+  long_description: |
+    OpenTodo is a to-do app that runs on your own box. Type a task in plain words ("Call the plumber tomorrow 9am"),
+    plan it in Today, a calendar or a board, and share a project with your family. It also keeps notes, habits, goals
+    and a focus timer. It works offline on phone and computer, and every device catches up when it is back.
+
+    Sign-in: everyone signs in with YouEye ID and gets an account of their own. Nobody sees another person's tasks until
+    they share a project: add a person with the email address of their YouEye account, and they accept it in OpenTodo.
+
+    Who looks after it: the install makes one owner account, whose name and password are in the app's settings in YouEye.
+    OpenTodo can't take its owner from YouEye ID. Sign in as the owner once to make yourself an admin (Settings, People).
+
+    With YouEye AI on, the assistant answers questions about your tasks, plans your day and turns a photo or a spoken list
+    into tasks. It shows every change first, and nothing happens until you apply it. Before your first question it says
+    what it sends and asks you to agree. Each person has a monthly limit, which the owner can change in OpenTodo's AI
+    settings. Spoken tasks need a speech-to-text model in YouEye AI.
+
+    Reminders in YouEye: your reminders, tasks assigned to you and mentions come to your notifications in YouEye. Sign in
+    to OpenTodo once first.
+
+    On a phone, open it in the browser and add it to the home screen, or use the OpenTodo app from the App Store or Google
+    Play with your app's address.
+
+    OpenTodo has its own sign-in, so it installs with public access: anyone on your network can reach its sign-in page. To
+    keep it to people with a YouEye account, turn public access off in the install dialog or later in the app's access
+    settings. The phone apps, calendar apps and public links then stop working.
+  release_notes: |
+    OpenTodo 1.35.0, new in the Market. Everyone signs in with YouEye ID. The assistant and spoken tasks work with YouEye
+    AI, and reminders come to your notifications in YouEye.
+  category: productivity
+  tags: [tasks, todo, calendar, notes, habits, offline]
+  icon: list-todo
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/day.webp
+      caption: "A day in the calendar, with timed tasks as blocks"
+    - path: screenshots/board.webp
+      caption: "A project as a board"
+    - path: screenshots/assistant.webp
+      caption: "The assistant answers what is due today"
+    - path: screenshots/today-phone.webp
+      caption: "Today on a phone"
+  website: https://open-todo.app
+  developer: OpenTodo contributors
+  license: AGPL-3.0-only
+  source_code: https://github.com/OpenTodoApp/OpenTodo
+  support: https://github.com/OpenTodoApp/OpenTodo/issues
+  docs: https://open-todo.app/docs/
+# 1.35.0, multi-arch index (linux/amd64, linux/arm64). One program, no shell; it runs as user 65532.
+image: ghcr.io/opentodoapp/opentodo@sha256:1b72df10a4e89b78f6968bfec8310321d607d63f1145ff8f69d8b54183b246f9
+# notify:, ${app.proxy_address} and ${ai.stt_model} need YouEye 0.14.0.
+requires: {youeye: '>=0.14.0'}
+port: 8080
+health: /api/v1/health
+# Browser push (Google, Mozilla, Apple), calendars and issue trackers people connect, maps when the owner turns them on.
+internet: true
+data:
+  # The database (opentodo.db), attachments, the app's own backups, and secrets/ (keys and passwords set in its settings).
+  - /data
+env:
+  OPENTODO_BASE_URL: ${app.url}
+  TZ: ${platform.timezone}
+  # The first account becomes the owner; without this anybody on the network could make it. setup/install.yaml uses it.
+  OPENTODO_SETUP_TOKEN: ${secret.setup_token}
+  # Sign-in attempts are counted per address. By default every private address may name the visitor; only Caddy should.
+  OPENTODO_TRUSTED_PROXIES: ${app.proxy_address}
+  # YouEye's notifications and speech to text are on the box, so at a private address; OpenTodo refuses those otherwise.
+  # Read at the first start only: the owner can change it in Settings > Integrations > Webhooks.
+  OPENTODO_WEBHOOKS_ALLOW_PRIVATE: 'true'
+# Access: OpenTodo has its own sign-in, and its phone apps, calendar apps and public links can't pass YouEye's gate.
+public_access: true
+sidecars:
+  # YouEye AI, the box's mail and each person's API key go into OpenTodo's database and secrets files: its image has no
+  # shell or tools, and its variables can't do it (a mail server without a sender stops the start, and a value set by a
+  # variable is locked for the owner). helper.py says what it does and leaves alone.
+  # python 3.14-alpine (3.14.11), multi-arch index
+  - name: helper
+    image: docker.io/library/python@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+    command: [python3, -I, /youeye/helper.py]
+    data:
+      - /youeye
+      - {path: /data, from: main}
+    env:
+      AI_URL: ${ai.openai_base_url}
+      AI_KEY: ${ai.api_key}
+      AI_MODEL: ${ai.default_model}
+      AI_STT_MODEL: ${ai.stt_model}
+      # YouEye writes changed mail settings under these names (SMTP_TLS too), so a later change arrives as well.
+      SMTP_HOST: ${smtp.host}
+      SMTP_PORT: ${smtp.port}
+      SMTP_USERNAME: ${smtp.user}
+      SMTP_PASSWORD: ${smtp.password}
+      SMTP_FROM: ${smtp.from}
+      SMTP_SECURITY: ${smtp.security}
+secrets:
+  admin_password: {length: 24}
+  setup_token: {length: 40}
+credentials:
+  - {label: OpenTodo owner (makes others admins in Settings > People), username: admin@youeye.local, password: admin_password}
+sso:
+  callback: /api/v1/auth/oidc/callback
+  # OpenTodo takes only an https issuer that is the same in the discovery document (internal/auth/oidc).
+  public_issuer: true
+  env:
+    OPENTODO_OIDC_ISSUER: ${sso.issuer}
+    OPENTODO_OIDC_CLIENT_ID: ${sso.client_id}
+    OPENTODO_OIDC_CLIENT_SECRET: ${sso.client_secret}
+    OPENTODO_OIDC_DISPLAY_NAME: ${identity.name}
+    OPENTODO_OIDC_SCOPES: openid email profile
+    OPENTODO_OIDC_ALLOW_PROVISION: 'true'
+# The helper reads both (its env above).
+smtp: {env: {}}
+ai: {env: {}}
+# Each person's own delivery channel in OpenTodo, made by setup/notify-user.yaml. Not its list of notifications
+# (/api/v1/notifications): task reminders are not in it.
+notify: {}
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In OpenTodo, open Settings → Integrations → API tokens and choose New token. Give it a name, keep Full access and
+        create it. Copy the token: OpenTodo shows it only once.
+      check: /api/v1/me
+  tools:
+    - name: list_tasks
+      description: List the person's tasks, and those of projects shared with them, with titles, due dates, projects and whether they are done (completed_at).
+      access: read
+      method: GET
+      path: /api/v1/tasks
+    - name: list_projects
+      description: List the person's projects, with their ids and names.
+      access: read
+      method: GET
+      path: /api/v1/projects
+    - name: add_task
+      description: Add a task for the person. Without a project it goes to their Inbox.
+      access: change
+      method: POST
+      path: /api/v1/tasks
+      input:
+        title: {type: string, in: body, required: true, description: What to do}
+        description: {type: string, in: body, description: More about it}
+        project_id: {type: string, in: body, description: The project's id from list_projects}
+        deadline: {type: string, in: body, description: "The day it must be done by, as YYYY-MM-DD"}
+files:
+  - container: helper
+    path: /youeye/helper.py
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      """YouEye's helper for OpenTodo: YouEye AI, the box's mail, and each person's API key.
+
+      OpenTodo reads its AI, speech and mail settings from its own database and secrets files each time it uses them, and its
+      image has no shell or tools. So this small service keeps YouEye's values there, as the user OpenTodo runs as.
+
+        helper.py                 the service: looks every 30 seconds
+        helper.py key <subject>   makes an API key for the person with this YouEye ID subject, prints it as JSON
+        helper.py remove <id>     deletes the key made before
+
+      What the household set itself is never changed. Written against OpenTodo 1.35.0 (MAINTAINING.md names the files).
+      """
+      import base64
+      import hashlib
+      import json
+      import os
+      import secrets
+      import signal
+      import sqlite3
+      import sys
+      import threading
+      import time
+      import urllib.error
+      import urllib.request
+      import uuid
+
+      DATA = '/data'
+      STATE = '/youeye/state/state.json'
+      APP_USER = 65532
+      env = os.environ.get
+
+
+      def say(text):
+          print('YouEye: ' + text, file=sys.stderr, flush=True)
+
+
+      def become_app_user():
+          os.makedirs(os.path.dirname(STATE), mode=0o700, exist_ok=True)
+          if os.getuid() == 0:
+              os.chown(os.path.dirname(STATE), APP_USER, APP_USER)
+              os.setgroups([])
+              os.setgid(APP_USER)
+              os.setuid(APP_USER)
+          os.umask(0o077)
+
+
+      def write_file(path, value):
+          os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+          temporary = path + '.youeye'
+          with open(temporary, 'w') as file:
+              json.dump(value, file)
+              file.flush()
+              os.fsync(file.fileno())
+          os.replace(temporary, path)
+
+
+      def read_file(path):
+          try:
+              with open(path) as file:
+                  return json.load(file)
+          except FileNotFoundError:
+              return {}
+
+
+      def database():
+          # mode=rw: OpenTodo makes the database, never this helper.
+          db = sqlite3.connect('file:' + DATA + '/opentodo.db?mode=rw', uri=True, timeout=10, isolation_level=None)
+          db.execute('PRAGMA foreign_keys = ON')
+          return db
+
+
+      def get(db, key):
+          row = db.execute('SELECT value FROM settings WHERE key = ?', (key,)).fetchone()
+          return json.loads(row[0]) if row and row[0] else None
+
+
+      def put(db, key, value):
+          db.execute('INSERT INTO settings(key, value, updated_at) VALUES(?, ?, ?) '
+                     'ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
+                     (key, json.dumps(value), int(time.time() * 1000)))
+
+
+      def put_secret(name, key, value):
+          path = DATA + '/secrets/' + name + '.json'
+          stored = read_file(path)
+          if (stored.get(key) or '') == value:
+              return
+          if value:
+              stored[key] = value
+          else:
+              stored.pop(key, None)
+          write_file(path, stored)
+
+
+      def ask_ai(base, key):
+          """'on', 'off', or None when the answer says neither (YouEye AI is starting, the network is away)."""
+          if not base or not key:
+              return 'off'
+          request = urllib.request.Request(base + '/models', headers={'Authorization': 'Bearer ' + key})
+          try:
+              with urllib.request.urlopen(request, timeout=10):
+                  return 'on'
+          except urllib.error.HTTPError as error:
+              try:
+                  code = json.load(error)['error']['code']
+              except Exception:
+                  return None
+              if (error.code, code) in ((403, 'installation_disabled'), (403, 'installation_archived'), (401, 'invalid_api_key')):
+                  return 'off'
+          except Exception:
+              pass
+          return None
+
+
+      class Entry:
+          """One thing YouEye sets in OpenTodo: the assistant, speech to text or mail.
+
+          The saved state is None (not set), 'left' (the household has its own, or took YouEye's out) or the address YouEye
+          set. Only an entry that still has that address is changed or taken out.
+          """
+          name = None
+
+          def sync(self, db, state, wanted):
+              mark = state.get(self.name)
+              current = self.address(db)
+              if not wanted:
+                  if mark and mark != 'left' and current == mark:
+                      self.clear(db, state)
+                      say(self.name + ' taken out')
+                  state[self.name] = None
+              elif mark is None:
+                  if self.free(db):
+                      self.fill(db, state, wanted)
+                      state[self.name] = wanted
+                      say(self.name + ' set')
+                  else:
+                      state[self.name] = 'left'
+                      say(self.name + ' left as the household set it')
+              elif mark != 'left':
+                  if current == mark:
+                      self.fill(db, state, wanted)
+                      state[self.name] = wanted
+                  else:
+                      state[self.name] = 'left'
+                      say(self.name + ' was changed in OpenTodo and stays that way')
+
+
+      class Assistant(Entry):
+          name = 'assistant'
+
+          def providers(self, db):
+              return (get(db, 'assistant') or {}).get('providers') or {}
+
+          def address(self, db):
+              return (self.providers(db).get('compatible') or {}).get('base_url') or ''
+
+          def free(self, db):
+              return not self.address(db) and not any(p.get('enabled') for p in self.providers(db).values())
+
+          def fill(self, db, state, address):
+              put_secret('assistant', 'operator:compatible', env('AI_KEY', ''))
+              settings = get(db, 'assistant') or {}
+              providers = settings.setdefault('providers', {})
+              if (providers.get('compatible') or {}).get('base_url') == address:
+                  return
+              entry = providers.get('compatible') or {}
+              if not entry.get('base_url'):
+                  # What the owner chose before YouEye AI was turned off comes back with it.
+                  choice = state.get('assistant_choice') or {
+                      'entry': {'enabled': True, 'model': env('AI_MODEL') or 'default', 'images': True},
+                      'enabled': True, 'default_provider': 'compatible'}
+                  entry = choice['entry']
+                  settings['enabled'] = choice['enabled']
+                  settings['default_provider'] = choice['default_provider']
+                  settings['allow_private_endpoint'] = True
+              entry['base_url'] = address
+              providers['compatible'] = entry
+              put(db, 'assistant', settings)
+
+          def clear(self, db, state):
+              settings = get(db, 'assistant')
+              entry = settings['providers'].pop('compatible')
+              entry.pop('base_url')
+              state['assistant_choice'] = {'entry': entry, 'enabled': bool(settings.get('enabled')),
+                                           'default_provider': settings.get('default_provider') or 'compatible'}
+              others = [name for name, p in settings['providers'].items() if p.get('enabled')]
+              if settings.get('default_provider') == 'compatible':
+                  settings['default_provider'] = others[0] if others else ''
+              if not others and not (settings.get('device') or {}).get('enabled'):
+                  settings['enabled'] = False
+              put(db, 'assistant', settings)
+              put_secret('assistant', 'operator:compatible', '')
+
+
+      class Speech(Entry):
+          name = 'speech to text'
+
+          def address(self, db):
+              return (get(db, 'stt') or {}).get('url') or ''
+
+          def free(self, db):
+              return not self.address(db)
+
+          def fill(self, db, state, address):
+              put_secret('stt', 'key', env('AI_KEY', ''))
+              if self.address(db) != address:
+                  put(db, 'stt', {'url': address, 'model': env('AI_STT_MODEL')})
+
+          def clear(self, db, state):
+              put(db, 'stt', {'url': '', 'model': ''})
+              put_secret('stt', 'key', '')
+
+
+      class Mail(Entry):
+          name = 'mail'
+          fields = ('host', 'port', 'security', 'user', 'from')
+
+          def address(self, db):
+              values = [get(db, 'smtp.' + field) for field in self.fields]
+              return json.dumps(values) if values[0] else ''
+
+          def free(self, db):
+              return not self.address(db)
+
+          def fill(self, db, state, address):
+              put_secret('smtp', 'smtp.password', env('SMTP_PASSWORD', '') if env('SMTP_USERNAME') else '')
+              if self.address(db) != address:
+                  for field, value in zip(self.fields, json.loads(address)):
+                      put(db, 'smtp.' + field, value)
+
+          def clear(self, db, state):
+              for field in self.fields:
+                  db.execute('DELETE FROM settings WHERE key = ?', ('smtp.' + field,))
+              put_secret('smtp', 'smtp.password', '')
+
+
+      def wanted_mail():
+          """The box's mail settings as OpenTodo takes them, or '' when they are not complete."""
+          host, sender, user = env('SMTP_HOST', ''), env('SMTP_FROM', ''), env('SMTP_USERNAME', '')
+          if not host or not sender or (user and not env('SMTP_PASSWORD')):
+              return ''
+          port = int(env('SMTP_PORT') or 587)
+          # OpenTodo sends a user name and password only over an encrypted connection.
+          plain = not user and (env('SMTP_TLS') == 'false' or not env('SMTP_TLS') and env('SMTP_SECURITY') == 'none')
+          return json.dumps([host, port, 'tls' if port == 465 else 'none' if plain else 'starttls', user, sender])
+
+
+      def serve():
+          stop = threading.Event()
+          for name in (signal.SIGTERM, signal.SIGINT):
+              signal.signal(name, lambda *_: stop.set())
+          base = env('AI_URL', '').rstrip('/')
+          offs, failed = 0, ''
+          while not stop.is_set():
+              pause = 30
+              try:
+                  db = database()
+                  try:
+                      answer = ask_ai(base, env('AI_KEY', ''))
+                      offs = offs + 1 if answer == 'off' else 0
+                      state = read_file(STATE)
+                      before = json.dumps(state)
+                      # Another program's write waits for this one, and the other way round: nobody's change is lost.
+                      db.execute('BEGIN IMMEDIATE')
+                      try:
+                          if answer == 'on' or offs > 1 or not base:
+                              on = answer == 'on'
+                              Assistant().sync(db, state, base if on else '')
+                              Speech().sync(db, state, base.removesuffix('/v1') if on and env('AI_STT_MODEL') else '')
+                          Mail().sync(db, state, wanted_mail())
+                          db.execute('COMMIT')
+                      except BaseException:
+                          db.execute('ROLLBACK')
+                          raise
+                      if json.dumps(state) != before:
+                          write_file(STATE, state)
+                  finally:
+                      db.close()
+                  failed = ''
+              except Exception as error:
+                  # Before OpenTodo's first start is through there is no database or no table yet.
+                  reason = type(error).__name__ + ': ' + str(error)
+                  if reason != failed:
+                      say('waiting (' + reason + ')')
+                  failed, pause = reason, 5
+              stop.wait(pause)
+
+
+      def make_key(subject):
+          db = database()
+          rows = db.execute('SELECT DISTINCT user_id FROM identities WHERE subject = ?', (subject,)).fetchall()
+          if len(rows) != 1:
+              sys.exit('This person has no OpenTodo account yet: they sign in to OpenTodo once with YouEye ID, then YouEye can make their key')
+          user = rows[0][0]
+          key = 'ot_' + base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode()
+          key_id = str(uuid.uuid4())
+          db.execute('BEGIN IMMEDIATE')
+          db.execute('INSERT INTO api_tokens(id, user_id, name, token_hash, created_at) VALUES(?, ?, ?, ?, ?)',
+                     (key_id, user, 'YouEye', hashlib.sha256(key.encode()).hexdigest(), int(time.time() * 1000)))
+          db.execute("INSERT INTO api_token_scopes(token_id, scope) VALUES(?, 'full')", (key_id,))
+          db.execute('COMMIT')
+          db.close()
+          print(json.dumps({'key': key, 'user': user, 'key_id': key_id}))
+
+
+      def remove_key(key_id):
+          db = database()
+          db.execute('DELETE FROM api_tokens WHERE id = ?', (key_id,))
+          db.close()
+
+
+      become_app_user()
+      if sys.argv[1:2] == ['key']:
+          make_key(sys.argv[2])
+      elif sys.argv[1:2] == ['remove']:
+          remove_key(sys.argv[2])
+      else:
+          serve()

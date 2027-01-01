@@ -1,0 +1,27 @@
+schema: youeye.setup.v1
+for: notify-user
+# One person's reminders and messages go to YouEye, to them alone: a delivery channel of their own in OpenTodo (Settings →
+# Notifications → Delivery channels), called "YouEye", with their own address and token. What they changed on it since
+# (the events, the switch) stays: a later run only sets the address and the token. Their other channels are not touched.
+steps:
+  - http:
+      method: PATCH
+      path: /api/v1/notification-channels/${item.id}
+      headers: {Authorization: 'Bearer ${vault.key}'}
+      for_each: {path: /api/v1/notification-channels, items: channels, where: {kind: ntfy, name: YouEye}}
+      body: {url: '${notify.ntfy_url}', topic: youeye, token: '${notify.token}'}
+      save: {channel: channel.id}
+  - http:
+      method: POST
+      path: /api/v1/notification-channels
+      headers: {Authorization: 'Bearer ${vault.key}'}
+      # includeTitles: without it a message says only "A reminder is due". It stays on the box.
+      body: {kind: ntfy, name: YouEye, url: '${notify.ntfy_url}', topic: youeye, token: '${notify.token}', includeTitles: true,
+        events: [reminder, assigned, mentioned, unblocked, page, routine], lang: '${platform.locale}'}
+      if: {equals: ['${vars.channel}', '']}
+remove:
+  - http:
+      method: DELETE
+      path: /api/v1/notification-channels/${item.id}
+      headers: {Authorization: 'Bearer ${vault.key}'}
+      for_each: {path: /api/v1/notification-channels, items: channels, where: {kind: ntfy, name: YouEye}}

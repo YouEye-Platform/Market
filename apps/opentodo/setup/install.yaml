@@ -1,0 +1,14 @@
+# The owner account, before the app has a route: the first account made in OpenTodo is its owner (internal/auth, Register),
+# and it needs the setup token from the manifest. Everybody after that signs in with YouEye ID as a member; open sign-up
+# stays off, as upstream has it.
+schema: youeye.setup.v1
+for: install
+steps:
+  - http:
+      method: POST
+      path: /api/v1/auth/register
+      body:
+        email: admin@youeye.local
+        name: Owner
+        password: ${secret.admin_password}
+        setupToken: ${secret.setup_token}
