@@ -1,0 +1,382 @@
+schema: youeye.app.v1
+id: lightcraft
+version: 0.24.0
+# opens: (Drive opens files here) is 0.11.0, its changed: and clean: messages are 0.13.0.
+requires: { youeye: ">=0.13.0" }
+name: LightCraft
+listing:
+  tagline: Develop photos and camera RAW files, also from Drive (alpha)
+  description: A photo developer for light, colour and camera RAW files that opens and saves photos in Drive. Alpha version
+  long_description: |
+    **This is an alpha version.** Its makers say themselves that parts are missing, and new versions change much. Keep a
+    copy of important photos.
+
+    LightCraft develops photos in your browser and works much like the well-known professional programs for it. Correct
+    light and colour, bring back bright skies and dark corners, crop and straighten, remove spots, change only the sky
+    or one person with masks, turn a photo black and white, or start from a ready-made look. It also develops the RAW
+    files of many cameras. For layers, text and putting pictures together, PhotoCraft is the better app.
+
+    **With Drive.** Once this app is installed, photos in Drive can open here: choose Open with in the file's menu, or
+    make it the app for that file type. **You save yourself**, with the Save in Drive button or Ctrl+S. "Saved in Drive"
+    appears when it is done. If you go back with unsaved changes, Drive waits up to ten seconds and then asks whether to
+    leave. The version from before you edited it stays in Drive's trash. An admin can turn this off in Settings, Drive.
+
+    **What is saved where.** A .jpg, .png, .webp or .tif photo is saved over the one in Drive, in full size. These
+    become a separate file on your device instead, and the original stays as it was: camera RAW files (.dng, .cr2, .cr3,
+    .nef, .arw, .raf, .orf, .rw2 and .pef, saved as JPG), photos you may only view, and pictures that would lose
+    something, such as transparency, layers, more pages, movement or print colours. Upload that file to Drive to keep it
+    there.
+
+    **What a save keeps.** The date, place, camera and description of a photo stay. The edits become part of the
+    picture: after you close it, the sliders start at zero again. The extra brightness that some phones store for HDR
+    screens is lost.
+
+    **On its own.** Open LightCraft from your dashboard to build a photo library with albums, stars and edits you can
+    change later. **That library is kept in this browser only**, not on your YouEye and not in its backups, and it
+    starts with sample photos you can delete. Make a copy now and then with File, Back Up Library. Photos opened from
+    Drive do not go into it.
+
+    **What it needs.** It is made for a computer with a mouse and keyboard, in a current browser; on a phone it is hard
+    to use. The first opening loads about 35 MB from your YouEye; later ones start from the browser's cache. Large RAW
+    photos take some seconds to open and save, longer on a slow computer. It cannot open iPhone photos in HEIC format
+    yet.
+
+    **Signing in.** LightCraft has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
+    access to can open it. Your photos are worked on in your browser and are not sent to its makers.
+
+    LightCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made
+    or endorsed by the ArtCraft team.
+  release_notes: |
+    New in the Market: LightCraft 0.24.0, an alpha version. Develop photos and camera RAW files in your browser, also
+    straight from Drive. Needs YouEye 0.13.
+  category: productivity
+  tags: [photo editor, photos, raw, darkroom, colour, library, alpha]
+  icon: aperture
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/light.jpg, caption: "Light and contrast of a landscape, with the sliders on the right"}
+    - {path: screenshots/masks.jpg, caption: "A mask changes only the glow around the sun"}
+    - {path: screenshots/looks.jpg, caption: "Ready-made looks, and sliders for each colour"}
+    - {path: screenshots/library.jpg, caption: "The photo library with albums and stars, kept in this browser"}
+  website: https://getartcraft.com/apps/lightcraft
+  developer: ArtCraft team
+  license: MIT OR Apache-2.0
+  source_code: https://github.com/storytold/lightcraft
+  support: https://github.com/storytold/lightcraft/issues
+  docs: https://github.com/storytold/lightcraft#readme
+# Caddy 2.11.9 (= 2 and latest, 2027-01-02), Docker index: linux/amd64, linux/arm64 and more. LightCraft publishes no image,
+# only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
+image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+port: 8080
+# Answers only once the build is downloaded, checked and served; the time is for the download (about 100 MB, 140 MB unpacked).
+health: {path: /index.html, timeout: 900}
+# The download from the project's GitHub release, at the first start of each version.
+internet: true
+command: [/bin/sh, /srv/boot/start.sh]
+data:
+  # The unpacked web build. It can be downloaded again, so it stays out of backups.
+  - {path: /srv/app, backup: false}
+  - /srv/boot
+files:
+  - path: /srv/boot/start.sh
+    mode: '0755'
+    template: |
+      #!/bin/sh
+      # Downloads the official web build once, checks it against the SHA-256 of the release, then serves it. A start that finds
+      # the build already there needs no internet.
+      set -u
+      name=lightcraft-web-0.24.0
+      sum=5aba29711eba34e103ff8d3f86ed3a41538b525bfc135b3bc208e57f0319a57c
+      url=https://github.com/storytold/lightcraft/releases/download/v0.24.0/$name.zip
+      trap 'exit 143' TERM INT
+      cd /srv/app || exit 1
+      if [ -f "$sum/.complete" ]; then
+        # The build before an update stays until the next start, for a rollback.
+        for old in *; do [ "$old" = "$sum" ] || rm -rf "$old"; done
+      else
+        for pause in 0 5 15 30 60; do
+          sleep "$pause" & wait $!
+          rm -rf tmp && mkdir tmp || exit 1
+          echo "Downloading $url"
+          wget -q -T 30 -O tmp/web.zip "$url" & wait $!
+          echo "$sum  tmp/web.zip" | sha256sum -c -s && break
+          echo "The download failed or is not the released file"
+        done
+        echo "$sum  tmp/web.zip" | sha256sum -c -s || exit 1
+        unzip -q tmp/web.zip -d tmp & wait $! || exit 1
+        touch "tmp/$name/.complete" && rm -rf "$sum" && mv "tmp/$name" "$sum" && rm -rf tmp || exit 1
+        echo "$name is ready"
+      fi
+      export WEB_ROOT="/srv/app/$sum"
+      exec caddy run --config /srv/boot/Caddyfile --adapter caddyfile
+  - path: /srv/boot/Caddyfile
+    template: |
+      {
+        admin off
+        auto_https off
+        persist_config off
+      }
+      :8080 {
+        root * {$WEB_ROOT}
+        @drive path /drive.html
+        root @drive /srv/boot
+        header X-Content-Type-Options nosniff
+        @hashed path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico|part-[a-z]+)$`
+        @other not path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico|part-[a-z]+)$`
+        header @other Cache-Control no-cache
+        header @hashed Cache-Control "public, max-age=31536000, immutable"
+        encode zstd gzip
+        file_server
+      }
+  - path: /srv/boot/drive.html
+    template: |
+      <!doctype html>
+      <html lang="en">
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>LightCraft</title>
+      <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1c1c; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+        body { display: flex; flex-direction: column; }
+        #bar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: #262626; border-bottom: 1px solid #3a3a3a; }
+        #name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        button { flex: none; border: 0; border-radius: 8px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; background: #1d6ff2; color: #fff; }
+        button:disabled { background: #3a3a3a; color: #b5b5b5; cursor: default; }
+        button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        #note { padding: 8px 12px; background: #333; }
+        [hidden] { display: none !important; }
+        iframe { flex: 1; display: block; width: 100%; border: 0; }
+      </style>
+      <div id="bar" hidden><span id="name"></span><span id="state" role="status"></span><button id="save" type="button" disabled></button></div>
+      <div id="note" role="note" hidden></div>
+      <script>
+      // Drive opens a photo here (opens.files in the manifest, by: message). LightCraft takes a photo from the page around it and
+      // hands exports back (?host=parent, docs/web.md), but it has no "save this file": this page has the button, and lets the app
+      // export the photo in its own format under a name only this page knows. It runs without storage (store=memory), so it
+      // neither touches the person's own LightCraft library in this browser nor needs its lock.
+      'use strict';
+      var TEXTS = {
+        en: { save: 'Save in Drive', copy: 'Save on this device', busy: 'Saving…', saved: 'Saved in Drive.', kept: 'Saved on this device.', failed: 'Could not be saved: ', open: 'This photo could not be opened: ',
+          view: 'You can only view this photo. Saving makes a separate JPG on this device.',
+          raw: 'This kind of file is never changed. Saving makes a separate JPG on this device.',
+          loses: 'Saving would lose part of this picture (transparency, layers, more pages, movement or print colours). So it is saved as a separate file on this device, and Drive keeps the original.' },
+        de: { save: 'In Drive speichern', copy: 'Auf diesem Gerät speichern', busy: 'Speichert…', saved: 'In Drive gespeichert.', kept: 'Auf diesem Gerät gespeichert.', failed: 'Speichern nicht möglich: ', open: 'Dieses Foto lässt sich nicht öffnen: ',
+          view: 'Du kannst dieses Foto nur ansehen. Speichern legt eine eigene JPG-Datei auf diesem Gerät an.',
+          raw: 'Diese Art Datei wird nie verändert. Speichern legt eine eigene JPG-Datei auf diesem Gerät an.',
+          loses: 'Beim Speichern ginge ein Teil dieses Bildes verloren (Transparenz, Ebenen, weitere Seiten, Bewegung oder Druckfarben). Deshalb wird es als eigene Datei auf diesem Gerät gespeichert, und Drive behält das Original.' },
+        es: { save: 'Guardar en Drive', copy: 'Guardar en este dispositivo', busy: 'Guardando…', saved: 'Guardado en Drive.', kept: 'Guardado en este dispositivo.', failed: 'No se pudo guardar: ', open: 'No se pudo abrir esta foto: ',
+          view: 'Solo puedes ver esta foto. Al guardar se crea un JPG aparte en este dispositivo.',
+          raw: 'Este tipo de archivo nunca se cambia. Al guardar se crea un JPG aparte en este dispositivo.',
+          loses: 'Al guardar se perdería parte de esta imagen (transparencia, capas, más páginas, movimiento o colores de impresión). Por eso se guarda como archivo aparte en este dispositivo y Drive conserva el original.' },
+        fr: { save: 'Enregistrer dans Drive', copy: 'Enregistrer sur cet appareil', busy: 'Enregistrement…', saved: 'Enregistré dans Drive.', kept: 'Enregistré sur cet appareil.', failed: 'Enregistrement impossible : ', open: 'Impossible d’ouvrir cette photo : ',
+          view: 'Vous pouvez seulement consulter cette photo. Enregistrer crée un JPG séparé sur cet appareil.',
+          raw: 'Ce type de fichier n’est jamais modifié. Enregistrer crée un JPG séparé sur cet appareil.',
+          loses: 'L’enregistrement perdrait une partie de cette image (transparence, calques, autres pages, mouvement ou couleurs d’impression). Elle est donc enregistrée comme fichier séparé sur cet appareil, et Drive garde l’original.' },
+        ru: { save: 'Сохранить в Drive', copy: 'Сохранить на устройстве', busy: 'Сохранение…', saved: 'Сохранено в Drive.', kept: 'Сохранено на этом устройстве.', failed: 'Не удалось сохранить: ', open: 'Не удалось открыть эту фотографию: ',
+          view: 'Эта фотография доступна только для просмотра. При сохранении создаётся отдельный JPG на этом устройстве.',
+          raw: 'Файл такого типа никогда не изменяется. При сохранении создаётся отдельный JPG на этом устройстве.',
+          loses: 'При сохранении пропала бы часть этого изображения (прозрачность, слои, другие страницы, движение или цвета для печати). Поэтому оно сохраняется отдельным файлом на этом устройстве, а в Drive остаётся оригинал.' }
+      };
+      var text = TEXTS[(navigator.language || 'en').slice(0, 2)] || TEXTS.en;
+      var $ = function (id) { return document.getElementById(id); };
+      var frame = document.createElement('iframe'), drive = '', file = null, answers = [], ours = '', told = false, touched = true;
+      var FORMATS = { jpg: 'jpeg', jpeg: 'jpeg', png: 'png', tif: 'tiff', tiff: 'tiff', webp: 'webp' };
+
+      function post(message) { parent.postMessage(message, drive || '*'); }
+      // Answers carry no number: they come in the order of the commands.
+      function command(id, params) {
+        return new Promise(function (done, fail) {
+          answers.push(function (answer) { if (answer.ok) done(JSON.parse(answer.value)); else fail(new Error(answer.value)); });
+          frame.contentWindow.postMessage({ type: 'lightcraft:cmd', id: id, params: JSON.stringify(params || {}) }, location.origin);
+        });
+      }
+      function pause(ms) { return new Promise(function (go) { setTimeout(go, ms); }); }
+      function toDevice(name, bytes) {
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([bytes])); link.download = name; link.click();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+      }
+
+      // What an export has to keep, read from the file itself: bits, colour space, and whether something in it would be lost.
+      function look(bytes, format) {
+        var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), found = { bits: 8, space: '', loses: false, alpha: false };
+        var word = function (at, n) { return String.fromCharCode.apply(null, bytes.subarray(at, at + n)); };
+        var profile = function (from, to) {
+          var name = word(from, Math.min(to - from, 4096)).replace(/\0/g, '');
+          found.space = /Display P3/.test(name) ? 'Display P3' : /Adobe RGB/.test(name) ? 'Adobe RGB' : /ProPhoto|ROMM/.test(name) ? 'ProPhoto RGB' : /2020/.test(name) ? 'Rec. 2020' : '';
+        };
+        var at, size, kind;
+        if (format === 'jpeg') {
+          for (at = 2; at + 4 < bytes.length && bytes[at] === 255 && bytes[at + 1] !== 218; at += 2 + view.getUint16(at + 2)) {
+            kind = bytes[at + 1];
+            if (kind >= 192 && kind <= 207 && kind !== 196 && kind !== 200 && kind !== 204 && bytes[at + 9] === 4) found.loses = true; // CMYK
+            if (kind === 225 && /(MotionPhoto|MicroVideo)[="'>]*[^0]/.test(word(at + 4, Math.min(view.getUint16(at + 2), 20000)).replace(/(MotionPhoto|MicroVideo)[="'>]*0/g, ''))) found.loses = true; // a film behind the photo
+            if (kind === 226 && word(at + 4, 11) === 'ICC_PROFILE') profile(at + 18, at + 2 + view.getUint16(at + 2));
+          }
+        } else if (format === 'png') {
+          found.bits = bytes[24] === 16 ? 16 : 8; found.alpha = bytes[25] === 4 || bytes[25] === 6;
+          for (at = 8; at + 8 < bytes.length; at += 12 + size) {
+            size = view.getUint32(at); kind = word(at + 4, 4);
+            if (kind === 'acTL') found.loses = true;
+            if (kind === 'tRNS') found.alpha = true;
+            if (kind === 'iCCP') profile(at + 8, at + 88);
+            if (kind === 'IDAT') break;
+          }
+        } else if (format === 'webp') {
+          for (at = 12; at + 8 < bytes.length; at += 8 + size + size % 2) {
+            size = view.getUint32(at + 4, true); kind = word(at, 4);
+            if (kind === 'VP8X') { found.alpha = !!(bytes[at + 8] & 16); found.loses = !!(bytes[at + 8] & 2); }
+            if (kind === 'VP8L') found.alpha = !!(bytes[at + 12] & 16);
+            if (kind === 'ICCP') profile(at + 8, at + 8 + size);
+          }
+        } else {
+          var little = bytes[0] === 73, n, i, tag, count, value; // TIFF
+          if (view.getUint16(2, little) !== 42) { found.loses = true; return found; }
+          at = view.getUint32(4, little); n = view.getUint16(at, little);
+          for (i = at + 2; i < at + 2 + n * 12; i += 12) {
+            tag = view.getUint16(i, little); count = view.getUint32(i + 4, little); value = view.getUint32(i + 8, little);
+            if (tag === 258) found.bits = view.getUint16(count > 2 ? value : i + 8, little);
+            if (tag === 262 && view.getUint16(i + 8, little) === 5) found.loses = true; // CMYK
+            if (tag === 338 || tag === 37724) found.loses = true; // transparency, layers
+            if (tag === 34675) profile(value, value + count);
+          }
+          if (view.getUint32(at + 2 + n * 12, little)) found.loses = true; // more pages
+        }
+        return found;
+      }
+      // Many screenshots have a transparency channel with nothing transparent in it: only the pixels tell.
+      function transparent(blob) {
+        return createImageBitmap(blob, { resizeWidth: 512, resizeQuality: 'low' }).then(function (small) {
+          var canvas = document.createElement('canvas'); canvas.width = small.width; canvas.height = small.height;
+          var ink = canvas.getContext('2d'); ink.drawImage(small, 0, 0);
+          var pixels = ink.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (var i = 3; i < pixels.length; i += 4) if (pixels[i] < 255) return true;
+          return false;
+        }, function () { return true; });
+      }
+
+      // Everything an export writes: a photo is unsaved while this differs from what was last saved.
+      function settings() {
+        return command('photo.inspect', { id: file.id }).then(function (p) { return JSON.stringify([p.develop, p.meta, p.rating, p.label]); });
+      }
+      function show(changed) {
+        told = changed; $('save').disabled = !changed && file.copy !== 'raw'; // a RAW photo as JPG is worth saving as it is
+        if (changed) $('state').textContent = '';
+        post({ event: changed ? 'changed' : 'clean' });
+      }
+      function watch() {
+        if (file.saving || !touched) { setTimeout(watch, 300); return; }
+        touched = false;
+        settings().then(function (now) { if (!file.saving && (now !== file.as) !== told) show(!told); }, function () {}).then(function () { setTimeout(watch, 300); });
+      }
+
+      function save() {
+        if (!file || !file.id || file.saving || $('save').disabled) return;
+        var at, name = 'drive-' + Math.random().toString(36).slice(2), format = file.copy === 'loses' ? file.format : file.copy ? 'jpeg' : file.format;
+        var params = { id: file.id, format: format, quality: 95, longEdge: 0, metadata: 'all', naming: name, dir: '/', conflict: 'overwrite', colorSpace: file.look.space || 'sRGB' };
+        if (format === 'png' || format === 'tiff') params.bitDepth = file.look.bits > 16 ? 32 : file.look.bits > 8 ? 16 : 8;
+        file.saving = true; $('save').disabled = true; $('state').textContent = text.busy; ours = name;
+        pause(50).then(settings).then(function (now) { at = now; return command('app.export', params); }).then(function () {
+          if (!file.out) throw new Error('no file');
+          var bytes = file.out; file.out = null;
+          if (file.copy) { toDevice(file.name.replace(/\.[^.]*$/, '') + '.' + (format === 'jpeg' ? 'jpg' : file.ext), bytes); return; }
+          return new Promise(function (written, lost) {
+            setTimeout(lost, 60000, new Error('Drive?')); // Drive says itself why it did not write, and answers nothing
+            var reader = new FileReader();
+            reader.onload = function () { file.written = written; post({ event: 'save', data: 'data:application/octet-stream;base64,' + reader.result.slice(reader.result.indexOf(',') + 1) }); };
+            reader.readAsDataURL(new Blob([bytes]));
+          });
+        }).then(function () { file.as = at; show(false); $('state').textContent = file.copy ? text.kept : text.saved; },
+          function (why) { $('save').disabled = false; $('state').textContent = text.failed + why.message; }).then(function () { file.saving = false; ours = ''; touched = true; });
+      }
+      $('save').onclick = save;
+
+      function open(data) {
+        file = { name: String(data.name), id: 0, as: '', copy: '', out: null, saving: false };
+        file.ext = file.name.split('.').pop().toLowerCase(); file.format = FORMATS[file.ext];
+        var bytes;
+        fetch(data.data).then(function (answer) { return answer.arrayBuffer(); }).then(function (buffer) {
+          bytes = new Uint8Array(buffer);
+          file.copy = !file.format ? 'raw' : data.readonly ? 'view' : '';
+          if (!file.format) file.look = { bits: 8, space: '' };
+          else try { file.look = look(bytes, file.format); } catch (e) { file.look = { bits: 8, space: '', loses: true }; }
+          return !file.copy && file.look.alpha ? transparent(new Blob([bytes])) : false;
+        }).then(function (seeThrough) {
+          if (!file.copy && (seeThrough || file.look.loses)) file.copy = 'loses';
+          $('name').textContent = file.name; $('save').textContent = file.copy ? text.copy : text.save; $('bar').hidden = false;
+          if (file.copy) { $('note').textContent = text[file.copy]; $('note').hidden = false; }
+          frame.contentWindow.postMessage({ type: 'lightcraft:open', name: file.name, bytes: bytes }, location.origin);
+          return find();
+        }).then(function (id) { file.id = id; return command('view.detail'); }).then(settings).then(function (now) { file.as = now; closeTour(); show(false); watch(); })
+          .catch(function (why) { closeTour(); $('note').textContent = text.open + (why.message || file.name); $('note').hidden = false; });
+      }
+      function closeTour() {
+        var page = frame.contentWindow, canvas = page.document.querySelector('canvas'); canvas.focus();
+        ['keydown', 'keyup'].forEach(function (kind) { canvas.dispatchEvent(new page.KeyboardEvent(kind, { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); });
+      }
+      // The photo is in the app's list a moment after it was handed over.
+      function find(tries) {
+        if (tries > 100) return Promise.reject(new Error(''));
+        return command('library.selectAll').then(function (all) { return all.selected ? command('library.state') : null; })
+          .then(function (state) { return state ? state.selection.ids[0] : pause(200).then(function () { return find((tries || 0) + 1); }); });
+      }
+
+      // A new library starts with two dozen sample photos, and the app draws them all before it does anything else (15 s on a slow
+      // computer). This library is thrown away when the page closes, so it starts empty: the commands wait for the app's first frame.
+      function empty() {
+        var page = frame.contentWindow, app, clear = function () {
+          ['library.selectAll', 'photo.delete', 'library.emptyRecentlyDeleted'].forEach(function (id) { app.command(id, '{}').catch(function () {}); });
+        };
+        if (!page.document || !page.document.querySelector('canvas')) { setTimeout(empty, 10); return; }
+        if (page.lightcraft) { app = page.lightcraft; clear(); return; }
+        Object.defineProperty(page, 'lightcraft', { configurable: true, get: function () { return app; }, set: function (value) { app = value; clear(); } });
+      }
+      function prepare() {
+        var page = frame.contentWindow;
+        ['pointerup', 'keyup', 'wheel', 'touchend'].forEach(function (kind) { page.addEventListener(kind, function () { touched = true; setTimeout(function () { touched = true; }, 1000); }, true); });
+        page.addEventListener('keydown', function (event) {
+          if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.code === 'KeyS') { event.preventDefault(); event.stopImmediatePropagation(); save(); }
+        }, true);
+        parent.postMessage({ event: 'ready' }, '*');
+      }
+      addEventListener('message', function (event) {
+        var m = event.data;
+        if (!m) return;
+        if (event.source === frame.contentWindow && event.origin === location.origin) {
+          if (m.type === 'lightcraft:ready') prepare();
+          if (m.type === 'lightcraft:response' && answers.length) answers.shift()(m);
+          if (m.type === 'lightcraft:failed') { $('note').textContent = text.open + m.error; $('note').hidden = false; }
+          if (m.type === 'lightcraft:save') { if (ours && m.name.indexOf(ours) === 0) file.out = m.bytes; else toDevice(m.name, m.bytes); } // the app's own Export
+        } else if (event.source === parent && parent !== window && (!drive || event.origin === drive)) {
+          if (m.event === 'saved' && file && file.written) { file.written(); file.written = null; }
+          if (m.event === 'open' && !file) { drive = event.origin; open(m); }
+        }
+      });
+
+      if (parent === window) location.replace('./');
+      else {
+        frame.title = 'LightCraft'; frame.allow = 'fullscreen; clipboard-read; clipboard-write';
+        frame.src = './index.html?host=parent&store=memory&workers=0';
+        document.body.appendChild(frame); empty();
+      }
+      </script>
+      </html>
+# Drive opens photos here through drive.html, which speaks the app's own ?host=parent messages, has the Save button the app lacks, and
+# never sends a RAW file or a picture that would lose something back to Drive.
+opens:
+  files:
+    - types: [jpg, jpeg, png, webp, tif, tiff, dng, cr2, cr3, nef, arw, raf, orf, rw2, pef]
+      by: message
+      write: true
+      url: /drive.html
+      message:
+        ready: {event: ready}
+        load: {event: open, name: '${open.name}', data: '${open.dataurl}', readonly: '${open.readonly}'}
+        save:
+          - {match: {event: save}, field: data}
+        saved: {event: saved}
+        # Edits nobody saved yet: Drive asks before it closes.
+        changed: {event: changed}
+        clean: {event: clean}
+        encoding: object
+# Access: no accounts and no sign-in of its own, so it stays behind the YouEye gate (no public_access).

@@ -2417,6 +2417,41 @@
       "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/docs/images/photocraft-adjustments.jpg",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the PhotoCraft repository at v0.25.0: Impression, Sunrise by Monet (public domain). Licence: MIT OR Apache-2.0 (storytold/photocraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/lightcraft/icon.png",
+      "sha256": "sha256:57e58898ea1a1012ebafe1472e2438db2f02886a0e022c6abf88bcb71b690fc3",
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png",
+      "evidence": "exact-source",
+      "notes": "LightCraft's own icon at v0.24.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/lightcraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/lightcraft/screenshots/light.jpg",
+      "sha256": "sha256:81e6eff2650699cc2b2df08bfe899b0ec3545fcfa47118ab99a3eeff4f45a545",
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/docs/images/hero-tetons.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the LightCraft repository at v0.24.0: The Tetons and the Snake River by Ansel Adams (public domain). Licence: MIT OR Apache-2.0 (storytold/lightcraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/lightcraft/screenshots/masks.jpg",
+      "sha256": "sha256:530a47ab2c8a4888b55640f5ee9b6b0667e15e59e6f31796415239dd333832d7",
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/docs/images/masking.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the LightCraft repository at v0.24.0: one of the app's own generated sample photos. Licence: MIT OR Apache-2.0 (storytold/lightcraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/lightcraft/screenshots/looks.jpg",
+      "sha256": "sha256:eba57b6c13915e78564c6e787775294513b1551f89f7082b60cbd6512291227d",
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/docs/images/presets-mixer.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the LightCraft repository at v0.24.0: one of the app's own generated sample photos. Licence: MIT OR Apache-2.0 (storytold/lightcraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/lightcraft/screenshots/library.jpg",
+      "sha256": "sha256:825278d04ebdd531fe297d6903a0c214527af078656857ecf51e03778feb12a1",
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/docs/images/grid-demo.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the LightCraft repository at v0.24.0: the app's own generated sample photos. Licence: MIT OR Apache-2.0 (storytold/lightcraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
