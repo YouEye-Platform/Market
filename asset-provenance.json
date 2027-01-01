@@ -102,6 +102,41 @@
       "notes": "Copied byte for byte from https://wiki.bazarr.media/Getting-Started/Setup-Guide/. Licence: GPL-3.0 (morpheus65535/bazarr); official wiki. Wiki image, not version-pinned; age unknown. Caption taken from upstream alt text, file name or page context; the image itself was not opened (untrusted-download rule). Reviewed visually 2026-11-17 (YouEye Market curator)."
     },
     {
+      "path": "apps/bookorbit/icon.svg",
+      "sha256": "sha256:52ef2a922ac1b8e5c74c3547e67985b944c5ff7ff4ae2f5fede01354711ccca3",
+      "source": "https://raw.githubusercontent.com/bookorbit/bookorbit/v3.14.0/client/public/pwa-icon-source.svg",
+      "evidence": "exact-source",
+      "notes": "BookOrbit's own app icon at the v3.14.0 tag (the source of its phone and home-screen icons), copied byte for byte. Licence: AGPL-3.0-only with additional terms; it names the unmodified application."
+    },
+    {
+      "path": "apps/bookorbit/screenshots/dashboard.png",
+      "sha256": "sha256:6142bf9f774d3fb76e4a203d759cd3352a3ce0ec9ddcea5c3dd6325bfa6daaba",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the dashboard in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show covers of books still in copyright. Only public-domain books from Project Gutenberg are on the shelf."
+    },
+    {
+      "path": "apps/bookorbit/screenshots/library-phone.png",
+      "sha256": "sha256:bac6dc82e28395eba8483d746819203336ceac7076900cc59b148f4fc1f743c2",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the library on a phone in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show covers of books still in copyright. Only public-domain books from Project Gutenberg are on the shelf."
+    },
+    {
+      "path": "apps/bookorbit/screenshots/library.png",
+      "sha256": "sha256:77478989814ddf1283367aa6c3b86e6d882da3452834a48cd4e7f8a453778875",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the library in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show covers of books still in copyright. Only public-domain books from Project Gutenberg are on the shelf."
+    },
+    {
+      "path": "apps/bookorbit/screenshots/reader.png",
+      "sha256": "sha256:52270916227ee8877f3157243c8559268adc2e9504a705b5e0804c6f34c57387",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the reader in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show covers of books still in copyright. Only public-domain books from Project Gutenberg are on the shelf."
+    },
+    {
       "path": "apps/calibre-web-automated/icon.svg",
       "sha256": "sha256:3ed34c05fb2c24b72366b1d42efabe28c9376aae96db8d439508baaa7a4342f3",
       "source": "https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/v5.0.0/README_images/CWA-logo-round-dark.svg",

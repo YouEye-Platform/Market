@@ -1,0 +1,583 @@
+schema: youeye.app.v1
+id: bookorbit
+version: 3.14.0
+name: BookOrbit
+listing:
+  tagline: Your household's books, audiobooks and comics in one library
+  description: Read and listen in the browser, on e-readers and on the phone
+  long_description: |
+    BookOrbit is a library for ebooks, audiobooks, comics and PDFs that runs on your own box. Read or listen in the
+    browser and carry on where you stopped on another device, highlight and take notes, sort books into shelves and
+    series, and see your reading in statistics. It sends books and progress to Kobo and KOReader e-readers, offers them
+    to reading apps (OPDS), and has phone apps for iPhone and Android.
+
+    Your books: it reads your household's Books and Audiobooks folders where they are and changes nothing in them. Put a
+    book in there, from Drive or another app, and it appears. Books you add in BookOrbit itself go to a library of its
+    own, "Added in BookOrbit". Everyone sees all three; an admin can change that for each person.
+
+    Compared with the other book apps in the Market: BookOrbit reads and plays everything in one place, and can turn an
+    ebook and its audiobook into one book that highlights the words as it reads them. Kavita is lighter and strong with
+    comics and manga, Audiobookshelf is the one for podcasts, and Calibre-Web Automated works on a Calibre library.
+
+    Sign-in: everyone signs in with YouEye ID and gets an account of their own. People with the admin role in YouEye can
+    change BookOrbit's settings, people and libraries, and correct or delete books. Everybody else can read, download, add
+    books, connect their e-reader and ask for books. An admin can take any of that away from a person in BookOrbit
+    under Settings, Users. What only admins may do follows the role in YouEye: given to somebody by hand in BookOrbit, it
+    lasts until they sign in again.
+
+    With YouEye AI on, BookOrbit can read books aloud in the browser, when YouEye AI has a text-to-speech model. Its other
+    AI features show in its phone apps: story guides (who is who, and what happened so far), help with a passage, and
+    finding books in a photo of a shelf. An admin turns each of these on in BookOrbit under Settings, AI, where it says
+    what is sent.
+
+    Book requests: people can ask for a book. Connect Prowlarr and a download client (qBittorrent or SABnzbd) on
+    BookOrbit's page in YouEye, and an admin can fetch it from your own indexers with a click, or have it done by itself
+    (Settings, Requests, Automation). No source comes with the app. Use it only for content you have the right
+    to download.
+
+    BookOrbit can join an ebook and its audiobook into a read-along book, where the text follows the voice. Put the two in one
+    folder in the library "Added in BookOrbit": your household's Books and Audiobooks folders are read only.
+
+    It is a large app: plan about 1 GB of memory, more while it makes a read-along book.
+
+    BookOrbit has its own sign-in, so it installs with public access: anyone on your network can reach its sign-in page,
+    and the phone apps and e-readers work. To keep it to people with a YouEye account, turn public access off in the
+    install dialog or later in the app's access settings. The phone apps, e-readers and reading apps then stop working.
+  release_notes: |
+    BookOrbit 3.14.0, new in the Market. Everyone signs in with YouEye ID, and your household's Books and Audiobooks
+    folders are there from the start.
+  category: media
+  tags: [books, ebooks, audiobooks, comics, reading, e-reader, opds]
+  icon: book-open
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/library.png
+      caption: "The household's Books folder, with stars and how far you have read"
+    - path: screenshots/dashboard.png
+      caption: "The dashboard: what you are reading, and something to pick next"
+    - path: screenshots/reader.png
+      caption: "Reading in the browser, from the page where you stopped"
+    - path: screenshots/library-phone.png
+      caption: "The same library on a phone"
+  website: https://bookorbit.app
+  developer: BookOrbit
+  license: AGPL-3.0-only
+  source_code: https://github.com/bookorbit/bookorbit
+  support: https://github.com/bookorbit/bookorbit/issues
+  docs: https://bookorbit.app/docs
+# 3.14.0, multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/bookorbit/bookorbit@sha256:7311c33f36776d505b85e865b7a79e34590bfc9bdba1c02e2b87ee817ea067e4
+# start.sh, then the image's own start file (its entrypoint is tini). See files: below.
+command: [/sbin/tini, -s, --, sh, /youeye/start.sh]
+# notify:, ${app.proxy_address} and the AI jobs besides chat need YouEye 0.14.0.
+requires: {youeye: '>=0.14.0'}
+port: 3000
+# Answers once the database is migrated and reachable.
+health: {path: /api/v1/health, timeout: 300}
+# Covers and details of books, Hardcover, StoryGraph and Readwise when a person connects them, and indexers' files.
+internet: true
+database: {sidecar: postgres, name: bookorbit, user: bookorbit}
+data:
+  # Covers, uploads on their way, fonts, read-along books and their work files.
+  - /data
+  # Books added in BookOrbit and fetched requests: the only library it writes to.
+  - {path: /library/added, kind: media}
+  # start.sh and youeye.cjs, and what YouEye set in BookOrbit. Not in /data, which belongs to the app's user.
+  - {path: /youeye, kind: config}
+# The household's books where they are, read-only. Downloads only to copy a fetched request into the library.
+folders:
+  books: /library/books
+  audiobooks: /library/audiobooks
+  downloads: /downloads
+env:
+  POSTGRES_HOST: ${sidecar.postgres.host}
+  POSTGRES_PORT: '5432'
+  POSTGRES_USER: bookorbit
+  POSTGRES_PASSWORD: ${secret.db_password}
+  POSTGRES_DB: bookorbit
+  APP_URL: ${app.url}
+  CLIENT_URL: ${app.url}
+  TZ: ${platform.timezone}
+  # Sign-in attempts are counted per address; only Caddy may name the visitor.
+  TRUST_PROXY: ${app.proxy_address}
+  JWT_SECRET: ${secret.jwt_secret}
+  # The first account becomes the administrator; without this anybody on the network could make it. setup/install.yaml.
+  SETUP_BOOTSTRAP_TOKEN: ${secret.setup_token}
+  # YouEye ID is on the box, so at a private address; BookOrbit refuses such an issuer otherwise.
+  OIDC_ALLOW_LOCAL_ISSUERS: 'true'
+  # The folder picker and every library stay in here.
+  LIBRARY_BROWSE_ROOT: /library
+  # Passwords and keys saved in its settings are encrypted with these; without them it can't save some at all.
+  EMAIL_ENCRYPTION_KEY: ${secret.email_key}
+  MIGRATION_ENCRYPTION_KEY: ${secret.migration_key}
+  BOOK_REQUEST_ENCRYPTION_KEY: ${secret.request_key}
+  AI_ENCRYPTION_KEY: ${secret.ai_key}
+  READ_ALOUD_WORKER_URL: http://${sidecar.worker.host}:8787
+  READ_ALOUD_WORKER_TOKEN: ${secret.worker_token}
+# Access: BookOrbit has its own sign-in, and its phone apps, e-readers and OPDS can't pass YouEye's gate.
+public_access: true
+secrets:
+  db_password: {length: 32}
+  jwt_secret: {kind: hex, length: 32}
+  setup_token: {length: 40}
+  email_key: {kind: hex, length: 32}
+  migration_key: {kind: hex, length: 32}
+  request_key: {kind: hex, length: 32}
+  ai_key: {kind: hex, length: 32}
+  worker_token: {kind: hex, length: 32}
+  # BookOrbit wants upper and lower case letters and a digit: 47 bytes of base64 have them.
+  admin_password: {kind: key, length: 47}
+credentials:
+  - {label: BookOrbit administrator (only for its sign-on settings and for recovery), username: bookorbit-admin, password: admin_password}
+sso:
+  callback: /oauth2-callback
+  # The phone apps.
+  extra_callbacks: ['bookorbit://oauth2-callback']
+  backchannel_logout: /api/v1/auth/oidc/backchannel-logout
+  # BookOrbit gives one right per group (oidc_group_mappings is unique per group name), so YouEye's admins get a list with one
+  # entry per right, and youeye.cjs ties each entry to the right of the same name. Keep the list and RIGHTS there alike.
+  # It holds 16 at most. Left out: seeing what others read (view_user_activity) and own icons (manage_icons); an admin can give
+  # those to a person by hand, and they stay.
+  role_claim:
+    claim: bookorbit_rights
+    admin_value: [library_edit_metadata, library_delete_books, library_merge_books, library_generate_read_aloud,
+      library_generate_story_guide, book_dock_access, manage_email, manage_libraries, manage_metadata_config,
+      manage_app_settings, manage_book_dock, manage_book_requests, book_request_auto_approve, book_request_self_fulfill,
+      manage_users, view_audit_log]
+    default_value: [reader]
+# YouEye AI for its three AI jobs and for reading aloud. BookOrbit keeps these in its database; youeye.cjs puts them there.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_FAST_MODEL: ${ai.utility_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+    YOUEYE_AI_TTS_VOICE: ${ai.tts_voice}
+# The box's mail, for "send to e-reader" and sign-in links. YouEye writes changed settings under these names too.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+    SMTP_SECURITY: ${smtp.security}
+# Each person's own list in BookOrbit, and of it what somebody waits for or has to look at: requests, a read-along book or
+# a story guide that is ready, mail or a scan that failed. Not that files were added (everybody, for every book) or badges.
+notify:
+  inbox:
+    path: /api/v1/notifications?limit=50
+    list: items
+    id: id
+    when: {read: false}
+    kind: type
+    titles:
+      book_request_submitted: '{title}'
+      book_request_approved: '{title}'
+      book_request_rejected: '{title}'
+      book_request_available: '{title}'
+      book_request_needs_review: '{title}'
+      book_request_needs_release: '{title}'
+      book_request_failed: '{title}'
+      read_aloud_ready: '{title}'
+      read_aloud_needs_review: '{title}'
+      read_aloud_failed: '{title}'
+      read_aloud_review_expiring: '{title}'
+      story_guide_ready: '{title}'
+      story_guide_failed: '{title}'
+      email_failed: '{title}'
+      scan_failed: '{title}'
+      books_unavailable: '{title}'
+      book_dock_finalized_with_errors: '{title}'
+      book_dock_digest_needs_review: '{title}'
+      metadata_fetch_failed: '{title}'
+      file_write_back_failed: '{title}'
+      file_rename_failed: '{title}'
+      bulk_rename_failed: '{title}'
+      bulk_run_failed: '{title}'
+    message: '{message}'
+    link: '{actionUrl}'
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      hint: >-
+        In BookOrbit, open Settings → API keys and create a key. Give it a name, choose read and write access and no
+        expiry, and copy the key: BookOrbit shows it only once.
+      check: /api/v1/auth/me
+connects:
+  - app: prowlarr
+    name: Prowlarr
+    description: Look for requested books through your indexers
+    scope: service
+    setup: setup/connect-prowlarr.yaml
+  - app: qbittorrent
+    name: qBittorrent
+    description: Fetch requested books with qBittorrent
+    scope: service
+    setup: setup/connect-qbittorrent.yaml
+  - app: sabnzbd
+    name: SABnzbd
+    description: Fetch requested books with SABnzbd
+    scope: service
+    setup: setup/connect-sabnzbd.yaml
+sidecars:
+  - name: postgres
+    # 1.0.0-pg18-trixie, multi-arch index (linux/amd64, linux/arm64): PostgreSQL 18 with pgvector, as upstream's compose.
+    # A later update can move it only to a newer PostgreSQL major (database.engine_upgrade).
+    image: docker.io/pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    data:
+      - /var/lib/postgresql/data
+    env:
+      POSTGRES_USER: bookorbit
+      POSTGRES_PASSWORD: ${secret.db_password}
+      POSTGRES_DB: bookorbit
+      POSTGRES_INITDB_ARGS: --data-checksums
+      # PostgreSQL 18's image keeps its files in /var/lib/postgresql/18/docker by default.
+      PGDATA: /var/lib/postgresql/data
+    health: {postgres: bookorbit, timeout: 60}
+  # Makes read-along books from an ebook and its audiobook. It is here from the first release because an update can't add a
+  # container; idle it needs little memory.
+  - name: worker
+    # 3.14.0, multi-arch index (linux/amd64, linux/arm64)
+    image: ghcr.io/bookorbit/bookorbit-read-aloud-worker@sha256:3bdd1e8d3caf81c0833430b3807f863c626c7573921f769c949e69b93c4389c3
+    # It runs as user 1000 and writes in the app's /data, which the app hands to that user at its own start: wait for it.
+    command: [/usr/bin/tini, --, sh, -c, 'until mkdir -p /data/read-aloud/jobs /data/read-aloud/tmp 2>/dev/null; do sleep 2; done; exec /app/entrypoint.sh']
+    data:
+      - {path: /data, from: main}
+      - {path: /library/added, from: main}
+    folders:
+      books: /library/books
+      audiobooks: /library/audiobooks
+    env:
+      READ_ALOUD_WORKER_TOKEN: ${secret.worker_token}
+      # The same paths as in the app, which names files by their whole path.
+      READ_ALOUD_LIBRARY_ROOTS: /library/books,/library/audiobooks,/library/added
+      READ_ALOUD_WORK_ROOT: /data/read-aloud/jobs
+      READ_ALOUD_TMP_DIR: /data/read-aloud/tmp
+      XDG_DATA_HOME: /data/read-aloud
+files:
+  - path: /youeye/start.sh
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      # A new volume belongs to root; the app runs as user 1000. Only the top: what is inside is already its own.
+      chown 1000:1000 /library/added
+      # YouEye AI and the box's mail. Whatever goes wrong there never stops the app.
+      node /youeye/youeye.cjs sync || echo 'YouEye: AI and mail were not looked at this time' >&2
+      unset YOUEYE_AI_URL YOUEYE_AI_KEY YOUEYE_AI_MODEL YOUEYE_AI_FAST_MODEL YOUEYE_AI_TTS_MODEL YOUEYE_AI_TTS_VOICE
+      unset SMTP_HOST SMTP_PORT SMTP_USERNAME SMTP_PASSWORD SMTP_FROM SMTP_SECURITY SMTP_TLS
+      # BookOrbit looks for new indexers in Prowlarr only when somebody presses Sync. People often add them after connecting.
+      ( while sleep 600; do node /youeye/youeye.cjs indexers; done ) &
+      cd /app
+      exec sh /app/entrypoint.sh
+  - path: /youeye/youeye.cjs
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      // YouEye's helper for BookOrbit.
+      //
+      //   sync                    before each start: YouEye AI, reading aloud and the box's mail, in BookOrbit's settings
+      //   session [<subject>]     ten minutes as BookOrbit's administrator for a setup file, printed as JSON; with a YouEye ID
+      //                           subject also the BookOrbit account of that person and what their key may do
+      //   admin-rights <provider>   what YouEye's admins may do in BookOrbit, once for a new sign-on provider
+      //   levels <library>        who may change books where, once at the install: see below
+      //   indexers                every ten minutes: the indexers added in Prowlarr since (the same as pressing Sync)
+      //
+      // Why a session and not the password: the household may change the administrator's password, and the setup files run
+      // again later. BookOrbit checks every session in its table auth_sessions and the token's signature (JWT_SECRET).
+      // What the household set itself is never changed. Written against BookOrbit 3.14.0 (MAINTAINING.md names the files).
+      const crypto = require('crypto');
+      const fs = require('fs');
+      const { spawnSync } = require('child_process');
+      const { Client } = require('/app/node_modules/pg');
+      const env = process.env;
+      const STATE = '/youeye/state.json';
+      const NAME = 'YouEye AI';
+      const say = (text) => console.error('YouEye: ' + text);
+      const stop = (text) => { console.error(text); process.exit(1); };
+      const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+      async function connect() {
+        for (let i = 0; ; i++) {
+          const db = new Client({ host: env.POSTGRES_HOST, port: Number(env.POSTGRES_PORT), user: env.POSTGRES_USER,
+            password: env.POSTGRES_PASSWORD, database: env.POSTGRES_DB, connectionTimeoutMillis: 5000 });
+          db.on('error', () => {});
+          try { await db.connect(); return db; } catch (error) {
+            if (i >= 30) throw error;
+            await pause(2000);
+          }
+        }
+      }
+
+      const readState = () => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (error) {
+        if (error.code === 'ENOENT') return {};
+        throw error;
+      } };
+      function writeState(state) {
+        fs.writeFileSync(STATE + '.tmp', JSON.stringify(state), { mode: 0o600 });
+        fs.renameSync(STATE + '.tmp', STATE);
+      }
+
+      // BookOrbit's own layout for saved secrets: iv, tag, text (common/secrets/aes-gcm-secret.ts, email-encryption.service.ts).
+      function encrypt(hex, text) {
+        const iv = crypto.randomBytes(12);
+        const cipher = crypto.createCipheriv('aes-256-gcm', Buffer.from(hex, 'hex'), iv);
+        const body = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
+        return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64');
+      }
+
+      // 'on', 'off', or null when the answer says neither (YouEye AI is starting, the network is away).
+      async function askAi() {
+        if (!env.YOUEYE_AI_URL || !env.YOUEYE_AI_KEY) return 'off';
+        for (let i = 0; i < 4; i++) {
+          if (i) await pause(2000);
+          try {
+            const answer = await fetch(env.YOUEYE_AI_URL + '/models', {
+              headers: { authorization: 'Bearer ' + env.YOUEYE_AI_KEY }, signal: AbortSignal.timeout(5000) });
+            if (answer.ok) return 'on';
+            const code = ((await answer.json()).error || {}).code;
+            if (answer.status === 403 && ['installation_disabled', 'installation_archived'].includes(code)) return 'off';
+            if (answer.status === 401 && code === 'invalid_api_key') return 'off';
+          } catch (error) { /* asked again */ }
+        }
+        return null;
+      }
+
+      async function readSlots(db) {
+        const found = await db.query("select value from app_settings where key = 'ai.slots' for update");
+        return found.rows[0] ? JSON.parse(found.rows[0].value) : {};
+      }
+      const writeSlots = (db, slots) => db.query("insert into app_settings (key, value) values ('ai.slots', $1) " +
+        'on conflict (key) do update set value = excluded.value', [JSON.stringify(slots)]);
+
+      // The connection "YouEye AI" and the three model slots (Settings, AI). state.ai: { id, url, slots } while YouEye set it,
+      // 'left' once the household has its own or deleted it. A slot is filled only once: one the household empties or
+      // changes stays so. Turned off, the slots are emptied and remembered; the connection stays, because deleting it
+      // would delete what its models already wrote about the books.
+      async function syncAi(db, state, on) {
+        const models = { fast: env.YOUEYE_AI_FAST_MODEL, careful: env.YOUEYE_AI_MODEL, vision: env.YOUEYE_AI_MODEL };
+        let mine = state.ai;
+        if (mine === 'left') return;
+        if (!mine) {
+          if (!on) return;
+          const made = await db.query('insert into ai_connections (name, api_type, base_url, timeout_ms, max_parallel) ' +
+            "values ($1, 'openai-chat', $2, 600000, 2) on conflict do nothing returning id", [NAME, env.YOUEYE_AI_URL]);
+          if (!made.rows[0]) { state.ai = 'left'; return; }
+          mine = state.ai = { id: made.rows[0].id, url: env.YOUEYE_AI_URL, slots: {} };
+          say('AI connection added');
+        }
+        const row = (await db.query('select base_url from ai_connections where id = $1', [mine.id])).rows[0];
+        if (!row || row.base_url !== mine.url) { state.ai = 'left'; say('the AI connection was changed in BookOrbit and stays that way'); return; }
+        const slots = await readSlots(db);
+        if (on) {
+          const key = env.YOUEYE_AI_KEY;
+          await db.query('update ai_connections set base_url = $2, key_encrypted = $3, key_hint = $4, updated_at = now() where id = $1',
+            [mine.id, env.YOUEYE_AI_URL, encrypt(env.AI_ENCRYPTION_KEY, key), key.slice(-4)]);
+          mine.url = env.YOUEYE_AI_URL;
+          for (const name of Object.keys(models)) {
+            const before = mine.slots[name];
+            const empty = !(slots[name] && slots[name].connectionId);
+            if (before === 'set' || !empty || !models[name]) { if (!before) mine.slots[name] = 'set'; continue; }
+            slots[name] = before || { connectionId: mine.id, model: models[name], prices: null, jsonMode: 'auto', maxOutputTokens: null, effort: 'auto' };
+            mine.slots[name] = 'set';
+          }
+        } else {
+          for (const name of Object.keys(models)) {
+            if (!slots[name] || slots[name].connectionId !== mine.id) continue;
+            mine.slots[name] = slots[name];
+            slots[name] = Object.assign({}, slots[name], { connectionId: null, model: null });
+          }
+        }
+        await writeSlots(db, slots);
+      }
+
+      // Reading aloud: a text-to-speech provider of its own. Turned off it is switched off, not deleted: each person's choice
+      // of voice and speed hangs on it. BookOrbit keeps this key as it is, so it does too.
+      async function syncSpeech(db, state, on) {
+        const wanted = on && env.YOUEYE_AI_TTS_MODEL;
+        let mine = state.speech;
+        if (mine === 'left' || !mine && !wanted) return;
+        if (!mine) {
+          const voice = env.YOUEYE_AI_TTS_VOICE || 'default';
+          const made = await db.query('insert into tts_providers (name, type, enabled, base_url, default_model, static_voices, ' +
+            "supports_voice_discovery) values ($1, 'openai-compatible', false, $2, $3, $4, false) returning id",
+            [NAME, env.YOUEYE_AI_URL, env.YOUEYE_AI_TTS_MODEL, JSON.stringify([{ id: voice, name: NAME, shortName: NAME, language: '', locale: '', gender: '' }])]);
+          mine = state.speech = { id: made.rows[0].id, url: env.YOUEYE_AI_URL, on: false };
+          say('reading aloud added');
+        }
+        const row = (await db.query('select base_url, enabled from tts_providers where id = $1', [mine.id])).rows[0];
+        if (!row || row.base_url !== mine.url) { state.speech = 'left'; return; }
+        if (wanted) {
+          // Switched on again only when YouEye switched it off.
+          await db.query('update tts_providers set base_url = $2, api_key = $3, default_model = $4, enabled = enabled or $5, updated_at = now() where id = $1',
+            [mine.id, env.YOUEYE_AI_URL, env.YOUEYE_AI_KEY, env.YOUEYE_AI_TTS_MODEL, !mine.on]);
+          mine.url = env.YOUEYE_AI_URL;
+          mine.on = true;
+        } else if (mine.on && row.enabled) {
+          await db.query('update tts_providers set enabled = false, updated_at = now() where id = $1', [mine.id]);
+          mine.on = false;
+        }
+      }
+
+      // The box's mail as a provider everyone may send with. state.mail: { id, was } or 'left'.
+      function wantedMail() {
+        const host = env.SMTP_HOST || '', from = env.SMTP_FROM || '', user = env.SMTP_USERNAME || '';
+        if (!host || !from || (user && !env.SMTP_PASSWORD)) return null;
+        const port = Number(env.SMTP_PORT || 587);
+        const plain = !user && (env.SMTP_TLS === 'false' || !env.SMTP_TLS && env.SMTP_SECURITY === 'none');
+        const named = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+        return { host, port, username: user || null, from_name: named && named[1] || 'BookOrbit', from_address: named ? named[2] : from,
+          auth: Boolean(user), ssl: port === 465, start_tls: port !== 465 && !plain };
+      }
+      async function syncMail(db, state) {
+        const wanted = wantedMail();
+        const fields = ['host', 'port', 'username', 'from_name', 'from_address', 'auth', 'ssl', 'start_tls'];
+        const mine = state.mail;
+        if (mine === 'left' || !mine && !wanted) return;
+        if (mine) {
+          const row = (await db.query('select ' + fields.join(', ') + ' from email_providers where id = $1', [mine.id])).rows[0];
+          if (!row || fields.some((f) => row[f] !== mine.was[f])) { state.mail = 'left'; return; }
+          if (!wanted) {
+            await db.query('delete from email_providers where id = $1', [mine.id]);
+            delete state.mail;
+            say('mail taken out');
+            return;
+          }
+        }
+        const values = fields.map((f) => wanted[f]);
+        values.push(wanted.auth ? encrypt(env.EMAIL_ENCRYPTION_KEY, env.SMTP_PASSWORD) : null);
+        if (mine) {
+          await db.query('update email_providers set ' + fields.map((f, i) => f + ' = $' + (i + 1)).join(', ') +
+            ', password_enc = $9, updated_at = now() where id = $10', values.concat(mine.id));
+          mine.was = wanted;
+          return;
+        }
+        const made = await db.query('insert into email_providers (' + fields.join(', ') + ', password_enc, name, is_shared, is_default, is_system_provider) ' +
+          "values ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'YouEye', true, true, not exists (select from email_providers where is_system_provider)) returning id", values);
+        state.mail = { id: made.rows[0].id, was: wanted };
+        say('mail added');
+      }
+
+      async function sync() {
+        let db = await connect();
+        // BookOrbit's own migrations first: on a first start there are no tables yet. Its start runs them again and finds nothing to do.
+        await db.end();
+        const part = encodeURIComponent;
+        const url = 'postgres://' + part(env.POSTGRES_USER) + ':' + part(env.POSTGRES_PASSWORD) + '@' + env.POSTGRES_HOST + ':' + env.POSTGRES_PORT + '/' + part(env.POSTGRES_DB);
+        const ran = spawnSync('su-exec', ['1000:1000', 'node', 'dist/scripts/migrate.js'],
+          { cwd: '/app', env: Object.assign({}, env, { DATABASE_URL: url, HOME: '/tmp' }), stdio: 'inherit' });
+        if (ran.status !== 0) throw new Error('the database was not migrated');
+        const ai = await askAi();
+        db = await connect();
+        const state = readState();
+        const jobs = [['mail', () => syncMail(db, state)]];
+        if (ai) jobs.push(['AI', () => syncAi(db, state, ai === 'on')], ['reading aloud', () => syncSpeech(db, state, ai === 'on')]);
+        for (const [name, job] of jobs) {
+          const before = JSON.stringify(state);
+          await db.query('begin');
+          try { await job(); await db.query('commit'); writeState(state); } catch (error) {
+            await db.query('rollback');
+            for (const key of Object.keys(state)) delete state[key];
+            Object.assign(state, JSON.parse(before));
+            say(name + ' was not set: ' + error.message);
+          }
+        }
+        await db.end();
+      }
+
+      async function session(db, minutes) {
+        // Sessions of earlier runs go first; BookOrbit's own clean-up would keep them for a while.
+        await db.query("delete from auth_sessions where device_label = 'YouEye' and expires_at < now()");
+        const made = await db.query('insert into auth_sessions (user_id, token_version, authentication_method, device_label, expires_at) ' +
+          "select id, token_version, 'oidc', 'YouEye', now() + make_interval(mins => $1) from users " +
+          'where is_superuser and active order by id limit 1 returning id, user_id, token_version', [minutes]);
+        const row = made.rows[0];
+        if (!row) stop('BookOrbit has no active administrator');
+        const now = Math.floor(Date.now() / 1000);
+        const pack = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+        const text = pack({ alg: 'HS256', typ: 'JWT' }) + '.' +
+          pack({ sub: row.user_id, ver: row.token_version, amr: 'oidc', sid: row.id, iat: now, exp: now + minutes * 60 });
+        return text + '.' + crypto.createHmac('sha256', env.JWT_SECRET).update(text).digest('base64url');
+      }
+
+      async function printSession(subject) {
+        const db = await connect();
+        const out = {};
+        if (subject !== undefined) {
+          const found = await db.query('select distinct user_id from oidc_identities where oidc_subject = $1', [subject]);
+          if (found.rows.length !== 1) stop('This person has no BookOrbit account yet: they sign in to BookOrbit once with YouEye ID, then YouEye can make their key');
+          out.user = String(found.rows[0].user_id);
+          // The key may do what the person may do now, of what BookOrbit allows a key at all: it refuses a longer list.
+          const { API_KEY_GRANTABLE_PERMISSIONS: possible } = require('/app/node_modules/@bookorbit/types');
+          const all = (await db.query('select is_superuser from users where id = $1', [out.user])).rows[0].is_superuser;
+          const own = (await db.query('select permission_name from user_permissions where user_id = $1', [out.user])).rows.map((row) => row.permission_name);
+          out.key = { name: 'YouEye', expiresInDays: null, access: 'write', permissions: possible.filter((name) => all || own.includes(name)) };
+        }
+        out.token = await session(db, 10);
+        await db.end();
+        console.log(JSON.stringify(out));
+      }
+
+      // Only rights to look after BookOrbit. At every sign-in BookOrbit takes a right named here away from people who are not in
+      // the group, also when an admin gave it to them by hand, so what everyone gets with their account (setup/sso.yaml) is
+      // not here. Added once: a household may take one out again, and then give it to a person for good.
+      const RIGHTS = ['library_edit_metadata', 'library_delete_books', 'library_merge_books', 'library_generate_read_aloud',
+        'library_generate_story_guide', 'book_dock_access', 'manage_email', 'manage_libraries', 'manage_metadata_config',
+        'manage_app_settings', 'manage_book_dock', 'manage_book_requests', 'book_request_auto_approve', 'book_request_self_fulfill',
+        'manage_users', 'view_audit_log'];
+      async function adminRights(provider) {
+        const db = await connect();
+        const token = await session(db, 2);
+        await db.end();
+        const url = 'http://127.0.0.1:' + (env.PORT || 3000) + '/api/v1/app-settings/oidc/providers/' + provider + '/group-mappings';
+        const call = async (method, body) => {
+          const answer = await fetch(url, { method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+            body: body && JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+          if (!answer.ok) stop('BookOrbit refused the admin rights (' + answer.status + ')');
+          return answer.json();
+        };
+        if ((await call('GET')).length) return;
+        for (const permissionName of RIGHTS) await call('POST', { oidcGroupClaim: permissionName, permissionName });
+      }
+
+      // BookOrbit gives everybody the level "viewer" in every library, its administrators too, and has no setting for it: nobody
+      // could add a book, and an admin with every right could not correct a title. Two triggers in its database: people are
+      // editors in the writable library from the start, and who gets the right to edit from YouEye ID is an editor everywhere.
+      // What editors may do still hangs on their rights. A level an admin sets later stays.
+      async function levels(library) {
+        if (!/^[0-9]+$/.test(library || '')) stop('which library?');
+        const db = await connect();
+        await db.query('begin');
+        await db.query('create or replace function youeye_new_access() returns trigger language plpgsql as $f$ begin ' +
+          "if new.access_level = 'viewer' and (new.library_id = " + library + ' or exists (select from oidc_permission_grants g ' +
+          "where g.user_id = new.user_id and g.permission_name = 'library_edit_metadata')) then new.access_level := 'editor'; end if; " +
+          'return new; end $f$');
+        await db.query('create or replace function youeye_new_editor() returns trigger language plpgsql as $f$ begin ' +
+          "update user_library_access set access_level = 'editor' where user_id = new.user_id and access_level = 'viewer'; return null; end $f$");
+        await db.query('create or replace trigger youeye_new_access before insert on user_library_access for each row execute function youeye_new_access()');
+        await db.query('create or replace trigger youeye_new_editor after insert on oidc_permission_grants for each row ' +
+          "when (new.permission_name = 'library_edit_metadata') execute function youeye_new_editor()");
+        await db.query('commit');
+        await db.end();
+      }
+
+      // Only managers that are on and take new indexers; an indexer switched off in BookOrbit stays off.
+      async function indexers() {
+        const db = await connect();
+        const found = (await db.query('select id from request_indexer_managers where enabled and sync_new_indexers')).rows;
+        const token = found.length && await session(db, 2);
+        await db.end();
+        for (const row of found) await fetch('http://127.0.0.1:' + (env.PORT || 3000) + '/api/v1/admin/request-indexer-managers/' + row.id + '/sync',
+          { method: 'POST', headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(60000) }).catch(() => {});
+      }
+
+      const [command, first] = process.argv.slice(2);
+      const run = { sync, session: () => printSession(first), 'admin-rights': () => adminRights(first), levels: () => levels(first), indexers }[command];
+      if (!run) stop('unknown command');
+      run().catch((error) => stop('YouEye: ' + error.message));

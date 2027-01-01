@@ -1,0 +1,32 @@
+# What AI agents may do through BookOrbit's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# BookOrbit serves its description only when a developer switches it on, and that one has no words for people. This one is
+# ours, from its source, and holds what a reader asks for. What it leaves out is closed to agents: people, API keys,
+# sign-in, backups, settings, download programs, mail, devices, folders and moving or merging books.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Searches that send their question in the body.
+  - POST /api/v1/books/query
+  - POST /api/v1/libraries/*/books
+  - POST /api/v1/collections/*/books/query
+  - POST /api/v1/book-requests/availability
+trash:
+  # The book stays; only the list loses it.
+  - DELETE /api/v1/collections/*/books
+  - DELETE /api/v1/audiobooks/up-next/items/*
+ask:
+  # Many books at once.
+  - POST /api/v1/books/bulk-set-status
+  - POST /api/v1/books/bulk-update-tags
+  # Writes what the internet says over what stands there, for everybody.
+  - POST /api/v1/books/*/refresh-metadata
+  # Can show a collection to the whole household.
+  - PATCH /api/v1/collections/*
+only:
+  # Sharing it is the call above, which asks.
+  POST /api/v1/collections:
+    isPublic: []
+  # A cancelled request leaves downloaded files alone.
+  POST /api/v1/book-requests/*/cancel:
+    deleteFiles: []

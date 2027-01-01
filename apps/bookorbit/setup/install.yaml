@@ -1,0 +1,57 @@
+# The first administrator, before the app has a route: whoever does BookOrbit's first-run setup owns it, and it takes the
+# setup token from the manifest. It is called bookorbit-admin because user names are unique in BookOrbit and people bring
+# theirs from YouEye ID: with "admin" here, a person called admin could never sign in.
+# Then the three libraries. Everyone sees them (default library access); requested books go to the writable one.
+schema: youeye.setup.v1
+for: install
+steps:
+  - http:
+      method: POST
+      path: /api/v1/auth/setup
+      headers: {x-setup-token: '${secret.setup_token}'}
+      body:
+        username: bookorbit-admin
+        name: BookOrbit administrator
+        email: bookorbit-admin@youeye.local
+        password: ${secret.admin_password}
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  # The household's folders, where they are: BookOrbit refuses to change files in a read-only library. The folder watcher
+  # sees new books while the app runs, a nightly scan finds what came while it was off.
+  - http:
+      method: POST
+      path: /api/v1/libraries
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {name: Books, icon: BookOpen, folders: [/library/books], readOnly: true, watch: true,
+        autoScanCronExpression: 30 4 * * *, organizationMode: book_per_file}
+      save: {books: id}
+  - http:
+      method: POST
+      path: /api/v1/libraries
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {name: Audiobooks, icon: Headphones, folders: [/library/audiobooks], readOnly: true, watch: true,
+        autoScanCronExpression: 40 4 * * *, organizationMode: book_per_folder}
+      save: {audiobooks: id}
+  - http:
+      method: POST
+      path: /api/v1/libraries
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {name: Added in BookOrbit, icon: LibraryBig, folders: [/library/added], watch: true,
+        autoScanCronExpression: 50 4 * * *, organizationMode: book_per_folder}
+      save: {added: id}
+  # Before anybody has an account: everyone may add books to the last one, YouEye's admins may edit in all three.
+  - exec:
+      run: [node, /youeye/youeye.cjs, levels, '${vars.added}']
+      timeout: 60
+  - http:
+      method: PUT
+      path: /api/v1/app-settings/default-library-access
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {libraryIds: ['${vars.books}', '${vars.audiobooks}', '${vars.added}']}
+  - http:
+      method: PUT
+      path: /api/v1/admin/book-request-automation
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {destinations: {ebook: {libraryId: '${vars.added}'}, audiobook: {libraryId: '${vars.added}'}}}

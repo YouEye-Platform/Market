@@ -1,0 +1,60 @@
+# What upstream BookOrbit can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.14.0"
+checked: 2027-01-02
+sources:
+  - https://github.com/bookorbit/bookorbit/tree/v3.14.0/docs
+  - https://github.com/bookorbit/bookorbit/tree/v3.14.0/server/src/modules
+uses:
+  - protocol: oidc
+    how: Single sign-on providers (Settings → Single sign-on), accounts made at the first sign-in, rights from a group claim
+  - protocol: smtp
+    how: Email providers (Settings → Email), for books sent to an e-reader and sign-in links
+  - protocol: openai
+    how: Story guides, reading help and photo search on an OpenAI-compatible connection (Settings → AI), and reading aloud
+  - protocol: notifications
+    how: Each person's own list (/api/v1/notifications); it has no way to send to another service
+  - protocol: anthropic
+    how: An AI connection of the type Anthropic
+    decision: declined
+    reason: the AI jobs already use YouEye AI through the OpenAI-compatible connection
+  - protocol: google-ai
+    how: An AI connection of the type Google
+    decision: declined
+    reason: the AI jobs already use YouEye AI through the OpenAI-compatible connection
+  - app: prowlarr
+    how: Indexer manager for book requests (Settings → Book requests)
+  - app: qbittorrent
+    how: Download client for book requests
+  - app: sabnzbd
+    how: Download client for book requests
+  - app: audiobookshelf
+    how: Moves people, progress and details over from Audiobookshelf (Settings → Migration)
+    decision: declined
+    reason: a move made once, with the other app's own address and key, not a lasting link; both read the same Audiobooks folder
+  - app: grimmory
+    how: Moves people, progress and details over from Grimmory's database (Settings → Migration)
+    decision: declined
+    reason: a move made once that needs the other app's database, which no app may open in YouEye
+  - app: calibre-web-automated
+    how: Moves people, progress and details over from Calibre-Web Automated's files (Settings → Migration)
+    decision: declined
+    reason: a move made once that needs the other app's data folder, which no app may open in YouEye
+  - name: Transmission, Deluge, rTorrent, NZBGet, TorBox
+    how: Download clients for book requests
+  - name: Hardcover, StoryGraph, Readwise
+    how: A person's own account, for what they read, their ratings and highlights
+  - name: Amazon, Audible, Audnexus, Comic Vine, Goodreads, Google Books, iTunes, Kobo, Libro.fm, Open Library, RanobeDB
+    how: Details and covers of books
+  - name: Ghost Story server
+    how: A faster computer that lines up an ebook with its audiobook (READ_ALOUD_CTC_SERVER_URL)
+offers:
+  - protocol: api
+    how: REST API (/api/v1) with a person's own key; YouEye makes it (setup/api-user.yaml)
+  - protocol: opds
+    how: OPDS catalogue for reading apps, with a user name and password a person makes under Settings → OPDS
+  - name: KOReader
+    how: Progress sync and a plugin of its own that brings books to the e-reader
+  - name: Kobo e-readers
+    how: Sync of books and progress in place of the Kobo shop
+  - name: BookOrbit for iPhone, Android and Apple Watch
+    how: The project's phone apps, signed in with YouEye ID

@@ -1,0 +1,61 @@
+# YouEye ID as a sign-on provider in BookOrbit. Its settings live in the database, so this goes through the admin API, with a
+# short session from youeye.cjs: the household may have changed the administrator's password.
+# - An existing provider is changed, never deleted and made again: deleting one deletes who is who (oidc_identities), and
+#   people would then be refused, because their user name is taken by their own old account.
+# - allowLocalLinking stays off: otherwise a YouEye ID with the administrator's email address would become that account.
+# - Everyone gets the everyday rights when their account is made. What admins may do besides comes from the claim
+#   bookorbit_rights (sso.role_claim in the manifest), one entry per right.
+schema: youeye.setup.v1
+for: sso
+steps:
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: PUT
+      path: /api/v1/app-settings/oidc/providers/youeye
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/app-settings/oidc/providers, where: {slug: youeye}}
+      body:
+        displayName: ${identity.name}
+        enabled: true
+        issuerUri: ${sso.issuer}
+        clientId: ${sso.client_id}
+        clientSecret: ${sso.client_secret}
+        scopes: openid profile email bookorbit_rights
+      save: {found: slug}
+  - http:
+      method: POST
+      path: /api/v1/app-settings/oidc/providers
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      if: {empty: '${vars.found}'}
+      body:
+        slug: youeye
+        displayName: ${identity.name}
+        enabled: true
+        issuerUri: ${sso.issuer}
+        clientId: ${sso.client_id}
+        clientSecret: ${sso.client_secret}
+        scopes: openid profile email bookorbit_rights
+        claimMapping: {username: preferred_username, name: name, email: email, groups: bookorbit_rights}
+        autoProvision:
+          enabled: true
+          allowLocalLinking: false
+          defaultPermissionNames: [library_download, library_upload, discover_external, book_request_access, kobo_sync, koreader_sync,
+            hardcover_sync, readwise_sync, storygraph_sync, opds_access, api_keys, email_send, notification_access]
+  - exec:
+      run: [node, /youeye/youeye.cjs, admin-rights, youeye]
+      timeout: 120
+remove:
+  # Off, not deleted (see above): people sign in to their own account again when it is turned back on.
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: PUT
+      path: /api/v1/app-settings/oidc/providers/youeye
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/app-settings/oidc/providers, where: {slug: youeye}}
+      body: {enabled: false}

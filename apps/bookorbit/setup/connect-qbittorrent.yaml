@@ -1,0 +1,50 @@
+schema: youeye.setup.v1
+for: connect:qbittorrent
+# qBittorrent as a download client for book requests (Settings → Book requests). It signs in to the WebUI with the admin
+# account (qBittorrent's api_key is its admin password). qBittorrent saves the category "bookorbit" under
+# /data/torrents; BookOrbit sees the same folder read-only at /downloads/torrents and copies the book into its library, so
+# the torrent goes on sharing. Delete-then-create by name, so a re-run leaves exactly one client.
+steps:
+  - wait: {http: /api/v1/health, timeout: 300}
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/download-clients/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/download-clients, items: clients, where: {name: qBittorrent}}
+  - http:
+      method: POST
+      path: /api/v1/admin/download-clients
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body:
+        name: qBittorrent
+        adapterType: qbittorrent
+        baseUrl: http://${peer.host}:8080
+        username: admin
+        password: ${peer.api_key}
+        category: bookorbit
+        useHardlinks: false
+        allowPrivateAddress: true
+        enabled: true
+        pathMappings:
+          - {remotePath: /data/torrents, localPath: /downloads/torrents}
+      save: {client: id}
+  - http:
+      method: POST
+      path: /api/v1/admin/download-clients/${vars.client}/test
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+remove:
+  # Runs on disconnect, and when qBittorrent is uninstalled (only BookOrbit must be up).
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/download-clients/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/download-clients, items: clients, where: {name: qBittorrent}}
+      allow_failure: true

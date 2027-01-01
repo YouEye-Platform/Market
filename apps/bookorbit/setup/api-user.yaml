@@ -1,0 +1,48 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own BookOrbit API key, when that person (or a connection or an agent acting for them) needs one.
+# An administrator can issue a key for somebody (POST /api/v1/users/:id/api-keys, modules/api-key/user-api-key.controller.ts),
+# so YouEye does that with a short administrator session from youeye.cjs. The person is found by their YouEye ID subject
+# (table oidc_identities). The key holds the rights the person has when it is made (BookOrbit refuses more) and loses
+# one when they do; after they get a new right, they make the key again. It is called "YouEye" under Settings → API keys, where they can revoke it.
+# Written against BookOrbit 3.14.0; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      run: [node, /youeye/youeye.cjs, session, '${person.sub}']
+      timeout: 60
+      save: {admin: token, user: user, grant: key}
+  - http:
+      method: POST
+      path: /api/v1/users/${vars.user}/api-keys
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body_from: grant
+      save: {made: token, key_id: key.id}
+  # Kept only when it answers as the person it was made for.
+  - http:
+      method: GET
+      path: /api/v1/auth/me
+      headers: {Authorization: 'Bearer ${vars.made}'}
+      save: {owner: id}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.user}']}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+  - keep:
+      into: vault
+      name: user_id
+      value: ${vars.user}
+remove:
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/users/${vault.user_id}/api-keys/${vault.key_id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      allow_failure: true

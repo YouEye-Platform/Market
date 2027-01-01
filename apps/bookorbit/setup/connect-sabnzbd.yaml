@@ -1,0 +1,61 @@
+schema: youeye.setup.v1
+for: connect:sabnzbd
+# SABnzbd as a download client for book requests (Settings → Book requests). BookOrbit refuses a client whose category is
+# missing in SABnzbd, so the category is created there first (target: peer, with SABnzbd's own key). SABnzbd saves it under
+# /data/usenet/complete; BookOrbit sees the same folder read-only at /downloads/usenet and copies the book into its library.
+# Delete-then-create by name, so a re-run leaves exactly one client.
+steps:
+  - wait: {http: /api/v1/health, timeout: 300}
+  # SABnzbd adds its default categories only when its category list is first read, and then overwrites any set before.
+  - http:
+      method: POST
+      path: /api
+      target: peer
+      form: {mode: get_cats, apikey: '${peer.api_key}', output: json}
+  - http:
+      method: POST
+      path: /api
+      target: peer
+      form: {mode: set_config, section: categories, keyword: bookorbit, dir: bookorbit, apikey: '${peer.api_key}', output: json}
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/download-clients/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/download-clients, items: clients, where: {name: SABnzbd}}
+  - http:
+      method: POST
+      path: /api/v1/admin/download-clients
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body:
+        name: SABnzbd
+        adapterType: sabnzbd
+        baseUrl: http://${peer.host}:8080
+        password: ${peer.api_key}
+        category: bookorbit
+        useHardlinks: false
+        allowPrivateAddress: true
+        enabled: true
+        pathMappings:
+          - {remotePath: /data/usenet, localPath: /downloads/usenet}
+      save: {client: id}
+  - http:
+      method: POST
+      path: /api/v1/admin/download-clients/${vars.client}/test
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+remove:
+  # Runs on disconnect, and when SABnzbd is uninstalled (only BookOrbit must be up). The category stays in SABnzbd with what
+  # it downloaded.
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/download-clients/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/download-clients, items: clients, where: {name: SABnzbd}}
+      allow_failure: true

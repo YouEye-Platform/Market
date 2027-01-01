@@ -1,0 +1,39 @@
+schema: youeye.setup.v1
+for: connect:prowlarr
+# Prowlarr as BookOrbit's indexer manager (Settings → Book requests): BookOrbit takes over the indexers Prowlarr has, now and
+# when new ones are added there (modules/book-request/indexers/indexer-manager.service.ts). Delete-then-create by name, so
+# a re-run leaves exactly one. The test at the end fails this run when Prowlarr doesn't answer.
+steps:
+  - wait: {http: /api/v1/health, timeout: 300}
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/request-indexer-managers/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/request-indexer-managers, items: managers, where: {name: Prowlarr}}
+  - http:
+      method: POST
+      path: /api/v1/admin/request-indexer-managers
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      body: {name: Prowlarr, type: prowlarr, baseUrl: '${peer.url}', credential: '${peer.api_key}', allowPrivateAddress: true,
+        syncNewIndexers: true, enabled: true}
+      save: {manager: id}
+  - http:
+      method: POST
+      path: /api/v1/admin/request-indexer-managers/${vars.manager}/test
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+remove:
+  # Runs on disconnect, and when Prowlarr is uninstalled (only BookOrbit must be up).
+  - exec:
+      run: [node, /youeye/youeye.cjs, session]
+      timeout: 60
+      save: {admin: token}
+  - http:
+      method: DELETE
+      path: /api/v1/admin/request-indexer-managers/${item.id}
+      headers: {Authorization: 'Bearer ${vars.admin}'}
+      for_each: {path: /api/v1/admin/request-indexer-managers, items: managers, where: {name: Prowlarr}}
+      allow_failure: true

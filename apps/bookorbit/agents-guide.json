@@ -1,0 +1,2137 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "BookOrbit API",
+  "version": "3.14.0"
+ },
+ "paths": {
+  "/api/v1/auth/me": {
+   "get": {
+    "summary": "Who the person is in BookOrbit and what they may do",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/libraries": {
+   "get": {
+    "summary": "List the libraries (books, audiobooks, added books) with their ids",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/libraries/{id}": {
+   "get": {
+    "summary": "One library with its settings",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The library id, from GET /api/v1/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/libraries/{id}/stats": {
+   "get": {
+    "summary": "How many books, authors and series a library has",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The library id, from GET /api/v1/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/libraries/{id}/books": {
+   "post": {
+    "summary": "Find or list the books of one library, filtered and sorted",
+    "description": "Only looks. An empty object {} lists everything.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The library id, from GET /api/v1/libraries"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Words from the title, author, series or tags"
+         },
+         "filter": {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "enum": [
+             "group",
+             "rule"
+            ]
+           },
+           "join": {
+            "type": "string",
+            "enum": [
+             "AND",
+             "OR"
+            ]
+           },
+           "rules": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           }
+          },
+          "description": "One condition is {type:'rule', field, operator, value}; several go together as {type:'group', join:'AND' or 'OR', rules:[…]}. Fields: title, author, narrator, series, genre, tag, language, publisher, publishedYear, pageCount, collection, readStatus, and more. Operators: contains, eq, startsWith, gt, lt, between, includesAny, includesAll, isEmpty. Example: {type:'group', join:'AND', rules:[{type:'rule', field:'genre', operator:'includesAny', value:['Fantasy']}]}"
+         },
+         "sort": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string",
+             "description": "title, author, addedAt, publishedYear, series, pageCount, rating or readStatus"
+            },
+            "dir": {
+             "type": "string",
+             "enum": [
+              "asc",
+              "desc"
+             ]
+            }
+           },
+           "required": [
+            "field",
+            "dir"
+           ]
+          },
+          "description": "Left out: the usual order"
+         },
+         "pagination": {
+          "type": "object",
+          "properties": {
+           "page": {
+            "type": "integer",
+            "description": "From 0"
+           },
+           "size": {
+            "type": "integer",
+            "description": "How many, at most 200; left out: 50"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/scanner/libraries/{id}/scan": {
+   "post": {
+    "summary": "Look for new, changed and missing files in a library (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The library id, from GET /api/v1/libraries"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/scanner/libraries/{id}/scan-history": {
+   "get": {
+    "summary": "What the last scans of a library found (admins)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The library id, from GET /api/v1/libraries"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/search": {
+   "get": {
+    "summary": "Find books, authors, series and more by words, everywhere at once",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "At least two letters"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many of each kind, at most 10; left out: 5"
+     },
+     {
+      "name": "libraryId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Only in this library"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/search": {
+   "get": {
+    "summary": "Find books by title or author; short answer with their ids",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The words"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "At most 20; left out: 10"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/query": {
+   "post": {
+    "summary": "Find or list books in all libraries, filtered (genre, author, series, tag, status) and sorted",
+    "description": "Only looks. An empty object {} lists everything.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Words from the title, author, series or tags"
+         },
+         "filter": {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "enum": [
+             "group",
+             "rule"
+            ]
+           },
+           "join": {
+            "type": "string",
+            "enum": [
+             "AND",
+             "OR"
+            ]
+           },
+           "rules": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           }
+          },
+          "description": "One condition is {type:'rule', field, operator, value}; several go together as {type:'group', join:'AND' or 'OR', rules:[…]}. Fields: title, author, narrator, series, genre, tag, language, publisher, publishedYear, pageCount, collection, readStatus, and more. Operators: contains, eq, startsWith, gt, lt, between, includesAny, includesAll, isEmpty. Example: {type:'group', join:'AND', rules:[{type:'rule', field:'genre', operator:'includesAny', value:['Fantasy']}]}"
+         },
+         "sort": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string",
+             "description": "title, author, addedAt, publishedYear, series, pageCount, rating or readStatus"
+            },
+            "dir": {
+             "type": "string",
+             "enum": [
+              "asc",
+              "desc"
+             ]
+            }
+           },
+           "required": [
+            "field",
+            "dir"
+           ]
+          },
+          "description": "Left out: the usual order"
+         },
+         "pagination": {
+          "type": "object",
+          "properties": {
+           "page": {
+            "type": "integer",
+            "description": "From 0"
+           },
+           "size": {
+            "type": "integer",
+            "description": "How many, at most 200; left out: 50"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}": {
+   "get": {
+    "summary": "Everything about one book: description, authors, series, genres, tags, files, status",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/progress": {
+   "get": {
+    "summary": "How far the person is in a book",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/recommendations": {
+   "get": {
+    "summary": "Books of the library that are like this one",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/series-books": {
+   "get": {
+    "summary": "The other books of its series",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/author-books": {
+   "get": {
+    "summary": "Other books by its author",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/status": {
+   "patch": {
+    "summary": "Mark a book as want to read, reading, read, on hold, abandoned or unread, with dates",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "unread",
+           "want_to_read",
+           "reading",
+           "on_hold",
+           "rereading",
+           "read",
+           "skimmed",
+           "abandoned"
+          ]
+         },
+         "startedAt": {
+          "type": "string",
+          "description": "When the reading began, as 2027-01-31"
+         },
+         "finishedAt": {
+          "type": "string",
+          "description": "When it was finished, as 2027-01-31"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/bulk-set-status": {
+   "post": {
+    "summary": "Set the reading status of several books at once",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the books"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "unread",
+           "want_to_read",
+           "reading",
+           "on_hold",
+           "rereading",
+           "read",
+           "skimmed",
+           "abandoned"
+          ]
+         },
+         "startedAt": {
+          "type": "string",
+          "description": "When the reading began, as 2027-01-31"
+         },
+         "finishedAt": {
+          "type": "string",
+          "description": "When it was finished, as 2027-01-31"
+         }
+        },
+        "required": [
+         "bookIds",
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/personal-rating": {
+   "patch": {
+    "summary": "Give a book the person's own stars, or take them away",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rating": {
+          "type": "number",
+          "description": "Half a star to 5 stars, in halves; null takes the rating away"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/personal-note": {
+   "get": {
+    "summary": "The person's own note on a book",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Write the person's own note on a book",
+    "description": "It takes the place of the old note: read it first and send what stays too.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/metadata": {
+   "patch": {
+    "summary": "Correct a book's details for everybody: title, author, series, description, genres, tags (needs the right to edit)",
+    "description": "Send only what changes. A list (authors, genres, tags) takes the place of the whole old list, so send what stays too.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "subtitle": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "authors": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "All authors"
+         },
+         "genres": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "All genres"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "All tags"
+         },
+         "publisher": {
+          "type": "string"
+         },
+         "publishedYear": {
+          "type": "integer"
+         },
+         "language": {
+          "type": "string",
+          "description": "Two letters, such as en"
+         },
+         "pageCount": {
+          "type": "integer"
+         },
+         "isbn13": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/bulk-update-tags": {
+   "post": {
+    "summary": "Add tags to several books, take them off, or replace them (needs the right to edit)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the books"
+         },
+         "mode": {
+          "type": "string",
+          "enum": [
+           "add",
+           "remove",
+           "replace"
+          ]
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "bookIds",
+         "mode",
+         "tags"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{id}/refresh-metadata": {
+   "post": {
+    "summary": "Look a book up on the internet again and fill in its details (needs the right to edit)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books": {
+   "delete": {
+    "summary": "Delete books from the library, with everybody's progress and notes, and their files where the folder can be written to",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the books"
+         }
+        },
+        "required": [
+         "bookIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/books/{bookId}/annotations": {
+   "get": {
+    "summary": "The person's highlights and notes in a book",
+    "parameters": [
+     {
+      "name": "bookId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/annotations": {
+   "get": {
+    "summary": "Find the person's highlights and notes in all books",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Words in the highlight or note"
+     },
+     {
+      "name": "bookId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "hasNote",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "true: only with a note"
+     },
+     {
+      "name": "dateFrom",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "As 2027-01-31"
+     },
+     {
+      "name": "dateTo",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "At most 100"
+     },
+     {
+      "name": "sortBy",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "createdAt",
+        "book",
+        "color",
+        "origin"
+       ]
+      }
+     },
+     {
+      "name": "sortDir",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/annotations/books": {
+   "get": {
+    "summary": "The books the person has highlights in, with how many",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections": {
+   "get": {
+    "summary": "The collections: the person's own and those shared with everybody",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a collection of books",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "icon": {
+          "type": "string",
+          "description": "An icon's name, such as BookOpen, Heart, Star or Library"
+         },
+         "description": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "icon"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections/{id}": {
+   "get": {
+    "summary": "One collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rename or describe a collection, or show it to everybody",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "icon": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "isPublic": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a collection (the books stay)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections/{id}/books": {
+   "get": {
+    "summary": "The books in a collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 100; left out: 50"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Put books in a collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the books"
+         }
+        },
+        "required": [
+         "bookIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Take books out of a collection (the books stay)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "description": "The ids of the books"
+         }
+        },
+        "required": [
+         "bookIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/collections/{id}/books/query": {
+   "post": {
+    "summary": "Find books in a collection, filtered and sorted",
+    "description": "Only looks.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The collection id, from GET /api/v1/collections"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Words from the title, author, series or tags"
+         },
+         "filter": {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "enum": [
+             "group",
+             "rule"
+            ]
+           },
+           "join": {
+            "type": "string",
+            "enum": [
+             "AND",
+             "OR"
+            ]
+           },
+           "rules": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           }
+          },
+          "description": "One condition is {type:'rule', field, operator, value}; several go together as {type:'group', join:'AND' or 'OR', rules:[…]}. Fields: title, author, narrator, series, genre, tag, language, publisher, publishedYear, pageCount, collection, readStatus, and more. Operators: contains, eq, startsWith, gt, lt, between, includesAny, includesAll, isEmpty. Example: {type:'group', join:'AND', rules:[{type:'rule', field:'genre', operator:'includesAny', value:['Fantasy']}]}"
+         },
+         "sort": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string",
+             "description": "title, author, addedAt, publishedYear, series, pageCount, rating or readStatus"
+            },
+            "dir": {
+             "type": "string",
+             "enum": [
+              "asc",
+              "desc"
+             ]
+            }
+           },
+           "required": [
+            "field",
+            "dir"
+           ]
+          },
+          "description": "Left out: the usual order"
+         },
+         "pagination": {
+          "type": "object",
+          "properties": {
+           "page": {
+            "type": "integer",
+            "description": "From 0"
+           },
+           "size": {
+            "type": "integer",
+            "description": "How many, at most 200; left out: 50"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/authors": {
+   "get": {
+    "summary": "List or find authors",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 100; left out: 50"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "name",
+        "sortName",
+        "bookCount",
+        "lastAddedAt"
+       ]
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "libraryId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/authors/{id}": {
+   "get": {
+    "summary": "One author, with a description",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/authors/{id}/books": {
+   "get": {
+    "summary": "The books of an author",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 100; left out: 50"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/series": {
+   "get": {
+    "summary": "List or find series, with how much of each is read",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 100; left out: 50"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "name",
+        "bookCount",
+        "lastAddedAt",
+        "readProgress",
+        "latestIssue"
+       ]
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "completionStatus",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "not_started",
+        "in_progress",
+        "complete",
+        "has_gaps"
+       ]
+      }
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "libraryId",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/series/{seriesId}/books": {
+   "get": {
+    "summary": "The books of a series in order",
+    "parameters": [
+     {
+      "name": "seriesId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 0"
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 100; left out: 50"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/metadata/genres": {
+   "get": {
+    "summary": "Genres in use, by their first letters",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/metadata/tags": {
+   "get": {
+    "summary": "Tags in use, by their first letters",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/audiobooks/up-next": {
+   "get": {
+    "summary": "The audiobooks the person has lined up to hear next",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/audiobooks/up-next/items": {
+   "post": {
+    "summary": "Line an audiobook up to hear next",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bookId": {
+          "type": "integer"
+         },
+         "placement": {
+          "type": "string",
+          "enum": [
+           "next",
+           "last"
+          ],
+          "description": "next: right after this one; left out: at the end"
+         }
+        },
+        "required": [
+         "bookId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/audiobooks/up-next/items/{bookId}": {
+   "delete": {
+    "summary": "Take an audiobook off the list to hear next (the book stays)",
+    "parameters": [
+     {
+      "name": "bookId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "The book's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/reading-history": {
+   "get": {
+    "summary": "The books the person has finished, with dates and stars",
+    "parameters": [
+     {
+      "name": "year",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "quarter",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        1,
+        2,
+        3,
+        4
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/reading-history/summary": {
+   "get": {
+    "summary": "How much the person read in a year or quarter, in numbers",
+    "parameters": [
+     {
+      "name": "year",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "quarter",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        1,
+        2,
+        3,
+        4
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/user-statistics/summary": {
+   "get": {
+    "summary": "The person's reading in numbers: hours, sessions, books",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/user-statistics/reading-year": {
+   "get": {
+    "summary": "Reading by month of a year",
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "A year such as 2027, or last-12-months"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/discover/library": {
+   "get": {
+    "summary": "Books the household does not have yet that fit what it reads",
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for more"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/discover/books/{id}": {
+   "get": {
+    "summary": "Books the household does not have yet that are like this one",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A book's id in the library"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/discover/releases": {
+   "get": {
+    "summary": "New and coming books by authors of the library",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/discover/saved": {
+   "get": {
+    "summary": "The suggestions the person saved for later",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/book-requests": {
+   "get": {
+    "summary": "The person's requests for new books and how they stand",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "From 1"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many; left out: 20"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mediaKind",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ebook",
+        "audiobook"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Ask for a book the household does not have",
+    "description": "Somebody who looks after requests approves it, or it is searched for right away, as the household has set it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "mediaKind": {
+          "type": "string",
+          "enum": [
+           "ebook",
+           "audiobook"
+          ]
+         },
+         "authors": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "seriesName": {
+          "type": "string"
+         },
+         "isbn13": {
+          "type": "string"
+         },
+         "publishedYear": {
+          "type": "integer"
+         },
+         "language": {
+          "type": "string",
+          "description": "Two letters, such as en"
+         },
+         "narrator": {
+          "type": "string",
+          "description": "For audiobooks"
+         }
+        },
+        "required": [
+         "title",
+         "mediaKind"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/book-requests/{id}": {
+   "get": {
+    "summary": "One request, with what happened to it",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/book-requests/availability": {
+   "post": {
+    "summary": "Look whether books are in the library or asked for already",
+    "description": "Only looks.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "title": {
+             "type": "string"
+            },
+            "mediaKind": {
+             "type": "string",
+             "enum": [
+              "ebook",
+              "audiobook"
+             ]
+            },
+            "author": {
+             "type": "string"
+            },
+            "isbn13": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "title",
+            "mediaKind"
+           ]
+          },
+          "description": "At most 50"
+         }
+        },
+        "required": [
+         "items"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/book-requests/{id}/cancel": {
+   "post": {
+    "summary": "Cancel a request",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {},
+        "description": "May be empty"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/notifications": {
+   "get": {
+    "summary": "The person's messages from BookOrbit",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/notifications/read-all": {
+   "patch": {
+    "summary": "Mark all messages as read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/notifications/{id}/read": {
+   "patch": {
+    "summary": "Mark one message as read",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/statistics/library-overview": {
+   "get": {
+    "summary": "The library in numbers: books, authors, series, size",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}
