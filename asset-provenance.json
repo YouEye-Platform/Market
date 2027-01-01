@@ -209,16 +209,23 @@
     {
       "path": "apps/gramps-web/icon.svg",
       "sha256": "sha256:edca095ccfcdd5f5ca338c68565bb007b872d82c4cfa1b7989b04835474a1a47",
-      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.1/images/favicon.svg",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.2/images/favicon.svg",
       "evidence": "exact-source",
-      "notes": "Matches the Gramps Web v26.12.1 favicon byte for byte. Licence: AGPL-3.0-or-later (gramps-project/gramps-web). The SVG provides light and dark colours through prefers-color-scheme."
+      "notes": "Matches the Gramps Web v26.12.2 favicon byte for byte. Licence: AGPL-3.0-or-later (gramps-project/gramps-web). The SVG provides light and dark colours through prefers-color-scheme."
     },
     {
       "path": "apps/gramps-web/screenshots/interface.png",
-      "sha256": "sha256:70885a7434c0e7fef221480fb3c2b14fc3f800e15708f92affe2323886b94954",
-      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web/v26.12.1/screenshot.png",
+      "sha256": "sha256:1db73e37e27960988fd1b17db2b8b09ddd68a86967c78ecdcafa0a1f5a4fa2d7",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web-docs/c50a345063d9add090c21f2846957a310bd0658c/public/screenshot.png",
       "evidence": "exact-source",
-      "notes": "Matches the Gramps Web v26.12.1 README screenshot byte for byte. Licence: AGPL-3.0-or-later (gramps-project/gramps-web). Shows the individual profile with events and relationships."
+      "notes": "Copied byte for byte from the official Gramps Web website; the v26.12.2 README shows this picture (its own screenshot.png was removed). Shows an ancestor tree of Elizabeth II."
+    },
+    {
+      "path": "apps/gramps-web/screenshots/map.png",
+      "sha256": "sha256:3532bcd5657f1390e654e686159917f2094e086f4a52b4975c375037dddc7962",
+      "source": "https://raw.githubusercontent.com/gramps-project/gramps-web-docs/c50a345063d9add090c21f2846957a310bd0658c/public/blog/gramps-web-26-12-2/map-markers.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the official Gramps Web 26.12.2 release announcement. Shows the map of a demo tree; map data from OpenStreetMap, credited in the picture."
     },
     {
       "path": "apps/gramps-web/screenshots/website-screenshot.png",

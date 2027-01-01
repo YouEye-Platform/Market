@@ -1,10 +1,10 @@
 schema: youeye.app.v1
 id: gramps-web
-# Upstream's version, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 26.12.1
+# Upstream's version, plus .N for a change of ours to the same one (a helper image update, a manifest fix).
+version: 26.12.2.1
 name: Gramps Web
-# The worker mounts main's volumes (from: main), which YouEye reads from 0.6.9.
-requires: { youeye: ">=0.6.9" }
+# The worker got its AI values in 26.12.2.1. Before 0.9.0 an update that adds such values fails on a box with AI off.
+requires: { youeye: ">=0.9.0" }
 listing:
   tagline: Build your family tree together
   description: Collaborative genealogy for the whole family
@@ -15,34 +15,43 @@ listing:
 
     Sign-in: everyone signs in with YouEye ID. YouEye ID admins are Gramps owners (they manage users and the
     tree); everyone else can view and edit the tree. With AI on, the Gramps assistant answers questions about
-    your tree through YouEye's AI.
+    your tree through YouEye's AI. A Gramps owner first chooses who may use it, under Settings > Manage users.
 
     Gramps Web has its own sign-in (YouEye ID), so it installs with public access: anyone on your network can
     reach it, and anniversary calendar subscriptions work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
   release_notes: |
-    Gramps Web 26.12.1 adds a two-way fan chart, a map heatmap, a task board, and a prototype lifespan timeline.
-    It also improves relationship charts, user management, and navigation on narrow screens.
+    Gramps Web 26.12.2 lets you choose how dates are shown, makes map markers larger where more events took place,
+    and shows full place names in lists. A link to a person or photo opens that page after you sign in. Search
+    results load faster, and removing a parent or child also updates the family.
 
-    Gramps Web API 3.27.2 fixes two security issues. Generated reports omit embedded media images and no longer
-    accept custom CSS. HTML and SVG media download as files. The update requires no data migration.
+    Tree owners can now install plugins under Settings > Plugins. Plugins come from their own developers and can
+    read and change whatever the person using them can. None is installed until an owner adds one.
+
+    The AI assistant answers again: its questions had been failing since November. A Gramps owner chooses who may
+    use it, under Settings > Manage users.
+
+    Gramps Web API 3.27.4 fixes a security issue in reports that draw graphs. The update requires no data
+    migration.
   category: home
   tags: [genealogy, family, history, family-tree]
   icon: git-fork
   icon_file: icon.svg
   screenshots:
     - path: screenshots/interface.png
-      caption: "A person's page with events and relationships"
+      caption: "An ancestor tree with portraits and dates"
     - path: screenshots/website-screenshot.png
       caption: "Two-way fan chart with ancestors above and family below"
+    - path: screenshots/map.png
+      caption: "A map with larger markers where more events took place"
   website: https://www.grampsweb.org
   developer: Gramps project contributors
   license: AGPL-3.0-or-later
   source_code: https://github.com/gramps-project/gramps-web
   support: https://gramps.discourse.group
   docs: https://www.grampsweb.org
-# 26.12.1 (Gramps Web API 3.27.2), multi-arch index (linux/amd64, linux/arm64)
-image: ghcr.io/gramps-project/grampsweb@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+# 26.12.2 (Gramps Web API 3.27.4), multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/gramps-project/grampsweb@sha256:44d9bc6a9105a917ed78c810522b4a9c3f1b997a0aef76fdbfbe24bff432182c
 port: 5000
 # Unauthenticated JSON, answered once the API is up.
 health: {path: /api/oidc/config/, timeout: 180}
@@ -81,7 +90,7 @@ sidecars:
     image: docker.io/valkey/valkey@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
   - name: worker
     # The same image as main (keep the digests equal), running upstream's worker command.
-    image: ghcr.io/gramps-project/grampsweb@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
+    image: ghcr.io/gramps-project/grampsweb@sha256:44d9bc6a9105a917ed78c810522b4a9c3f1b997a0aef76fdbfbe24bff432182c
     command: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=2]
     data:
       - {path: /root/.gramps, from: main}
@@ -98,6 +107,11 @@ sidecars:
       GRAMPSWEB_DISABLE_TELEMETRY: 'true'
       GRAMPSWEB_CELERY_CONFIG__broker_url: redis://${sidecar.valkey.host}:6379/0
       GRAMPSWEB_CELERY_CONFIG__result_backend: redis://${sidecar.valkey.host}:6379/0
+      # The assistant answers in the worker (the page asks in the background), so it needs the AI values too. Empty
+      # while AI is off; turning AI on later reaches a sidecar from YouEye 0.14.0.
+      GRAMPSWEB_LLM_BASE_URL: ${ai.openai_base_url}
+      GRAMPSWEB_LLM_MODEL: ${ai.default_model}
+      OPENAI_API_KEY: ${ai.api_key}
 secrets:
   secret_key: {kind: key, length: 48}
   # Password of the disabled placeholder user (setup/install.yaml); it can never sign in.
