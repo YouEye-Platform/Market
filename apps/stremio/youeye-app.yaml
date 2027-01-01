@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: stremio
-version: 1.3.20.1
+version: 1.3.21
 name: Stremio
 # listing.how_to_connect needs YouEye 0.6.21; gpu: needs 0.6.22.
 requires: {youeye: ">=0.6.22"}
@@ -24,6 +24,13 @@ listing:
 
     Use it only for content you have the right to download.
   release_notes: |
+    Stremio 1.3.21: the web player 6.3.3 (it was 6.3.2). The player's controls stay in view while you jump to another
+    part of a film, the sound tracks say more about themselves, and the menu shows when a change of sound track is
+    still on its way. On a phone the player's More menu opens from the bottom of the screen. Streams show badges, and
+    the home page and Discover react faster. Around holidays the player may put on Stremio's seasonal look by itself;
+    its Settings, Interface, bring the usual one back. The streaming server is the same, 4.25.2. Your server settings are
+    kept; the cache of what you watched starts empty, as with every update.
+
     Stremio 1.3.20.1: the new streaming server keeps its cache in the place meant for it again, and writes no error for
     every request.
 
@@ -51,11 +58,11 @@ listing:
   source_code: https://github.com/tsaridas/stremio-docker
   support: https://github.com/tsaridas/stremio-docker/issues
   docs: https://github.com/tsaridas/stremio-docker#readme
-# v1.3.20, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, ppc64le). A community image (MIT): Stremio publishes
+# v1.3.21, multi-arch index (linux/amd64, arm64, arm/v7, arm/v6, ppc64le). A community image (MIT): Stremio publishes
 # only its streaming server as an image (docker.io/stremio/server), and its web player only as source and a zip, so
-# this image, which builds the official web player (Stremio/stremio-web v6.3.2) and runs the official server
+# this image, which builds the official web player (Stremio/stremio-web v6.3.3) and runs the official server
 # (4.25.2) behind nginx, is the allowed exception to "official images first" (MAINTAINING.md says why).
-image: docker.io/tsaridas/stremio-docker@sha256:bc41e098985466e63e44a5ffed3da0af015de15cd26775a4fd42b191fe463f51
+image: docker.io/tsaridas/stremio-docker@sha256:5d32a07169b8a66a6d5052326f24286d0929a99bfbb97938d5af1366afa71d30
 # The image's own start script (nginx on 8080 in front of the server on 11470), with two things first:
 # - /run/nginx for nginx's pid file (Incus mounts an empty /run);
 # - /var/cache/stremio, on the container's own disk, for the torrent cache (up to 2 GB by default, set in the player),
