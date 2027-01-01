@@ -1,0 +1,33 @@
+# What upstream TubeHaus can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.1.1"
+checked: 2027-01-02
+sources:
+  - https://github.com/biolend83/tubehaus/blob/v3.1.1/docs/configuration.md
+  - https://github.com/biolend83/tubehaus/blob/v3.1.1/docs/features.md
+  - https://github.com/biolend83/tubehaus/blob/v3.1.1/docs/household-access.md
+  - https://github.com/biolend83/tubehaus/tree/v3.1.1/server/tubehaus
+uses:
+  - protocol: oidc
+    how: Single sign-on (HT_OIDC_*), accounts made at the first sign-in; no roles from a claim
+  - protocol: openai
+    how: >-
+      Not by itself. YouEye's youeye.py gives it live captions (HT_LIVECC_ALT, a program called like whisper-cli) and
+      translated subtitles (HT_LIBRETRANSLATE, LibreTranslate's /translate) from YouEye AI
+  - protocol: proxy
+    how: One proxy for everything it asks YouTube (HT_PROXY, host:port)
+    decision: declined
+    reason: at home YouTube is asked from the home's own address; a proxy is for servers whose address YouTube refuses
+  - name: LibreTranslate
+    how: Translates subtitles when Google's translator does not answer (HT_LIBRETRANSLATE)
+  - name: SponsorBlock, DeArrow, Return YouTube Dislike
+    how: Each person's browser or the server asks them, when turned on in TubeHaus's settings
+  - name: Google Takeout, Invidious, NewPipe, FreeTube
+    how: Imports subscriptions, history and playlists from their exports, and OPML files
+offers:
+  - protocol: api
+    how: Its own API (/api/p) and Invidious-style calls (/api/v1) with a person's sign-in token; YouEye makes one (setup/api-user.yaml)
+  - name: TubeHaus apps
+    how: "Android, Android TV, Windows, macOS and Linux apps that connect to the server (iPhone, iPad and Apple TV: test versions, not in the App Store)"
+notes: |
+  Apps that show YouTube's player inside their own page (Miniflux, FreshRSS, RomM) can't use TubeHaus for it: TubeHaus has
+  no embedded player and refuses to be shown inside another site (X-Frame-Options). Seerr only opens a page, so it can.

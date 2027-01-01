@@ -1,0 +1,53 @@
+schema: youeye.setup.v1
+for: connect:tubehaus
+# Trailers open in the household's TubeHaus: Seerr's own setting for another YouTube address (Settings > General,
+# youtubeUrl; the page adds the video's id to it, src/components/MovieDetails). A link: only the browser goes there.
+# youeye/tubehaus.txt keeps the address set here. An address the household set itself is never changed, and a new
+# address of TubeHaus replaces only the old one. Runs again after every update, so it does nothing while all is the same.
+steps:
+  - wait: {http: /api/v1/status, timeout: 110}
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const fs = require("node:fs");
+          const file = "/app/config/youeye/tubehaus.txt";
+          const api = "http://127.0.0.1:5055/api/v1/settings/main";
+          const headers = { "X-Api-Key": process.env.API_KEY, "Content-Type": "application/json" };
+          (async () => {
+            const wanted = process.argv[1].replace(/\/+$/, "") + "/watch?v=";
+            const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
+            const answer = await fetch(api, { headers });
+            if (!answer.ok) throw new Error("Seerr answered " + answer.status);
+            const now = (await answer.json()).youtubeUrl || "";
+            if (now === wanted || now !== old) return;
+            const saved = await fetch(api, { method: "POST", headers, body: JSON.stringify({ youtubeUrl: wanted }) });
+            if (!saved.ok) throw new Error("Seerr answered " + saved.status);
+            fs.writeFileSync(file, wanted + "\n");
+          })().catch((error) => { console.error(error.message); process.exit(1); });
+        - ${peer.public_url}
+      timeout: 60
+# Seerr only, so it also runs while TubeHaus is being removed. Takes back only the address set here.
+remove:
+  - exec:
+      run:
+        - node
+        - -e
+        - |
+          const fs = require("node:fs");
+          const file = "/app/config/youeye/tubehaus.txt";
+          const api = "http://127.0.0.1:5055/api/v1/settings/main";
+          const headers = { "X-Api-Key": process.env.API_KEY, "Content-Type": "application/json" };
+          (async () => {
+            if (!fs.existsSync(file)) return;
+            const old = fs.readFileSync(file, "utf8").trim();
+            const answer = await fetch(api, { headers });
+            if (!answer.ok) throw new Error("Seerr answered " + answer.status);
+            if (((await answer.json()).youtubeUrl || "") === old) {
+              const saved = await fetch(api, { method: "POST", headers, body: JSON.stringify({ youtubeUrl: "" }) });
+              if (!saved.ok) throw new Error("Seerr answered " + saved.status);
+            }
+            fs.unlinkSync(file);
+          })().catch((error) => { console.error(error.message); process.exit(1); });
+      timeout: 60

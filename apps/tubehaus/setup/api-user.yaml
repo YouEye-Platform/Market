@@ -1,0 +1,32 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own key, when that person (or a connection or an agent acting for them) needs one.
+# TubeHaus has no personal keys: its apps send the token of a sign-in, which lasts 30 days. youeye.py signs the same kind of
+# token for 90 days (YouEye makes the next one when TubeHaus refuses it; server/tubehaus/accounts/accounts.py, session_make).
+# The person is found by their YouEye ID subject, which TubeHaus keeps from their first sign-in. Somebody who never opened
+# TubeHaus has no account yet: the step fails with that reason.
+steps:
+  - exec:
+      container: server
+      timeout: 60
+      run: [/youeye/youeye.py, key, '${person.sub}']
+      save: {made: key, username: user}
+  # The running server must take the new key, and as this person, before YouEye keeps it.
+  - http:
+      method: GET
+      path: /api/p/auth/me
+      headers: {Authorization: 'Bearer ${vars.made}'}
+      save: {owner: user}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+      if: {equals: ['${vars.owner}', '${vars.username}']}
+# TubeHaus keeps no list of its tokens, so one alone can't be ended: this signs the person out of TubeHaus on every device.
+remove:
+  - http:
+      method: POST
+      path: /api/p/auth/logout
+      headers: {Authorization: 'Bearer ${vault.key}'}
+      body: {all: true}
+      allow_failure: true

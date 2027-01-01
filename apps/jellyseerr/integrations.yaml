@@ -34,6 +34,8 @@ uses:
     reason: Seerr 3.5.2 has no OpenID Connect sign-in (local, Plex, Jellyfin or Emby accounts only)
   - name: HTTP proxy
     how: All of its own web requests, with addresses to leave out (Settings → Network)
+  - app: tubehaus
+    how: Trailers open in TubeHaus (Settings → General → YouTube URL)
   - name: Invidious
     how: Trailers open at another YouTube address (Settings → General → YouTube URL)
 offers:

@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: jellyseerr
-version: 3.5.2.9
+version: 3.5.2.10
 # 0.6.20: an update generates the secrets the new release declares, so installed copies get admin_password and
 # api_key.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22; api: (keys and tools for AI agents)
@@ -41,11 +41,18 @@ listing:
     to connect Home Assistant, first turn off Seerr's notifications in YouEye. If you use the webhook for something
     else, YouEye leaves it alone.
 
+    With TubeHaus installed too, trailers open in TubeHaus instead of on YouTube. People sign in to TubeHaus once. If
+    you set another YouTube address in Seerr yourself (Settings > General), YouEye leaves it alone.
+
     Install the media apps you want one at a time and press Connect when YouEye suggests a connection: Seerr to
     Jellyfin, Sonarr and Radarr; Sonarr and Radarr to Prowlarr and to qBittorrent or SABnzbd.
 
     Use it only for content you have the right to download.
   release_notes: |
+    With TubeHaus on your box, trailers in Seerr open in TubeHaus, without ads. People sign in to TubeHaus once. Same
+    Seerr 3.5.2.
+
+    From 3.5.2.9:
     **Seerr's messages come to you in YouEye.** You get one when your request is approved, declined or ready to
     watch, and when somebody answers an issue you reported. Admins get one when a request waits for approval or
     fails.
@@ -389,3 +396,9 @@ connects:
     description: Send movie requests to Radarr
     scope: service
     setup: setup/connect-radarr.yaml
+  # A link: no network path, no approval; trailers open in TubeHaus in the person's browser.
+  - app: tubehaus
+    name: TubeHaus
+    description: Trailers open in TubeHaus
+    link: true
+    setup: setup/connect-tubehaus.yaml

@@ -1,0 +1,17 @@
+# What AI agents may do through TubeHaus's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# TubeHaus has no description of its API. This one is ours, from its source, and holds what somebody who watches asks for.
+# What it leaves out is closed to agents: accounts, sign-in, invites, the server's settings, sharing playlists, saving
+# videos on the box, sending to a TV and taking in or handing out a whole library.
+guide: {file: agents-guide.json}
+base: /
+ask:
+  - POST /api/p/yt/pl/del
+  # Sets all groups at once: one left out is gone.
+  - POST /api/p/yt/groups
+  # Kept for the whole household.
+  - POST /api/p/yt/saved/del
+only:
+  # Without this the same call empties the whole history.
+  POST /api/p/yt/hist/del:
+    all: []

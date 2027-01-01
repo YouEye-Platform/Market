@@ -2515,6 +2515,27 @@
       "source": "https://raw.githubusercontent.com/agent0ai/agent-zero/v3.0/docs/res/usage/webui/desktop-canvas.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at tag v3.0 (docs/res/usage/webui/desktop-canvas.png): the agent's Linux desktop beside the start page. MIT. Reviewed visually 2027-01-02 (YouEye Market curator): test chats with generic names, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/tubehaus/icon.svg",
+      "sha256": "sha256:8d45afbcd5c018cb650574df367d927b652838b54ad260968459e6a422cc2f32",
+      "source": "https://raw.githubusercontent.com/biolend83/tubehaus/v3.1.1/docs/icon.svg",
+      "evidence": "exact-source",
+      "notes": "TubeHaus's own icon at the v3.1.1 tag, copied byte for byte. Licence: AGPL-3.0 (biolend83/tubehaus)."
+    },
+    {
+      "path": "apps/tubehaus/screenshots/player.png",
+      "sha256": "sha256:39628f130dab897325695e61b4be900dda17eb6763d5087701a1a80ab924855e",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (the player with a playlist in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show commercial music videos. Only Blender's open movies are in it (Blender Foundation and Blender Studio, CC BY)."
+    },
+    {
+      "path": "apps/tubehaus/screenshots/playlist.png",
+      "sha256": "sha256:52585e97e8dd8ad28c4f6b362c0e045851ea81004ab47bb0b0996d7d3f86472b",
+      "source": "https://github.com/YouEye-Platform/Market",
+      "evidence": "local-capture",
+      "notes": "Captured by the YouEye Market curator (a playlist in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show commercial music videos. Only Blender's open movies are in it (Blender Foundation and Blender Studio, CC BY)."
     }
   ]
 }

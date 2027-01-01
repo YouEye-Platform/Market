@@ -1,0 +1,1201 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "TubeHaus API",
+  "version": "3.1.1"
+ },
+ "paths": {
+  "/api/v1/search": {
+   "get": {
+    "summary": "Search YouTube for videos, channels or playlists",
+    "description": "Answers videos with videoId, title, author, authorId, lengthSeconds, viewCount and published.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "What to look for"
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "video",
+        "channel",
+        "playlist"
+       ]
+      },
+      "description": "What to find"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "date",
+        "views",
+        "rating"
+       ]
+      },
+      "description": "Order of the results"
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hour",
+        "today",
+        "week",
+        "month",
+        "year"
+       ]
+      },
+      "description": "How old at most"
+     },
+     {
+      "name": "duration",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "short",
+        "medium",
+        "long"
+       ]
+      },
+      "description": "How long"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Page of results, from 1"
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Two-letter country, e.g. DE"
+     },
+     {
+      "name": "hl",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Language of the texts, e.g. de"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/search/suggestions": {
+   "get": {
+    "summary": "What YouTube suggests for the beginning of a search",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The first words"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/trending": {
+   "get": {
+    "summary": "Popular videos in a country",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "music",
+        "gaming",
+        "news",
+        "movies",
+        "sports"
+       ]
+      },
+      "description": "Only this kind"
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Two-letter country, e.g. DE"
+     },
+     {
+      "name": "hl",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Language of the texts, e.g. de"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/resolveurl": {
+   "get": {
+    "summary": "Which video, channel or playlist a YouTube link leads to",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The whole link"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/videos/{id}": {
+   "get": {
+    "summary": "One video: title, channel, length, description, date, views",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+     },
+     {
+      "name": "fields",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only these fields, separated by commas, e.g. title,author,lengthSeconds,description. The whole answer is very long: always name what you need. recommendedVideos: videos like this one"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/captions/{id}": {
+   "get": {
+    "summary": "The captions (spoken words) of a video, to read or sum up what is said",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+     },
+     {
+      "name": "label",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The label of one caption track from the list. Without it the answer is the list of tracks; with it the text with times (WebVTT)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/comments/{id}": {
+   "get": {
+    "summary": "The comments under a video",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "top",
+        "new"
+       ]
+      },
+      "description": "Order"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for the next comments"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}": {
+   "get": {
+    "summary": "One channel: its name, description, subscribers and newest videos",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC, or its @name"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}/videos": {
+   "get": {
+    "summary": "The videos of a channel, newest first, without its Shorts and live streams",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC"
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "popular",
+        "oldest"
+       ]
+      },
+      "description": "Order"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}/shorts": {
+   "get": {
+    "summary": "The Shorts of a channel, newest first, without their dates (the feed has them)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC"
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "popular",
+        "oldest"
+       ]
+      },
+      "description": "Order"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}/streams": {
+   "get": {
+    "summary": "The live streams of a channel",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC"
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "popular",
+        "oldest"
+       ]
+      },
+      "description": "Order"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}/playlists": {
+   "get": {
+    "summary": "The playlists of a channel",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From the answer before, for the next ones"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/channels/{id}/search": {
+   "get": {
+    "summary": "Search in one channel's videos",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The channel id (authorId), which starts with UC"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "What to look for"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/v1/playlists/{id}": {
+   "get": {
+    "summary": "A playlist on YouTube with its videos",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The YouTube playlist id, which usually starts with PL"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Page, from 1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/lib": {
+   "get": {
+    "summary": "The person's library: subscriptions (subs), Watch later (wl), liked videos (likes), own playlists with their ids, groups of channels, hidden channels",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/feed": {
+   "get": {
+    "summary": "The newest videos of the channels the person subscribes to, newest first",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/hist": {
+   "get": {
+    "summary": "What the person watched, latest first",
+    "parameters": [
+     {
+      "name": "n",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many, at most 200"
+     },
+     {
+      "name": "o",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Skip this many"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only titles and channels with these words"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pl": {
+   "get": {
+    "summary": "One of the person's own playlists with its videos",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The playlist id from the library (HP… or SH…)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pos": {
+   "get": {
+    "summary": "How far the person watched some videos, as [seconds, length]",
+    "parameters": [
+     {
+      "name": "ids",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Video ids, separated by commas"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/saved": {
+   "get": {
+    "summary": "The videos kept on the box, for everybody in the household",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/list": {
+   "post": {
+    "summary": "Add a video to Watch later, the liked videos or a playlist of the person, or take it off",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "list": {
+          "type": "string",
+          "description": "wl: Watch later. likes: liked videos. dislikes: disliked. Or the id of an own playlist (HP…, or SH… for one shared with others: it changes for all of them)"
+         },
+         "on": {
+          "type": "boolean",
+          "description": "true adds the video, false takes it off"
+         },
+         "video": {
+          "type": "object",
+          "description": "The video, from a search or a list of videos",
+          "required": [
+           "id",
+           "title"
+          ],
+          "properties": {
+           "id": {
+            "type": "string",
+            "description": "videoId"
+           },
+           "title": {
+            "type": "string",
+            "description": "title"
+           },
+           "author": {
+            "type": "string",
+            "description": "author: the channel's name"
+           },
+           "authorId": {
+            "type": "string",
+            "description": "authorId: the channel's id"
+           },
+           "len": {
+            "type": "integer",
+            "description": "lengthSeconds"
+           },
+           "published": {
+            "type": "integer",
+            "description": "published (Unix time in seconds)"
+           },
+           "views": {
+            "type": "integer",
+            "description": "viewCount"
+           }
+          }
+         }
+        },
+        "required": [
+         "list",
+         "on",
+         "video"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/sub": {
+   "post": {
+    "summary": "Subscribe the person to a channel, or end the subscription",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The channel id (authorId), which starts with UC"
+         },
+         "name": {
+          "type": "string",
+          "description": "The channel's name"
+         },
+         "thumb": {
+          "type": "string",
+          "description": "Address of the channel's picture, from the search"
+         },
+         "on": {
+          "type": "boolean",
+          "description": "true subscribes, false ends it"
+         }
+        },
+        "required": [
+         "id",
+         "name",
+         "on"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/groups": {
+   "post": {
+    "summary": "Sort the person's subscriptions into groups",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "groups": {
+          "type": "array",
+          "description": "All groups as they should be from now on: groups left out are gone. Read the library first and send all of its groups back with the change",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "description": "The group's name"
+            },
+            "channels": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "Channel ids"
+            }
+           },
+           "required": [
+            "name",
+            "channels"
+           ]
+          }
+         }
+        },
+        "required": [
+         "groups"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pl/new": {
+   "post": {
+    "summary": "Make a new playlist for the person",
+    "description": "Answers the id of the new playlist. More videos are added with POST /api/p/yt/list.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "Its name"
+         },
+         "video": {
+          "type": "object",
+          "description": "The video, from a search or a list of videos",
+          "required": [
+           "id",
+           "title"
+          ],
+          "properties": {
+           "id": {
+            "type": "string",
+            "description": "videoId"
+           },
+           "title": {
+            "type": "string",
+            "description": "title"
+           },
+           "author": {
+            "type": "string",
+            "description": "author: the channel's name"
+           },
+           "authorId": {
+            "type": "string",
+            "description": "authorId: the channel's id"
+           },
+           "len": {
+            "type": "integer",
+            "description": "lengthSeconds"
+           },
+           "published": {
+            "type": "integer",
+            "description": "published (Unix time in seconds)"
+           },
+           "views": {
+            "type": "integer",
+            "description": "viewCount"
+           }
+          }
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pl/rename": {
+   "post": {
+    "summary": "Give one of the person's playlists another name",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The playlist id from the library"
+         },
+         "title": {
+          "type": "string",
+          "description": "The new name"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pl/move": {
+   "post": {
+    "summary": "Put a video at another place in a playlist or in Watch later",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The playlist id, or wl for Watch later"
+         },
+         "from": {
+          "type": "integer",
+          "description": "Its place now, from 0"
+         },
+         "to": {
+          "type": "integer",
+          "description": "Its new place, from 0"
+         }
+        },
+        "required": [
+         "id",
+         "from",
+         "to"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/pl/del": {
+   "post": {
+    "summary": "Delete one of the person's playlists for good",
+    "description": "The videos stay on YouTube. The playlist can't be brought back.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The playlist id from the library"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/watched": {
+   "post": {
+    "summary": "Mark a video as watched or not watched",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+         },
+         "watched": {
+          "type": "boolean",
+          "description": "true: watched to the end. false: not watched, which also takes it out of the history"
+         },
+         "meta": {
+          "type": "object",
+          "description": "The video, from a search or a list of videos",
+          "required": [
+           "id",
+           "title"
+          ],
+          "properties": {
+           "id": {
+            "type": "string",
+            "description": "videoId"
+           },
+           "title": {
+            "type": "string",
+            "description": "title"
+           },
+           "author": {
+            "type": "string",
+            "description": "author: the channel's name"
+           },
+           "authorId": {
+            "type": "string",
+            "description": "authorId: the channel's id"
+           },
+           "len": {
+            "type": "integer",
+            "description": "lengthSeconds"
+           },
+           "published": {
+            "type": "integer",
+            "description": "published (Unix time in seconds)"
+           },
+           "views": {
+            "type": "integer",
+            "description": "viewCount"
+           }
+          }
+         }
+        },
+        "required": [
+         "id",
+         "watched"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/hist/del": {
+   "post": {
+    "summary": "Take one video out of the person's history",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/block": {
+   "post": {
+    "summary": "Hide a channel everywhere for the person, or show it again",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The channel id (authorId), which starts with UC"
+         },
+         "name": {
+          "type": "string",
+          "description": "The channel's name"
+         },
+         "on": {
+          "type": "boolean",
+          "description": "true hides it, false shows it again"
+         }
+        },
+        "required": [
+         "id",
+         "on"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/hide": {
+   "post": {
+    "summary": "Mark a video as \"Not interested\", or take that back",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+         },
+         "on": {
+          "type": "boolean",
+          "description": "true hides it, false shows it again"
+         }
+        },
+        "required": [
+         "id",
+         "on"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/p/yt/saved/del": {
+   "post": {
+    "summary": "Delete a video kept on the box, for everybody in the household",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The video id, 11 characters, as in youtube.com/watch?v=<id>"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}
