@@ -1,0 +1,14 @@
+# What upstream PhotoCraft can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.25.0"
+checked: 2027-01-02
+sources:
+  - https://github.com/storytold/photocraft/blob/v0.25.0/README.md
+  - https://github.com/storytold/photocraft/blob/v0.25.0/packaging/web/README.md
+uses:
+  - protocol: oidc
+    decision: declined
+    reason: no accounts; it stays behind the YouEye sign-in
+offers: []
+notes: |
+  Drive opens .psd, .psb, .png, .jpg, .webp, .tif and .bmp files here (opens.files, by: message) through a page of ours, because
+  PhotoCraft has no messages for the page around it yet. The web build has no server, so other apps can only show it in the browser.

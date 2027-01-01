@@ -1,0 +1,278 @@
+schema: youeye.app.v1
+id: photocraft
+version: 0.25.0
+# opens: (Drive opens files here) is 0.11.0, its changed: and clean: messages are 0.13.0.
+requires: { youeye: ">=0.13.0" }
+name: PhotoCraft
+listing:
+  tagline: Edit photos and layered PSD pictures, also from Drive (alpha)
+  description: A photo editor with layers, masks, text and retouching that opens and saves pictures in Drive. Alpha version
+  long_description: |
+    **This is an early alpha version.** Its makers say so themselves: a lot works, details are missing, and new versions
+    change much. Keep a copy of important pictures.
+
+    PhotoCraft is a photo editor with layers that runs in your browser and works much like the well-known professional
+    one. Crop and straighten, correct light and colour, remove spots, cut out a person or an object, put pictures
+    together, add text, shapes, shadows and filters, and paint. Adjustments can sit in their own layers, so the original
+    stays as it was. It opens and saves layered PSD files.
+
+    **With Drive.** Once this app is installed, pictures in Drive (.psd, .psb, .png, .jpg, .webp, .tif and .bmp) can
+    open here: choose Open with in the file's menu, or make it the app for that file type. **You save yourself**, with
+    Ctrl+S or File, Save. For a JPG it then asks for the quality. "Saved in Drive" appears when it is done. If you go
+    back with unsaved changes, Drive waits up to ten seconds and then asks whether to leave. The version from before you
+    edited it stays in Drive's trash. A picture you may only view opens without saving. An admin can turn this off in
+    Settings, Drive.
+
+    **When you add layers.** A JPG, PNG or WebP cannot hold layers. If your picture has more than one, Save makes a
+    separate .psd file and downloads it to your device, and the picture in Drive stays as it was. Upload the .psd to
+    Drive to go on with the layers later. To change the picture in Drive instead, first choose Layer, Flatten Image,
+    then save.
+
+    **What a save keeps.** The date, place and camera of a photo stay, and so do its colours. Of an animated picture or
+    a file with several pages, only the first one is opened and saved.
+
+    **On its own.** Open PhotoCraft from your dashboard to start a new picture or open one from your device, and save it
+    as a file on your device. To keep it in Drive, upload it there. PhotoCraft stores nothing on your YouEye itself.
+    Nothing is kept if you close the page without saving.
+
+    **What it needs.** It is made for a computer with a mouse or pen and a keyboard, in a current browser; on a phone it
+    is hard to use. The first opening loads about 45 MB from your YouEye; later ones start from the browser's cache. It
+    uses the graphics chip, so a computer without graphics acceleration is slow, above all with large photos.
+
+    **Signing in.** PhotoCraft has no accounts of its own, so it stays behind YouEye's sign-in: only people you give
+    access to can open it. Your pictures are worked on in your browser and are not sent to its makers.
+
+    PhotoCraft is free, open source software by the ArtCraft team. YouEye runs the official web version and is not made
+    or endorsed by the ArtCraft team.
+  release_notes: |
+    New in the Market: PhotoCraft 0.25.0, an early alpha version. Edit photos and layered PSD files in your browser,
+    also straight from Drive. Needs YouEye 0.13.
+  category: productivity
+  tags: [photo editor, pictures, psd, layers, retouch, paint, alpha]
+  icon: image
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/layers.jpg, caption: "A picture with a caption, text layers and a curve for its light and dark parts"}
+    - {path: screenshots/masks.jpg, caption: "Only the face keeps its colours: an adjustment with a mask"}
+    - {path: screenshots/text.jpg, caption: "Writing a headline right on the picture"}
+    - {path: screenshots/light.jpg, caption: "Correcting light and colour in separate layers"}
+  website: https://getartcraft.com/apps/photocraft
+  developer: ArtCraft team
+  license: MIT OR Apache-2.0
+  source_code: https://github.com/storytold/photocraft
+  support: https://github.com/storytold/photocraft/issues
+  docs: https://github.com/storytold/photocraft#readme
+# Caddy 2.11.9 (= 2 and latest, 2027-01-02), Docker index: linux/amd64, linux/arm64 and more. PhotoCraft publishes no image,
+# only a static web build (one WebAssembly page, no server code): start.sh downloads it once and Caddy serves it.
+image: docker.io/library/caddy@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+port: 8080
+# Answers only once the build is downloaded, checked and served; the time is for the download (about 45 MB, 46 MB unpacked).
+health: {path: /index.html, timeout: 900}
+# The download from the project's GitHub release, at the first start of each version.
+internet: true
+command: [/bin/sh, /srv/boot/start.sh]
+data:
+  # The unpacked web build. It can be downloaded again, so it stays out of backups.
+  - {path: /srv/app, backup: false}
+  - /srv/boot
+files:
+  - path: /srv/boot/start.sh
+    mode: '0755'
+    template: |
+      #!/bin/sh
+      # Downloads the official web build once, checks it against the SHA-256 of the release, then serves it. A start that finds
+      # the build already there needs no internet.
+      set -u
+      name=photocraft-web-0.25.0
+      sum=8a6709a9627548561374e3d9b07675b28686254c18fe6851835d8c08aaa20c92
+      url=https://github.com/storytold/photocraft/releases/download/v0.25.0/$name.zip
+      trap 'exit 143' TERM INT
+      cd /srv/app || exit 1
+      if [ -f "$sum/.complete" ]; then
+        # The build before an update stays until the next start, for a rollback.
+        for old in *; do [ "$old" = "$sum" ] || rm -rf "$old"; done
+      else
+        for pause in 0 5 15 30 60; do
+          sleep "$pause" & wait $!
+          rm -rf tmp && mkdir tmp || exit 1
+          echo "Downloading $url"
+          wget -q -T 30 -O tmp/web.zip "$url" & wait $!
+          echo "$sum  tmp/web.zip" | sha256sum -c -s && break
+          echo "The download failed or is not the released file"
+        done
+        echo "$sum  tmp/web.zip" | sha256sum -c -s || exit 1
+        unzip -q tmp/web.zip -d tmp & wait $! || exit 1
+        touch "tmp/$name/.complete" && rm -rf "$sum" && mv "tmp/$name" "$sum" && rm -rf tmp || exit 1
+        echo "$name is ready"
+      fi
+      export WEB_ROOT="/srv/app/$sum"
+      exec caddy run --config /srv/boot/Caddyfile --adapter caddyfile
+  - path: /srv/boot/Caddyfile
+    template: |
+      {
+        admin off
+        auto_https off
+        persist_config off
+      }
+      :8080 {
+        root * {$WEB_ROOT}
+        @drive path /drive.html
+        root @drive /srv/boot
+        header X-Content-Type-Options nosniff
+        @hashed path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico|part-[a-z]+)$`
+        @other not path_regexp `-[0-9a-f]+(_bg|_loader)?\.(js|wasm|wasm\.bin|ico|part-[a-z]+)$`
+        header @other Cache-Control no-cache
+        header @hashed Cache-Control "public, max-age=31536000, immutable"
+        encode zstd gzip
+        file_server
+      }
+  - path: /srv/boot/drive.html
+    template: |
+      <!doctype html>
+      <html lang="en">
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>PhotoCraft</title>
+      <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #262626; }
+        iframe { display: block; width: 100%; height: 100%; border: 0; }
+        #note { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
+          box-sizing: border-box; max-width: calc(100% - 32px); padding: 10px 14px; border-radius: 10px; background: #222; color: #fff;
+          font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0, 0, 0, .3); border: 1px solid #555; }
+        #note[hidden] { display: none; }
+        #note button { flex: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
+      </style>
+      <div id="note" role="status" hidden><span></span><button type="button"></button></div>
+      <script>
+      // Drive opens a picture here (opens.files in the manifest, by: message). PhotoCraft has no messages for the page around it
+      // (storytold/photocraft issue 9593), so this page uses what every browser user of it has: the picture is dropped on the app,
+      // and what the app's Save hands to the browser as a download goes to Drive when it is Drive's file. Nothing is saved by
+      // itself: the person saves, as in any photo editor. Drive is told when something is not saved yet, and asks before it closes.
+      'use strict';
+      var TEXTS = {
+        en: { ok: 'OK', saved: 'Saved in Drive.', copy: 'Saved as a separate file on this device. The picture in Drive has not changed.',
+          view: 'You can only view this picture. It cannot be saved in Drive.', twin: 'Another file with the same name is open. Saving under this name now goes to this device, not to Drive.' },
+        de: { ok: 'OK', saved: 'In Drive gespeichert.', copy: 'Als eigene Datei auf diesem Gerät gespeichert. Das Bild in Drive ist unverändert.',
+          view: 'Du kannst dieses Bild nur ansehen. Es lässt sich nicht in Drive speichern.', twin: 'Eine andere Datei mit demselben Namen ist geöffnet. Was du unter diesem Namen speicherst, landet jetzt auf diesem Gerät, nicht in Drive.' },
+        es: { ok: 'Aceptar', saved: 'Guardado en Drive.', copy: 'Guardado como archivo aparte en este dispositivo. La imagen de Drive no ha cambiado.',
+          view: 'Solo puedes ver esta imagen. No se puede guardar en Drive.', twin: 'Hay abierto otro archivo con el mismo nombre. Lo que guardes con este nombre va ahora a este dispositivo, no a Drive.' },
+        fr: { ok: 'OK', saved: 'Enregistré dans Drive.', copy: 'Enregistré comme fichier séparé sur cet appareil. L’image dans Drive n’a pas changé.',
+          view: 'Vous pouvez seulement consulter cette image. Elle ne peut pas être enregistrée dans Drive.', twin: 'Un autre fichier du même nom est ouvert. Ce que vous enregistrez sous ce nom va maintenant sur cet appareil, pas dans Drive.' },
+        ru: { ok: 'ОК', saved: 'Сохранено в Drive.', copy: 'Сохранено отдельным файлом на этом устройстве. Изображение в Drive не изменилось.',
+          view: 'Это изображение доступно только для просмотра. Сохранить его в Drive нельзя.', twin: 'Открыт другой файл с таким же именем. Всё, что сохраняется под этим именем, теперь попадает на это устройство, а не в Drive.' }
+      };
+      var text = TEXTS[(navigator.language || 'en').slice(0, 2)] || TEXTS.en;
+      var frame = document.createElement('iframe'), note = document.getElementById('note'), hide = 0;
+      var drive = '', file = null, twin = false, told = false, savedOnce = false, editedAt = 0, savedAt = 0, blobs = new Map();
+
+      function say(words, briefly) {
+        note.firstChild.textContent = words; note.lastChild.textContent = text.ok; note.hidden = false;
+        clearTimeout(hide); if (briefly) hide = setTimeout(function () { note.hidden = true; }, 4000);
+      }
+      note.lastChild.onclick = function () { note.hidden = true; };
+      function clean(name) { return String(name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 255); }
+      function same(a, b) { return a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase(); }
+      function post(message) { parent.postMessage(message, drive || '*'); }
+      function toDevice(name, blob) {
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob); link.download = name; link.click();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+      }
+
+      // The app asks the browser to warn before leaving while a picture has changes: asking it the same way tells whether it has.
+      // A download never counts as saved for it, so after the first save only what the person did since then tells.
+      function unsaved() {
+        var page = frame.contentWindow, ask = new page.Event('beforeunload', { cancelable: true });
+        page.dispatchEvent(ask);
+        return ask.defaultPrevented && (!savedOnce || editedAt > savedAt);
+      }
+      setInterval(function () {
+        if (!file || !file.open || file.readonly) return;
+        var now = unsaved();
+        if (now !== told) { told = now; post({ event: now ? 'changed' : 'clean' }); }
+      }, 250);
+
+      function fromApp(name, blob) {
+        if (!file || !same(name, file.name)) { toDevice(name, blob); if (file) say(text.copy); return; }
+        if (file.readonly) { say(text.view); return; }
+        if (twin) { toDevice(name, blob); say(text.twin); return; }
+        var at = Date.now(), reader = new FileReader();
+        reader.onload = function () {
+          post({ event: 'save', data: 'data:application/octet-stream;base64,' + reader.result.slice(reader.result.indexOf(',') + 1) });
+          savedOnce = true; savedAt = at; told = false;
+        };
+        reader.readAsDataURL(blob);
+      }
+
+      function watch(page) {
+        // The app's downloads: a link with an address of its own making (download() in apps/photocraft-web/src/web.rs).
+        var make = page.URL.createObjectURL;
+        page.URL.createObjectURL = function (thing) { var url = make.call(page.URL, thing); blobs.set(url, thing); setTimeout(function () { blobs.delete(url); }, 15000); return url; };
+        page.document.addEventListener('click', function (event) {
+          var link = event.target, blob = link && link.download && blobs.get(link.href);
+          if (!blob) return;
+          event.preventDefault(); event.stopImmediatePropagation();
+          fromApp(link.download, blob);
+        }, true);
+        // Another file with this name, from the person's device: its saves must not end up in Drive's.
+        var others = function (list) { for (var i = 0; file && list && i < list.length; i++) if (same(list[i].name, file.name)) twin = true; };
+        page.addEventListener('change', function (event) { others(event.target && event.target.files); }, true);
+        page.addEventListener('drop', function (event) { if (event.isTrusted) others(event.dataTransfer && event.dataTransfer.files); }, true);
+        var edit = function () { editedAt = Date.now(); };
+        page.addEventListener('keydown', function (event) { if (!/^(Control|Shift|Alt|Meta)$/.test(event.key) && !((event.ctrlKey || event.metaKey) && /^s$/i.test(event.key))) edit(); }, true);
+        page.addEventListener('pointerup', edit, true);
+      }
+
+      function open(data) {
+        var page = frame.contentWindow, canvas = page.document.querySelector('canvas');
+        file = { name: clean(data.name), readonly: !!data.readonly, open: false };
+        fetch(data.data).then(function (answer) { return answer.arrayBuffer(); }).then(function (bytes) {
+          var carry = new page.DataTransfer();
+          carry.items.add(new page.File([bytes], file.name));
+          var init = { bubbles: true, cancelable: true, dataTransfer: carry, clientX: canvas.clientWidth / 2, clientY: canvas.clientHeight / 2 };
+          canvas.dispatchEvent(new page.DragEvent('dragover', init));
+          canvas.dispatchEvent(new page.DragEvent('drop', init));
+          page.focus(); canvas.focus(); file.open = true;
+          if (file.readonly) say(text.view);
+        });
+      }
+
+      // The app takes its "Loading" words away once it runs.
+      function prepare() {
+        var page = frame.contentWindow, ready = page.document.querySelector('canvas') && !page.document.getElementById('photocraft_loading');
+        if (!ready) { setTimeout(prepare, 100); return; }
+        watch(page); parent.postMessage({ event: 'ready' }, '*');
+      }
+      addEventListener('message', function (event) {
+        if (event.source !== parent || parent === window || (drive && event.origin !== drive) || !event.data) return;
+        if (event.data.event === 'saved' && file) say(text.saved, true); // Drive has written it
+        if (event.data.event === 'open' && !file) { drive = event.origin; open(event.data); }
+      });
+
+      if (parent === window) location.replace('./');
+      else {
+        frame.title = 'PhotoCraft'; frame.allow = 'fullscreen; clipboard-read; clipboard-write';
+        frame.onload = prepare; frame.src = './index.html';
+        document.body.appendChild(frame);
+      }
+      </script>
+      </html>
+# Drive opens pictures here through drive.html: it drops the file on the app and hands Drive what the app's own Save
+# gives the browser. PhotoCraft has no messages for the page around it yet (storytold/photocraft issue 9593).
+opens:
+  files:
+    - types: [psd, psb, png, jpg, jpeg, webp, tif, tiff, bmp]
+      by: message
+      write: true
+      url: /drive.html
+      message:
+        ready: {event: ready}
+        load: {event: open, name: '${open.name}', data: '${open.dataurl}', readonly: '${open.readonly}'}
+        save:
+          - {match: {event: save}, field: data}
+        saved: {event: saved}
+        # A picture with changes nobody saved yet: Drive asks before it closes.
+        changed: {event: changed}
+        clean: {event: clean}
+        encoding: object
+# Access: no accounts and no sign-in of its own, so it stays behind the YouEye gate (no public_access).

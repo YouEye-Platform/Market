@@ -2382,6 +2382,41 @@
       "source": "https://raw.githubusercontent.com/VERT-sh/VERT/9d2c9d8c24769d379a51baf09dc14fa34debffe5/docs/images/screenshot-convert.png",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the repo at commit 9d2c9d8. Licence: AGPL-3.0 (VERT-sh/VERT). Files waiting to be converted; caption from the picture. Reviewed visually 2026-12-27 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/photocraft/icon.png",
+      "sha256": "sha256:efd02e0b8ea76c59fbc3a9692ddc21faae6064cc9f9492898df1facec3b5b57d",
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png",
+      "evidence": "exact-source",
+      "notes": "PhotoCraft's own icon at v0.25.0, copied byte for byte. Licence: MIT OR Apache-2.0 (storytold/photocraft). It is not the ArtCraft name or logo, which upstream keeps as trademarks."
+    },
+    {
+      "path": "apps/photocraft/screenshots/layers.jpg",
+      "sha256": "sha256:03fad7792789cf0fe20f8b44d9890696a34bb1e79a8e85cfacb1eb4b93617fd2",
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/docs/images/photocraft-demo.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PhotoCraft repository at v0.25.0: The Great Wave off Kanagawa by Hokusai (public domain). Licence: MIT OR Apache-2.0 (storytold/photocraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/photocraft/screenshots/masks.jpg",
+      "sha256": "sha256:80304d4bde6b5a7237e5eedd114856be2c5d90c47ce3765e2eb813780fe9fd46",
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/docs/images/photocraft-masks.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PhotoCraft repository at v0.25.0: Girl with a Pearl Earring by Vermeer (public domain). Licence: MIT OR Apache-2.0 (storytold/photocraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/photocraft/screenshots/text.jpg",
+      "sha256": "sha256:9e97c972ccfdbbfd045e8ee39292c461f5c6959581cf51643792cc1e931950db",
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/docs/images/photocraft-type.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PhotoCraft repository at v0.25.0: Among the Sierra Nevada, California by Bierstadt (public domain). Licence: MIT OR Apache-2.0 (storytold/photocraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/photocraft/screenshots/light.jpg",
+      "sha256": "sha256:75772fd4223a1cab9d28fa8bd88a1eeb4860b072e521c6b4c45a9afdc66f047c",
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.25.0/docs/images/photocraft-adjustments.jpg",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the PhotoCraft repository at v0.25.0: Impression, Sunrise by Monet (public domain). Licence: MIT OR Apache-2.0 (storytold/photocraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
     }
   ]
 }
