@@ -1,0 +1,47 @@
+# What upstream Agent Zero can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "3.0"
+checked: 2027-01-02
+sources:
+  - https://github.com/agent0ai/agent-zero/tree/v3.0/docs
+  - https://github.com/agent0ai/agent-zero/blob/v3.0/conf/model_providers.yaml
+  - https://github.com/agent0ai/agent-zero/tree/v3.0/plugins/_search_engine
+  - https://github.com/agent0ai/agent-zero/tree/v3.0/plugins/_searxng
+  - https://github.com/agent0ai/agent-zero/tree/v3.0/plugins/_whisper_stt
+  - https://github.com/agent0ai/agent-zero/tree/v3.0/plugins/_kokoro_tts
+  - https://github.com/agent0ai/agent-zero/blob/v3.0/helpers/mcp_server.py
+  - https://github.com/agent0ai/agent-zero/blob/v3.0/helpers/fasta2a_server.py
+uses:
+  - protocol: openai
+    how: >-
+      A provider of its own (conf/model_providers.yaml of a plugin) for chat, its helper model and memory search. Speech
+      to text (Whisper) and read aloud (Kokoro) run only inside the app and take no address; it makes no pictures
+  - protocol: notifications
+    how: Only in its own page; a small plugin of ours sends them on (notify_youeye, and what its notify_user tool says)
+  - protocol: mcp
+    how: MCP client for stdio and remote servers (Settings, MCP)
+    decision: waiting
+    on: YouEye's agent access for apps on the box
+  - app: searxng
+    how: Runs a SearXNG of its own inside the app; no setting takes another one's address
+    decision: waiting
+    on: a setting upstream for the address of an existing SearXNG
+  - protocol: smtp
+    decision: declined
+    reason: its email plugin needs a mailbox to read as well (IMAP); the box's mail only sends
+  - app: ollama
+    how: Ollama provider with a base URL
+    decision: declined
+    reason: YouEye AI serves Ollama's models through the openai entry; a person can still add it in Agent Zero
+  - name: Telegram
+    how: Telegram plugin with a bot token
+  - name: WhatsApp
+    how: WhatsApp plugin
+  - name: Brave Search, Perplexity
+    how: Search providers with a key
+offers:
+  - protocol: mcp
+    how: MCP server at /mcp with a token in the address, off until somebody turns it on
+    decision: declined
+    reason: one agent with one memory and a shell; whoever wants another agent to use it connects the two by hand
+  - protocol: api
+    how: /api/api_message and four more endpoints with X-API-KEY

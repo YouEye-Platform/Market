@@ -1,0 +1,388 @@
+schema: youeye.app.v1
+id: agent-zero
+version: 3.0.0
+name: Agent Zero
+# notify: and ${ai.embedding_model} need 0.14.0 (gate_bypass: and ${access.youeye_sign_in} 0.9.0, backup: false 0.11.0).
+requires: {youeye: ">=0.14.0"}
+# One agent with one memory and one set of tools for everyone who opens it: "Only me" unless the installer chooses more.
+default_access: owner
+listing:
+  tagline: An AI agent with a computer of its own that you can watch
+  description: An AI agent that works in a browser, a desktop and a terminal of its own, with your YouEye AI models
+  long_description: |
+    Agent Zero is an AI agent that gets things done on a computer of its own. Give it a task in the chat and it
+    writes and runs code, browses the web, works on documents and spreadsheets in LibreOffice, and shows you each step.
+    Open the browser or the desktop beside the chat to watch it work, or take the mouse yourself.
+
+    **Agent Zero or Hermes?** Both are in the Market, and both run commands, browse the web, remember what you tell them
+    and work on a schedule. Choose Agent Zero to see and share the computer the agent works on: its browser and Linux
+    desktop open next to the chat, each project keeps its own instructions, files and memory, and software it needs for
+    a task can go into a sandbox of its own. Choose Hermes to talk to your agent mostly from messaging apps, with your
+    voice or for making pictures through YouEye AI.
+
+    **What it can reach.** Everything it does stays inside its own container on your box: it can't see your other apps'
+    files or the box itself. It has internet access, because browsing and its tools need it. It can't reach the other
+    devices on your home network (your NAS, printer or router) unless you turn on "Can reach devices on your home
+    network" in the app's settings in YouEye.
+
+    **Only you, to start with.** Everyone who opens Agent Zero uses the same agent, with the same chats, files and
+    memory, so the app starts as "Only me". Share it in the app's access settings only with people who may see and do
+    all of that.
+
+    **Signing in.** Agent Zero opens with your YouEye account, without a password of its own. Its companion
+    programs (the A0 command line, the Launcher and the Chrome side panel) can't sign in with YouEye: to use them, turn off
+    "Sign in with YouEye (the app's own login off)" in the app's Access settings, and sign in as admin with the
+    password shown under Credentials on the app's page. That also changes the key other programs
+    use for Agent Zero's API.
+
+    **Models.** With "Use AI Settings" on, Agent Zero uses the model group you choose in YouEye AI, and your provider keys
+    stay in YouEye. Choose a capable model that understands pictures, with a context of at least 128,000 tokens. Its
+    memory uses the search model of that group, or a small one of its own when the group has none. You can add other
+    providers in Agent Zero too, and what you choose there stays.
+
+    **Notifications.** Ask Agent Zero to notify you ("check this page every morning and notify me when the price drops"), and
+    the message arrives in YouEye. The admins who have Agent Zero get it.
+
+    **What it keeps.** Chats, memory, projects and files stay over updates and are in the app's backups. Software it
+    installs outside a sandbox goes with the next update, and sandboxes are not in the backups; Agent Zero sets them up
+    again. Updates come from the Market, so leave Agent Zero's own updater alone.
+
+    Agent Zero needs about 0.6 GB of memory while it waits and 2 to 4 GB while it works with its browser or desktop.
+    Its image is large (about 700 MB to download), and the first use of the browser takes a few minutes, because it
+    downloads Chromium then.
+  release_notes: |
+    Agent Zero 3.0 is new in the Market: an AI agent with a browser, a desktop and a terminal of its own, which you can
+    watch and use beside the chat. It uses your YouEye AI models, opens with your YouEye account and sends its
+    notifications to YouEye.
+  category: ai
+  tags: [ai, agent, assistant, automation, browser]
+  icon: bot
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/task.png
+      caption: "A finished task: the steps the agent took and the plan it wrote"
+    - path: screenshots/browser.png
+      caption: "The agent's browser beside the chat, while it reads a page"
+    - path: screenshots/desktop.png
+      caption: "The agent's Linux desktop with LibreOffice, files and a terminal"
+  website: https://www.agent-zero.ai/
+  developer: Agent Zero, s.r.o. and contributors
+  license: MIT
+  source_code: https://github.com/agent0ai/agent-zero
+  support: https://github.com/agent0ai/agent-zero/issues
+  docs: https://github.com/agent0ai/agent-zero/tree/v3.0/docs
+# v3.0 (also latest at pinning), multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/agent0ai/agent-zero@sha256:8be51bcf1c4a49342a27a393c7170584f9f540c3f167d4a5550d2023118421c4
+# The image's own entrypoint and CMD, started by /youeye/start.py. tini is not PID 1 here (Incus runs its own init), so
+# it must be told to collect orphans (-s): the agent's browser and desktop leave some.
+command: [/usr/bin/tini, -s, --, /usr/local/bin/python, -I, /youeye/start.py]
+port: 80
+# Answers without a sign-in once the web server is up (10 to 20 s).
+health: {path: /api/health, timeout: 300}
+internet: true
+data:
+  # Everything that is the household's: .env (own keys and login), chats, memory, knowledge, projects, scheduler, skills,
+  # plugins, workdir, the desktop's state and the files of the sandboxes (sandbox_data).
+  - /a0/usr
+  # The sandboxes' images and what was installed in them (the browser's Chromium: 800 MB). Kept over updates; Agent
+  # Zero makes them again when they are gone, so they stay out of backups.
+  - {path: /a0/sandboxes, backup: false}
+  # The agent's home: settings and keys of the command-line programs it uses. The image declares it a volume.
+  - /root
+  # The start script below and the login it sets aside (files: must live on a declared volume).
+  - {path: /youeye, kind: config}
+secrets:
+  admin_password: {length: 24}
+  session_key: {kind: hex, length: 32}
+env:
+  # While its own login is off, Agent Zero answers only pages of these addresses (api/csrf_token.py).
+  ALLOWED_ORIGINS: ${app.url}
+  # Else random at every start, and everybody is signed out.
+  FLASK_SECRET_KEY: ${secret.session_key}
+  # Updates come from the Market; the check would also send an id of this copy to the makers.
+  A0_SET_update_check_enabled: 'false'
+  # Read by /youeye/start.py and taken out of the environment there.
+  YOUEYE_SIGN_IN: ${access.youeye_sign_in}
+  YOUEYE_ADMIN_PASSWORD: ${secret.admin_password}
+# Access: one login (AUTH_LOGIN, AUTH_PASSWORD), no OIDC. "Sign in with YouEye (the app's own login off)" is on at a new
+# install: /youeye/start.py leaves the login empty and the gate is locked, so nobody gets in without a YouEye session.
+# Switched off, Agent Zero asks for its own login and is public on the household network; public_access and credentials
+# apply only then.
+public_access: true
+credentials:
+  - {label: Admin Account, username: admin, password: admin_password}
+# Each of these checks a key of its own whatever the login is (v3.0): helpers/api.py requires_api_key for the five
+# endpoints (X-API-KEY, a hash of a random id, the login and the password), helpers/mcp_server.py and
+# helpers/fasta2a_server.py for the token in the address or as Bearer; both answer 403 until somebody turns them on.
+# Not /api/plugins/_a0_connector/*: it opens without a key while the login is off.
+gate_bypass:
+  - paths: [/api/api_message, /api/api_log_get, /api/api_reset_chat, /api/api_terminate_chat, /api/api_files_get]
+    methods: [GET, POST]
+    why: Other programs give Agent Zero tasks through its API with its API key.
+  - paths: [/mcp/*, /a2a/*]
+    methods: [GET, POST, DELETE]
+    why: Other AI agents reach Agent Zero over MCP and A2A with its token, once you turn those on in Agent Zero.
+ai:
+  env:
+    # Read by /youeye/start.py into a provider "YouEye AI"; empty while AI Settings are off.
+    YOUEYE_AI_BASE_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}
+# Agent Zero shows notifications only in its own page, so the plugin below sends them on. To the admins: the agent acts
+# for one person.
+notify:
+  audience: admins
+  env:
+    YOUEYE_NOTIFY_URL: ${notify.ntfy_url}
+    YOUEYE_NOTIFY_TOKEN: ${notify.token}
+files:
+  - path: /youeye/start.py
+    template: |
+      # Written by YouEye on every install and update; runs at every start, then becomes the image's own entrypoint.
+      # 1. The login: none while the app signs in with YouEye only, else the household's own or admin's.
+      # 2. A plugin of Agent Zero's own kind (/a0/usr/plugins/youeye): the provider "YouEye AI" and notifications.
+      # 3. The models of the preset "Default", only where nobody chose others.
+      import json, os, re, shutil, sys, urllib.error, urllib.request
+      import yaml
+      from dotenv import dotenv_values
+
+      USR = "/a0/usr"
+      ENV = USR + "/.env"
+      OWN_LOGIN = "/youeye/own-login"
+      CHOSEN = "/youeye/models.json"
+      PLUGIN = USR + "/plugins/youeye"
+      PRESETS = USR + "/plugins/_model_config/presets.yaml"
+      LOGIN = ("AUTH_LOGIN", "AUTH_PASSWORD")
+      LOCAL = ["huggingface", "sentence-transformers/all-MiniLM-L6-v2"]
+      env = dict(os.environ)
+
+
+      def take(name):
+          return env.pop(name, "").strip()
+
+
+      def write(path, text, mode=0o644):
+          os.makedirs(os.path.dirname(path), exist_ok=True)
+          new = path + ".youeye"
+          with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "w", encoding="utf-8") as f:
+              f.write(text)
+              f.flush()
+              os.fsync(f.fileno())
+          os.chmod(new, mode)
+          os.replace(new, path)
+
+
+      def read(path):
+          try:
+              with open(path, encoding="utf-8") as f:
+                  return f.read()
+          except FileNotFoundError:
+              return ""
+
+
+      def sign_in(youeye_only, password):
+          # Agent Zero keeps its login in usr/.env, which wins over the container's environment. With an empty user name
+          # it asks nobody. A login somebody set is put aside while YouEye signs in, and comes back with its own sign-in.
+          line = re.compile(r"^\s*(?:export\s+)?(AUTH_LOGIN|AUTH_PASSWORD)\s*=")
+          text = read(ENV).splitlines()
+          found = [x for x in text if line.match(x)]
+          now = dotenv_values(ENV) if text else {}
+          complete = all(now.get(k) for k in LOGIN)
+          if youeye_only:
+              if complete:
+                  write(OWN_LOGIN, "\n".join(found) + "\n", 0o600)
+              want = [k + "=" for k in LOGIN]
+          elif complete:
+              return
+          else:
+              want = read(OWN_LOGIN).splitlines() or ["AUTH_LOGIN=admin", "AUTH_PASSWORD=" + password]
+          if found != want:
+              rest = [x for x in text if not line.match(x)]
+              write(ENV, "\n".join(rest + want) + "\n", 0o600)
+
+
+      def ai_on(url, key):
+          # Turning AI off in YouEye leaves the address and the key here, and YouEye AI refuses the key. No answer changes
+          # nothing. Turning AI on again starts Agent Zero again.
+          if not url or not key:
+              return False
+          try:
+              ask = urllib.request.Request(url + "/models", headers={"Authorization": "Bearer " + key})
+              urllib.request.urlopen(ask, timeout=8).close()
+          except urllib.error.HTTPError as e:
+              return e.code not in (401, 403)
+          except Exception:
+              pass
+          return True
+
+
+      def plugin(url, notify, youeye_only):
+          shutil.rmtree(PLUGIN, ignore_errors=True)
+          os.makedirs(PLUGIN + "/conf")
+          shutil.copy("/youeye/plugin/plugin.yaml", PLUGIN)
+          if url:
+              said = {"name": "YouEye AI", "litellm_provider": "openai", "models_list": {"endpoint_url": "/models"}}
+              write(PLUGIN + "/conf/model_providers.yaml", yaml.safe_dump({
+                  "chat": {"youeye": {**said, "kwargs": {"a0_api_mode": "chat", "api_base": url}}},
+                  "embedding": {"youeye": {**said, "kwargs": {"api_base": url}}},
+              }, sort_keys=False))
+          parts = []
+          if youeye_only:
+              parts += [("banner.py", "extensions/python/banners/_90_youeye.py")]
+          if notify:
+              parts += [("send.py", "helpers/send.py"), ("tool.py", "tools/notify_youeye.py"),
+                        ("tool.md", "prompts/agent.system.tool.notify_youeye.md"),
+                        ("after.py", "extensions/python/tool_execute_after/_90_youeye.py")]
+          for source, place in parts:
+              os.makedirs(os.path.dirname(PLUGIN + "/" + place), exist_ok=True)
+              shutil.copy("/youeye/plugin/" + source, PLUGIN + "/" + place)
+
+
+      def models(on, embedding):
+          # A slot is YouEye's to set while it holds what this script put there last, or what Agent Zero comes with and
+          # can't use yet (OpenRouter without a key), or its small memory model. Anything else is a person's choice.
+          presets = yaml.safe_load(read(PRESETS)) or []
+          if not presets and not on:
+              return  # Agent Zero fetches its own list of models
+          default = next((p for p in presets if str(p.get("name", "")).lower() == "default"), None)
+          if default is None:
+              default = {"name": "Default"}
+              presets.insert(0, default)
+          keys = {k for k, v in {**env, **dotenv_values(ENV)}.items() if v}
+          no_key = not keys & {"API_KEY_OPENROUTER", "OPENROUTER_API_KEY", "OPENROUTER_API_TOKEN"}
+          ours = json.loads(read(CHOSEN) or "{}")
+          before = json.dumps([presets, ours])
+          limits = {"api_base": "", "rl_requests": 0, "rl_input": 0, "rl_output": 0, "kwargs": {}}
+          want = {"embedding": ["youeye", embedding] if on and embedding else LOCAL}
+          if on:
+              want.update(chat=["youeye", "default"], utility=["youeye", "utility"])
+          more = {"chat": {"ctx_length": 128000, "ctx_history": 0.7, "vision": True, "max_embeds": 10},
+                  "utility": {"ctx_length": 128000, "ctx_input": 0.7}, "embedding": {}}
+          for slot, to in want.items():
+              has = default.get(slot) or {}
+              is_now = [has.get("provider") or "", has.get("name") or ""]
+              if slot in ours:
+                  free = is_now == ours[slot]
+              elif slot == "embedding":
+                  free = is_now in (LOCAL, ["", ""])
+              else:
+                  free = is_now[0] == "" or (is_now[0] == "openrouter" and no_key)
+              if free:
+                  if is_now != to:
+                      default[slot] = {"provider": to[0], "name": to[1], **limits, **more[slot]}
+                      if slot == "embedding":
+                          del default[slot]["rl_output"]
+                  ours[slot] = to
+          if json.dumps([presets, ours]) != before:
+              write(PRESETS, yaml.safe_dump(presets, sort_keys=False, allow_unicode=True))
+              write(CHOSEN, json.dumps(ours))
+
+
+      youeye_only = take("YOUEYE_SIGN_IN") == "true"
+      password = take("YOUEYE_ADMIN_PASSWORD")
+      url, key = take("YOUEYE_AI_BASE_URL").rstrip("/"), take("YOUEYE_AI_KEY")
+      embedding = take("YOUEYE_AI_EMBEDDING_MODEL")
+      # First, and a failure stops the start: Agent Zero must never run without the login it should have.
+      sign_in(youeye_only, password)
+      try:
+          on = ai_on(url, key)
+          if on:
+              env["API_KEY_YOUEYE"] = key
+          plugin(url, bool(env.get("YOUEYE_NOTIFY_URL") and env.get("YOUEYE_NOTIFY_TOKEN")), youeye_only)
+          models(on, embedding)
+      except Exception as e:
+          print("youeye: YouEye's AI settings and notifications could not be written:", repr(e), file=sys.stderr, flush=True)
+      go = ["/exe/tuxee-entrypoint.sh", "/usr/local/bin/tuxee", "serve", "--config", "/etc/tuxee/a0.json"]
+      os.execve(go[0], go, env)
+  - path: /youeye/plugin/plugin.yaml
+    template: |
+      name: youeye
+      title: YouEye
+      description: YouEye AI as a model provider, and notifications in YouEye. Written by YouEye at every start.
+      version: 1.0.0
+      always_enabled: true
+      settings_sections: []
+      per_project_config: false
+      per_agent_config: false
+  - path: /youeye/plugin/banner.py
+    template: |
+      # Written by YouEye at every start, only while Agent Zero signs in with YouEye. Its start page then warns that nobody
+      # has to sign in, and asks for a login of its own; YouEye already asks.
+      from helpers.extension import Extension
+
+
+      class YouEyeBanner(Extension):
+          async def execute(self, banners=None, **kwargs):
+              if banners:
+                  banners[:] = [b for b in banners if b.get("id") != "unsecured-connection"]
+  - path: /youeye/plugin/send.py
+    template: |
+      # Written by YouEye at every start. Sends one notification to YouEye, which answers as an ntfy server does; the
+      # topic "youeye" names nobody, so it goes to the people chosen in YouEye.
+      import asyncio, os, urllib.parse, urllib.request
+
+
+      def _post(title, message, urgent):
+          query = urllib.parse.urlencode({"title": title, "priority": 4 if urgent else 3})
+          ask = urllib.request.Request(
+              os.environ["YOUEYE_NOTIFY_URL"] + "/youeye?" + query, data=message.encode(), method="POST",
+              headers={"Authorization": "Bearer " + os.environ["YOUEYE_NOTIFY_TOKEN"], "Content-Type": "text/plain; charset=utf-8"})
+          urllib.request.urlopen(ask, timeout=15).close()
+
+
+      async def send(title, message, urgent=False):
+          # "" when YouEye took it, else why not (never the address or the token).
+          try:
+              await asyncio.to_thread(_post, title, message, urgent)
+              return ""
+          except urllib.error.HTTPError as e:
+              return "YouEye answered " + str(e.code)
+          except Exception as e:
+              return "YouEye did not answer (" + type(e).__name__ + ")"
+  - path: /youeye/plugin/tool.py
+    template: |
+      # Written by YouEye at every start.
+      from helpers.tool import Response, Tool
+      from usr.plugins.youeye.helpers.send import send
+
+
+      class NotifyYouEye(Tool):
+          async def execute(self, **kwargs):
+              message = str(self.args.get("message") or "").strip()
+              if not message:
+                  return Response(message="Message is required", break_loop=False)
+              problem = await send(str(self.args.get("title") or "Agent Zero"), message)
+              return Response(message="Not sent: " + problem if problem else "The notification is in YouEye.", break_loop=False)
+  - path: /youeye/plugin/tool.md
+    template: |
+      ### notify_youeye
+      send a notification to the user's YouEye, where it reaches them outside this chat, on their phone too
+      use it when the user asks to be notified, told, reminded or alerted, also as the last step of a scheduled task that asks for it
+      do not use it when nobody asked for a notification
+      write the message so it makes sense without the chat open
+      args: `message` required, plain text, up to 2000 characters
+      `title`: short label
+      example:
+      ~~~json
+      {"tool_name": "notify_youeye", "tool_args": {"title": "Price dropped", "message": "The tent you follow costs 149 now, 30 less than yesterday."}}
+      ~~~
+  - path: /youeye/plugin/after.py
+    template: |
+      # Written by YouEye at every start. What the agent tells an absent user with its own notify_user tool goes to
+      # YouEye too: Agent Zero shows it only in its own page.
+      from helpers.extension import Extension
+      from usr.plugins.youeye.helpers.send import send
+
+
+      class YouEyeNotification(Extension):
+          async def execute(self, tool_name="", response=None, **kwargs):
+              if tool_name != "notify_user" or not self.agent or not response or response.message.startswith("Invalid"):
+                  return
+              tool = self.agent.loop_data.current_tool
+              args = tool.args if tool else {}
+              message = str(args.get("message") or "").strip()
+              if message:
+                  urgent = args.get("type") in ("warning", "error")
+                  problem = await send(str(args.get("title") or "Agent Zero"), message, urgent)
+                  if problem:
+                      print("youeye: notification not sent:", problem)

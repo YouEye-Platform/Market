@@ -2452,6 +2452,34 @@
       "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.24.0/docs/images/grid-demo.jpg",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from the LightCraft repository at v0.24.0: the app's own generated sample photos. Licence: MIT OR Apache-2.0 (storytold/lightcraft). Reviewed visually 2027-01-02 (YouEye Market curator): demo content only, no passwords, private addresses or personal data."
+    },
+    {
+      "path": "apps/agent-zero/icon.svg",
+      "sha256": "sha256:c1938a2903529c6fe7d86fc768bd953f9864ea14d7b0fe95a714669f64c896fc",
+      "source": "https://raw.githubusercontent.com/agent0ai/agent-zero/v3.0/webui/public/icon.svg",
+      "evidence": "exact-source",
+      "notes": "Agent Zero's own app icon (white mark on a dark blue rounded square), copied byte for byte from the repo at tag v3.0 (webui/public/icon.svg). MIT repository (Agent Zero, s.r.o.); no separate trademark or brand policy found. Used unmodified to identify the application, no endorsement claimed. Checked 2027-01-02 (YouEye Market curator)."
+    },
+    {
+      "path": "apps/agent-zero/screenshots/task.png",
+      "sha256": "sha256:a5fbfab1637922f590b7635b4e6ea6897b25afb2fd9729e7047fc0e32bdd08e9",
+      "source": "https://raw.githubusercontent.com/agent0ai/agent-zero/v3.0/docs/res/usage/webui/first-task-current.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.0 (docs/res/usage/webui/first-task-current.png): a finished task with its steps and the plan the agent wrote. MIT. Reviewed visually 2027-01-02 (YouEye Market curator): a made-up meeting plan, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/agent-zero/screenshots/browser.png",
+      "sha256": "sha256:9068f8401d9664ab4d45c9e9a7e7167a6de9a0a88f07e21aeb21482bb0cfc14c",
+      "source": "https://raw.githubusercontent.com/agent0ai/agent-zero/v3.0/docs/res/usage/browser/browser-canvas-wide.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.0 (docs/res/usage/browser/browser-canvas-wide.png): the agent's browser beside the chat, on example.com. MIT. Reviewed visually 2027-01-02 (YouEye Market curator): an example page, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/agent-zero/screenshots/desktop.png",
+      "sha256": "sha256:e5eac0ff1fa511bfc023529ff66a3a5edcff7993ac3459dfe54379f92b96785a",
+      "source": "https://raw.githubusercontent.com/agent0ai/agent-zero/v3.0/docs/res/usage/webui/desktop-canvas.png",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from the repo at tag v3.0 (docs/res/usage/webui/desktop-canvas.png): the agent's Linux desktop beside the start page. MIT. Reviewed visually 2027-01-02 (YouEye Market curator): test chats with generic names, no passwords, tokens, private addresses or personal data."
     }
   ]
 }
