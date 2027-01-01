@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.2.1.1
+version: 6.3.3
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -31,6 +31,23 @@ listing:
     Allowlist on the admin page (Security settings) and lets everybody use that list, so people can also send to the
     other addresses an administrator put there. Turning Notifications off in YouEye takes its address out again.
   release_notes: |
+    **A security release: update soon.** Older versions could give out pieces of Wallos' database while it was being
+    saved, to anybody on your network who asked at the right moment, and with them somebody could sign in as another
+    person or as the administrator. That is closed. Also fixed: somebody could overwrite another person's picture
+    with an upload in the same second, and get around the limit on wrong passwords.
+
+    What changes for you: everybody signs in again once. If people you don't trust could reach your Wallos, replace
+    the API keys, the passwords used in Wallos, and the mail and notification details saved in it.
+
+    New in Wallos 6.3: the dashboard shows what is still due this calendar month and can show prices in your main
+    currency (Settings). Categories show their monthly total. A subscription can be edited from its details. Calendar
+    entries link back to Wallos. Names with accents can sign in and are shown right, and a reminder that a service
+    refused is reported as failed.
+
+    The update corrects names and email addresses that were saved with codes instead of letters, and adds one setting.
+    Everything else in your data stays as it is.
+
+    From 6.2.1.1:
     **Wallos' reminders can come to you in YouEye.** Each person enters an address of their own in Wallos, under
     Settings, Notifications, Gotify; the steps are in the app's description. After this update, an admin turns it on
     under Settings, Apps, Wallos, Connections, Notifications. On a new install it is on. YouEye then adds its own
@@ -67,8 +84,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 6.2.1, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:4a1307d062877f39b741844dcd9b2ea33aaf7a9abf33590ecc0c72a186377225
+# 6.3.3, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:e3582e38db52ee7717ef1a7446f85e520488ead058347397fb38e346e927376b
 # notify: needs YouEye 0.14.0.
 requires: {youeye: ">=0.14.0"}
 port: 80
