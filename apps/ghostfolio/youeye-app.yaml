@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: ghostfolio
-version: 3.111.0
+version: 3.112.0
 name: Ghostfolio
 listing:
   tagline: All your investments in one private dashboard
@@ -22,8 +22,15 @@ listing:
     with a YouEye account instead, turn public access off in the install dialog or later in the app's access
     settings.
   release_notes: |
-    Ghostfolio 3.111.0: a routine update from its makers. YouEye tested updating to it and installing it
-    fresh. The app's release notes say what changed.
+    Ghostfolio 3.112.0: in the restricted view, which hides amounts, the investment and dividend timelines no
+    longer give real amounts away in some cases. Signing out, also when a session has run out, now clears the
+    person and a portfolio you were viewing for someone else. Month names in the tooltips of those timelines
+    follow your language. Nothing in the database changes; your portfolios, accounts and settings are kept.
+
+    Ghostfolio 3.111.0 warns beside your net worth when an exchange rate is missing, and the 200-day trend is
+    back in the markets overview and the watchlist. It no longer switches a signed-in person to an unfinished
+    translation by itself. Hungarian is new (turn on experimental features to choose it), and the German
+    translation is better.
 
     Ghostfolio 3.110.1: when an exchange rate is missing, the value of your accounts, your buying power and the
     allocations on a shared portfolio page are no longer wrong. Importing activities from a CSV file reads text
@@ -138,8 +145,8 @@ sidecars:
     data:
       - {path: /data, kind: cache}
   - name: ghostfolio
-    # 3.111.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
-    image: docker.io/ghostfolio/ghostfolio@sha256:c7de73f0d13b32be57021406cb8f4dec1fef661dd7878ec3da14ec16f1bd3209
+    # 3.112.0, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64)
+    image: docker.io/ghostfolio/ghostfolio@sha256:b1f78e8a57daf18249863816177b75a94622ffad14c46ee81c15ed4d048ff0db
     port: 3333
     health: {path: /api/v1/health, timeout: 240}
     env:
