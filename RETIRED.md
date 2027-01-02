@@ -37,6 +37,22 @@ fresh-install, Scout, persistence, and repository acceptance gates.
   Reddit access method and complete real home, subreddit, post, and comment journeys
   from a clean YouEye install and after a supported restart.
 
+## SparkyFitness
+
+- Left out: 2027-01-02. It was never listed, so no box has it from the Market.
+- Version looked at: 1.14.1
+- Reason: its license allows non-commercial use only. Any product or project primarily
+  intended for commercial advantage needs the author's written permission. The author's
+  commercial use policy (`COMMERCIAL.md`, sections 3 and 4) counts one-click templates
+  and recipes on commercial platforms as such use, even when the app itself is free.
+  Only volunteer-run stores that earn nothing for the platform hosting them are exempt,
+  and this Market does not rely on that exemption. A household may still run it for
+  itself with the project's own guide.
+- Acceptance outcome: not built, not installed. From its source and documentation alone
+  it looked suitable.
+- Re-entry gate: written permission from the author for a listing in this Market, or a
+  license or policy that allows one. The app then needs a full review as a new app.
+
 ## TeslaMate
 
 - Left out: 2026-12-28. It was never listed, so no box has it from the Market.

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const catalog = readFileSync(new URL('../catalog.yaml', import.meta.url), 'utf8');
 const retirementRecord = readFileSync(new URL('../RETIRED.md', import.meta.url), 'utf8');
 
-const RETIRED_IDS = ['planka', 'redlib', 'teslamate', 'whoogle'];
+const RETIRED_IDS = ['planka', 'redlib', 'sparkyfitness', 'teslamate', 'whoogle'];
 
 test('retired apps stay documented and absent from the installable catalog', () => {
   for (const id of RETIRED_IDS) {
