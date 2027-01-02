@@ -1474,6 +1474,34 @@
       "notes": "Copied byte for byte from the repo at tag v10.7.6 (apps/website/public/features/measurements-graph.png), a feature picture of the official website. Licence: GPL-3.0 (IgnisDa/ryot). The measurements graph with sample data. Reviewed visually 2026-12-01, same file at v10.7.6 (YouEye Market curator)."
     },
     {
+      "path": "apps/affine/icon.png",
+      "sha256": "sha256:7483a801a358760e79c1d9026dcb762f3c6503e3ba60a22d69576050ec810f9d",
+      "source": "https://raw.githubusercontent.com/toeverything/AFFiNE/v0.27.5/packages/frontend/apps/electron/resources/icons/icon_stable_512x512.png",
+      "evidence": "exact-source",
+      "notes": "AFFiNE's own app icon, copied byte for byte from the repository at tag v0.27.5 (packages/frontend, MIT); used unmodified and only to identify the app (ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/affine/screenshots/write.webp",
+      "sha256": "sha256:32cee8286955d4ad897e0ecd6a82d4adcce89f8e73ae991c36e9157458a9894a",
+      "source": "https://affine.pro/overview/Write-1440.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from AFFiNE's own website. Shows a page about books with its insert menu and a table. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/affine/screenshots/draw.webp",
+      "sha256": "sha256:fd1b033c57bf7ec4eb781a7af196ced1ee7b2201e4b235982c2c45103a82f5a3",
+      "source": "https://affine.pro/overview/Draw-1440.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from AFFiNE's own website. Shows a whiteboard with a mind map, notes and the AI panel. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/affine/screenshots/plan.webp",
+      "sha256": "sha256:abc35903a3b16749093d4077ef0f8806e3e76de62cfcc9196d752c35c2860124",
+      "source": "https://affine.pro/overview/Plan-1440.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from AFFiNE's own website. Shows a task list as a table. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
+    },
+    {
       "path": "apps/airtrail/icon.svg",
       "sha256": "sha256:83f0866a5986e9e60b392c4ec3d7f820734139c8ae7df79fe43f2af97d9b1b54",
       "source": "https://raw.githubusercontent.com/johanohly/AirTrail/v3.16.0/static/favicon.svg",

@@ -1,0 +1,61 @@
+# What upstream AFFiNE can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.27.5"
+checked: 2027-01-02
+sources:
+  - https://docs.affine.pro/self-host-affine
+  - https://github.com/toeverything/AFFiNE/blob/v0.27.5/packages/backend/server/src/plugins/copilot/config.ts
+  - https://github.com/toeverything/AFFiNE/blob/v0.27.5/packages/backend/server/src/plugins/calendar/config.ts
+  - https://github.com/toeverything/AFFiNE/blob/v0.27.5/packages/backend/server/src/core/storage/config.ts
+  - https://github.com/toeverything/AFFiNE/blob/v0.27.5/packages/backend/server/src/schema.gql
+uses:
+  - protocol: oidc
+    how: Sign-in provider "oidc" (oauth.providers.oidc)
+  - protocol: smtp
+    how: Invitations, mentions, comments and sign-in links (mailer.SMTP)
+  - protocol: openai
+    how: Chat, writing, mind maps, slides, pictures, recordings and search, with a model per workspace ("AI BYOK")
+  - protocol: anthropic
+    how: The same jobs through Claude's own API, with a key per workspace ("AI BYOK")
+    decision: declined
+    reason: YouEye AI already does these jobs through its OpenAI-compatible address, whatever provider the household uses
+  - protocol: notifications
+    how: >-
+      Mentions, comments and invitations wait behind its bell, one list per person (GraphQL, currentUser.notifications).
+      YouEye reads that list (notify.inbox)
+  - protocol: caldav
+    how: Each person links their own calendars with the server's address, a user name and a password (Settings, Integrations)
+    decision: waiting
+    on: YouEye connections each person makes for themselves; until then a person links a calendar by hand
+  - protocol: s3
+    how: Uploaded files in an S3 bucket instead of its own folder (storages)
+    decision: waiting
+    on: box storage over S3
+  - name: Google Calendar
+    how: Shows a person's calendars, with the household's own Google keys (admin panel)
+  - name: Exa
+    how: >-
+      Web search for the AI chat, with a key (copilot.exa, only in the settings file). Without one the chat's two web tools
+      answer with an error and nothing leaves the box
+  - app: searxng
+    how: Web search for the AI chat; AFFiNE searches through Exa only and has no setting for another search
+    decision: declined
+    reason: AFFiNE has no way to use another search than Exa
+  - name: Unsplash
+    how: Photos for slides the AI makes, with a key (copilot.unsplash)
+  - name: Readwise
+    how: Imports a person's highlights, with their own token (Settings, Integrations)
+offers:
+  - protocol: api
+    how: GraphQL for its own apps, with a person's sign-in; pages come out as Markdown but can't be written through it
+  - protocol: mcp
+    how: An MCP server for each workspace that finds and reads pages, with a token made under Settings, Integrations
+  - name: AFFiNE for Windows, macOS and Linux
+    how: Connects to this server's address
+  - name: AFFiNE for Android and iPhone
+    how: Connects to this server's address
+  - name: AFFiNE Web Clipper
+    how: Browser extension that saves pages into AFFiNE
+notes: |
+  Agents here find and read pages and change nothing: pages are Yjs documents that AFFiNE's editor writes, and the MCP
+  server's tools that write pages are switched off in AFFiNE's stable releases (env.dev or canary in
+  plugins/copilot/mcp/provider.ts). When a stable release has them on, give them to agents (agents.yaml).

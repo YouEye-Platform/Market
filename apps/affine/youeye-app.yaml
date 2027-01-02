@@ -1,0 +1,754 @@
+schema: youeye.app.v1
+id: affine
+version: 0.27.5
+name: AFFiNE
+listing:
+  tagline: Write, draw and plan on one page
+  description: Notes, documents, whiteboards and databases in one workspace, for you or your household
+  long_description: |
+    AFFiNE puts a document and a whiteboard on the same page. Write a trip plan with headings, pictures and a to-do list,
+    then switch the page to an endless board and arrange the same pieces with sticky notes, arrows, sketches and mind maps.
+    Lists can become tables or boards to drag cards on, and pages link to each other.
+
+    **Who it is for.** People who use Notion or Miro and want that at home. YouEye's own Notes is quicker for short notes,
+    SiYuan keeps one person's linked notes, and draw.io is for exact diagrams; AFFiNE puts writing, drawing and planning
+    together, and takes a little longer to learn.
+
+    **Alone or together.** Everyone has workspaces of their own that nobody else sees. Invite others to a workspace and write
+    on the same page at the same time, with comments and mentions. A workspace holds up to 10 people and takes files
+    up to 100 MB each: limits of the free edition.
+
+    **Your pages stay on your box.** You begin with a workspace called "My workspace", kept on your box and in its backups.
+    Where AFFiNE says "AFFiNE Cloud" or "Sync", it means this app on your box, not the makers' cloud.
+
+    **With YouEye AI** you can ask questions about your pages, have texts written, shortened or translated, and turn notes
+    into mind maps and slides. With a model for pictures it also draws, and with one for speech it writes down a recording
+    you put on a page and sums it up. Every new workspace gets YouEye AI by itself; a workspace's owner can take it out in its
+    settings, under "AI BYOK". The assistant reads
+    your pages, not the web. Without AI everything else works.
+
+    **Sign-in.** Sign in with YouEye ID. Admins of your box can also open AFFiNE's admin panel. People without a YouEye account can
+    sign up with an email address, once your box can send mail. It installs with public access: anyone on your network can
+    open its address, but sees only what is theirs or was shared with a link.
+
+    **On your computer and phone.** AFFiNE's own apps work with your box: add a server there and type this app's address. On a
+    phone, use its app: in a phone's browser AFFiNE looks as it does on a computer, and is small to use.
+
+    AFFiNE normally sends its makers reports about how it is used. Here that is off in the browser, and each person can
+    turn it on under Settings, About AFFiNE. Its desktop and phone apps have their own switch in the same place.
+  release_notes: |
+    First Market release: AFFiNE 0.27.5, with sign-in through YouEye ID.
+  category: productivity
+  tags: [notes, whiteboard, documents, wiki, tasks, knowledge base]
+  icon: file-pen-line
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/write.webp, caption: "Write a page with headings, lists, tables and pictures"}
+    - {path: screenshots/draw.webp, caption: "Draw and arrange ideas on an endless whiteboard"}
+    - {path: screenshots/plan.webp, caption: "Plan tasks in a table or on a board"}
+  website: https://affine.pro
+  developer: Toeverything
+  license: MIT, with an AFFiNE Enterprise Edition license for the server code
+  source_code: https://github.com/toeverything/AFFiNE
+  support: https://github.com/toeverything/AFFiNE/discussions
+  docs: https://docs.affine.pro
+# Each person's own key, notifications, and YouEye AI's models for pictures, speech and search.
+requires: {youeye: '>=0.14.0'}
+# 0.27.5 (stable), multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: ghcr.io/toeverything/affine@sha256:972600b96043648d6ddc5587298d18ad020507c969c779475877157567d0c687
+port: 3010
+# Answers once the server has started; start.sh migrates the database before that.
+health: {path: /info, timeout: 300}
+# Link previews, fonts for PDF export, and the services people connect.
+internet: true
+database: {sidecar: postgres, name: affine, user: affine}
+data:
+  # Uploaded files and pictures.
+  - /root/.affine/storage
+  # The server's private key (made at the first start) and its settings.
+  - /root/.affine/config
+command: [/bin/sh, /root/.affine/config/youeye/start.sh]
+env:
+  NODE_ENV: production
+  AFFINE_ENV: production
+  DEPLOYMENT_TYPE: selfhosted
+  DATABASE_URL: postgresql://affine:${secret.db_password}@${sidecar.postgres.host}:5432/affine
+  REDIS_SERVER_HOST: ${sidecar.valkey.host}
+  YOUEYE_APP_URL: ${app.url}
+  YOUEYE_APP_HOST: ${app.fqdn}
+secrets:
+  db_password: {length: 32}
+  # AFFiNE takes at most 32 characters.
+  admin_password: {length: 24}
+# Access: AFFiNE has its own sign-in (YouEye ID, or an email address), and its desktop and phone apps can't pass YouEye's gate.
+public_access: true
+credentials:
+  - {label: AFFiNE administrator (for recovery only), username: admin@youeye.local, password: admin_password}
+sso:
+  callback: /oauth/callback
+  admin_group: admin
+  env:
+    YOUEYE_OIDC_ISSUER: ${sso.issuer}
+    YOUEYE_OIDC_CLIENT_ID: ${sso.client_id}
+    YOUEYE_OIDC_CLIENT_SECRET: ${sso.client_secret}
+    YOUEYE_ADMIN_GROUP: ${sso.admin_group}
+# AFFiNE keeps AI settings in each workspace; youeye.mjs puts these there.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_IMAGE_MODEL: ${ai.image_model}
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}
+# The box's mail, for invitations, mentions and sign-in links. YouEye writes changed settings under these names.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+# What waits for the person in AFFiNE, as its bell shows it: unread mentions, comments and invitations (youeye.mjs).
+notify:
+  inbox:
+    path: /youeye/inbox
+    id: id
+    kind: type
+    titles:
+      Mention: '{who} mentioned you in {page}'
+      Comment: '{who} commented on {page}'
+      CommentMention: '{who} mentioned you in a comment on {page}'
+      Invitation: '{who} invited you to {workspace}'
+      InvitationAccepted: '{who} joined {workspace}'
+      InvitationReviewRequest: '{who} asks to join {workspace}'
+      InvitationReviewApproved: 'You can open {workspace} now'
+      InvitationReviewDeclined: 'You were not let into {workspace}'
+    link: '{link}'
+# Each person's own key: a sign-in of AFFiNE that YouEye makes for them (setup/api-user.yaml).
+api:
+  base: /graphql
+  auth:
+    - id: own
+      principal: user
+      scheme: header:Cookie
+      provision: setup
+      hint: >-
+        YouEye makes this key by itself once you have opened AFFiNE and signed in with YouEye ID. AFFiNE has no keys that
+        people can make by hand.
+      check: /api/auth/sessions
+  # Only looks: AFFiNE's pages can be changed only by its own editor (MAINTAINING.md). youeye.mjs answers these.
+  tools:
+    - name: recent_pages
+      description: The person's pages in all their workspaces, the last changed first, with the start of each text. "workspace" and "page" are for read_page.
+      access: read
+      method: GET
+      path: /youeye/pages
+    - name: search_pages
+      description: Find the person's pages by words in the title or the text, in all their workspaces. "workspace" and "page" are for read_page.
+      access: read
+      method: GET
+      path: /youeye/pages
+      input:
+        words: {type: string, in: query, required: true, description: "One or more words to look for"}
+    - name: read_page
+      description: One page's whole text as Markdown, with its lists, tables and to-dos. Drawings on its whiteboard are left out.
+      access: read
+      method: GET
+      path: /youeye/pages/{workspace}/{page}
+      input:
+        workspace: {type: string, in: path, required: true, description: The workspace's id from recent_pages or search_pages}
+        page: {type: string, in: path, required: true, description: The page's id from recent_pages or search_pages}
+sidecars:
+  - name: postgres
+    # 1.0.0-pg18-trixie, multi-arch index (linux/amd64, linux/arm64): PostgreSQL 18 with pgvector, as AFFiNE needs.
+    # A later update can move it only to a newer PostgreSQL major (database.engine_upgrade).
+    image: docker.io/pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    data:
+      - /var/lib/postgresql/data
+    env:
+      POSTGRES_USER: affine
+      POSTGRES_PASSWORD: ${secret.db_password}
+      POSTGRES_DB: affine
+      POSTGRES_INITDB_ARGS: --data-checksums
+      # PostgreSQL 18's image keeps its files in /var/lib/postgresql/18/docker by default.
+      PGDATA: /var/lib/postgresql/data
+    health: {postgres: affine, timeout: 60}
+  # Waiting jobs, and what AFFiNE remembers for a short while.
+  - name: valkey
+    # 9.2.2, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+    port: 6379
+    data:
+      - /data
+files:
+  # No shell braces and no JavaScript template strings here: they would be read as manifest variables.
+  - path: /root/.affine/config/youeye/start.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. Starts AFFiNE.
+      cd /app || exit 1
+      here=/root/.affine/config/youeye
+
+      # Sign-in goes through youeye.mjs, which listens under YouEye ID's name inside this container only. /etc/hosts itself is
+      # locked, so another one is put over it. Should that ever be refused, sign-in works without what youeye.mjs adds.
+      if [ -n "$YOUEYE_OIDC_ISSUER" ]; then
+        { cat /etc/hosts; echo '127.0.0.1 id.youeye'; } > /tmp/youeye-hosts
+        mount --bind /tmp/youeye-hosts /etc/hosts || echo "YouEye: sign-in goes to YouEye ID directly."
+      fi
+
+      # AFFiNE's settings, and its usage reports off in the browser.
+      node "$here/settings.mjs" || exit 1
+
+      # As upstream's compose file: makes the private key once and migrates the database, then the image's own command.
+      node ./scripts/self-host-predeploy.js || exit 1
+      exec node --import "$here/youeye.mjs" ./dist/main.js
+  - path: /root/.affine/config/youeye/settings.mjs
+    dir_mode: '0755'
+    template: |
+      // Run by start.sh before each start.
+      import fs from 'node:fs';
+
+      const env = process.env;
+      const host = env.YOUEYE_APP_HOST;
+
+      // AFFiNE's own settings file. What an admin changes in AFFiNE's admin panel is kept in the database and wins.
+      const config = {
+        server: { name: 'AFFiNE', externalUrl: env.YOUEYE_APP_URL, https: true, host, port: 3010, listenAddr: '0.0.0.0' },
+        // No pages that only one browser holds: people sign in and start with a workspace that is kept on this server.
+        flags: { allowGuestDemoWorkspace: false },
+        // Upstream lets a new account invite people and share pages only after a day, against spam on its public cloud.
+        auth: { allowSignup: true, allowSignupForOauth: true, newAccountActionDelay: 0 },
+        indexer: { enabled: true, 'provider.type': 'embedded' },
+        // AI with YouEye's models, which answer on the app's own network (youeye.mjs).
+        copilot: { enabled: true, byok: { enabled: true, allowCustomEndpoint: true, allowPrivateEndpoint: true } },
+        // People link their own calendar by its address (a workspace's settings, Integrations), also one on this box. https only.
+        calendar: { caldav: { enabled: true, allowCustomProvider: true, providers: [], blockPrivateNetwork: false } },
+      };
+      if (env.YOUEYE_OIDC_ISSUER) {
+        config.oauth = {
+          'providers.oidc': {
+            clientId: env.YOUEYE_OIDC_CLIENT_ID,
+            clientSecret: env.YOUEYE_OIDC_CLIENT_SECRET,
+            issuer: env.YOUEYE_OIDC_ISSUER,
+            allowPrivateNetwork: true,
+            args: {},
+          },
+        };
+      }
+      if (env.SMTP_HOST) {
+        config.mailer = {
+          'SMTP.host': env.SMTP_HOST,
+          'SMTP.port': Number(env.SMTP_PORT) || 587,
+          'SMTP.username': env.SMTP_USERNAME || '',
+          'SMTP.password': env.SMTP_PASSWORD || '',
+          'SMTP.sender': env.SMTP_FROM || '',
+        };
+      }
+      const file = '/root/.affine/config/config.json';
+      fs.writeFileSync(file + '.new', JSON.stringify(config, null, 2), { mode: 0o600 });
+      fs.renameSync(file + '.new', file);
+
+      // Two things are decided in the browser, by a script that runs before AFFiNE's own. The first visit makes the person's first
+      // workspace on this server (AFFiNE's own "initCloud"). And AFFiNE's pages send usage reports, with the person's name and email
+      // address, to its makers until somebody switches that off under Settings, About AFFiNE: here each browser starts with it off.
+      const root = '/app/static/';
+      fs.writeFileSync(root + 'js/youeye.js', [
+        '(function () {',
+        '  try {',
+        '    if (location.pathname === "/" && !location.search && !localStorage.getItem("last_workspace_id")) {',
+        '      history.replaceState(null, "", "/?initCloud=true");',
+        '    }',
+        '    if (localStorage.getItem("affine-settings") !== null) return;',
+        '    localStorage.setItem("affine-settings", JSON.stringify({',
+        '      clientBorder: false, windowFrameStyle: "frameless", enableBlurBackground: false, enableNoisyBackground: true,',
+        '      autoCheckUpdate: true, autoDownloadUpdate: true, enableTelemetry: false, showLinkedDocInSidebar: true,',
+        '      disableImageAntialiasing: false',
+        '    }));',
+        '  } catch (error) { /* a browser without storage */ }',
+        '})();',
+        '',
+      ].join('\n'));
+      const tag = '<script src="/js/youeye.js"></script>';
+      for (const page of ['selfhost.html', 'mobile/selfhost.html', 'admin/selfhost.html']) {
+        const html = fs.readFileSync(root + page, 'utf8');
+        if (html.includes(tag)) continue;
+        if (!html.includes('<script ')) throw new Error('YouEye: ' + page + ' has no script to go before');
+        fs.writeFileSync(root + page, html.replace('<script ', tag + '<script '));
+      }
+      // Pages of a workspace are put together from this list instead (src/core/doc-renderer/controller.ts).
+      for (const list of ['assets-manifest.json', 'mobile/assets-manifest.json']) {
+        const assets = JSON.parse(fs.readFileSync(root + list, 'utf8'));
+        if (assets.js.includes('js/youeye.js')) continue;
+        assets.js.unshift('js/youeye.js');
+        fs.writeFileSync(root + list, JSON.stringify(assets));
+      }
+      // That first workspace would be called "AFFiNE Cloud", as if it were kept at the makers'.
+      for (const folder of ['js/', 'mobile/js/']) {
+        for (const name of fs.readdirSync(root + folder).filter(one => one.endsWith('.js'))) {
+          const script = fs.readFileSync(root + folder + name, 'utf8');
+          const ours = script.replaceAll('"affine-cloud","AFFiNE Cloud"', '"affine-cloud","My workspace"');
+          if (ours !== script) fs.writeFileSync(root + folder + name, ours);
+        }
+      }
+  - path: /root/.affine/config/youeye/youeye.mjs
+    dir_mode: '0755'
+    template: |
+      // Runs inside AFFiNE's server (node --import). AFFiNE signs people in with YouEye ID and talks to YouEye AI by itself; this
+      // adds what it leaves open for a household:
+      //   - a person without an email address, or with one that another account here already uses, gets an account of their own
+      //     with a made-up address that no mail goes to
+      //   - admins of the box are administrators of AFFiNE, and stop being one when they no longer are
+      //   - every workspace gets YouEye AI, which AFFiNE keeps in each workspace's settings
+      //   - recordings are written down by YouEye's speech model, which AFFiNE would ask as if it were a chat model
+      //   - AI agents can list, find and read a person's pages (api.tools): AFFiNE has GraphQL for its own app only
+      import { createHash, randomUUID } from 'node:crypto';
+      import dns from 'node:dns/promises';
+      import fs from 'node:fs';
+      import http from 'node:http';
+      import { createRequire } from 'node:module';
+      import { isMainThread } from 'node:worker_threads';
+
+      const env = process.env;
+      const NOWHERE = '@youeye.invalid';
+      const GIVEN = 'YouEye ID admin';
+      const log = (...words) => console.log('YouEye:', ...words);
+      const wait = ms => new Promise(done => setTimeout(done, ms).unref());
+
+      let db;
+      const sql = (text, ...values) => db.$queryRawUnsafe(text, ...values);
+      const run = (text, ...values) => db.$executeRawUnsafe(text, ...values);
+
+      // ---- Sign-in -------------------------------------------------------------------------------------------------------
+
+      const account = async sub =>
+        (await sql("SELECT user_id FROM user_connected_accounts WHERE provider = 'oidc' AND provider_account_id = $1", sub))[0]?.user_id;
+
+      // The address AFFiNE gets to know. It joins a sign-in to the account that has the same address; only an account that was
+      // made by an invitation and that nobody has used yet may be taken that way.
+      async function address(person) {
+        const given = String(person.email || '').trim().toLowerCase();
+        if (await account(person.sub)) return given || 'known' + NOWHERE;
+        const taken = async email => (await sql('SELECT registered FROM users WHERE lower(email) = $1', email))[0];
+        if (given && !(await taken(given))?.registered) return given;
+        const name = String(person.preferred_username || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'person';
+        if (!(await taken(name + NOWHERE))) return name + NOWHERE;
+        return name + '-' + createHash('sha256').update(person.sub).digest('hex').slice(0, 8) + NOWHERE;
+      }
+
+      async function rights(user, admin) {
+        const now = await sql("SELECT id, reason FROM user_features WHERE user_id = $1 AND name = 'administrator' AND activated", user);
+        if (admin && !now.length) {
+          await run("INSERT INTO user_features (user_id, name, type, reason, activated) VALUES ($1, 'administrator', 0, $2, true)", user, GIVEN);
+        } else if (!admin && now.some(one => one.reason === GIVEN)) {
+          // An administrator that somebody made in AFFiNE's admin panel stays one.
+          await run("UPDATE user_features SET activated = false WHERE user_id = $1 AND name = 'administrator' AND reason = $2", user, GIVEN);
+        }
+      }
+
+      // AFFiNE makes the account after it has this answer.
+      async function arrived(person, admin) {
+        for (const pause of [0, 200, 300, 500, 1000, 2000, 4000, 8000]) {
+          await wait(pause);
+          const user = await account(person.sub);
+          if (!user) continue;
+          await rights(user, admin);
+          const quiet = JSON.stringify({ receiveInvitationEmail: false, receiveMentionEmail: false, receiveCommentEmail: false });
+          await run(
+            'INSERT INTO user_settings (user_id, payload, updated_at) SELECT id, $2::jsonb, now() FROM users WHERE id = $1 AND email LIKE $3 ON CONFLICT DO NOTHING',
+            user, quiet, '%' + NOWHERE
+          );
+          return;
+        }
+      }
+
+      async function completed(body) {
+        const person = JSON.parse(body);
+        if (!person.sub) return body;
+        const groups = Array.isArray(person.groups) ? person.groups : [];
+        const admin = groups.includes(env.YOUEYE_ADMIN_GROUP || 'admin');
+        person.email = await address(person);
+        person.email_verified = true;
+        arrived(person, admin).catch(error => log('rights were not set:', error.message));
+        return JSON.stringify(person);
+      }
+
+      // Everything AFFiNE asks YouEye ID comes through here and goes on unchanged; only the answer about the person is completed.
+      function relay(issuer) {
+        const { hostname, port } = new URL(issuer);
+        const server = http.createServer(async (request, response) => {
+          try {
+            // /etc/hosts names this server; the app network's own DNS names YouEye ID.
+            const [real] = await dns.resolve4(hostname);
+            const userinfo = /\/userinfo\/?$/.test(request.url.split('?')[0]);
+            const headers = { ...request.headers };
+            if (userinfo) headers['accept-encoding'] = 'identity';
+            const onward = http.request({ host: real, port: port || 80, method: request.method, path: request.url, headers }, async answer => {
+              if (!userinfo || answer.statusCode !== 200) {
+                response.writeHead(answer.statusCode, answer.headers);
+                answer.pipe(response);
+                return;
+              }
+              try {
+                const parts = [];
+                for await (const part of answer) parts.push(part);
+                const body = Buffer.from(await completed(Buffer.concat(parts).toString('utf8')));
+                const { 'transfer-encoding': chunked, ...rest } = answer.headers;
+                response.writeHead(200, { ...rest, 'content-length': body.length });
+                response.end(body);
+              } catch (error) {
+                failed(error);
+              }
+            });
+            const failed = error => {
+              log('YouEye ID could not be asked:', error.message);
+              if (!response.headersSent) response.writeHead(502);
+              response.end();
+            };
+            onward.on('error', failed);
+            request.pipe(onward);
+          } catch (error) {
+            log('YouEye ID was not found:', error.message);
+            response.writeHead(502).end();
+          }
+        });
+        server.on('error', error => {
+          log('the sign-in relay stopped:', error.message);
+          process.exit(1);
+        });
+        server.listen(Number(port) || 80, '127.0.0.1');
+        server.unref();
+      }
+
+      // ---- YouEye AI -----------------------------------------------------------------------------------------------------
+
+      const MADE = '/root/.affine/config/youeye-ai.json';
+      const SERVER = 'http://127.0.0.1:3010';
+
+      // AFFiNE's own API, as the workspace's owner, with a session that lasts for this one piece of work.
+      async function asPerson(user, work) {
+        const id = randomUUID();
+        await run('INSERT INTO multiple_users_sessions (id, created_at) VALUES ($1, now())', id);
+        try {
+          await run("INSERT INTO user_sessions (id, session_id, user_id, expires_at, created_at) VALUES ($1, $2, $3, now() + interval '5 minutes', now())", randomUUID(), id, user);
+          return await work(async (query, variables) => {
+            const answer = await fetch(SERVER + '/graphql', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', cookie: 'affine_session=' + id },
+              body: JSON.stringify({ query, variables }),
+              signal: AbortSignal.timeout(60_000),
+            });
+            const said = await answer.json();
+            if (said.errors) throw new Error(said.errors[0].message);
+            return said.data;
+          });
+        } finally {
+          await run('DELETE FROM multiple_users_sessions WHERE id = $1', id);
+        }
+      }
+
+      async function ask(path, body) {
+        return await fetch(env.YOUEYE_AI_URL + path, {
+          method: body ? 'POST' : 'GET',
+          headers: { authorization: 'Bearer ' + env.YOUEYE_AI_KEY, 'content-type': 'application/json' },
+          body: body && JSON.stringify(body),
+          signal: AbortSignal.timeout(30_000),
+        });
+      }
+
+      // Turned off, the app keeps its key, which is refused then. Only that clear answer counts as off; a provider that is away
+      // changes nothing.
+      async function switchedOff() {
+        if (!env.YOUEYE_AI_URL || !env.YOUEYE_AI_KEY) return true;
+        for (let tries = 0; ; tries++) {
+          try {
+            const answer = await ask('/models');
+            const said = await answer.text();
+            return (answer.status === 403 && /installation_(disabled|archived)/.test(said)) || (answer.status === 401 && said.includes('invalid_api_key'));
+          } catch (error) {
+            if (tries === 5) return false;
+            await wait(2000);
+          }
+        }
+      }
+
+      // AFFiNE's search index takes vectors of 1024 numbers and nothing else.
+      async function searches(model) {
+        if (!model) return false;
+        try {
+          const answer = await ask('/embeddings', { model, input: ['YouEye'], dimensions: 1024, encoding_format: 'float' });
+          if (answer.status !== 200) throw new Error('HTTP ' + answer.status);
+          const length = (await answer.json()).data[0].embedding.length;
+          if (length !== 1024) log('the embedding model', model, 'makes vectors of', length, 'numbers, AFFiNE needs 1024: pages are found by their words only');
+          return length === 1024;
+        } catch (error) {
+          log('the embedding model did not answer (' + error.message + '): pages are found by their words only until the next start');
+          return false;
+        }
+      }
+
+      function models(embeds) {
+        const list = new Map();
+        const add = (modelId, capability) => {
+          if (!modelId) return;
+          if (!list.has(modelId)) list.set(modelId, { modelId, enabled: true, capabilities: [] });
+          list.get(modelId).capabilities.push({ features: [], attachmentKinds: [], attachmentSources: [], ...capability });
+        };
+        add(env.YOUEYE_AI_MODEL, {
+          input: ['text', 'image'], output: ['text', 'object', 'structured'], features: ['tool_calling'],
+          attachmentKinds: ['image'], attachmentSources: ['url', 'data', 'bytes'],
+        });
+        add(env.YOUEYE_AI_IMAGE_MODEL, {
+          input: ['text', 'image'], output: ['image'], attachmentKinds: ['image'], attachmentSources: ['url', 'data', 'bytes'],
+        });
+        if (embeds) add(env.YOUEYE_AI_EMBEDDING_MODEL, { input: ['text'], output: ['embedding'] });
+        return [...list.values()];
+      }
+
+      const speech = model => ({
+        modelId: model, enabled: true,
+        capabilities: [{ input: ['text', 'audio'], output: ['structured'], features: [], attachmentKinds: ['audio'], attachmentSources: ['url', 'data', 'bytes', 'file_handle'] }],
+      });
+
+      // AFFiNE sends a recording to a chat model that can listen, and wants a list of who said what and when. Speech models have
+      // an address of their own, so this asks there and answers as the chat model would. Everything else goes on unchanged.
+      async function written(asked, key) {
+        const sound = asked.messages.flatMap(one => (Array.isArray(one.content) ? one.content : [])).find(part => part.type === 'input_audio')?.input_audio;
+        if (!sound) return [400, { error: { message: 'no recording was sent' } }];
+        let answer, said;
+        // Not every speech model tells the times.
+        for (const format of ['verbose_json', 'json']) {
+          const form = new FormData();
+          form.append('model', asked.model);
+          form.append('response_format', format);
+          form.append('file', new Blob([Buffer.from(sound.data, 'base64')]), 'recording.' + (sound.format || 'm4a'));
+          answer = await fetch(env.YOUEYE_AI_URL + '/audio/transcriptions', { method: 'POST', headers: { authorization: key }, body: form, signal: AbortSignal.timeout(600_000) });
+          said = await answer.json();
+          if (answer.ok || ![400, 422].includes(answer.status)) break;
+        }
+        if (!answer.ok) return [answer.status, said];
+        const text = String(said.text || '').trim();
+        const parts = said.segments?.length ? said.segments : text ? [{ start: 0, end: said.duration || text.split(/\s+/).length * 0.4, text }] : [];
+        const list = parts.map(one => ({ a: 'A', s: one.start, e: one.end, t: String(one.text).trim() })).filter(one => one.t);
+        const schema = asked.response_format?.json_schema?.schema;
+        const wrap = schema?.type === 'object' && Object.keys(schema.properties || {})[0];
+        return [200, {
+          id: 'chatcmpl-' + randomUUID(), object: 'chat.completion', created: Math.floor(Date.now() / 1000), model: asked.model,
+          choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify(wrap ? { [wrap]: list } : list) }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        }];
+      }
+
+      const LISTENER = 3011;
+
+      // AFFiNE takes a recording only when its file store can make links for others, which a folder can't: the recording itself
+      // takes the link's place. The first link after a recording was stored is only looked at, and would be kept in the database.
+      function recordings() {
+        const folder = '/app/dist/';
+        const { StorageRuntime } = createRequire(folder)(folder + fs.readdirSync(folder).find(name => /^server-native\..*node$/.test(name)));
+        const { putObject, presignGet } = StorageRuntime.prototype;
+        const stored = new Set();
+        const recording = (scope, key) => scope === 'copilot' && /\/[\w-]{43}=?-\d+$/.test(key);
+        StorageRuntime.prototype.putObject = async function (scope, key, ...rest) {
+          const done = await putObject.call(this, scope, key, ...rest);
+          if (recording(scope, key)) stored.add(key);
+          return done;
+        };
+        StorageRuntime.prototype.presignGet = async function (scope, key) {
+          const link = await presignGet.call(this, scope, key);
+          if (link || !recording(scope, key)) return link;
+          const given = { headersJson: '{}', expiresAtMs: Date.now() + 3_600_000 };
+          if (stored.delete(key)) return { ...given, url: 'http://127.0.0.1/stored' };
+          const file = await this.getObject(scope, key);
+          return file && { ...given, url: 'data:application/octet-stream;base64,' + Buffer.from(file.body).toString('base64') };
+        };
+      }
+
+      function listener() {
+        const server = http.createServer(async (request, response) => {
+          const say = (status, body) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+          try {
+            const parts = [];
+            for await (const part of request) parts.push(part);
+            if (!request.url.endsWith('/chat/completions')) return say(404, { error: { message: 'only recordings' } });
+            say(...await written(JSON.parse(Buffer.concat(parts).toString('utf8')), request.headers.authorization || ''));
+          } catch (error) {
+            log('a recording was not written down:', error.message);
+            say(502, { error: { message: error.message } });
+          }
+        });
+        server.on('error', error => log('recordings cannot be written down:', error.message));
+        server.listen(LISTENER, '127.0.0.1');
+        server.unref();
+      }
+
+      const LOOK = 'query ($id: String!) { workspace(id: $id) { byokSettings { profiles { profileId name enabled revision description } } } }';
+      const CHANGE = 'mutation ($input: ReplaceWorkspaceByokProfileInput!) { replaceWorkspaceByokProfile(input: $input) { profileId } }';
+      const DROP = 'mutation ($profile: ID!, $workspace: String!) { deleteWorkspaceByokProfile(profileId: $profile, workspaceId: $workspace) }';
+      const MAKE = 'mutation ($input: CreateWorkspaceByokProfileInput!) { createWorkspaceByokProfile(input: $input) { profileId } }';
+
+      const later = new Map();
+
+      // What a workspace should have: each entry as AFFiNE keeps it, or without a definition where it is to be taken out.
+      async function supply(entries) {
+        let made = {};
+        try {
+          made = JSON.parse(fs.readFileSync(MADE, 'utf8'));
+        } catch (error) { /* the first time */ }
+        const owners = await sql("SELECT workspace_id, user_id FROM workspace_members WHERE role = 'owner' AND state = 'active' ORDER BY created_at");
+        for (const { workspace_id: workspaceId, user_id: owner } of owners) {
+          for (const { name, definition, stamp } of entries) {
+            const entry = workspaceId + ' ' + name;
+            const before = made[entry];
+            // Taken out by the workspace's owner: it stays out, until YouEye AI is turned off and on again for AFFiNE.
+            if (before === stamp || (definition ? before === 'removed' : !before) || later.get(entry)?.at > Date.now()) continue;
+            try {
+              made[entry] = await asPerson(owner, async api => {
+                const { profiles } = (await api(LOOK, { id: workspaceId })).workspace.byokSettings;
+                const ours = profiles.find(one => one.name === name);
+                if (!definition) {
+                  if (ours) await api(DROP, { profile: ours.profileId, workspace: workspaceId });
+                  return stamp;
+                }
+                const wanted = { workspaceId, name, credential: env.YOUEYE_AI_KEY, definition };
+                if (ours) {
+                  await api(CHANGE, { input: { ...wanted, description: ours.description, enabled: ours.enabled, profileId: ours.profileId, expectedRevision: ours.revision } });
+                } else if (before && before !== 'off') {
+                  return 'removed';
+                } else {
+                  await api(MAKE, { input: { ...wanted, description: null, enabled: true, provider: 'openai' } });
+                }
+                return stamp;
+              });
+              later.delete(entry);
+              fs.writeFileSync(MADE, JSON.stringify(made));
+            } catch (error) {
+              const pause = Math.min((later.get(entry)?.pause || 15_000) * 2, 1_800_000);
+              later.set(entry, { pause, at: Date.now() + pause });
+              log(name + ' was not set in a workspace, it is tried again later:', error.message);
+            }
+          }
+        }
+      }
+
+      async function ai() {
+        const off = await switchedOff();
+        const endpoint = url => ({ kind: 'openai_compatible', url, dialect: 'chat_completions' });
+        const entries = [
+          { name: 'YouEye AI', definition: off ? null : { endpoint: endpoint(env.YOUEYE_AI_URL), models: models(await searches(env.YOUEYE_AI_EMBEDDING_MODEL)) } },
+          {
+            name: 'YouEye AI for recordings',
+            definition: off || !env.YOUEYE_AI_STT_MODEL ? null : { endpoint: endpoint('http://127.0.0.1:' + LISTENER + '/v1'), models: [speech(env.YOUEYE_AI_STT_MODEL)] },
+          },
+        ];
+        for (const one of entries) {
+          one.stamp = one.definition ? createHash('sha256').update(JSON.stringify([one.definition, env.YOUEYE_AI_KEY])).digest('hex').slice(0, 16) : 'off';
+        }
+        while (!(await fetch(SERVER + '/info').then(answer => answer.ok, () => false))) await wait(1000);
+        log(off ? 'YouEye AI is off for AFFiNE.' : 'YouEye AI is on for AFFiNE.');
+        for (;;) {
+          await supply(entries).catch(error => log('the workspaces could not be read:', error.message));
+          await wait(10_000);
+        }
+      }
+
+      // ---- Pages for AI agents -------------------------------------------------------------------------------------------
+
+      const RECENT = '{ workspaces { id recentlyUpdatedDocs(pagination: { first: 30 }) { edges { node { id title summary updatedAt } } } } }';
+      const FIND = 'query ($words: String!) { workspaces { id searchDocs(input: { keyword: $words, limit: 30 }) { docId title highlight updatedAt } } }';
+
+      const PASS = 'mutation ($workspace: String!) { createMcpCredential(input: { workspaceId: $workspace, name: "YouEye", accessMode: READ_ONLY, expirationDays: 30 }) { token credential { id } } }';
+
+      async function asked(cookie, query, variables) {
+        const answer = await fetch(SERVER + '/graphql', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', cookie: cookie || '' },
+          body: JSON.stringify({ query, variables }),
+        });
+        return await answer.json();
+      }
+
+      const refused = said => [said.errors?.[0]?.extensions?.status || 502, { error: said.errors?.[0]?.message || 'AFFiNE did not answer' }];
+
+      // One page as Markdown. AFFiNE's own server for agents (a workspace's settings, Integrations) makes it and looks at what the
+      // person may read; it wants a pass of the person, which is made for this one page and taken back.
+      async function page(workspace, id, cookie) {
+        const said = await asked(cookie, PASS, { workspace });
+        const pass = said.data?.createMcpCredential;
+        if (!pass) return refused(said);
+        try {
+          const answer = await fetch(SERVER + '/api/workspaces/' + workspace + '/mcp', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + pass.token },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_document', arguments: { docId: id } } }),
+          });
+          const { result, error } = await answer.json();
+          const text = result?.content?.[0]?.text;
+          if (!result) return [502, { error: error?.message || 'AFFiNE did not answer' }];
+          return result.isError ? [404, { error: text }] : [200, { text }];
+        } finally {
+          await run('DELETE FROM mcp_credentials WHERE id = $1', pass.credential.id);
+        }
+      }
+
+      // The person's pages, newest first, or those with the words: asked from AFFiNE with the person's own key.
+      async function pages(words, cookie) {
+        const said = await asked(cookie, words ? FIND : RECENT, { words });
+        if (!said.data) return refused(said);
+        const names = new Map((await sql('SELECT id, name FROM workspaces')).map(one => [one.id, one.name]));
+        const found = said.data.workspaces.flatMap(({ id: workspace, searchDocs, recentlyUpdatedDocs }) =>
+          (searchDocs || recentlyUpdatedDocs.edges.map(({ node }) => ({ ...node, docId: node.id }))).map(one => ({
+            workspace, page: one.docId, title: one.title || 'Untitled', in_workspace: names.get(workspace) || undefined,
+            text: String(one.highlight || one.summary || '').replace(/<\/?b>/g, '').slice(0, 300),
+            changed: one.updatedAt, link: env.YOUEYE_APP_URL + '/workspace/' + workspace + '/' + one.docId,
+          })));
+        found.sort((a, b) => String(b.changed).localeCompare(String(a.changed)));
+        return [200, { pages: found.slice(0, 50) }];
+      }
+
+      // ---- Notifications ---------------------------------------------------------------------------------------------------
+
+      const INBOX = '{ currentUser { notifications(pagination: { first: 30 }) { edges { node { id type createdAt body } } } } }';
+
+      // What waits behind the person's bell. An invitation leads to the page that accepts it: the workspace is still closed to them.
+      async function inbox(cookie) {
+        const said = await asked(cookie, INBOX);
+        if (!said.data) return refused(said);
+        if (!said.data.currentUser) return [401, { error: 'Not signed in' }];
+        return [200, said.data.currentUser.notifications.edges.map(({ node: { id, type, createdAt, body } }) => ({
+          id, type, at: createdAt, who: body.createdByUser?.name || 'Somebody', page: body.doc?.title || 'Untitled', workspace: body.workspace?.name || 'a workspace',
+          link: type === 'Invitation' && body.inviteId ? '/invite/' + body.inviteId : '/workspace/' + (body.workspace?.id || '') + '/' + (body.doc?.id || 'all'),
+        }))];
+      }
+
+      // ---- What YouEye asks (api.tools, notify.inbox) ------------------------------------------------------------------------
+
+      function answers() {
+        const emit = http.Server.prototype.emit;
+        http.Server.prototype.emit = function (event, request, response, ...rest) {
+          if (event === 'request' && /^\/youeye\/(pages|inbox)\b/.test(request.url)) {
+            const { pathname, searchParams } = new URL(request.url, SERVER);
+            const [workspace, id] = pathname.split('/').slice(3).map(decodeURIComponent);
+            const cookie = request.headers.cookie;
+            (pathname === '/youeye/inbox' ? inbox(cookie) : id ? page(workspace, id, cookie) : pages(searchParams.get('words')?.trim(), cookie))
+              .catch(error => [502, { error: error.message }])
+              .then(([status, body]) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body)));
+            return true;
+          }
+          return emit.call(this, event, request, response, ...rest);
+        };
+      }
+
+      if (isMainThread) {
+        answers();
+        const { PrismaClient } = createRequire('/app/')('@prisma/client');
+        db = new PrismaClient({ datasourceUrl: env.DATABASE_URL + '?connection_limit=2' });
+        if (env.YOUEYE_OIDC_ISSUER) relay(env.YOUEYE_OIDC_ISSUER);
+        try {
+          recordings();
+          listener();
+        } catch (error) {
+          log('recordings cannot be written down:', error.message);
+        }
+        ai().catch(error => log('YouEye AI was not set up:', error.message));
+      }

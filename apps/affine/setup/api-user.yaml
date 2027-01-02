@@ -1,0 +1,56 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own AFFiNE key, when that person (or a connection or an agent acting for them) needs one.
+# AFFiNE has no keys for its API: its own apps use a sign-in, kept in two tables and named by the cookie affine_session
+# (multiple_users_sessions, user_sessions in packages/backend/server/schema.prisma). The key is such a sign-in of the
+# person, made for YouEye alone and marked "youeye", so it does what the person may do and nothing more.
+# The person is found by their YouEye ID subject in user_connected_accounts. Someone who never opened AFFiNE has no account
+# yet: the step fails with that reason, keeps nothing, and works once they have.
+# Running this again replaces the previous one. Turning the person off in AFFiNE ends it at once.
+steps:
+  - exec:
+      container: main
+      run:
+        - node
+        - -e
+        - |
+          const { randomUUID } = require("crypto");
+          const { PrismaClient } = require("/app/node_modules/@prisma/client");
+          const db = new PrismaClient();
+          const old = "DELETE FROM multiple_users_sessions WHERE id IN (SELECT session_id FROM user_sessions WHERE user_id = $1 AND sign_in_client_version = 'youeye')";
+          (async () => {
+            const [person] = await db.$queryRawUnsafe("SELECT a.user_id FROM user_connected_accounts a JOIN users u ON u.id = a.user_id WHERE a.provider = 'oidc' AND a.provider_account_id = $1 AND NOT u.disabled", process.argv[1]);
+            if (!person) throw new Error("This person has no AFFiNE account yet: they open AFFiNE once and sign in with YouEye ID, then YouEye can make their key");
+            const id = randomUUID();
+            await db.$transaction([
+              db.$executeRawUnsafe(old, person.user_id),
+              db.$executeRawUnsafe("INSERT INTO multiple_users_sessions (id, created_at) VALUES ($1, now())", id),
+              db.$executeRawUnsafe("INSERT INTO user_sessions (id, session_id, user_id, expires_at, sign_in_client_version, created_at) VALUES ($1, $2, $3, now() + interval '50 years', 'youeye', now())", randomUUID(), id, person.user_id),
+            ]);
+            console.log(JSON.stringify({ key: "affine_session=" + id }));
+          })().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(() => db.$disconnect());
+        - ${person.sub}
+      save: {made: key}
+  # The running server must take the new key before YouEye keeps it.
+  - http:
+      method: GET
+      path: /api/auth/sessions
+      headers:
+        Cookie: ${vars.made}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+# Removing the person's key in YouEye (or the person) ends that sign-in; their own browsers and apps stay signed in.
+remove:
+  - exec:
+      container: main
+      run:
+        - node
+        - -e
+        - |
+          const { PrismaClient } = require("/app/node_modules/@prisma/client");
+          const db = new PrismaClient();
+          db.$executeRawUnsafe("DELETE FROM multiple_users_sessions WHERE id IN (SELECT s.session_id FROM user_sessions s JOIN user_connected_accounts a ON a.user_id = s.user_id WHERE a.provider = 'oidc' AND a.provider_account_id = $1 AND s.sign_in_client_version = 'youeye')", process.argv[1])
+            .catch(error => { console.error(error.message); process.exitCode = 1; }).finally(() => db.$disconnect());
+        - ${person.sub}
