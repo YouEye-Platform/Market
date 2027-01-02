@@ -1,0 +1,455 @@
+schema: youeye.app.v1
+id: worldmonitor
+version: 2.11.12
+name: World Monitor
+# ${app.proxy_address}, and AI settings that reach the helper containers when AI is turned on later (0.14.0).
+requires: {youeye: ">=0.14.0"}
+listing:
+  # Our own words (upstream's TRADEMARK.md: the name may be used to say truthfully what this is).
+  tagline: The world's news, conflicts, disasters and markets on one live map
+  description: A live dashboard of world events on a map, with news, markets and AI briefs
+  long_description: |
+    World Monitor puts what happens in the world on one screen: a map with conflicts, earthquakes, storms, fires, sea
+    cables, pipelines and much more, and beside it news from many outlets, live news channels, webcams, market prices
+    and how stable each country looks. Choose the layers and panels you want, or switch to the views for technology,
+    finance, commodities, energy or good news.
+
+    **Give it some time after the install.** Your box collects the public data by itself. News, prices, earthquakes and
+    the other things on the opening page come in the first few minutes, the rest source by source over some hours, and
+    then all of it again and again. A panel is empty until its turn comes.
+
+    **It works all day.** To keep everything fresh, in many languages, it uses about one processor core and a good
+    gigabyte of memory around the clock, also when nobody is looking. That is a lot for a small box.
+
+    **Free keys for more.** Most of it works without any key. Ships, fires, flights, internet outages and some economic
+    figures come from services that want a free account. You can paste those keys at the install or later in the app's
+    settings in YouEye, and leave out the ones you don't care about.
+
+    **AI.** With YouEye AI on, World Monitor writes its world brief, country briefs and forecasts, and sorts headlines by
+    how serious they are. It does this all day, about a hundred requests an hour, also when nobody is looking, so a
+    paid AI service costs money around the clock. It waits about 25 seconds for an answer: a slow model on the box's own processor is too slow for most of it.
+    Without AI the map, the news and the figures work the same.
+
+    **AI agents** of people who may open the app can ask it about the news, countries, markets and disasters.
+
+    **No accounts.** Everybody you let in sees the same data. Your layout and settings stay in your browser. YouEye's
+    sign-in protects it.
+
+    **What your browser loads from outside.** The map's tiles, live video from YouTube and news channels, country borders
+    and a visitor counter of the makers' own website come straight from those services, as upstream ships it.
+
+    **Not included:** the makers' paid Pro panels and their alerts by mail or chat, which run on their own servers. People
+    with a Pro plan can enter their key in World Monitor's settings.
+
+    This is the makers' open source version, packed for YouEye by the Market with one change: the page sends your YouEye
+    sign-in along when it asks your box for data. The World Monitor project does not run or endorse this listing.
+  release_notes: |
+    World Monitor 2.11.12, its first version in the Market. It collects its data on your own box and works with YouEye AI
+    for briefs, forecasts and headlines.
+  category: productivity
+  tags: [news, map, dashboard, world, markets, disasters, ai]
+  icon: globe
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/dashboard.webp, caption: "The dashboard: the map with its layers, live news and webcams"}
+    - {path: screenshots/phone.webp, caption: "The map on a phone"}
+  website: https://www.worldmonitor.app
+  developer: Elie Habib and World Monitor contributors
+  license: AGPL-3.0-only
+  source_code: https://github.com/koala73/worldmonitor
+  support: https://github.com/koala73/worldmonitor/issues
+  docs: https://github.com/koala73/worldmonitor/blob/main/SELF_HOSTING.md
+# Upstream's docker-compose.yml at v2.11.12 with its "seeders" profile, all five containers. All of upstream's images are
+# multi-arch indexes: linux/amd64, linux/arm64.
+# 2.11.12: nginx with the page, and the API (Node.js), under supervisord, as the user appuser.
+image: ghcr.io/koala73/worldmonitor-selfhosted@sha256:5b1fab5b3b1b65a4317907e761b01597408adfbf9fb48b4b8f963145cf885f55
+port: 8080
+# The image's own start, after the correction in the start script below (files:).
+command: [/bin/sh, /youeye/start.sh]
+data:
+  # Only the start files (files: must live on a declared volume). Everything the app keeps is in the store (redis).
+  - {path: /youeye, kind: config}
+# Through nginx to the API, so it says that both are up.
+health: {path: /api/sidecar-health, timeout: 180}
+# News feeds and the public data services, and the address of each live video.
+internet: true
+secrets:
+  redis_password: {length: 48}
+  redis_token: {length: 48}
+  relay_secret: {length: 48}
+  # Lets the relay read this box's own news digest, to sort its headlines.
+  relay_key: {length: 48}
+  # Lets the collectors have the app work out every country's resilience score again. Upstream's compose file leaves it out,
+  # and without it there are no scores.
+  refresh_key: {length: 48}
+  # Signs the anonymous sessions of the browsers (at least 32 characters, or the app does not start).
+  session_secret: {length: 48}
+  # Signs the place a list of incidents goes on from.
+  cursor_secret: {length: 48}
+  # The app's one operator key: YouEye's agents send it (api.auth below).
+  agents_key: {length: 48}
+# Free keys of data services. Each one only adds its own layers and figures; without it they stay empty.
+inputs:
+  aisstream_key:
+    label: AISStream key (ships)
+    help: Optional, free. Shows ships on the map as they move.
+    link: https://aisstream.io/
+    secret: true
+  firms_key:
+    label: NASA FIRMS key (fires)
+    help: Optional, free. Shows fires seen by satellites.
+    link: https://firms.modaps.eosdis.nasa.gov/api/map_key/
+    secret: true
+  cloudflare_token:
+    label: Cloudflare token (internet outages)
+    help: Optional, free. A token of a Cloudflare account that may read Radar, for internet outages by country.
+    link: https://dash.cloudflare.com/profile/api-tokens
+    secret: true
+  opensky_id:
+    label: OpenSky client ID (aircraft)
+    help: Optional, free. With an account at the OpenSky Network, aircraft are refreshed more often.
+    link: https://opensky-network.org/
+  opensky_secret:
+    label: OpenSky client secret
+    help: Optional. From the same OpenSky account.
+    link: https://opensky-network.org/
+    secret: true
+  aviationstack_key:
+    label: AviationStack key (airports)
+    help: Optional, free for few requests. Delays and flights at airports.
+    link: https://aviationstack.com/
+    secret: true
+  finnhub_key:
+    label: Finnhub key (shares)
+    help: Optional, free. More share prices, company figures and the search for a share.
+    link: https://finnhub.io/
+    secret: true
+  fred_key:
+    label: FRED key (economy)
+    help: Optional, free. Interest rates, prices and jobs from the Federal Reserve Bank of St. Louis.
+    link: https://fred.stlouisfed.org/docs/api/api_key.html
+    secret: true
+  eia_key:
+    label: EIA key (energy)
+    help: Optional, free. Oil, gas and electricity figures of the US energy agency.
+    link: https://www.eia.gov/opendata/
+    secret: true
+  acled_email:
+    label: ACLED email (conflicts and protests)
+    help: Optional, free for private use. The email address of your ACLED account.
+    link: https://acleddata.com/
+  acled_password:
+    label: ACLED password
+    help: Optional. The password of the same ACLED account.
+    link: https://acleddata.com/
+    secret: true
+  ucdp_token:
+    label: UCDP token (conflicts)
+    help: Optional, free. Conflict events of Uppsala University.
+    link: https://ucdp.uu.se/apidocs/
+    secret: true
+  openaq_key:
+    label: OpenAQ key (air quality)
+    help: Optional, free. Air quality at measuring stations.
+    link: https://explore.openaq.org/register
+    secret: true
+env:
+  # The data store, through its web door (the same protocol as Upstash, which the makers use on their own site).
+  UPSTASH_REDIS_REST_URL: http://${sidecar.redis-rest.host}:8079
+  UPSTASH_REDIS_REST_TOKEN: ${secret.redis_token}
+  INCIDENTS_CURSOR_SECRET: ${secret.cursor_secret}
+  WM_SESSION_SECRET: ${secret.session_secret}
+  LOCAL_API_PORT: '46123'
+  LOCAL_API_MODE: docker
+  # Never ask the makers' own servers for what this box doesn't have.
+  LOCAL_API_CLOUD_FALLBACK: 'false'
+  # Limits count for each device, not once for the whole household.
+  WM_TRUSTED_PROXY_CIDRS: ${app.proxy_address}
+  WORLDMONITOR_PUBLIC_HTTPS: '1'
+  WS_RELAY_URL: http://${sidecar.ais-relay.host}:3004
+  RELAY_SHARED_SECRET: ${secret.relay_secret}
+  WORLDMONITOR_RELAY_KEY: ${secret.relay_key}
+  WORLDMONITOR_VALID_KEYS: ${secret.agents_key}
+  WORLDMONITOR_SEED_REFRESH_KEY: ${secret.refresh_key}
+  AISSTREAM_API_KEY: ${input.aisstream_key}
+  FINNHUB_API_KEY: ${input.finnhub_key}
+  EIA_API_KEY: ${input.eia_key}
+  FRED_API_KEY: ${input.fred_key}
+  ACLED_EMAIL: ${input.acled_email}
+  ACLED_PASSWORD: ${input.acled_password}
+  NASA_FIRMS_API_KEY: ${input.firms_key}
+  CLOUDFLARE_API_TOKEN: ${input.cloudflare_token}
+  AVIATIONSTACK_API: ${input.aviationstack_key}
+# World Monitor's own names for "an OpenAI-style server with a key": OLLAMA_* (it asks /v1/chat/completions there). The relay
+# and the world brief know only these, or OpenRouter.
+ai:
+  env:
+    OLLAMA_API_URL: ${ai.openai_base_url}
+    OLLAMA_API_KEY: ${ai.api_key}
+    OLLAMA_MODEL: ${ai.default_model}
+files:
+  # The page asks for its public data (news, the brief, alerts, weather, ...) without the browser's cookies, so that the
+  # makers' own site can keep the answers in a cache. Behind the YouEye gate such a request is a stranger's, and the
+  # page's main lists stay empty. "same-origin" sends the cookie to this box only, never to another site. nginx changes
+  # the word as it serves the page's scripts: the image's files belong to root, and the app runs as appuser.
+  - path: /youeye/page.conf
+    mode: '0644'
+    dir_mode: '0755'
+    template: |
+      sub_filter_types application/javascript;
+      sub_filter_once off;
+      sub_filter 'credentials:"omit"' 'credentials:"same-origin"';
+  # The image's entrypoint writes nginx's settings from a template at every start; here the template has those lines too.
+  - path: /youeye/start.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      start=/app/entrypoint.sh
+      settings=/etc/nginx/nginx.conf.template
+      if grep -q '^http {' "$settings" && grep -q "$settings" "$start"; then
+        sed '/^http {/r /youeye/page.conf' "$settings" > /tmp/youeye-nginx.conf.template
+        sed "s#$settings#/tmp/youeye-nginx.conf.template#" "$start" > /tmp/youeye-entrypoint.sh
+        start=/tmp/youeye-entrypoint.sh
+      else
+        echo "youeye: nginx's settings were not found; the page's lists may stay empty"
+      fi
+      exec docker-entrypoint.sh /bin/sh "$start"
+  # Upstream's own round takes its sources in the order of their names, and the first one takes hours: the map would
+  # stay without earthquakes until then. So what the opening page shows comes first, four sources at a time (two
+  # minutes together), and then upstream's own loop as it is. It runs as the user node, so the folder must be 0755.
+  - path: /youeye/collect.sh
+    mode: '0755'
+    dir_mode: '0755'
+    template: |
+      #!/bin/sh
+      trap 'exit 0' TERM INT
+      cd /app/scripts || exit 1
+      export UPSTASH_REDIS_REST_TOKEN="$REDIS_TOKEN"
+      # The app answers once its store does; some sources read the news from it.
+      up='fetch(process.env.API_BASE_URL + "/api/sidecar-health", {signal: AbortSignal.timeout(3000)}).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      n=0
+      until node -e "$up" || [ "$n" -ge 60 ]; do n=$((n + 1)); sleep 3 & wait $!; done
+      first() {
+        printf '%s\n' "$@" | xargs -P 4 -I NAME sh -c 'if timeout -k 5 120 node seed-NAME.mjs >/tmp/first-NAME.log 2>&1; then echo "first: NAME OK"; else echo "first: NAME not now"; fi' &
+        wait $!
+      }
+      first earthquakes natural-events weather-alerts security-advisories prediction-markets cyber-threats military-flights \
+        disease-outbreaks radiation-watch displacement-summary ucdp-events service-statuses submarine-cables gdelt-intel
+      # These two sum up what the others brought.
+      first cross-source-signals insights
+      echo "first: done"
+      exec docker-entrypoint.sh /app/seeders-loop.sh
+sidecars:
+  # All collected data, and what the box worked out from it over the weeks.
+  - name: redis
+    # Valkey 9.2.2 (upstream runs redis:7-alpine), multi-arch index (linux/amd64, linux/arm/v7, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+    port: 6379
+    # Upstream's own limit: when it is full, what was not read for the longest time goes first.
+    command: [docker-entrypoint.sh, valkey-server, --requirepass, "${secret.redis_password}", --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
+    data:
+      - /data
+  # The store's web door: it takes only a fixed list of commands.
+  - name: redis-rest
+    # 2.11.12
+    image: ghcr.io/koala73/worldmonitor-redis-rest@sha256:f1f91341c889bf9d666a0bacbc34a109db24472626413195aef8eab8ae0e18c8
+    port: 8079
+    env:
+      # Its own port is 80, which the image's user may not open here.
+      PORT: '8079'
+      SRH_TOKEN: ${secret.redis_token}
+      SRH_CONNECTION_STRING: redis://:${secret.redis_password}@${sidecar.redis.host}:6379
+  # What has to be asked all the time: ships, aircraft, alerts, prices, and the headlines' labels.
+  - name: ais-relay
+    # 2.11.12
+    image: ghcr.io/koala73/worldmonitor-ais-relay@sha256:ff0f4223448902cb6155bffc6352c89654eba0886974b209d95bb13021c03db2
+    port: 3004
+    health: {path: /health, timeout: 120}
+    env:
+      PORT: '3004'
+      RELAY_SHARED_SECRET: ${secret.relay_secret}
+      WORLDMONITOR_RELAY_KEY: ${secret.relay_key}
+      # This box, not the makers' servers.
+      API_BASE_URL: ${app.internal_url}
+      UPSTASH_REDIS_REST_URL: http://${sidecar.redis-rest.host}:8079
+      UPSTASH_REDIS_REST_TOKEN: ${secret.redis_token}
+      UPSTASH_ALLOW_INSECURE_HTTP: 'true'
+      # Nothing here would ever read that queue (upstream's compose file turns it off, too).
+      RELAY_NOTIFICATIONS_ENABLED: 'false'
+      AISSTREAM_API_KEY: ${input.aisstream_key}
+      FINNHUB_API_KEY: ${input.finnhub_key}
+      UCDP_ACCESS_TOKEN: ${input.ucdp_token}
+      AVIATIONSTACK_API: ${input.aviationstack_key}
+      OPENSKY_CLIENT_ID: ${input.opensky_id}
+      OPENSKY_CLIENT_SECRET: ${input.opensky_secret}
+      OLLAMA_API_URL: ${ai.openai_base_url}
+      OLLAMA_API_KEY: ${ai.api_key}
+      # Short labels for many headlines at once.
+      OLLAMA_MODEL: ${ai.utility_model}
+  # Everything else, one source after the other, and again 30 minutes after a round began (or at once when it took longer).
+  - name: seeders
+    # 2.11.12
+    image: ghcr.io/koala73/worldmonitor-seeders@sha256:58f741c3a11c65948e1b9a4b4492074b2047c2f23d936e240786a538c17f58b6
+    # At the install this container starts before YouEye has written main's files.
+    command: [/bin/sh, -c, "until [ -r /youeye/collect.sh ]; do sleep 1; done; exec /bin/sh /youeye/collect.sh"]
+    data:
+      # Only its start script, collect.sh (files: above).
+      - {path: /youeye, from: main}
+    env:
+      # This box, not the makers' servers.
+      API_BASE_URL: ${app.internal_url}
+      UPSTASH_REDIS_REST_URL: http://${sidecar.redis-rest.host}:8079
+      REDIS_TOKEN: ${secret.redis_token}
+      WORLDMONITOR_SEED_REFRESH_KEY: ${secret.refresh_key}
+      SEED_INTERVAL_SECONDS: '1800'
+      SEED_TIMEOUT: '1800'
+      RELAY_NOTIFICATIONS_ENABLED: 'false'
+      NASA_FIRMS_API_KEY: ${input.firms_key}
+      FIRMS_API_KEY: ${input.firms_key}
+      AISSTREAM_API_KEY: ${input.aisstream_key}
+      FRED_API_KEY: ${input.fred_key}
+      FINNHUB_API_KEY: ${input.finnhub_key}
+      EIA_API_KEY: ${input.eia_key}
+      ACLED_EMAIL: ${input.acled_email}
+      ACLED_PASSWORD: ${input.acled_password}
+      CLOUDFLARE_API_TOKEN: ${input.cloudflare_token}
+      AVIATIONSTACK_API: ${input.aviationstack_key}
+      OPENSKY_CLIENT_ID: ${input.opensky_id}
+      OPENSKY_CLIENT_SECRET: ${input.opensky_secret}
+      UCDP_ACCESS_TOKEN: ${input.ucdp_token}
+      OPENAQ_API_KEY: ${input.openaq_key}
+      # The world brief.
+      OLLAMA_API_URL: ${ai.openai_base_url}
+      OLLAMA_API_KEY: ${ai.api_key}
+      OLLAMA_MODEL: ${ai.default_model}
+      # The forecasts read only these. Without a key they are not used.
+      LLM_API_URL: ${ai.openai_base_url}/chat/completions
+      LLM_API_KEY: ${ai.api_key}
+      LLM_MODEL: ${ai.default_model}
+# Access: World Monitor has no accounts of its own on a self-hosted install (its sign-in is a hosted service of the makers),
+# so it stays behind the YouEye gate (no public_access).
+#
+# Its API takes the operator key above. The key is the same for everybody: there is nothing personal behind it. Who may use
+# it is decided by YouEye: only people who may open the app, each with their own choice for their agent.
+#
+# AI agents: these calls on every box, and the whole API from YouEye 0.15.0 (agents.yaml). Not the app's own MCP server
+# (/api/mcp): it has 100 tools, of which an agent would get the first 64, 90 KB of them in every conversation, with answers
+# of up to 160 KB. `jmespath` is the app's own way to cut an answer down.
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-WorldMonitor-Key
+      provision: setup
+  tools:
+    - name: latest_news
+      description: >-
+        The newest headlines from hundreds of news sources, newest first, with source and link. Times are Unix milliseconds.
+      access: read
+      method: GET
+      path: /api/news/v1/list-feed-digest
+      query: {lang: en, jmespath: 'categories.*.items[] | reverse(sort_by(@,&publishedAt))[:60].{title:title,source:source,published:publishedAt,link:link}'}
+      input:
+        category: {type: string, in: query, description: "Only one topic: asia, politics, us, europe, middleeast, africa, latam, tech, ai, finance, commodities, energy, gov, thinktanks, crisis, layoffs, science or intel. Leave out for all."}
+    - name: world_brief
+      description: >-
+        A short summary of what is going on in the world now, with the top stories behind it and their sources.
+      access: read
+      method: GET
+      path: /api/bootstrap
+      query: {keys: insights}
+    - name: country_brief
+      description: >-
+        A written briefing on one country's situation now. It is written by AI when asked for, so it can take a minute, and it
+        is empty when AI is off for this app.
+      access: read
+      method: GET
+      path: /api/intelligence/v1/get-country-intel-brief
+      input:
+        country_code: {type: string, in: query, required: true, description: "The country's two letters (ISO 3166), e.g. UA"}
+    - name: country_risk_scores
+      description: How unstable 31 watched countries are now, from 0 (calm) to 100, with the travel advice for each.
+      access: read
+      method: GET
+      path: /api/intelligence/v1/get-risk-scores
+      query: {jmespath: 'ciiScores[].{country:region,score:combinedScore,trend:trend,travel_advice:advisoryLevel}'}
+    - name: travel_advice
+      description: The strictest travel advice of several governments for each country (by its two letters).
+      access: read
+      method: GET
+      path: /api/intelligence/v1/list-security-advisories
+      query: {jmespath: byCountry}
+    - name: earthquakes
+      description: The latest earthquakes of magnitude 4.5 and more, with place, magnitude, depth, time (Unix milliseconds) and link.
+      access: read
+      method: GET
+      path: /api/seismology/v1/list-earthquakes
+      query: {page_size: '50', jmespath: 'earthquakes[].{place:place,magnitude:magnitude,depth_km:depthKm,time:occurredAt,link:sourceUrl}'}
+    - name: natural_disasters
+      description: Storms, floods, droughts, wildfires and volcanoes going on now, with their alert level and place.
+      access: read
+      method: GET
+      path: /api/natural/v1/list-natural-events
+      query: {jmespath: 'events[?closed==`false`].{title:title,kind:category,level:alertLevel,since:date,lat:lat,lon:lon,source:sourceName,link:sourceUrl}'}
+    - name: disease_outbreaks
+      description: Disease outbreaks reported around the world, with country, alert level, cases and a summary.
+      access: read
+      method: GET
+      path: /api/health/v1/list-disease-outbreaks
+      query: {jmespath: 'outbreaks[].{disease:disease,country:location,level:alertLevel,cases:cases,published:publishedAt,summary:summary,link:sourceUrl}'}
+    - name: stock_prices
+      description: Prices of the big stock indexes and shares, with the day's change in percent.
+      access: read
+      method: GET
+      path: /api/market/v1/list-market-quotes
+      query: {jmespath: 'quotes[].{name:name,symbol:display,price:price,change_percent:change}'}
+    - name: commodity_prices
+      description: Prices of oil, gas, gold, other metals, grain and more, with the day's change in percent.
+      access: read
+      method: GET
+      path: /api/market/v1/list-commodity-quotes
+      query: {jmespath: 'quotes[].{name:name,symbol:symbol,price:price,change_percent:change}'}
+    - name: crypto_prices
+      description: Prices of the big cryptocurrencies in US dollars, with the day's change in percent.
+      access: read
+      method: GET
+      path: /api/market/v1/list-crypto-quotes
+      query: {jmespath: 'quotes[].{name:name,symbol:symbol,price:price,change_percent:change}'}
+    - name: prediction_markets
+      description: What people bet on about world events. "yes" is the market's probability, from 0 to 1.
+      access: read
+      method: GET
+      path: /api/prediction/v1/list-prediction-markets
+      query: {page_size: '50', jmespath: 'markets[].{question:title,yes:yesPrice,closes:closesAt,link:url}'}
+    - name: forecasts
+      description: The app's own forecasts of conflicts, markets and supply, with a probability from 0 to 1 and the time span.
+      access: read
+      method: GET
+      path: /api/forecast/v1/get-forecasts
+      query: {jmespath: 'forecasts[].{title:title,area:domain,region:region,probability:probability,confidence:confidence,within:timeHorizon,trend:trend,why:scenario}'}
+    - name: shipping_straits
+      description: The state of 13 straits and canals that world trade goes through (Suez, Hormuz, Panama and others).
+      access: read
+      method: GET
+      path: /api/supply-chain/v1/get-chokepoint-status
+      query: {jmespath: 'chokepoints[].{name:name,status:status,disruption:disruptionScore,about:description}'}
+    - name: airport_delays
+      description: Airports with delays or closures now. An empty list means that none is known.
+      access: read
+      method: GET
+      path: /api/aviation/v1/list-airport-delays
+      query: {jmespath: "alerts[?severity!='FLIGHT_DELAY_SEVERITY_NORMAL' && severity!='FLIGHT_DELAY_SEVERITY_UNKNOWN'].{airport:name,city:city,country:country,severity:severity,minutes:avgDelayMinutes,reason:reason}"}
+    - name: online_services
+      description: Whether big online services (Cloudflare, GitHub, AWS and others) work now.
+      access: read
+      method: GET
+      path: /api/infrastructure/v1/list-service-statuses
+      query: {jmespath: 'statuses[].{name:name,status:status,about:description}'}
+    - name: search_sanctions
+      description: Whether a person, company or ship is on the sanctions list of the US, EU, UK, UN or Canada.
+      access: read
+      method: GET
+      path: /api/sanctions/v1/lookup-sanction-entity
+      input:
+        q: {type: string, in: query, required: true, description: "The name, or a ship's IMO number"}

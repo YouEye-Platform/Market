@@ -2655,6 +2655,27 @@
       "source": "https://fluxer.com/static/img/screenshots-feature-threads-1728w.5e19a2a305f1fdbc.webp",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Fluxer's own website. Shows a message with its thread and a channel with three threads. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/worldmonitor/icon.png",
+      "sha256": "sha256:d59900f2395ce8d0266622d251a659a5f30d4eff63893e6fd1cdc3546e175caa",
+      "source": "https://raw.githubusercontent.com/koala73/worldmonitor/v2.11.12/public/favico/worldmonitor-icon-1024.png",
+      "evidence": "exact-source",
+      "notes": "World Monitor's own logo, copied byte for byte from the repository at tag v2.11.12 (AGPL-3.0-only); used unmodified and only to identify the app (ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/worldmonitor/screenshots/dashboard.webp",
+      "sha256": "sha256:0c268874ef6a200b0b92e0e001982f5725a8b0916ba06c648c7fde5f41a154b4",
+      "source": "https://raw.githubusercontent.com/koala73/worldmonitor/v2.11.12/public/pwa/dashboard-wide.webp",
+      "evidence": "exact-source",
+      "notes": "Upstream's own picture of the dashboard (version 2.11.8), copied byte for byte from the repository at tag v2.11.12 (AGPL-3.0-only)."
+    },
+    {
+      "path": "apps/worldmonitor/screenshots/phone.webp",
+      "sha256": "sha256:b7e2a037e03d231ea59dda0f1373c036dbf01e8318efcdc2c33eea927bb933ee",
+      "source": "https://raw.githubusercontent.com/koala73/worldmonitor/v2.11.12/public/pwa/dashboard-narrow.webp",
+      "evidence": "exact-source",
+      "notes": "Upstream's own picture of the map on a phone, copied byte for byte from the repository at tag v2.11.12 (AGPL-3.0-only)."
     }
   ]
 }

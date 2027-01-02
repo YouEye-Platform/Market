@@ -1,0 +1,15 @@
+# What AI agents may do through World Monitor's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# The guide is upstream's own description of its API, made by scripts/worldmonitor-guide.mjs: every call that only reads, without
+# those that need an account on worldmonitor.app or do work of its servers (MAINTAINING.md names them). World Monitor has no people,
+# passwords or settings of its own, and nothing here changes anything.
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Questions sent with a POST. The first one and the summary use YouEye AI.
+  - POST /api/intelligence/v1/deduct-situation
+  - POST /api/news/v1/summarize-article
+  - POST /api/news/v1/verify-claim-physical
+  - POST /api/conflict/v1/get-humanitarian-summary-batch
+  - POST /api/economic/v1/get-fred-series-batch
+  - POST /api/military/v1/get-aircraft-details-batch

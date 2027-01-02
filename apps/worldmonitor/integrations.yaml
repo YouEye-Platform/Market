@@ -1,0 +1,33 @@
+# What upstream World Monitor can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2.11.12"
+checked: 2027-01-02
+sources:
+  - https://github.com/koala73/worldmonitor/blob/v2.11.12/SELF_HOSTING.md
+  - https://github.com/koala73/worldmonitor/blob/v2.11.12/docker-compose.yml
+  - https://github.com/koala73/worldmonitor/blob/v2.11.12/.env.example
+  - https://github.com/koala73/worldmonitor/blob/v2.11.12/docker/nginx.conf
+  - https://github.com/koala73/worldmonitor/tree/v2.11.12/api/mcp
+uses:
+  - protocol: openai
+    how: OLLAMA_API_URL, OLLAMA_API_KEY and OLLAMA_MODEL (app, relay, seeders) and LLM_API_URL, LLM_API_KEY and LLM_MODEL (forecasts)
+  - protocol: ollama
+    how: OLLAMA_API_URL
+    decision: declined
+    reason: it uses YouEye AI under that name, which also serves the models of the box's own Ollama
+  - protocol: oidc
+    decision: declined
+    reason: a self-hosted World Monitor has no accounts; its sign-in (Clerk) is a hosted service of the makers
+  - protocol: notifications
+    decision: waiting
+    on: alerts that work without the makers' own servers (their accounts and delivery worker send them)
+  - name: OpenRouter
+    how: A second AI service (OPENROUTER_API_KEY); only it serves the market implications and the media framing
+offers:
+  - protocol: mcp
+    how: Its own server at /api/mcp, with an operator key in X-WorldMonitor-Key; YouEye's agents use it
+  - protocol: api
+    how: Its REST API under /api, with the same key
+  - protocol: page
+    how: A map to embed (/embed)
+    decision: declined
+    reason: the dashboard refuses to be shown in a page of another address (frame-ancestors); only its small map at /embed may be

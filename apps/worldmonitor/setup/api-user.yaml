@@ -1,0 +1,7 @@
+schema: youeye.setup.v1
+for: api-user
+# World Monitor has no accounts and no keys of persons, only keys of whoever runs it (WORLDMONITOR_VALID_KEYS). Each person's
+# agent gets the one generated at the install: it reads the same public data everybody in the app sees. No remove: nothing
+# was made in the app.
+steps:
+  - keep: {into: vault, name: key, value: "${secret.agents_key}"}
