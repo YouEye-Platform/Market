@@ -1,0 +1,117 @@
+# What AI agents may do through Fluxer's own API, as the person (docs/agents.md).
+# A community is a "guild" there, a private message goes to a private channel (POST /users/@me/channels opens it).
+schema: youeye.app-agents.v1
+guide: /api/v1/openapi.json
+# The guide names the address of fluxer.app's own API.
+base: /api/v1
+look:
+  # These only find or read.
+  - POST /api/v1/search/messages
+  - POST /api/v1/channels/messages/bulk
+  - POST /api/v1/guilds/*/members-search
+  - POST /api/v1/channels/*/post-data
+  - POST /api/v1/users/@me/preload-messages
+  - POST /api/v1/users/@me/channels/messages/preload
+  - POST /api/v1/users/@me/favorite-gifs/resolve
+trash:
+  # Marks that can be set again; the messages themselves stay.
+  - DELETE /api/v1/channels/*/messages/*/reactions/*/@me
+  - DELETE /api/v1/channels/*/pins/*
+  - DELETE /api/v1/channels/*/messages/ack
+  - DELETE /api/v1/channels/*/thread-members/@me
+  - DELETE /api/v1/users/@me/channels/*/pin
+  - DELETE /api/v1/users/@me/saved-messages/*
+  - DELETE /api/v1/users/@me/mentions/*
+ask:
+  # Deletes that are no DELETE.
+  - POST /api/v1/channels/*/messages/bulk-delete
+  - POST /api/v1/channels/*/messages/bulk-delete-mine
+  - POST /api/v1/channels/*/messages/purge
+  - POST /api/v1/guilds/*/delete
+  - POST /api/v1/users/@me/guilds/*/messages/bulk-delete-mine
+  - POST /api/v1/users/@me/messages/bulk-delete-mine
+  - POST /api/v1/users/@me/messages/delete
+  - POST /api/v1/users/@me/favorites/bulk-delete
+  - POST /api/v1/users/@me/relationships/bulk-ignore
+  # Who gets into a community or a conversation, and what they may do there.
+  - POST /api/v1/channels/*/invites
+  - POST /api/v1/invites/*
+  - PUT /api/v1/channels/*/recipients/*
+  - PUT /api/v1/channels/*/permissions/*
+  - PUT /api/v1/guilds/*/bans/*
+  - PATCH /api/v1/guilds/*/members/*
+  - PUT /api/v1/guilds/*/members/*/roles/*
+  - POST /api/v1/guilds/*/roles
+  - PATCH /api/v1/guilds/*/roles/**
+  - PUT /api/v1/guilds/*/self-assignable-roles
+  - POST /api/v1/guilds/*/transfer-ownership
+  - PATCH /api/v1/guilds/*/vanity-url
+  - POST /api/v1/guilds/*/discovery
+  - PATCH /api/v1/guilds/*/discovery
+  # Settings of a community and of the person.
+  - PATCH /api/v1/guilds/*
+  - PATCH /api/v1/users/@me/settings
+  - PUT /api/v1/users/@me/settings/**
+  # Another app that writes into a channel from then on, a channel of elsewhere followed in this one, and phones that ring.
+  - POST /api/v1/channels/*/webhooks
+  - PATCH /api/v1/webhooks/*
+  - POST /api/v1/channels/*/followers
+  - POST /api/v1/channels/*/call/ring
+only:
+  # Who may see a channel has a call of its own, which asks.
+  PATCH /api/v1/channels/*:
+    permission_overwrites: []
+never:
+  # Running the server, sign-in, other programs' access.
+  - "* /api/v1/admin/**"
+  - "* /api/v1/auth/**"
+  - "* /api/v1/oauth2/**"
+  - "* /api/v1/applications/**"
+  - "* /api/v1/instance/setup/**"
+  - "* /api/v1/signed-downloads/**"
+  - "* /api/v1/harvest-downloads/**"
+  - "* /api/v1/unfurl"
+  - "* /api/v1/gateway/**"
+  - "* /api/v1/voice/**"
+  - "* /api/v1/streams/**"
+  # The account: changing it also changes its password and address.
+  - PATCH /api/v1/users/@me
+  - "* /api/v1/users/@me/age-range/**"
+  - "* /api/v1/users/@me/app-attest/**"
+  - "* /api/v1/users/@me/applications"
+  - "* /api/v1/users/@me/attachment-token"
+  - "* /api/v1/users/@me/authorized-ips"
+  - "* /api/v1/users/@me/claim"
+  - "* /api/v1/users/@me/connections/**"
+  - "* /api/v1/users/@me/date-of-birth/**"
+  - "* /api/v1/users/@me/delete"
+  - "* /api/v1/users/@me/disable"
+  - "* /api/v1/users/@me/email-change/**"
+  - "* /api/v1/users/@me/email-verification/**"
+  - "* /api/v1/users/@me/harvest/**"
+  - "* /api/v1/users/@me/mfa/**"
+  - "* /api/v1/users/@me/mobile-devices/**"
+  - "* /api/v1/users/@me/passkey-bridge/**"
+  - "* /api/v1/users/@me/password"
+  - "* /api/v1/users/@me/password-change/**"
+  - "* /api/v1/users/@me/play-integrity/**"
+  - "* /api/v1/users/@me/push/**"
+  - "* /api/v1/users/@me/recovery-kit"
+  - "* /api/v1/users/@me/sso/**"
+  - "* /api/v1/users/@me/sudo/**"
+  - "* /api/v1/users/@me/terms-acceptance"
+  # What is bought at fluxer.app.
+  - "* /api/v1/donations/**"
+  - "* /api/v1/gifts/**"
+  - "* /api/v1/operator-pass/**"
+  - "* /api/v1/premium/**"
+  - "* /api/v1/stripe/**"
+  - "* /api/v1/users/@me/billing/**"
+  - "* /api/v1/users/@me/gifts/**"
+  - "* /api/v1/users/@me/premium/**"
+  # Reports go to whoever runs the server, or to the authorities.
+  - "* /api/v1/reports/**"
+  # Whoever has a webhook's address can write into its channel without signing in. Making one asks.
+  - "* /api/v1/webhooks/*/**"
+  - GET /api/v1/channels/*/webhooks
+  - GET /api/v1/guilds/*/webhooks

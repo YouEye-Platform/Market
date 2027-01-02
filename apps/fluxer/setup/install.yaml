@@ -1,0 +1,12 @@
+schema: youeye.setup.v1
+for: install
+# Finishes Fluxer's first-run setup through its operator socket, which only root and Fluxer itself can open inside the
+# container. Until this has run, nobody can make an account or sign in, and the setup page wants a secret token from Fluxer's log,
+# so no visitor can become its first admin. Afterwards admins are the people who are admins in YouEye ID (youeye.mjs).
+# New accounts take the person's user name from YouEye ID.
+steps:
+  - exec:
+      container: main
+      run:
+        - /opt/fluxer/current/bin/node
+        - /youeye/setup.mjs

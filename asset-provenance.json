@@ -2634,6 +2634,27 @@
       "source": "https://github.com/lfnovo/open-notebook/releases/tag/v1.16.0",
       "evidence": "local-capture",
       "notes": "The Podcasts page with a finished episode. Own capture: upstream has one current picture only (notebook.png), its older ones show the former page. Open Notebook 1.16.0, captured 2027-01-02 at 1440x900 on a test installation with made-up content; no password, key, address or personal data. UI MIT."
+    },
+    {
+      "path": "apps/fluxer/icon.png",
+      "sha256": "sha256:764a79adf1670806bdf51be85dab2d8ec807350cd7f55fc9495aaf7aec948942",
+      "source": "https://raw.githubusercontent.com/fluxerapp/fluxer/fluxer-release%402026.1231.64307/fluxer_static/web/android-chrome-512x512.png",
+      "evidence": "exact-source",
+      "notes": "Fluxer's own app icon, copied byte for byte from the repository at tag fluxer-release@2026.1231.64307 (artwork: CC BY-SA 4.0, Fluxer Platform AB); used unmodified and only to identify the app (ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/fluxer/screenshots/communities.webp",
+      "sha256": "sha256:329fd417c51ea3d5cef7470016d48b71592fe7f50d7d2e139af2b2af24921522",
+      "source": "https://fluxer.com/static/img/screenshots-feature-community-1728w.329fd417c51ea3d5.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Fluxer's own website. Shows the roles of a community and what one of them may do. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/fluxer/screenshots/threads.webp",
+      "sha256": "sha256:5e19a2a305f1fdbc1643454d21022a9c2cf4d884f82267517ad09433161ec450",
+      "source": "https://fluxer.com/static/img/screenshots-feature-threads-1728w.5e19a2a305f1fdbc.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Fluxer's own website. Shows a message with its thread and a channel with three threads. Used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): invented people and contents, no passwords, tokens, private addresses or personal data."
     }
   ]
 }

@@ -1,0 +1,37 @@
+# What upstream Fluxer can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.1231.64307"
+checked: 2027-01-02
+sources:
+  - https://docs.fluxer.com/operator/settings/
+  - https://docs.fluxer.com/operator/sign-in/
+  - https://docs.fluxer.com/operator/email/
+  - https://github.com/fluxerapp/fluxer/blob/fluxer-release%402026.1231.64307/fluxer_api/src/api/openapi/openapi.json
+uses:
+  - protocol: oidc
+    how: Single sign-on (FLUXER_SSO_*)
+  - protocol: notifications
+    how: >-
+      Each person's unread private messages, mentions and friend requests; YouEye reads that list (notify.inbox). Notifications
+      of Fluxer's own phone apps go through the makers' relay once an admin accepts its notice in the admin panel
+  - protocol: smtp
+    how: Sign-in codes, password resets and account notices (FLUXER_SMTP_*)
+    decision: declined
+    reason: accounts here have a user name and no email address (FLUXER_ACCOUNT_IDENTITY), so Fluxer has nobody to write to
+  - protocol: s3
+    how: Uploaded files in an S3 bucket instead of its own file store
+    decision: waiting
+    on: box storage over S3
+  - name: Klipy
+    how: The GIF search, with a key from klipy.com (admin panel)
+offers:
+  - protocol: api
+    how: REST API (/api/v1, described in /api/v1/openapi.json) with each person's own key
+  - protocol: webhooks
+    how: >-
+      A channel's webhook takes messages in Fluxer's own shape, GitHub's, Slack's and Instatus'
+      (channel settings, Integrations)
+  - name: Bots
+    how: Programs written for its API, with an application made in the user settings
+notes: |
+  A webhook belongs to one channel that somebody chose, so an app is pointed at it by hand: make it in the channel's settings and
+  paste its address into the other app's Discord or Slack notification settings.

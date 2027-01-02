@@ -1,0 +1,510 @@
+schema: youeye.app.v1
+id: fluxer
+version: 2026.1231.64307
+name: Fluxer
+listing:
+  tagline: Chat, voice and video for your household and friends
+  description: Communities with text and voice channels, private messages, and calls with video and screen sharing
+  long_description: |
+    Fluxer is a chat app for groups, much like Discord, that runs on your own box. Make a community for the family, the gaming
+    evening or the club, with text channels to write in and voice channels to drop into. Send pictures and files, answer
+    with emoji, start threads and polls, and find old messages with the search.
+
+    **Calls.** Talk in a voice channel or call a friend, turn on your camera or share your screen. Sound and picture go
+    straight to your box, so calls work on your home network. Away from home they work over a VPN that reaches your home
+    network.
+
+    **Getting started.** Sign in with YouEye ID. Press the plus at the left to make a community, then invite the others with
+    its invite link. Everyone signs in with their own YouEye account; your messages and contacts are yours alone. To have one
+    community that everybody joins by themselves, an admin can switch to it in the admin panel.
+
+    **Sign-in.** It installs with public access: anyone on your network can open its sign-in page, but only people with a
+    YouEye account get in. Admins of your box are admins in Fluxer too: its admin panel is at the app's address with /admin
+    behind it. To let in somebody without a YouEye account, an admin turns off "Require SSO" there and makes them an invite
+    link, or lets everyone on your network sign up.
+
+    **On your computer and phone.** Fluxer's own apps for Windows, macOS, Linux, Android and iPhone work with your box: on
+    their sign-in page, choose another server and type this app's address. Messages on your box stay on your box; they don't
+    reach people on fluxer.app.
+  release_notes: |
+    First Market release: Fluxer 2026.1231.64307, with sign-in through YouEye ID.
+  category: social
+  tags: [chat, voice, video calls, communities, screen sharing, messenger]
+  icon: messages-square
+  icon_file: icon.png
+  screenshots:
+    - {path: screenshots/communities.webp, caption: "Give everyone in a community a role and decide what it may do"}
+    - {path: screenshots/threads.webp, caption: "Keep a side conversation in a thread of its own"}
+  website: https://fluxer.com
+  developer: Fluxer
+  license: AGPL-3.0-or-later
+  source_code: https://github.com/fluxerapp/fluxer
+  support: https://github.com/fluxerapp/fluxer/issues
+  docs: https://docs.fluxer.com/operator/
+# ${app.proxy_address}, notify: and each person's own key need YouEye 0.14.0.
+requires: {youeye: '>=0.14.0'}
+# 2026.1231.64307, multi-arch index (linux/amd64, linux/arm64; runs as uid 65532). Signed by upstream's release workflow: check
+# every new digest with cosign before pinning it (MAINTAINING.md).
+image: ghcr.io/fluxerapp/fluxer@sha256:ba5c91778ab2f2cec16d2f12aa4859389d67e2676ee86e1fbe027e6867179562
+port: 8080
+# Answers once the API has started and reads its database; the first start makes the database.
+health: {path: /api/.well-known/fluxer, timeout: 600}
+# Link previews, and whatever an admin sets up (GIFs, notifications to phones).
+internet: true
+# Everything Fluxer needs runs in this one container, as upstream ships it: PostgreSQL, NATS, Meilisearch, SeaweedFS and LiveKit.
+data:
+  - /var/lib/fluxer
+  # Only YouEye's module (files:).
+  - {path: /youeye, kind: config}
+# Voice and video. LiveKit tells the browsers the ports it listens on itself, so they can't be moved.
+ports:
+  - name: voice
+    protocol: udp
+    container: 7882
+    host: 7882
+    flexible: false
+    description: Voice and video in calls
+  - name: voice-tcp
+    protocol: tcp
+    container: 7881
+    host: 7881
+    flexible: false
+    description: Voice and video where UDP is blocked
+env:
+  FLUXER_DOMAIN: ${app.fqdn}
+  FLUXER_PUBLIC_SCHEME: https
+  FLUXER_PUBLIC_PORT: '443'
+  # Plain HTTP on 8080, behind the box's own web server.
+  FLUXER_EDGE_MODE: proxy
+  FLUXER_EDGE_TRUSTED_PROXIES: ${app.proxy_address}
+  # /run is empty and root's in this container; Fluxer makes this folder itself.
+  RUNTIME_DIRECTORY: /tmp/fluxer
+  # Accounts have a user name and no email address, and names carry no number behind them. Fluxer reads both at the first start only.
+  FLUXER_ACCOUNT_IDENTITY: username
+  FLUXER_TAG_STYLE: none
+  # Calls go to the box's address on the home network. Without this Fluxer asks the internet for the box's public address, which
+  # leads nowhere at home.
+  FLUXER_LIVEKIT_NODE_IP: ${platform.lan_address}
+  FLUXER_LIVEKIT_USE_EXTERNAL_IP: 'false'
+  # The box's own certificate authority, for YouEye ID on boxes without a public certificate. Fluxer replaces the usual variable.
+  FLUXER_NODE_EXTRA_CA_CERTS: /etc/youeye/trust/ca-bundle.crt
+  FLUXER_API_NODE_OPTIONS: --import=file:///youeye/youeye.mjs
+# Access: Fluxer has its own sign-in (YouEye ID), and its apps can't pass YouEye's gate.
+public_access: true
+sso:
+  callback: /auth/sso/callback
+  # Straight to YouEye ID, without Fluxer's own sign-in page.
+  entry: /login?sso=1
+  # Fluxer takes https addresses only.
+  public_issuer: true
+  # youeye.mjs looks for this group.
+  admin_group: admin
+  env:
+    FLUXER_SSO_ENABLED: 'true'
+    FLUXER_SSO_ISSUER: ${sso.issuer}
+    FLUXER_SSO_CLIENT_ID: ${sso.client_id}
+    FLUXER_SSO_CLIENT_SECRET: ${sso.client_secret}
+    FLUXER_SSO_SCOPE: openid email profile
+    FLUXER_SSO_DISPLAY_NAME: YouEye ID
+    FLUXER_SSO_AUTO_PROVISION: 'true'
+    # Without this the sign-in page asks for a user name and password, which nobody here has, and hides YouEye ID behind "Other ways
+    # to sign in". Only the value it starts with: what an admin saves in the admin panel (e.g. to let in guests) stays.
+    FLUXER_SSO_ENFORCED: 'true'
+    FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES: 'true'
+# What waits for the person in Fluxer: unread private messages, mentions and contact requests (youeye.mjs).
+notify:
+  inbox:
+    path: /api/youeye/inbox
+    id: id
+    changed: last
+    kind: type
+    titles:
+      message: '{who} wrote to you'
+      group: '{who} wrote in {place}'
+      mention: '{who} mentioned you in {place}'
+      friend: '{who} wants to be your friend on Fluxer'
+    message: '{text}'
+    link: '{link}'
+# Each person's own key: a sign-in of Fluxer that YouEye makes for them (setup/api-user.yaml).
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: header:Authorization
+      provision: setup
+      hint: >-
+        YouEye makes this key by itself once you have opened Fluxer and signed in with YouEye ID. Fluxer has no keys that
+        people can make by hand.
+      check: /api/v1/users/@me
+files:
+  # No shell braces and no JavaScript template strings here: they would be read as manifest variables.
+  - path: /youeye/setup.mjs
+    dir_mode: '0755'
+    template: |
+      // Run once by setup/install.yaml: what Fluxer's setup page does at its end, with the choice it starts on
+      // ("Only people you invite"), and user names taken from YouEye ID.
+      import http from 'node:http';
+
+      const wanted = {
+        registration: { mode: 'closed' },
+        sso: { username_from_provider: true },
+        app_public: { setup: { configured: true } },
+      };
+      // Fluxer checks YouEye ID when it saves this, and the first try can come before the two can reach each other.
+      async function save() {
+        for (let tries = 1; ; tries += 1) {
+          try {
+            return await ask('PATCH', wanted);
+          } catch (error) {
+            if (tries === 20) throw error;
+            await new Promise(done => setTimeout(done, 3000));
+          }
+        }
+      }
+      const ask = (method, body) => new Promise((done, failed) => {
+        const request = http.request({
+          socketPath: '/tmp/fluxer/operator.sock', method, path: '/admin/instance/config',
+          headers: { 'content-type': 'application/json' }, timeout: 30000,
+        }, async answer => {
+          try {
+            let text = '';
+            for await (const part of answer) text += part;
+            if (answer.statusCode !== 200) throw new Error('Fluxer answered HTTP ' + answer.statusCode + ': ' + text.slice(0, 300));
+            done(JSON.parse(text));
+          } catch (error) {
+            failed(error);
+          }
+        });
+        request.on('timeout', () => request.destroy(new Error('Fluxer did not answer')));
+        request.on('error', failed);
+        request.end(body && JSON.stringify(body));
+      });
+      if (!(await ask('GET')).app_public.setup.configured) await save();
+      const now = await ask('GET');
+      if (!now.app_public.setup.configured || now.registration.mode === 'open') throw new Error('The setup was not kept');
+      console.log('Fluxer is set up: new accounts ' + now.registration.mode + '.');
+  - path: /youeye/youeye.mjs
+    dir_mode: '0755'
+    template: |
+      // Runs inside Fluxer's API process (FLUXER_API_NODE_OPTIONS, a setting of Fluxer's own). Fluxer signs people in with
+      // YouEye ID by itself; this adds what it leaves open for a household:
+      //   - admins of the box are admins of Fluxer, and stop being one when they no longer are
+      //   - accounts stay with their people when the box gets another address
+      //   - each person's own key, which setup/api-user.yaml asks for
+      //   - what waits for a person, for YouEye's notifications
+      import { createHash, randomInt } from 'node:crypto';
+      import fs from 'node:fs';
+      import http from 'node:http';
+      import { createRequire } from 'node:module';
+      import { dirname } from 'node:path';
+      import { isMainThread } from 'node:worker_threads';
+
+      const env = process.env;
+      const ADMINS = 'admin';
+      const OPERATOR = env.FLUXER_OPERATOR_SOCKET;
+      const GIVEN = '/var/lib/fluxer/youeye-admins.json';
+      const SEEN = '/var/lib/fluxer/youeye-issuer.json';
+      const log = (...words) => console.log('YouEye:', ...words);
+      const wait = ms => new Promise(done => setTimeout(done, ms).unref());
+
+      // ---- Fluxer's database ---------------------------------------------------------------------------------------------
+      // One table of rows, with keys and values written as Fluxer writes them (PostgresKvQueryExecutor.ts).
+
+      const SEPARATOR = String.fromCharCode(31);
+      const typed = (type, value) => ({ __fluxer_type: type, value });
+      const big = value => typed('bigint', String(value));
+      const date = value => typed('date', value.toISOString());
+      const bytes = value => typed('buffer', value.toString('base64'));
+      const key = (...values) => values.map(one => JSON.stringify(one)).join(SEPARATOR);
+      const plain = value => (value && typeof value === 'object' && '__fluxer_type' in value ? value.value : value);
+
+      let pool;
+      const table = () => '"' + (env.FLUXER_POSTGRES_KV_TABLE || 'fluxer_kv') + '"';
+      // All rows whose key begins with this one (a person's).
+      async function rows(name, first) {
+        const where = ' WHERE table_name = $1 AND row_key COLLATE "C" > $2 AND row_key COLLATE "C" < $3 AND (expires_at IS NULL OR expires_at > now())';
+        return (await pool.query('SELECT row_data FROM ' + table() + where, [name, first + SEPARATOR, first + ' '])).rows.map(one => one.row_data);
+      }
+      async function row(name, id) {
+        return (await pool.query('SELECT row_data FROM ' + table() + ' WHERE table_name = $1 AND row_key = $2', [name, id])).rows[0]?.row_data;
+      }
+
+      // The person's account, by their subject at YouEye ID.
+      const account = async sub => plain((await row('user_sso_identities', key(env.FLUXER_SSO_ISSUER, sub)))?.user_id);
+
+      // ---- Admins --------------------------------------------------------------------------------------------------------
+
+      const operator = (method, path, body) => new Promise((done, failed) => {
+        const request = http.request({ socketPath: OPERATOR, method, path, headers: { 'content-type': 'application/json' }, timeout: 20000 }, async answer => {
+          try {
+            let text = '';
+            for await (const part of answer) text += part;
+            if (answer.statusCode >= 300) throw new Error('HTTP ' + answer.statusCode + ' ' + text.slice(0, 200));
+            done(text && JSON.parse(text));
+          } catch (error) {
+            failed(error);
+          }
+        });
+        request.on('timeout', () => request.destroy(new Error('no answer')));
+        request.on('error', failed);
+        request.end(body && JSON.stringify(body));
+      });
+
+      function kept(file) {
+        try {
+          return JSON.parse(fs.readFileSync(file, 'utf8'));
+        } catch (error) {
+          return null;
+        }
+      }
+      function keep(file, value) {
+        fs.writeFileSync(file + '.new', JSON.stringify(value), { mode: 0o600 });
+        fs.renameSync(file + '.new', file);
+      }
+      const given = () => new Set(kept(GIVEN));
+      const remember = list => keep(GIVEN, [...list]);
+
+      // Fluxer ties an account to YouEye ID's address, which changes with the box's. Its own call moves the accounts along.
+      async function follow() {
+        const before = kept(SEEN);
+        const now = env.FLUXER_SSO_ISSUER;
+        if (before === now) return;
+        for (let tries = 1; before; tries += 1) {
+          await wait(2000);
+          try {
+            const { moved_count } = await operator('POST', '/admin/sso-identities/migrate', { from_provider_id: before });
+            log('YouEye ID has a new address:', moved_count, 'accounts moved along');
+            break;
+          } catch (error) {
+            if (tries === 60) return log('accounts could not follow the new address of YouEye ID:', error.message);
+          }
+        }
+        keep(SEEN, now);
+      }
+
+      async function rights(user, admin) {
+        const now = plain((await row('users', key(big(user))))?.acls) || [];
+        const ours = given();
+        if (admin && !now.includes('*')) {
+          await operator('PUT', '/admin/users/' + user + '/acls', { acls: ['*'] });
+          ours.add(user);
+          remember(ours);
+        } else if (!admin && ours.has(user)) {
+          // Somebody who was made an admin in Fluxer itself stays one.
+          if (now.includes('*')) await operator('PUT', '/admin/users/' + user + '/acls', { acls: [] });
+          ours.delete(user);
+          remember(ours);
+        }
+      }
+
+      // Fluxer makes a new account after it has this answer.
+      async function arrived(person) {
+        const admin = Array.isArray(person.groups) && person.groups.includes(ADMINS);
+        for (const pause of [0, 200, 300, 500, 1000, 2000, 4000, 8000]) {
+          await wait(pause);
+          const user = await account(person.sub);
+          if (user) return await rights(user, admin);
+        }
+      }
+
+      // Who just signed in: Fluxer asks YouEye ID about them with the fetch of Node.js.
+      function signIns() {
+        const issuer = new URL(env.FLUXER_SSO_ISSUER);
+        const real = globalThis.fetch;
+        globalThis.fetch = async function (...asked) {
+          const answer = await real.apply(this, asked);
+          try {
+            const url = new URL(asked[0]?.url || String(asked[0]));
+            if (answer.ok && url.host === issuer.host && /\/userinfo\/?$/.test(url.pathname)) {
+              answer.clone().json().then(person => person.sub && arrived(person)).catch(error => log('rights were not set:', error.message));
+            }
+          } catch (error) { /* not an address */ }
+          return answer;
+        };
+      }
+
+      // ---- Each person's own key -------------------------------------------------------------------------------------------
+      // A sign-in like those of Fluxer's own apps, in its two tables (AuthSession.ts). Without auth_method it does not run out.
+
+      const LETTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+      async function makeKey(sub) {
+        const user = await account(sub);
+        if (!user) throw new Error('This person has no Fluxer account yet: they open Fluxer once and sign in with YouEye ID, then YouEye can make their key');
+        const token = 'flx_' + Array.from({ length: 36 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
+        const hash = bytes(createHash('sha256').update(token).digest());
+        const now = date(new Date());
+        const session = {
+          user_id: big(user), session_id_hash: hash, created_at: now, approx_last_used_at: now, client_ip: null, client_user_agent: 'YouEye', client_os: null,
+          client_country: null, app_platform: null, app_version: null, app_release_channel: null, app_build_number: null, app_beta_number: null,
+          auth_method: null, version: 1,
+        };
+        const put = 'INSERT INTO ' + table() + ' (table_name, partition_key, row_key, row_data) VALUES ($1, $2, $3, $4)';
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query(put, ['auth_sessions', key(hash), key(hash), JSON.stringify(session)]);
+          await client.query(put, ['auth_sessions_by_user_id', key(big(user), hash), key(big(user), hash), JSON.stringify({ user_id: big(user), session_id_hash: hash })]);
+          await client.query('COMMIT');
+        } catch (error) {
+          await client.query('ROLLBACK');
+          throw error;
+        } finally {
+          client.release();
+        }
+        return token;
+      }
+
+      // Fluxer hides threads and polls from apps that don't say they know them, as its own web app does. A caller with a key that
+      // YouEye made (an AI agent) can't say so itself.
+      const KNOWS = 'view_channel_members_permission,channel_threads,stage_channels,polls';
+      const ours = new Map();
+      async function ourKey(token) {
+        const hash = createHash('sha256').update(token).digest();
+        const name = hash.toString('hex');
+        if (!ours.has(name)) {
+          if (ours.size > 5000) ours.clear();
+          ours.set(name, (await row('auth_sessions', key(bytes(hash))))?.client_user_agent === 'YouEye');
+        }
+        return ours.get(name);
+      }
+
+      // Only root and Fluxer itself can open this socket, inside the container.
+      function keys() {
+        const path = dirname(OPERATOR) + '/youeye.sock';
+        fs.rmSync(path, { force: true });
+        const server = http.createServer(async (request, response) => {
+          try {
+            const sub = new URL(request.url, 'http://youeye').searchParams.get('sub');
+            if (request.method !== 'POST' || !sub) throw new Error('not understood');
+            response.end(JSON.stringify({ key: await makeKey(sub) }));
+          } catch (error) {
+            response.writeHead(400).end(JSON.stringify({ error: error.message }));
+          }
+        });
+        server.on('error', error => log('keys cannot be made:', error.message));
+        const before = process.umask(0o177);
+        server.listen(path, () => process.umask(before));
+        server.unref();
+      }
+
+      // ---- Notifications ---------------------------------------------------------------------------------------------------
+
+      const newer = (a, b) => BigInt(a) > BigInt(b || 0);
+      const nameOf = user => user?.global_name || user?.username || 'Somebody';
+      const sent = id => Number((BigInt(id) >> 22n) + 1420070400000n);
+
+      function muted(entry) {
+        if (!entry?.muted) return false;
+        const until = plain(entry.mute_config?.end_time);
+        return !until || new Date(until) > new Date();
+      }
+
+      function words(message, names) {
+        const text = String(message.content || '').replace(/<@!?(\d+)>/g, (all, id) => '@' + (names.get(id) || 'somebody')).replace(/<a?(:\w+:)\d+>/g, '$1').trim();
+        if (text) return text.slice(0, 200);
+        if (message.type === 3) return 'Called you';
+        if (message.attachments?.length) return message.attachments.length > 1 ? message.attachments.length + ' files' : message.attachments[0].filename || 'A file';
+        return 'Sent something';
+      }
+
+      // One entry for each conversation with unread messages, under its newest one. Everything is asked from Fluxer as the person;
+      // only how far they have read and what they muted comes from the database, for Fluxer tells its apps that over their open line.
+      async function inbox(request) {
+        const { address, port } = request.socket.server.address();
+        const host = ['0.0.0.0', '::', ''].includes(address) ? '127.0.0.1' : address;
+        const get = async path => {
+          const answer = await fetch('http://' + (host.includes(':') ? '[' + host + ']' : host) + ':' + port + path, {
+            headers: { authorization: request.headers.authorization || '', 'x-forwarded-for': request.headers['x-forwarded-for'] || '127.0.0.1' },
+            signal: AbortSignal.timeout(20000),
+          });
+          if (!answer.ok) throw Object.assign(new Error('Fluxer answered HTTP ' + answer.status), { status: answer.status });
+          return await answer.json();
+        };
+        const me = await get('/users/@me');
+        const read = new Map();
+        for (const one of await rows('read_states', key(big(me.id)))) {
+          if (one.mention_count > 0) read.set(plain(one.channel_id), plain(one.message_id));
+        }
+        const list = [];
+        const add = (entry, id) => list.push({ ...entry, last: id, at: sent(id) });
+
+        if (read.size) {
+          const quiet = new Map();
+          for (const one of await rows('user_guild_settings', key(big(me.id)))) {
+            const channels = new Map((plain(one.channel_overrides) || []).map(([id, entry]) => [plain(id), entry]));
+            quiet.set(plain(one.guild_id), { all: muted(one), channels });
+          }
+          const silent = (guild, channel) => quiet.get(guild)?.all || muted(quiet.get(guild)?.channels.get(channel));
+
+          const talks = (await get('/users/@me/channels')).filter(one => read.has(one.id) && one.last_message_id && !silent('0', one.id));
+          talks.sort((a, b) => (newer(a.last_message_id, b.last_message_id) ? -1 : 1));
+          for (const talk of talks.slice(0, 10)) {
+            const unread = (await get('/channels/' + talk.id + '/messages?limit=10')).filter(one => newer(one.id, read.get(talk.id)) && one.author?.id !== me.id);
+            if (!unread.length) continue;
+            const names = new Map(unread.flatMap(one => one.mentions || []).map(one => [one.id, nameOf(one)]));
+            const group = talk.type === 3;
+            add({
+              id: 'talk-' + talk.id, type: group ? 'group' : 'message', who: nameOf(unread[0].author), place: talk.name || 'a group',
+              text: words(unread[0], names), link: '/channels/@me/' + talk.id,
+            }, unread[0].id);
+          }
+
+          const mentions = (await get('/users/@me/mentions?limit=25')).filter(one => read.has(one.channel_id) && newer(one.id, read.get(one.channel_id)));
+          const places = new Map();
+          for (const mention of mentions) {
+            if (!places.has(mention.channel_id)) places.set(mention.channel_id, await get('/channels/' + mention.channel_id).catch(() => null));
+            const place = places.get(mention.channel_id);
+            if (!place?.guild_id || silent(place.guild_id, place.id)) continue;
+            add({
+              id: 'mention-' + mention.id, type: 'mention', who: nameOf(mention.author), place: '#' + place.name,
+              text: words(mention, new Map((mention.mentions || []).map(one => [one.id, nameOf(one)]))),
+              link: '/channels/' + place.guild_id + '/' + place.id + '/' + mention.id,
+            }, mention.id);
+          }
+        }
+        for (const one of await get('/users/@me/relationships')) {
+          if (one.type === 3) list.push({ id: 'friend-' + one.id, type: 'friend', who: nameOf(one.user), text: '', last: one.since || one.id, at: Date.parse(one.since) || 0, link: '/channels/@me' });
+        }
+        return list.sort((a, b) => b.at - a.at);
+      }
+
+      function answers() {
+        const emit = http.Server.prototype.emit;
+        http.Server.prototype.emit = function (event, request, response, ...rest) {
+          if (event === 'request' && /^(\/api)?(\/v1)?\/youeye\/inbox(\?|$)/.test(request.url)) {
+            inbox(request).then(list => [200, list], error => [error.status === 401 ? 401 : 502, { error: error.message }])
+              .then(([status, body]) => response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body)));
+            return true;
+          }
+          const token = event === 'request' && !request.headers['x-fluxer-features'] && request.headers.authorization;
+          if (token && token.startsWith('flx_')) {
+            ourKey(token).catch(() => false).then(yes => {
+              if (yes) {
+                request.headers['x-fluxer-features'] = KNOWS;
+                request.rawHeaders.push('X-Fluxer-Features', KNOWS);
+              }
+              emit.call(this, event, request, response, ...rest);
+            });
+            return true;
+          }
+          return emit.call(this, event, request, response, ...rest);
+        };
+      }
+
+      // The other programs that Fluxer starts with the same Node.js settings are left alone.
+      if (isMainThread && OPERATOR && env.FLUXER_POSTGRES_HOST && /AppEntrypoint\.js$/.test(process.argv[1] || '')) {
+        const pg = createRequire('/opt/fluxer/current/api/')('pg');
+        pool = new pg.Pool({
+          host: env.FLUXER_POSTGRES_HOST, port: Number(env.FLUXER_POSTGRES_PORT) || 5432, user: env.FLUXER_POSTGRES_USERNAME || 'fluxer',
+          database: env.FLUXER_POSTGRES_DATABASE || 'fluxer', password: env.FLUXER_POSTGRES_PASSWORD, max: 2, allowExitOnIdle: true,
+        });
+        pool.on('error', error => log('the database went away:', error.message));
+        answers();
+        keys();
+        if (env.FLUXER_SSO_ISSUER) {
+          signIns();
+          follow().catch(error => log(error.message));
+        }
+      }
