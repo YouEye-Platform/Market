@@ -1,13 +1,13 @@
 # What upstream Yuvomi can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2.104.0"
-checked: 2026-12-30
+upstream: "2.105.0"
+checked: 2027-01-02
 sources:
-  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/README.md
-  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/.env.example
-  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/docs/notification-webhooks.md
-  - https://github.com/ulsklyc/yuvomi/tree/v2.104.0/server/auth
-  - https://github.com/ulsklyc/yuvomi/tree/v2.104.0/server/mcp
-  - https://github.com/ulsklyc/yuvomi/blob/v2.104.0/server/services/email.js
+  - https://github.com/ulsklyc/yuvomi/blob/v2.105.0/README.md
+  - https://github.com/ulsklyc/yuvomi/blob/v2.105.0/.env.example
+  - https://github.com/ulsklyc/yuvomi/blob/v2.105.0/docs/notification-webhooks.md
+  - https://github.com/ulsklyc/yuvomi/tree/v2.105.0/server/auth
+  - https://github.com/ulsklyc/yuvomi/tree/v2.105.0/server/mcp
+  - https://github.com/ulsklyc/yuvomi/blob/v2.105.0/server/services/email.js
 uses:
   - protocol: oidc
     how: OpenID Connect sign-in by discovery with PKCE (OIDC_* variables); new accounts are members, no role claim
@@ -85,7 +85,7 @@ offers:
   - protocol: api
     how: REST API with API tokens an admin creates (Settings → Household → API access) or YouEye makes per person, as Bearer or X-API-Key
   - protocol: mcp
-    how: MCP server at /mcp with the same API tokens
+    how: MCP server at /mcp with the same API tokens, or for AI apps that sign in through the browser (OAuth with a consent page, off until an admin turns it on)
   - protocol: ical
     how: Tokenized ICS feeds of the calendar for other calendar apps (/feed/…)
 notes: |

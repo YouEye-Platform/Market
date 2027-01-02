@@ -88,6 +88,8 @@ never:
   - "* /api/v1/split-expenses/groups/*/guests"
   - POST /api/v1/housekeeping/worker
   - "* /api/v1/permissions/**"
+  # AI apps that connect to Yuvomi by themselves: which ones, what each may do, and switching that on.
+  - "* /api/v1/oauth/**"
   - PUT /api/v1/health/caregivers/*
   # Backups, extensions, the server itself.
   - "* /api/v1/backup/**"

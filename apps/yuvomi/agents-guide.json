@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Yuvomi API",
-  "version": "2.104.0",
+  "version": "2.105.0",
   "description": "OpenAPI documentation for the Yuvomi family organizer backend."
  },
  "servers": [
@@ -122,6 +122,9 @@
   },
   {
    "name": "Permissions"
+  },
+  {
+   "name": "AI connections"
   }
  ],
  "paths": {
@@ -628,7 +631,31 @@
      "default": {
       "description": "See the summary"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "connect",
+      "in": "query",
+      "description": "Id of a connection request. The sign-in then ends at `/connect?request=<id>` instead of the start page, and the sign-in page keeps it as `connect` where the callback returns there. Anything else, or the parameter given twice, is ignored: the sign-in starts without it.",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{16,64}$"
+      },
+      "x-accepts": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      }
+     }
+    ]
    }
   },
   "/api/v1/auth/oidc/callback": {
@@ -3765,7 +3792,7 @@
       "description": "See the summary"
      }
     },
-    "description": "On a locked task (`locked: 1`) only the creator and administrators may change the definition - title, description, category, priority, dates, recurrence, points, visibility, tags, sync target, the lock itself, and assigning other members. Everyone else may still send the full body as long as the outcome differs only in `status` or in their own entry in `assigned_to`; anything else answers 403. The comparison is against the stored values, not against which fields were sent. Rotation fields follow the rule of the rest of the body: absent means untouched; `rotation_mode: null` clears mode, pool and pointer together. Sending only `rotation_pool` re-deals the pool positions but keeps the pointer, so an edited order continues the rotation from where it stands instead of resetting it; changing the mode starts the round fresh. Returns `{ data: Task }`; the task additionally carries `next_due_date` (YYYY-MM-DD) under the same rule as PATCH /tasks/{id}/status: the due date of the next occurrence still pending and visible to the caller when this call moved a recurring task into `done`, and `null` in every other case - no status change, a change that is not a transition into `done`, a task without recurrence, a series that has ended, or a next occurrence the caller cannot see. Clearing `due_date` removes every reminder of the task, the caller's and those of other members, in the same step (a reminder needs a due date); `reminders_removed_others` says how many of them belonged to other members, 0 in every other case.\n\nA refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506).",
+    "description": "On a locked task (`locked: 1`) only the creator and administrators may change the definition - title, description, category, priority, dates, recurrence, points, visibility, tags, sync target, the lock itself, and assigning other members. Everyone else may still send the full body as long as the outcome differs only in `status` or in their own entry in `assigned_to`; anything else answers 403. The comparison is against the stored values, not against which fields were sent. Rotation fields follow the rule of the rest of the body: absent means untouched; `rotation_mode: null` clears mode, pool and pointer together. Sending only `rotation_pool` re-deals the pool positions but keeps the pointer, so an edited order continues the rotation from where it stands instead of resetting it; changing the mode starts the round fresh. Returns `{ data: Task }`; the task additionally carries `next_due_date` (YYYY-MM-DD) under the same rule as PATCH /tasks/{id}/status: the due date of the next occurrence still pending and visible to the caller when this call moved a recurring task into `done`, and `null` in every other case - no status change, a change that is not a transition into `done`, a task without recurrence, a series that has ended, or a next occurrence the caller cannot see. Clearing `due_date` removes every reminder of the task, the caller's and those of other members, in the same step (a reminder needs a due date); `reminders_removed_others` says how many of them belonged to other members, 0 in every other case.\n\nA refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506), `cross_module_access` (403, only for a connected AI app: the task pays a visit of the household help, so its status belongs to a module no app can be given).",
     "security": [
      {
       "bearerAuth": []
@@ -3850,7 +3877,7 @@
       "description": "See the summary"
      }
     },
-    "description": "Body: { status, done_by_user_id? }. Sending `archived` files the task away without touching its status - use PATCH /archive instead. Deliberately open on a locked task: ticking one off is the interaction the lock exists to preserve. `done_by_user_id` names who actually did the task (#1205), which is not necessarily the caller - on a shared tablet it rarely is. It has to be a household member (400 otherwise), it only applies to the transition into `done` and is ignored on any other status change, and it decides where the points go: a named member who takes part in rewards receives them instead of the assignees, a named member who does not take part means no points at all rather than crediting someone who did not do it. Omit it and nothing changes: the history shows the caller and the assignees rule applies. The naming is as idempotent as the completion itself - correcting it means reopening the task and ticking it off again. A paired wall display reaches this route too, and only this one of the writing routes (#1209): for it the field is required rather than optional, only the transition into `done` is allowed, and the task has to be visible to the whole household, which answers 404 rather than 403 so an invisible task is not confirmed to exist. Returns `{ data: { id, status, archived_at, next_due_date } }`. `next_due_date` (YYYY-MM-DD) is the due date of the next occurrence still pending - not done and not archived, so one that is `in_progress` counts - when this call completed a recurring task, and `null` in every other case: a task without recurrence, a series that has ended, a status change that is not a transition into `done`, and the `archived` shortcut, which omits the field.\n\nA refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `display_action` (403, a paired display can only tick a task off), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506).",
+    "description": "Body: { status, done_by_user_id? }. Sending `archived` files the task away without touching its status - use PATCH /archive instead. Deliberately open on a locked task: ticking one off is the interaction the lock exists to preserve. `done_by_user_id` names who actually did the task (#1205), which is not necessarily the caller - on a shared tablet it rarely is. It has to be a household member (400 otherwise), it only applies to the transition into `done` and is ignored on any other status change, and it decides where the points go: a named member who takes part in rewards receives them instead of the assignees, a named member who does not take part means no points at all rather than crediting someone who did not do it. Omit it and nothing changes: the history shows the caller and the assignees rule applies. The naming is as idempotent as the completion itself - correcting it means reopening the task and ticking it off again. A paired wall display reaches this route too, and only this one of the writing routes (#1209): for it the field is required rather than optional, only the transition into `done` is allowed, and the task has to be visible to the whole household, which answers 404 rather than 403 so an invisible task is not confirmed to exist. Returns `{ data: { id, status, archived_at, next_due_date } }`. `next_due_date` (YYYY-MM-DD) is the due date of the next occurrence still pending - not done and not archived, so one that is `in_progress` counts - when this call completed a recurring task, and `null` in every other case: a task without recurrence, a series that has ended, a status change that is not a transition into `done`, and the `archived` shortcut, which omits the field.\n\nA refusal a user can reach carries a `reason` next to `error` (#1909): `tasks_task_not_found` (404, the task does not exist or is not visible to you - deleted, or made private), `display_action` (403, a paired display can only tick a task off), `task_foreign_series` (409, the task repeats in another app with a rule Yuvomi cannot follow - it is in `external_rrule` - and is ticked off there, #2506), `cross_module_access` (403, only for a connected AI app: the task pays a visit of the household help, so its status belongs to a module no app can be given).",
     "security": [
      {
       "bearerAuth": []
@@ -12294,7 +12321,7 @@
       "description": "See the summary"
      }
     },
-    "description": "Diacritic-insensitive full-text search across all family-visible calendar events. Returns `{ data: Event[], total }` sorted chronologically, at most 100; recurring matches resolve to their next occurrence. Backs the calendar toolbar search (#471).",
+    "description": "Diacritic-insensitive full-text search across all family-visible calendar events. Every word must match; of a longer query the first 32 different words are searched. Returns `{ data: Event[], total }` sorted chronologically, at most 100; recurring matches resolve to their next occurrence. Backs the calendar toolbar search (#471).",
     "security": [
      {
       "bearerAuth": []
@@ -23967,7 +23994,7 @@
       "description": "See the summary"
      }
     },
-    "description": "Household preferences. Language fields: `language` (explicitly chosen data language, or `null` for automatic), plus two read-only values — `language_effective` (what actually applies: `language`, else the language part of `region`, else `en`) and `language_auto` (what automatic mode alone would yield, ignoring `language`). The data language decides in which language the server *stores* content it generates itself - birthday event titles, loan instalments, and the public/school holiday names pulled from OpenHolidays (#946) - so that the API, the ICS feed and calendar sync all agree. Changing it re-syncs the holiday cache on the next run, because that cache holds translated names rather than keys. Weather fields: `weather_provider` (`open-meteo` | `openweathermap` | `null` = auto-detect from env), `weather_lat`, `weather_lon`, `weather_city`, `weather_units` (`metric` | `imperial`). `weather_source` (read-only) says which household weather configuration applies: `{ source, provider, lat, lon, city, units }` where `source` is `db` (stored here), `env` (`WEATHER_*` or legacy `OPENWEATHER_*` server environment) or `none`. A stored configuration always wins over the environment; the per-member location is not part of it. It never contains an API key. Holiday fields: `holiday_country` (ISO-3166 alpha-2 or `null`), `holiday_subdivision` (e.g. `DE-BY` or `null`), `holiday_group` (school-holiday group for multilingual cantons, e.g. `CH-BE-VS`, or `null`), `holiday_show_public`, `holiday_show_school` (booleans), `holiday_public_color`, `holiday_school_color` (hex), `holiday_extra_regions` (array of up to 9 extra `{ country, subdivision, group, color }` objects; absent/empty for single-region households), `holiday_last_sync`. Overview fields: `dashboard_widgets` (the tile arrangement that applies to the calling user) and `dashboard_today_glance` (header band on/off), plus `dashboard_widgets_default` / `dashboard_today_glance_default` (what the household published as its default, `dashboard_widgets_default` is `null` when nothing was published) and `dashboard_follows_default` (`true` when the caller has no arrangement of their own and therefore follows the household). Module colour overrides: `module_colors` returns the caller's per-module accent colour overrides as a plain object; each present key maps to `{light: '#RRGGBB', dark: '#RRGGBB'}`; absent modules are not included; an empty object means no overrides. `large_text` is the caller's own larger-text switch (default `false`).",
+    "description": "Household preferences. Language fields: `language` (explicitly chosen data language, or `null` for automatic), plus two read-only values — `language_effective` (what actually applies: `language`, else the language part of `region`, else `en`) and `language_auto` (what automatic mode alone would yield, ignoring `language`). The data language decides in which language the server *stores* content it generates itself - birthday event titles, loan instalments, and the public/school holiday names pulled from OpenHolidays (#946) - so that the API, the ICS feed and calendar sync all agree. Changing it re-syncs the holiday cache on the next run, because that cache holds translated names rather than keys. Weather fields: `weather_provider` (`open-meteo` | `openweathermap` | `null` = auto-detect from env), `weather_lat`, `weather_lon`, `weather_city`, `weather_units` (`metric` | `imperial`). `weather_source` (read-only) says which household weather configuration applies: `{ source, provider, lat, lon, city, units }` where `source` is `db` (stored here), `env` (`WEATHER_*` or legacy `OPENWEATHER_*` server environment) or `none`. A stored configuration always wins over the environment; the per-member location is not part of it. It never contains an API key. Holiday fields: `holiday_country` (ISO-3166 alpha-2 or `null`), `holiday_subdivision` (e.g. `DE-BY` or `null`), `holiday_group` (school-holiday group for multilingual cantons, e.g. `CH-BE-VS`, or `null`), `holiday_show_public`, `holiday_show_school` (booleans), `holiday_public_color`, `holiday_school_color` (hex), `holiday_extra_regions` (array of up to 9 extra `{ country, subdivision, group, color }` objects; absent/empty for single-region households), `holiday_last_sync`. Overview fields: `dashboard_widgets` (the tile arrangement that applies to the calling user) and `dashboard_today_glance` (header band on/off), plus `dashboard_widgets_default` / `dashboard_today_glance_default` (what the household published as its default, `dashboard_widgets_default` is `null` when nothing was published) and `dashboard_follows_default` (`true` when the caller has no arrangement of their own and therefore follows the household). Module colour overrides: `module_colors` returns the caller's per-module accent colour overrides as a plain object; each present key maps to `{light: '#RRGGBB', dark: '#RRGGBB'}`; absent modules are not included; an empty object means no overrides. `large_text` is the caller's own larger-text switch (default `false`). `ai_connect_enabled` (household, default `false`) says whether AI apps may be connected to this household at all. `ai_apps_visible` (read-only boolean) is true when AI apps can be connected here right now, or while the caller still has an open connection; it decides whether the app shows the sheet \"AI apps\".",
     "security": [
      {
       "bearerAuth": []
@@ -23990,7 +24017,7 @@
       "description": "See the summary"
      }
     },
-    "description": "`language` is admin-only: an ISO-639-1 code with a locale file, or `null`/`\"\"` to fall back to automatic derivation from `region`. Changing it (or `region`, or `date_format`) re-titles the stored birthday events so every channel stays consistent. `timezone` is admin-only too: an IANA zone (validated against ICU, so aliases like `Europe/Kiev` are accepted), or `null`/`\"\"` to fall back to the `TZ` env var, then the host zone, then UTC. It is the household zone used wherever a time carries none of its own - the calendar day server-side jobs call \"today\", the zone of the exported ICS feed, and the clock time events arrive with in Google and Outlook. The GET response carries both views: `timezone` (what is chosen, `null` for automatic) and `timezone_effective` (what applies, never `null`). `timezone_hint_dismissed` (admin-only boolean, household-wide) records that an admin has answered the question whether the household should adopt the browser zone; every accepted `timezone` write sets it to `true` as well. Weather fields (`weather_provider`, `weather_lat`, `weather_lon`, `weather_city`, `weather_units`) and holiday fields (`holiday_country`, `holiday_subdivision`, `holiday_group`, `holiday_show_public`, `holiday_show_school`, `holiday_public_color`, `holiday_school_color`, `holiday_extra_regions`) are admin-only. `weather_lat`/`weather_lon` are validated to ±90 / ±180, and `null` deletes them; colors must be 6-digit hex. Module feature toggles `health_cycle_enabled` (show the health cycle tab household-wide) and `rewards_require_approval` (redemptions need admin approval) are admin-only booleans, both default `true`. `tasks_late_decay_enabled` (admin-only boolean, default `false`) is the late-completion decay: a task completed after its `due_date` earns one point less per full overdue day (calendar days in the household zone), never below one point; the ledger rows of a reduced earning carry `decay_days` and `base_points`, other earn rows keep both `null`. `health_cycle_enabled_user` is the per-user opt-out for the same tab and is writable by anyone for themselves; it can only narrow the household setting, never widen it. The GET response exposes all three views: `health_cycle_enabled` (household), `health_cycle_enabled_user` (mine) and the read-only `health_cycle_effective` (both combined, which is what the UI renders). Overview fields: `dashboard_widgets` (array of `{id, visible, order, size, options?}`; `options` is stored but not interpreted - the server validates only its shape: a flat object, at most 8 keys, values boolean, finite number, short string or list of short strings) and `dashboard_today_glance` are personal and writable by anyone for themselves; sending `null` for either deletes the personal value, so the caller follows the household default again - including every later change to it. `dashboard_widgets_default` and `dashboard_today_glance_default` are the household default and admin-only; they never overwrite a member who has an arrangement of their own, and `null` removes the default. `module_colors` is per-user (any member may write their own). Each entry is `{light?: '#RRGGBB', dark?: '#RRGGBB'}` with at least one of the two; a theme left out or `null` follows the built-in token colour, and a `null` entry removes that module's override. Keys must be a built-in module id, `kitchen` (the four kitchen modules as one, as in navigation) or `third-party-<id>`; other keys are dropped without an error. PATCH semantics: unmentioned keys are left intact; `{}` is a no-op. A patch after which more than 30 entries would stand is refused with `400`, and nothing of it is written. `large_text` (boolean, default `false`) is per-user: larger text in the app for the calling member only; any other type is refused with `400`. `contact_name_order` (household-wide, any member: `given_first`, the default, or `family_first`) decides how contacts are named wherever they are shown - `display_name` of a contact, the search, the birthday link and import, the member candidates of a split group; stored names, the vCard export and CardDAV are untouched. The household fields `currency`, `app_name`, `housekeeping_payment_tasks` and `calendar_default_duration` are admin-only as well; a member who sends one of them gets `403` with `reason: 'admin_required'`, also for an invalid value, and nothing of the patch is written. The body is required and must be an object; every field in it is checked by the settings registry, not by the document, and an unknown or read-only key is ignored.",
+    "description": "`language` is admin-only: an ISO-639-1 code with a locale file, or `null`/`\"\"` to fall back to automatic derivation from `region`. Changing it (or `region`, or `date_format`) re-titles the stored birthday events so every channel stays consistent. `timezone` is admin-only too: an IANA zone (validated against ICU, so aliases like `Europe/Kiev` are accepted), or `null`/`\"\"` to fall back to the `TZ` env var, then the host zone, then UTC. It is the household zone used wherever a time carries none of its own - the calendar day server-side jobs call \"today\", the zone of the exported ICS feed, and the clock time events arrive with in Google and Outlook. The GET response carries both views: `timezone` (what is chosen, `null` for automatic) and `timezone_effective` (what applies, never `null`). `timezone_hint_dismissed` (admin-only boolean, household-wide) records that an admin has answered the question whether the household should adopt the browser zone; every accepted `timezone` write sets it to `true` as well. Weather fields (`weather_provider`, `weather_lat`, `weather_lon`, `weather_city`, `weather_units`) and holiday fields (`holiday_country`, `holiday_subdivision`, `holiday_group`, `holiday_show_public`, `holiday_show_school`, `holiday_public_color`, `holiday_school_color`, `holiday_extra_regions`) are admin-only. `weather_lat`/`weather_lon` are validated to ±90 / ±180, and `null` deletes them; colors must be 6-digit hex. Module feature toggles `health_cycle_enabled` (show the health cycle tab household-wide) and `rewards_require_approval` (redemptions need admin approval) are admin-only booleans, both default `true`. `tasks_late_decay_enabled` (admin-only boolean, default `false`) is the late-completion decay: a task completed after its `due_date` earns one point less per full overdue day (calendar days in the household zone), never below one point; the ledger rows of a reduced earning carry `decay_days` and `base_points`, other earn rows keep both `null`. `health_cycle_enabled_user` is the per-user opt-out for the same tab and is writable by anyone for themselves; it can only narrow the household setting, never widen it. The GET response exposes all three views: `health_cycle_enabled` (household), `health_cycle_enabled_user` (mine) and the read-only `health_cycle_effective` (both combined, which is what the UI renders). Overview fields: `dashboard_widgets` (array of `{id, visible, order, size, options?}`; `options` is stored but not interpreted - the server validates only its shape: a flat object, at most 8 keys, values boolean, finite number, short string or list of short strings) and `dashboard_today_glance` are personal and writable by anyone for themselves; sending `null` for either deletes the personal value, so the caller follows the household default again - including every later change to it. `dashboard_widgets_default` and `dashboard_today_glance_default` are the household default and admin-only; they never overwrite a member who has an arrangement of their own, and `null` removes the default. `module_colors` is per-user (any member may write their own). Each entry is `{light?: '#RRGGBB', dark?: '#RRGGBB'}` with at least one of the two; a theme left out or `null` follows the built-in token colour, and a `null` entry removes that module's override. Keys must be a built-in module id, `kitchen` (the four kitchen modules as one, as in navigation) or `third-party-<id>`; other keys are dropped without an error. PATCH semantics: unmentioned keys are left intact; `{}` is a no-op. A patch after which more than 30 entries would stand is refused with `400`, and nothing of it is written. `large_text` (boolean, default `false`) is per-user: larger text in the app for the calling member only; any other type is refused with `400`. `contact_name_order` (household-wide, any member: `given_first`, the default, or `family_first`) decides how contacts are named wherever they are shown - `display_name` of a contact, the search, the birthday link and import, the member candidates of a split group; stored names, the vCard export and CardDAV are untouched. The household fields `currency`, `app_name`, `housekeeping_payment_tasks`, `calendar_default_duration` and `ai_connect_enabled` (boolean, default `false`) are admin-only as well; a member who sends one of them gets `403` with `reason: 'admin_required'`, also for an invalid value, and nothing of the patch is written. The body is required and must be an object; every field in it is checked by the settings registry, not by the document, and an unknown or read-only key is ignored.",
     "security": [
      {
       "bearerAuth": []
@@ -24763,7 +24790,7 @@
       "description": "See the summary"
      }
     },
-    "description": "Query `q` (at least 2 characters). Every word must match (AND); from 3 characters a word also matches inside longer words (\"milk\" finds \"oatmilk\"), accents and ß/ss are folded. Returns one list per result type, at most 5 hits each: `tasks`, `events`, `notes`, `contacts`, `items`, `meds`, `activities`, `waste`, `recipes`, `pantry`, `inventory`, `documents`, `birthdays`, `budget`. A type stays an empty list when its module is denied to the caller (role or token scope) or switched off for the household; rows follow the visibility rules of the module list they come from. A hit whose words are not all in its `title` carries `excerpt`: a short piece of the first visible field that holds a missing word (description, note text, notes), cut at word boundaries with `…` where it was shortened. A hit in `tasks` carries `archived_at` like the task list does (a timestamp, or `null`): archived tasks are found and stand last, so with five or more other hits an archived one is not among them. A recurring event in `events` carries the `start_datetime` of its next occurrence from today (household time zone, looking two years ahead), as `GET /api/v1/calendar/search` does; `id` stays the id of the series. A series without an upcoming occurrence keeps the start of its first one. Up to v2.71.0 the series start was returned. A hit in `birthdays` carries `year_unknown` (boolean): only day and month of its `birth_date` are known (#2095).",
+    "description": "Query `q` (at least 2 characters). Every word must match (AND); a repeated word counts once, and of a longer query the first 32 different words are searched; from 3 characters a word also matches inside longer words (\"milk\" finds \"oatmilk\"), accents and ß/ss are folded. Returns one list per result type, at most 5 hits each: `tasks`, `events`, `notes`, `contacts`, `items`, `meds`, `activities`, `waste`, `recipes`, `pantry`, `inventory`, `documents`, `birthdays`, `budget`. A type stays an empty list when its module is denied to the caller (role or token scope) or switched off for the household; rows follow the visibility rules of the module list they come from. A hit whose words are not all in its `title` carries `excerpt`: a short piece of the first visible field that holds a missing word (description, note text, notes), cut at word boundaries with `…` where it was shortened. A hit in `tasks` carries `archived_at` like the task list does (a timestamp, or `null`): archived tasks are found and stand last, so with five or more other hits an archived one is not among them. A recurring event in `events` carries the `start_datetime` of its next occurrence from today (household time zone, looking two years ahead), as `GET /api/v1/calendar/search` does; `id` stays the id of the series. A series without an upcoming occurrence keeps the start of its first one. Up to v2.71.0 the series start was returned. A hit in `birthdays` carries `year_unknown` (boolean): only day and month of its `birth_date` are known (#2095).",
     "security": [
      {
       "bearerAuth": []
@@ -40247,6 +40274,266 @@
       "in": "path",
       "required": true,
       "description": "Member the overrides belong to.",
+      "schema": {
+       "type": "integer",
+       "maximum": 9007199254740991
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/requests/{id}": {
+   "get": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "Read what an AI app asks for",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Id of the request, from `/connect?request=<id>`.",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{16,64}$"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/requests/{id}/decision": {
+   "post": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "Agree to or refuse the request of an AI app",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Id of the request, from `/connect?request=<id>`.",
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_-]{16,64}$"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/connections": {
+   "get": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "List connected AI apps",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "End the connections of all AI apps",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/status": {
+   "get": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "Read the state of the AI app connections",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/connections/{id}": {
+   "delete": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "End the connection of an AI app",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Connection ID",
+      "schema": {
+       "type": "integer",
+       "maximum": 9007199254740991
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/clients": {
+   "get": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "List AI apps registered by hand",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "Register an AI app by hand",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/oauth/clients/{id}": {
+   "delete": {
+    "tags": [
+     "AI connections"
+    ],
+    "summary": "Revoke an AI app registered by hand",
+    "responses": {
+     "default": {
+      "description": "See the summary"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     },
+     {
+      "apiKeyAuth": []
+     },
+     {
+      "cookieAuth": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "ID of the registered app",
       "schema": {
        "type": "integer",
        "maximum": 9007199254740991

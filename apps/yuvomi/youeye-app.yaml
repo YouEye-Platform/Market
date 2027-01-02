@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: yuvomi
-version: 2.104.0
+version: 2.105.0
 name: Yuvomi
 # lan_access (0.6.22), per-person app keys and agents' tools (0.11.0), notify: (0.14.0).
 requires: {youeye: ">=0.14.0"}
@@ -22,12 +22,17 @@ listing:
     the admin account. Admins make others admins under Settings → Family ("System admin") and set what each family
     role may see. People without a YouEye account get an invitation or an account from an admin.
 
+    AI apps on a computer at home, such as Claude Code or Codex, can connect to Yuvomi with your consent (Settings →
+    Account → AI apps). An admin turns this on first under Settings → Household → API access. What such an app reads goes
+    to the company behind it. AI apps that connect from the internet, such as Claude or ChatGPT in the browser, can't
+    reach a Yuvomi that is only in your home.
+
     Yuvomi keeps a daily backup of its database (7 days) inside the app, besides YouEye's own backups. Calendar sync
     (Google, Outlook, CalDAV), Paperless-ngx, Immich, Home Assistant, weather and notifications (ntfy, Gotify,
     webhooks, email) are opt-in in its settings.
 
     Yuvomi has its own sign-in, so it installs with public access: anyone on your network can reach it, and the
-    app on phones and tablets, calendar feeds and API tokens work. To keep it to people with a YouEye account instead,
+    app on phones and tablets, calendar feeds, API tokens and AI apps work. To keep it to people with a YouEye account instead,
     turn public access off in the install dialog or later in the app's access settings.
 
     Reminders in YouEye: your own Yuvomi reminders come to your notifications in YouEye when they are due, for
@@ -35,28 +40,27 @@ listing:
     Only you get yours, also the private ones. Reminders to take medication come only from Yuvomi itself. The
     notification channels in Yuvomi's settings (ntfy, Gotify, webhooks) stay your household's own.
   release_notes: |
-    **A large update for the whole family planner.**
+    **A security release. Please update soon.**
+
+    Fixed:
+    - One very long search by somebody who is signed in could stop Yuvomi for everybody.
+    - Somebody who may only look at the tasks, calendar, shopping or contacts no longer sees the addresses of the
+      accounts they come from.
+    - An AI app's request could reach another entry than the one it named, and delete a whole task or event instead of
+      a comment.
 
     New:
-    - **Calendar:** a column for each person, a view with one block per day, comments on events, copying an event,
-      repeats such as "the third Sunday", and more than one holiday region.
-    - **Tasks:** routines that don't pile up when a turn is missed, templates, and ticking off on the kitchen tablet.
-    - **Kitchen:** fill in a recipe from a web page, see what you can cook from the pantry, give a meal a start time and a
-      reminder such as "Thaw the beef", and plan where to buy each thing on the shopping list.
-    - **Budget:** read in the file your bank exports, split an expense while you add it, and subscriptions that renew
-      by themselves.
-    - **For everyone:** larger text for your own account, one summary a day if you want it, anniversaries beside
-      birthdays, and Catalan.
-
-    Your reminders for planned meals come to you in YouEye too, with your note, if Yuvomi's notifications are on.
+    - **AI apps on your own computer can connect to Yuvomi with your consent**, for example Claude Code or Codex. You sign in,
+      and choose for tasks, shopping, calendar and meals whether the app may read, change or do neither. It is off
+      until an admin turns it on under Settings → Household → API access, and an admin then allows each member. You see
+      and end your connections under Settings → Account → AI apps.
+    - AI apps find repeating events that have a time zone of their own.
 
     Good to know:
-    - The update converts Yuvomi's data at its first start. With many large documents that takes longer than usual.
-    - School holidays disappear in many countries until you choose your region in the calendar settings.
-    - Subscribed calendars and recipes from Mealie are read once more in full at the first sync.
-    - Immich albums on the kitchen tablet need Immich 1.135 or newer.
-    - Making somebody an admin, restoring a backup and changing the mail server now need you to be signed in in the
-      browser. A key alone is no longer enough.
+    - What an AI app reads goes to the company behind it.
+    - Claude and ChatGPT in the browser or on a phone connect from the internet, so they can't reach a Yuvomi that is
+      only in your home.
+    - A search uses the first 32 different words.
   category: productivity
   tags: [family, planner, calendar, tasks, budget, meals, shopping]
   icon: house-heart
@@ -71,8 +75,8 @@ listing:
   source_code: https://github.com/ulsklyc/yuvomi
   support: https://github.com/ulsklyc/yuvomi/issues
   docs: https://github.com/ulsklyc/yuvomi/tree/main/docs
-# 2.104.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
-image: ghcr.io/ulsklyc/yuvomi@sha256:2948d84590f81700af509dfee350cfdd0351307722a268bba814600a6cc7b7d8
+# 2.105.0, multi-arch index (linux/amd64, linux/arm64), built by upstream
+image: ghcr.io/ulsklyc/yuvomi@sha256:dd0b35ba765671b67285b859423cce343be6e54e62d04a9410aa1d130d99dbcc
 port: 3000
 # /readyz answers 200 only once the database is open, migrated and /data writable (503 with a reason otherwise); the
 # server listens only after the migrations ran. /health would answer the SPA's HTML to a browser Accept header.
@@ -121,8 +125,9 @@ credentials:
   - {label: Admin Account, username: admin, password: admin_password}
 # A person's own Yuvomi API token, made by YouEye when they, a connection or an AI agent acting for them needs one
 # (setup/api-user.yaml); an admin can also make one for them in Yuvomi (the hint). Yuvomi's own MCP server takes the
-# same token, but it doesn't mark which of its tools only read, and one of them reaches the whole API, so agents get
-# the few calls below instead.
+# same token, but one of its tools reaches the whole API, past the rules in agents.yaml, so agents get the few calls
+# below and the API by those rules instead. AI apps outside YouEye connect to it by themselves (OAuth, from 2.105.0;
+# off until an admin turns it on; it needs BASE_URL to be an https address without a path, which ours is).
 # Each person's own due reminders, read with their key (GET /api/v1/reminders/pending, server/routes/reminders.js: theirs
 # only, private ones too, until they dismiss them). Not Yuvomi's household channel: it goes to everyone, and needs an
 # admin's session and NOTIFICATION_ALLOW_PRIVATE_NETWORK. Medication has its own reminders (Web Push), not in this list.
