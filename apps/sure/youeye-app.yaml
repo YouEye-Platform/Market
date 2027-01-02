@@ -1,0 +1,546 @@
+schema: youeye.app.v1
+id: sure
+version: 2026.12.31
+name: Sure
+listing:
+  tagline: All your money in one place
+  description: Accounts, spending, budgets, investments and net worth for your household
+  long_description: |
+    Sure puts everything you own and owe in one picture: bank accounts, cards, loans, investments, crypto, a house, a
+    car. You see your net worth and how it changes, where the money goes each month, your budgets, and the subscriptions
+    that come back. It carries on from Maybe Finance, and its community develops it further.
+
+    **Who it is for.** A household that wants the whole picture without becoming a bookkeeper. Other money apps in the
+    Market do one thing in more depth: Actual Budget gives every euro or dollar a job before you spend it, Firefly III
+    keeps strict books with rules and reports, and Ghostfolio looks at investments only.
+
+    **Getting your money in.** Type it in, import a file from your bank (CSV or QIF) or from Actual Budget, YNAB, Mint or
+    Monarch, or connect a bank with an account you have at a service such as SimpleFIN, Enable Banking or Plaid. Prices
+    and exchange rates come from Yahoo Finance, without a key.
+
+    **Yours, or shared.** Everyone starts with finances of their own that nobody else sees. To keep one household
+    together, invite the other person under Settings, Profile, with the email address they have in YouEye, before they open Sure
+    for the first time. You choose which accounts you share.
+
+    **With YouEye AI** you can ask about your money in a chat, have transactions sorted into categories and shops
+    recognised, and read bank statements from a PDF. When your YouEye AI also has a model for search (embeddings), the chat
+    can look things up in documents you upload. Each person turns the assistant on for themself. Nothing goes to an AI
+    provider you haven't set up in YouEye, and without AI everything else works.
+
+    **Sign-in.** Sign in with YouEye ID. Admins of your box can also change Sure's server settings; YouEye decides that
+    at each sign-in. People without a YouEye account can sign up in Sure with an email address and a password. It installs with
+    public access: anyone on your network can open its address, but sees only what is theirs.
+
+    **Notifications.** Sure looks at your finances once a day and tells you what stands out, such as an account about to
+    run low. YouEye shows you the important ones, each person their own. Turn on "Preview features" in Sure under Settings, Preferences for
+    that.
+
+    Sure's apps for Android and iPhone connect to your box's address too; they cover the basics, the web page does
+    everything. Sure shows your money, it can't move it, and it gives no financial advice.
+  release_notes: |
+    First Market release: Sure 2026.12.31, with sign-in through YouEye ID.
+  category: productivity
+  tags: [finance, budget, net worth, investments, spending]
+  icon: wallet
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/dashboard-light.webp, caption: "Net worth, cash flow and spending, with the assistant beside them"}
+    - {path: screenshots/dashboard-dark.webp, caption: "The same dashboard in dark mode"}
+  website: https://sure.am
+  developer: Sure contributors
+  license: AGPL-3.0
+  source_code: https://github.com/we-promise/sure
+  support: https://github.com/we-promise/sure/discussions
+  docs: https://docs.sure.am
+# Each person's own key, notifications and the search model of YouEye AI.
+requires: {youeye: '>=0.14.0'}
+# 2026.12.31 (stable), multi-arch index (linux/amd64, linux/arm64)
+image: ghcr.io/we-promise/sure@sha256:484791fa7d923979eeb058e67ff00a8b5a294f8b543ff12f7570b358dd700fe5
+port: 3000
+# Answers once Rails has started; the image migrates the database before that.
+health: {path: /up, timeout: 300}
+# Prices, exchange rates, logos of shops and the bank services people connect.
+internet: true
+database: {sidecar: postgres, name: sure, user: sure}
+data:
+  # Uploaded files: statements, receipts, pictures, exports.
+  - /rails/storage
+command: [/bin/bash, /rails/storage/youeye/start.sh]
+env:
+  SELF_HOSTED: 'true'
+  # People's bank connections and keys are encrypted with keys made from it, so it never changes.
+  SECRET_KEY_BASE: ${secret.secret_key_base}
+  DB_HOST: ${sidecar.postgres.host}
+  DB_PORT: '5432'
+  POSTGRES_USER: sure
+  POSTGRES_PASSWORD: ${secret.db_password}
+  POSTGRES_DB: sure
+  REDIS_URL: redis://${sidecar.valkey.host}:6379/1
+  APP_DOMAIN: ${app.fqdn}
+  APP_URL: ${app.url}
+  APP_PROTOCOL: https
+  # YouEye's web server speaks https and sends people there; the health check asks over http.
+  RAILS_FORCE_SSL: 'false'
+  RAILS_ASSUME_SSL: 'true'
+  # Upstream's default, Twelve Data, needs a key. An admin can choose another under Settings, Self-hosting.
+  EXCHANGE_RATE_PROVIDER: yahoo_finance
+  SECURITIES_PROVIDER: yahoo_finance
+  AUTO_SYNC_TIMEZONE: ${platform.timezone}
+  MARKET_DATA_SYNC_TIMEZONE: ${platform.timezone}
+  WEB_PUSH_VAPID_SUBJECT: ${app.url}
+secrets:
+  secret_key_base: {kind: hex, length: 64}
+  db_password: {length: 32}
+  admin_password: {length: 24}
+# Access: Sure has its own sign-in (YouEye ID, or an email address and password), and its phone apps can't pass YouEye's gate.
+public_access: true
+credentials:
+  - {label: Sure administrator (for recovery only), username: admin@youeye.local, password: admin_password}
+# config/auth.yml's provider "openid_connect". The phone and desktop apps come back to the same address; Sure sends them
+# on from there.
+sso:
+  callback: /auth/openid_connect/callback
+  admin_group: admin
+  env:
+    OIDC_ISSUER: ${sso.issuer}
+    OIDC_CLIENT_ID: ${sso.client_id}
+    OIDC_CLIENT_SECRET: ${sso.client_secret}
+    OIDC_REDIRECT_URI: ${sso.callback_url}
+    OIDC_BUTTON_LABEL: Sign in with ${identity.name}
+    YOUEYE_ADMIN_GROUP: ${sso.admin_group}
+# YouEye AI for the chat, categories, shops and PDF statements, and its embedding model for uploaded documents.
+# start.sh gives the last its names, and takes everything away while AI is turned off for Sure.
+ai:
+  env:
+    OPENAI_URI_BASE: ${ai.openai_base_url}
+    OPENAI_ACCESS_TOKEN: ${ai.api_key}
+    OPENAI_MODEL: ${ai.default_model}
+    YOUEYE_EMBEDDING_MODEL: ${ai.embedding_model}
+# The box's mail, for invitations, reports and forgotten passwords. YouEye writes changed settings under these names
+# too; start.sh gives them Sure's.
+smtp:
+  env:
+    SMTP_HOST: ${smtp.host}
+    SMTP_PORT: ${smtp.port}
+    SMTP_USERNAME: ${smtp.user}
+    SMTP_PASSWORD: ${smtp.password}
+    SMTP_FROM: ${smtp.from}
+# What Sure found out about the person's finances, once a day. It pushes the same ones (priority high) only to browsers. For
+# a person without "Preview features" it answers 403, which YouEye passes over.
+notify:
+  inbox:
+    path: /api/v1/insights
+    list: insights
+    id: id
+    when: {status: active, priority: high}
+    title: '{title}'
+    message: '{body}'
+    link: /insights
+# Each person's own key (setup/api-user.yaml).
+api:
+  base: /api/v1
+  auth:
+    - id: own
+      principal: user
+      scheme: header:X-Api-Key
+      provision: setup
+      hint: >-
+        In Sure, open Settings → API keys and create a key. Give it a name, choose Read/Write, and copy it.
+      check: /api/v1/family_settings
+  # Only looks: a new transaction goes into an object of its own in the body, which a tool can't say. Agents add one through
+  # the whole API (agents.yaml).
+  tools:
+    - name: list_accounts
+      description: The person's accounts (bank, cards, loans, investments, property) with their ids, kinds and balances.
+      access: read
+      method: GET
+      path: /api/v1/accounts
+      query: {per_page: '100'}
+    - name: net_worth
+      description: The person's net worth now, with the totals of what they own and what they owe.
+      access: read
+      method: GET
+      path: /api/v1/balance_sheet
+    - name: search_transactions
+      description: >-
+        Find transactions, newest first, by words in the name, notes or shop, by dates or by account. "classification" says
+        income or expense: in "amount" money coming in has a minus.
+      access: read
+      method: GET
+      path: /api/v1/transactions
+      query: {per_page: '50'}
+      input:
+        search: {type: string, in: query, description: "Words in the name, the notes or the shop"}
+        start_date: {type: string, in: query, description: "From this day on, as YYYY-MM-DD"}
+        end_date: {type: string, in: query, description: "Up to this day, as YYYY-MM-DD"}
+        account_id: {type: string, in: query, description: The account's id from list_accounts}
+        page: {type: integer, in: query, description: "From 1, for more than 50"}
+    - name: cash_flow
+      description: >-
+        Money that came in and went out in one month, in total and day by day, beside the month before. This month when
+        none is given.
+      access: read
+      method: GET
+      path: /api/v1/cash_flow
+      input:
+        month: {type: string, in: query, description: "The month's first day, as YYYY-MM-01"}
+    - name: money_by_category
+      description: >-
+        What came in and went out per category in any period (give both dates; this month without them). Income and
+        spending in the same category are set off against each other, so for what has no category yet look at the
+        transactions.
+      access: read
+      method: GET
+      path: /api/v1/cash_flow
+      query: {view: sankey, group_by: category}
+      input:
+        start_date: {type: string, in: query, description: "From this day on, as YYYY-MM-DD"}
+        end_date: {type: string, in: query, description: "Up to this day, as YYYY-MM-DD"}
+    - name: list_budgets
+      description: The person's monthly budgets, with what was planned and what is spent.
+      access: read
+      method: GET
+      path: /api/v1/budgets
+sidecars:
+  - name: postgres
+    # 1.0.0-pg18-trixie, multi-arch index (linux/amd64, linux/arm64): PostgreSQL 18 with pgvector, as upstream's compose.
+    # A later update can move it only to a newer PostgreSQL major (database.engine_upgrade).
+    image: docker.io/pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    data:
+      - /var/lib/postgresql/data
+    env:
+      POSTGRES_USER: sure
+      POSTGRES_PASSWORD: ${secret.db_password}
+      POSTGRES_DB: sure
+      POSTGRES_INITDB_ARGS: --data-checksums
+      # PostgreSQL 18's image keeps its files in /var/lib/postgresql/18/docker by default.
+      PGDATA: /var/lib/postgresql/data
+    health: {postgres: sure, timeout: 60}
+  # Waiting jobs, and what Sure remembers for a short while.
+  - name: valkey
+    # 9.2.2, multi-arch index (linux/amd64, linux/arm/v7, linux/arm64, linux/ppc64le)
+    image: docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+    port: 6379
+    data:
+      - /data
+  # Everything Sure does in the background: imports, syncs, prices, AI, mail. A sidecar gets none of the app's settings by
+  # itself, so they are all here again.
+  - name: worker
+    # The app's own image: change both together.
+    image: ghcr.io/we-promise/sure@sha256:484791fa7d923979eeb058e67ff00a8b5a294f8b543ff12f7570b358dd700fe5
+    # It starts before YouEye has put the script into the app's folder.
+    command: [/bin/bash, -c, 'trap exit TERM INT; until [ -s /rails/storage/youeye/start.sh ]; do sleep 1; done; exec /bin/bash /rails/storage/youeye/start.sh worker']
+    data:
+      - {path: /rails/storage, from: main}
+    env:
+      YOUEYE_APP: ${app.internal_url}
+      SELF_HOSTED: 'true'
+      SECRET_KEY_BASE: ${secret.secret_key_base}
+      DB_HOST: ${sidecar.postgres.host}
+      DB_PORT: '5432'
+      POSTGRES_USER: sure
+      POSTGRES_PASSWORD: ${secret.db_password}
+      POSTGRES_DB: sure
+      REDIS_URL: redis://${sidecar.valkey.host}:6379/1
+      APP_DOMAIN: ${app.fqdn}
+      APP_URL: ${app.url}
+      APP_PROTOCOL: https
+      RAILS_FORCE_SSL: 'false'
+      RAILS_ASSUME_SSL: 'true'
+      EXCHANGE_RATE_PROVIDER: yahoo_finance
+      SECURITIES_PROVIDER: yahoo_finance
+      AUTO_SYNC_TIMEZONE: ${platform.timezone}
+      MARKET_DATA_SYNC_TIMEZONE: ${platform.timezone}
+      WEB_PUSH_VAPID_SUBJECT: ${app.url}
+      OPENAI_URI_BASE: ${ai.openai_base_url}
+      OPENAI_ACCESS_TOKEN: ${ai.api_key}
+      OPENAI_MODEL: ${ai.default_model}
+      YOUEYE_EMBEDDING_MODEL: ${ai.embedding_model}
+      SMTP_HOST: ${smtp.host}
+      SMTP_PORT: ${smtp.port}
+      SMTP_USERNAME: ${smtp.user}
+      SMTP_PASSWORD: ${smtp.password}
+      SMTP_FROM: ${smtp.from}
+files:
+  # The image runs as user 1000, so the folder must be 0755. No shell braces here: they would be read as manifest variables.
+  - path: /rails/storage/youeye/start.sh
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update. Starts the web server, or with "worker" the background jobs.
+      cd /rails || exit 1
+      here=/rails/storage/youeye
+      # This folder is root's; what is made here once goes into one of the app's own.
+      kept=/rails/storage/youeye-settings
+
+      # The background jobs need the migrated database and what the web server's start makes below.
+      if [ "$1" = worker ]; then
+        trap 'exit 0' TERM INT
+        until curl -fsS -m 5 -o /dev/null "$YOUEYE_APP/up" 2>/dev/null; do sleep 2; done
+        trap - TERM INT
+      fi
+      (umask 077; mkdir -p "$kept") || exit 1
+
+      # The box's mail. Sure uses STARTTLS by itself; its SMTP_TLS_ENABLED means TLS from the first byte, which is port 465.
+      if [ -n "$SMTP_HOST" ]; then
+        export SMTP_ADDRESS="$SMTP_HOST" EMAIL_SENDER="$SMTP_FROM"
+        [ "$SMTP_PORT" = 465 ] && export SMTP_TLS_ENABLED=true
+        [ -n "$SMTP_USERNAME" ] || unset SMTP_USERNAME SMTP_PASSWORD
+      else
+        unset SMTP_PORT SMTP_USERNAME SMTP_PASSWORD
+      fi
+
+      # The key pair for notifications in the browser (VAPID), made once: a new one would end everybody's.
+      if [ ! -s "$kept/push.env" ]; then
+        (umask 077; ruby -ropenssl -e '
+          key = OpenSSL::PKey::EC.generate("prime256v1")
+          text = ->(bytes) { [bytes].pack("m0").tr("+/", "-_").delete("=") }
+          puts "WEB_PUSH_VAPID_PUBLIC_KEY=" + text.(key.public_key.to_bn.to_s(2))
+          puts "WEB_PUSH_VAPID_PRIVATE_KEY=" + text.(key.private_key.to_s(2).rjust(32, "\0"))
+        ' > "$kept/push.env.new" && mv "$kept/push.env.new" "$kept/push.env") || exit 1
+      fi
+      set -a; . "$kept/push.env"; set +a
+
+      # YouEye AI: on, off, and the embedding model. Whatever goes wrong there never stops the app.
+      unset EMBEDDING_MODEL EMBEDDING_DIMENSIONS
+      said=$(ruby "$here/ai.rb" "$kept/embedding.json") || said=
+      case "$said" in
+        off) unset OPENAI_URI_BASE OPENAI_ACCESS_TOKEN OPENAI_MODEL ;;
+        documents*)
+          set -- "$1" $said
+          export VECTOR_STORE_PROVIDER=pgvector EMBEDDING_MODEL="$YOUEYE_EMBEDDING_MODEL" EMBEDDING_DIMENSIONS="$3"
+          export EMBEDDING_URI_BASE="$OPENAI_URI_BASE" EMBEDDING_ACCESS_TOKEN="$OPENAI_ACCESS_TOKEN" ;;
+      esac
+      if [ -n "$OPENAI_ACCESS_TOKEN" ]; then
+        # Upstream's values for a server of one's own (docs/hosting/ai.md): models at home take their time, and Sure's own
+        # guess of how much such a model reads at once (2048) is too little for a household's categories.
+        export LLM_CONTEXT_WINDOW=8192 OPENAI_REQUEST_TIMEOUT=300 AI_RESPONSE_TIMEOUT=1800 AI_HEALTH_PROBE_TIMEOUT=60
+      fi
+
+      # YouEye ID also tells which groups a person is in, and the box's admins manage Sure's server. config/auth.yml has no
+      # variables for that.
+      if [ -n "$OIDC_ISSUER" ]; then
+        ruby "$here/auth.rb" config/auth.yml || exit 1
+      fi
+      cp "$here/youeye.rb" config/initializers/zz_youeye.rb || exit 1
+
+      # The image's ENTRYPOINT with its CMD, which also migrates the database, or with the worker's command.
+      if [ "$1" = worker ]; then
+        [ -z "$EMBEDDING_MODEL" ] || ./bin/rails runner "$here/documents.rb" "$kept/documents.json" || echo 'YouEye: the documents were not looked at this time' >&2
+        exec /rails/bin/docker-entrypoint bundle exec sidekiq
+      fi
+      exec /rails/bin/docker-entrypoint ./bin/rails server
+  - path: /rails/storage/youeye/ai.rb
+    dir_mode: '0755'
+    template: |
+      # Says "off" when YouEye AI is turned off for Sure, "documents <n>" when it has an embedding model whose vectors are n
+      # long, else "on". Turned off, the app keeps its key, which is refused then: only that clear answer counts, a provider
+      # that is away changes nothing. The length is measured once for each model and kept in the file ARGV[0].
+      require "json"
+      require "net/http"
+
+      base, key, model = ENV.values_at("OPENAI_URI_BASE", "OPENAI_ACCESS_TOKEN", "YOUEYE_EMBEDDING_MODEL").map(&:to_s)
+      if base.empty? || key.empty?
+        puts "off"
+        exit
+      end
+
+      def ask(request, key)
+        request["Authorization"] = "Bearer " + key
+        uri = request.uri
+        tries = 0
+        begin
+          Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 30) { |http| http.request(request) }
+        rescue SystemCallError, SocketError, IOError, Timeout::Error
+          # The network may come up a moment after the start.
+          raise if (tries += 1) > 5
+          sleep 2
+          retry
+        end
+      end
+
+      begin
+        answer = ask(Net::HTTP::Get.new(URI(base + "/models")), key)
+        if answer.code == "403" && answer.body.to_s.match?(/installation_(disabled|archived)/) ||
+           answer.code == "401" && answer.body.to_s.include?("invalid_api_key")
+          warn "YouEye: YouEye AI is turned off for Sure."
+          puts "off"
+          exit
+        end
+        if model.empty?
+          puts "on"
+          exit
+        end
+        known = JSON.parse(File.read(ARGV[0])) rescue {}
+        unless known["model"] == model
+          request = Net::HTTP::Post.new(URI(base + "/embeddings"), "Content-Type" => "application/json")
+          request.body = JSON.generate(model: model, input: [ "YouEye" ], encoding_format: "float")
+          made = ask(request, key)
+          raise "HTTP " + made.code unless made.code == "200"
+          known = { "model" => model, "dimensions" => JSON.parse(made.body)["data"][0]["embedding"].length }
+          File.write(ARGV[0], JSON.generate(known))
+        end
+        puts "documents " + Integer(known["dimensions"]).to_s
+      rescue => error
+        warn "YouEye: the embedding model did not answer (" + error.message + "); documents can't be searched until the next start."
+        puts "on"
+      end
+  - path: /rails/storage/youeye/documents.rb
+    dir_mode: '0755'
+    template: |
+      # Run by the worker before its jobs. Uploaded documents are found by vectors that only the model that made them can read,
+      # and Sure has no way to make them again. So when YouEye AI has another embedding model than last time, they are
+      # made again here from the text Sure keeps beside them (app/models/vector_store/pgvector.rb).
+      kept = ARGV[0]
+      now = { "model" => ENV["EMBEDDING_MODEL"], "dimensions" => VectorStore.embedding_dimensions }
+      before = JSON.parse(File.read(kept)) rescue nil
+      unless before == now
+        db = ActiveRecord::Base.connection
+        table = VectorStore::Pgvector::TABLE_NAME
+        if before && db.table_exists?(table)
+          Rails.logger.info "YouEye: another embedding model, the documents' vectors are made again"
+          size = Integer(now["dimensions"]).to_s
+          db.execute "ALTER TABLE " + table + " DROP COLUMN IF EXISTS youeye_new"
+          db.execute "ALTER TABLE " + table + " ADD COLUMN youeye_new vector(" + size + ")"
+          db.select_values("SELECT DISTINCT store_id FROM " + table).each do |store|
+            next unless (family = Family.find_by(vector_store_id: store))
+            db.select_rows("SELECT id, content FROM " + table + " WHERE store_id = " + db.quote(store)).each_slice(50) do |rows|
+              vectors = Ai::Embeddings.index(rows.map(&:last), family: family)
+              rows.zip(vectors) do |(id, _), vector|
+                db.execute "UPDATE " + table + " SET youeye_new = " + db.quote("[" + vector.join(",") + "]") + " WHERE id = " + db.quote(id)
+              end
+            end
+          end
+          db.transaction do
+            db.execute "DELETE FROM " + table + " WHERE youeye_new IS NULL"
+            db.execute "ALTER TABLE " + table + " DROP COLUMN embedding"
+            db.execute "ALTER TABLE " + table + " RENAME COLUMN youeye_new TO embedding"
+            db.execute "ALTER TABLE " + table + " ALTER COLUMN embedding SET NOT NULL"
+          end
+        end
+        File.write(kept, JSON.generate(now))
+      end
+  - path: /rails/storage/youeye/auth.rb
+    dir_mode: '0755'
+    template: |
+      # Adds the groups and the admins' role to the provider "openid_connect" in Sure's config/auth.yml (ARGV[0]), in the form
+      # its admin page for sign-in providers writes them. A restart finds it done. When upstream changes the file so that this
+      # doesn't fit any more, the start stops: an update is then taken back instead of losing who is an admin.
+      file = ARGV[0]
+      text = File.read(file)
+      line = /^( *)redirect_uri: <%= ENV\["OIDC_REDIRECT_URI"\] %>\n/
+      unless text.include?("YOUEYE_ADMIN_GROUP")
+        abort "YouEye: config/auth.yml has changed, the sign-in with YouEye ID could not be set up" unless text.scan(line).length == 1
+        File.write(file, text.sub(line) do |found|
+          pad = $1
+          found + pad + "settings:\n" +
+            pad + "  scopes: openid email profile groups\n" +
+            pad + "  role_mapping:\n" +
+            pad + "    super_admin: [ <%= ENV[\"YOUEYE_ADMIN_GROUP\"].to_json %> ]\n"
+        end)
+      end
+  - path: /rails/storage/youeye/youeye.rb
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update, and copied into Rails' initializers at each start (start.sh).
+      #
+      # Sure signs people in with YouEye ID by itself. Four things it leaves open for a household are added here:
+      #   - it reads a person's groups only from the second sign-in on; an admin of the box is one from the first
+      #   - somebody who is no admin of the box any more stays one in Sure; here they don't
+      #   - it makes no account for a person without an email address; here they get a made-up one that no mail goes to
+      #   - its login page asks for passkeys as it opens, and that answer overwrites the session cookie: a sign-in started in
+      #     the first second came back as "failed". What the sign-in has to remember is kept in a cookie of its own here.
+      # And a new household takes the box's time zone: Sure never asks for it and would count the days in UTC. Its people can
+      # choose another one in Sure's settings (Preferences).
+      module YoueyeSignIn
+        PROVIDER = "openid_connect"
+        NOWHERE = "@youeye.invalid"
+
+        # The groups YouEye ID named a moment ago, kept until the account is made: in the browser or in a phone app, each
+        # with a step in between.
+        def self.groups_key(uid) = "youeye_groups:" + uid.to_s
+
+        # No mail to the made-up addresses.
+        class Mail
+          def self.delivering_email(message)
+            message.perform_deliveries = false if Array(message.to).all? { |address| address.to_s.end_with?(NOWHERE) }
+          end
+        end
+
+        class Remember
+          COOKIE = "youeye_sign_in"
+
+          def initialize(app) = @app = app
+
+          def call(env)
+            request = ActionDispatch::Request.new(env)
+            if request.path == "/auth/" + PROVIDER + "/callback" && (kept = request.cookie_jar.encrypted[COOKIE]).is_a?(Hash)
+              kept.each { |name, value| request.session[name] = value if name.start_with?("omniauth.") }
+              request.cookie_jar.delete(COOKIE)
+            end
+            answer = @app.call(env)
+            if request.post? && request.path == "/auth/" + PROVIDER
+              kept = request.session.to_hash.select { |name, _| name.start_with?("omniauth.") }
+              request.cookie_jar.encrypted[COOKIE] = { value: kept, expires: 10.minutes, httponly: true, secure: request.ssl?, same_site: :lax }
+            end
+            answer
+          end
+        end
+
+        module Arrival
+          def openid_connect
+            auth = request.env["omniauth.auth"]
+            if auth&.provider.to_s == PROVIDER && auth.uid.present? && auth.info && !OidcIdentity.exists?(provider: PROVIDER, uid: auth.uid)
+              Rails.cache.write(YoueyeSignIn.groups_key(auth.uid), OidcIdentity.new.extract_groups(auth), expires_in: 1.hour)
+              auth.info.email = made_up_address(auth) if auth.info.email.blank?
+            end
+            super
+          end
+
+          private
+            def made_up_address(auth)
+              name = auth.extra&.raw_info&.[]("preferred_username").to_s.downcase.gsub(/[^a-z0-9_-]+/, "-").gsub(/\A-+|-+\z/, "").first(40)
+              name = "person" if name.empty?
+              address = name + NOWHERE
+              # Somebody had the name before, or signed up with the address by hand.
+              address = name + "-" + Digest::SHA256.hexdigest(auth.uid).first(8) + NOWHERE if User.find_by_email_with_legacy_fallback(address)
+              address
+            end
+        end
+
+        module Identity
+          def create_from_omniauth(auth, user)
+            super.tap do |identity|
+              groups = Rails.cache.read(YoueyeSignIn.groups_key(auth.uid)) if auth.provider.to_s == PROVIDER
+              identity.apply_role_mapping!(groups) if groups
+            end
+          end
+        end
+
+        module Role
+          def apply_role_mapping!(groups)
+            super
+            return unless provider == PROVIDER && user.super_admin? && !groups.include?(ENV["YOUEYE_ADMIN_GROUP"])
+            # They keep their own household, where somebody has to be the admin.
+            others = user.family.users.where(active: true, role: %w[admin super_admin]).where.not(id: user.id)
+            user.update!(role: others.exists? ? "member" : "admin")
+          rescue ActiveRecord::RecordInvalid => error
+            # Sure keeps its last administrator.
+            user.reload
+            Rails.logger.warn "youeye: the role stays as it is: " + error.message
+          end
+        end
+      end
+
+      ActiveSupport.on_load(:action_mailer) { register_interceptor YoueyeSignIn::Mail }
+      Rails.application.config.middleware.insert_before OmniAuth::Builder, YoueyeSignIn::Remember
+      # Sure keeps the list of sign-in providers for five minutes, across a restart too.
+      Rails.cache.delete("sso_providers_config")
+      Rails.application.config.to_prepare do
+        Family.before_create do
+          zone = ENV["AUTO_SYNC_TIMEZONE"].to_s
+          self.timezone = zone if timezone.blank? && ActiveSupport::TimeZone[zone]
+        end
+        SessionsController.prepend YoueyeSignIn::Arrival
+        OidcIdentity.singleton_class.prepend YoueyeSignIn::Identity
+        OidcIdentity.prepend YoueyeSignIn::Role
+      end

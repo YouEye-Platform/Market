@@ -1,0 +1,27 @@
+# What AI agents may do through Sure's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# Sure serves no guide of its own; its makers keep one in their repository (docs/api/openapi.yaml).
+guide: {file: agents-guide.json}
+base: /
+look:
+  # Checks an import and keeps nothing.
+  - POST /api/v1/imports/preflight
+# Sure has no bin to take things back from, so every delete asks (there is no "trash" here).
+ask:
+  # Many entries at once.
+  - POST /api/v1/imports
+  - POST /api/v1/import_sessions/*/publish
+  - POST /api/v1/merchants
+  - POST /api/v1/security_prices
+  # Deletes the parts a transaction was split into, with what was set on them.
+  - PATCH /api/v1/transactions/*/split
+never:
+  # Signing in and up, and whether the person lets AI see their finances.
+  - "* /api/v1/auth/**"
+  # Wipes the household's finances, or the account.
+  - "* /api/v1/users/**"
+  # Everything in one file.
+  - "* /api/v1/family_exports/**"
+  # What the makers' own phone app sends, with keys of its own.
+  - "* /api/v1/financekit/**"
+  - "* /api/v1/push_subscriptions/**"

@@ -1,0 +1,62 @@
+# What upstream Sure can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "2026.12.31"
+checked: 2027-01-02
+sources:
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/hosting/oidc.md
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/hosting/ai.md
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/hosting/mcp.md
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/hosting/push-notifications.md
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/clients.md
+  - https://github.com/we-promise/sure/blob/v2026.12.31/docs/api/openapi.yaml
+  - https://github.com/we-promise/sure/blob/v2026.12.31/.env.example
+uses:
+  - protocol: oidc
+    how: Sign-in provider "openid_connect" (OIDC_*), with roles from groups
+  - protocol: smtp
+    how: Invitations, reports and forgotten passwords (SMTP_ADDRESS)
+  - protocol: openai
+    how: The assistant, categories, shops and PDF statements (OPENAI_URI_BASE), and embeddings for uploaded documents
+  - protocol: anthropic
+    how: The same jobs through Claude's own API (ANTHROPIC_API_KEY)
+    decision: declined
+    reason: YouEye AI already does these jobs through its OpenAI-compatible address, whatever provider the household uses
+  - protocol: notifications
+    how: >-
+      Pushes important findings to browsers and its phone apps, and keeps each person's list, which their own key reads
+      (GET /api/v1/insights). YouEye reads that list (notify.inbox)
+  - protocol: s3
+    how: Uploaded files in an S3 bucket instead of its own folder (ACTIVE_STORAGE_SERVICE=generic_s3)
+    decision: waiting
+    on: box storage over S3
+  - app: actual-budget
+    how: Imports the file Actual Budget exports (New → Import)
+    decision: declined
+    reason: A move from one app to the other is made once, by the person, with a file; there is nothing to keep connected
+  - name: SimpleFIN Bridge
+    how: Bank sync, with the person's own account there (Settings → Bank sync)
+  - name: Plaid
+    how: Bank sync, with keys of one's own
+  - name: Enable Banking
+    how: Bank sync for European banks, with keys of one's own
+  - name: Interactive Brokers, Questrade, Trading 212 and other brokers
+    how: Investment accounts, with the person's own key at the broker
+  - name: Coinbase, Kraken, Binance and other exchanges
+    how: Crypto accounts, with the person's own key at the exchange
+  - name: Yahoo Finance
+    how: Prices and exchange rates, without a key (the default here)
+  - name: Twelve Data
+    how: Prices and exchange rates, with a key (upstream's default)
+offers:
+  - protocol: api
+    how: REST API with each person's own key (X-Api-Key)
+  - protocol: mcp
+    how: MCP server at /mcp; the AI client signs in as the person (OAuth, Settings → MCP)
+  - protocol: ical
+    how: Upcoming bills as a calendar feed with a secret address (Bills; needs "Preview features")
+  - name: Sure for Android and iPhone
+    how: Connects to this server's address
+  - name: Sure for the desktop
+    how: Connects to this server's address
+notes: |
+  The MCP server also takes one fixed token for one fixed person (MCP_API_TOKEN, MCP_USER_EMAIL), set for the whole
+  server: not set here. YouEye's agents use the API with each person's own key instead.

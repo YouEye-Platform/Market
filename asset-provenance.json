@@ -2536,6 +2536,27 @@
       "source": "https://github.com/YouEye-Platform/Market",
       "evidence": "local-capture",
       "notes": "Captured by the YouEye Market curator (a playlist in the pinned image with this app's own settings, page only, no personal content), because upstream's own pictures show commercial music videos. Only Blender's open movies are in it (Blender Foundation and Blender Studio, CC BY)."
+    },
+    {
+      "path": "apps/sure/icon.svg",
+      "sha256": "sha256:0ec482cd38c1ffe78f2669fb40ed87c9ddc73d7283959c231071ebab063aaac9",
+      "source": "https://raw.githubusercontent.com/we-promise/sure/v2026.12.31/app/assets/images/logomark-color.svg",
+      "evidence": "exact-source",
+      "notes": "Sure's own logo, copied byte for byte from the repository at tag v2026.12.31; used unmodified and only to identify the app. AGPL-3.0 (ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/sure/screenshots/dashboard-light.webp",
+      "sha256": "sha256:8d93382bc5cfd9dc4c2a7724143d47d17b321b0277ecc6069f805c981c35f2d0",
+      "source": "https://raw.githubusercontent.com/we-promise/sure/v2026.12.31/docs/screenshots/dashboard-light.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Sure's repository at tag v2026.12.31, docs/screenshots. Shows the dashboard with the assistant beside it. AGPL-3.0; used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): an invented person with invented finances, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/sure/screenshots/dashboard-dark.webp",
+      "sha256": "sha256:14d4f4619de9032a67d4e162a56fb76a6957af6922ab71c9c9c617cc0819b005",
+      "source": "https://raw.githubusercontent.com/we-promise/sure/v2026.12.31/docs/screenshots/dashboard-dark.webp",
+      "evidence": "exact-source",
+      "notes": "Copied byte for byte from Sure's repository at tag v2026.12.31, docs/screenshots. Shows the same dashboard in dark mode. AGPL-3.0; used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): an invented person with invented finances, no passwords, tokens, private addresses or personal data."
     }
   ]
 }

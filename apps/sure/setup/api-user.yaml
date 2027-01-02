@@ -1,0 +1,77 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own Sure key, when that person (or a connection or an agent acting for them) needs one.
+# Sure makes keys only for the person who is signed in, so the key is made with Sure's own code in its container, the way its
+# settings page makes one (app/controllers/settings/api_keys_controller.rb): source web, scope read_write.
+# The person is found by their YouEye ID subject in oidc_identities, where Sure keeps it from their first sign-in. Someone who
+# never opened Sure has no account yet: the step fails with that reason. Any failure keeps nothing, and YouEye offers
+# "Add key" with the hint in api.auth.
+# The key is called "YouEye": the person sees it in Sure under Settings → API keys and can revoke it there. Running this again
+# replaces the previous one; keys they made themself stay.
+# exec runs as root, hence setpriv. Rails' log goes to stdout, where the answer is read, hence RAILS_LOG_LEVEL.
+steps:
+  - exec:
+      container: main
+      timeout: 120
+      run:
+        - setpriv
+        - --reuid=1000
+        - --regid=1000
+        - --init-groups
+        - --
+        - env
+        - --chdir=/rails
+        - RAILS_LOG_LEVEL=fatal
+        - ./bin/rails
+        - runner
+        - |
+          begin
+            user = OidcIdentity.find_by(provider: "openid_connect", uid: ARGV[0])&.user
+            unless user&.active?
+              abort "This person has no Sure account yet: they open Sure once and sign in with YouEye ID, then YouEye can make their key"
+            end
+            plain = ApiKey.generate_secure_key
+            ApiKey.transaction do
+              user.api_keys.active.where(name: "YouEye").find_each(&:revoke!)
+              user.api_keys.create!(name: "YouEye", key: plain, scopes: [ "read_write" ], source: "web")
+            end
+            puts JSON.generate(key: plain)
+          rescue => error
+            abort error.message
+          end
+        - ${person.sub}
+      save: {made: key}
+  # The running server must take the new key before YouEye keeps it.
+  - http:
+      method: GET
+      path: /api/v1/family_settings
+      headers:
+        X-Api-Key: ${vars.made}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+# Removing the person's key in YouEye (or the person) revokes the key YouEye made; keys they made themself stay.
+remove:
+  - exec:
+      container: main
+      timeout: 120
+      run:
+        - setpriv
+        - --reuid=1000
+        - --regid=1000
+        - --init-groups
+        - --
+        - env
+        - --chdir=/rails
+        - RAILS_LOG_LEVEL=fatal
+        - ./bin/rails
+        - runner
+        - |
+          begin
+            user = OidcIdentity.find_by(provider: "openid_connect", uid: ARGV[0])&.user
+            user&.api_keys&.active&.where(name: "YouEye")&.find_each(&:revoke!)
+          rescue => error
+            abort error.message
+          end
+        - ${person.sub}

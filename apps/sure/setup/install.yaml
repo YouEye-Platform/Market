@@ -1,0 +1,30 @@
+# Sure's administrator, before the app has a route: it makes the first person who signs up the administrator of the server.
+# The account has a household of its own and is only for recovery; the box's admins get the same rights when they sign in with
+# YouEye ID. Sure wants a special character in a password that people type; this one is long and random instead, hence the
+# save without checks. exec runs as root and the files must stay the app's own, hence setpriv.
+schema: youeye.setup.v1
+for: install
+steps:
+  - exec:
+      container: main
+      timeout: 120
+      run:
+        - setpriv
+        - --reuid=1000
+        - --regid=1000
+        - --init-groups
+        - --
+        - env
+        - --chdir=/rails
+        - RAILS_LOG_LEVEL=fatal
+        - ./bin/rails
+        - runner
+        - |
+          User.transaction do
+            User.lock_first_user_role!
+            next if User.exists?
+            user = User.new(family: Family.create!(name: "Administrator"), email: "admin@youeye.local", first_name: "Administrator",
+              role: "super_admin", password: ARGV[0])
+            user.save!(validate: false)
+          end
+        - ${secret.admin_password}
