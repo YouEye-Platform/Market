@@ -1,18 +1,18 @@
 # What upstream CLIProxyAPI can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "8.1.41"
-checked: 2026-12-30
+upstream: "8.2.0"
+checked: 2027-01-02
 sources:
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/README.md
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/config.example.yaml
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/internal/api/server_routes.go
-  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.1.41/.env.example
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.2.0/README.md
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.2.0/config.example.yaml
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.2.0/internal/api/server_routes.go
+  - https://github.com/router-for-me/CLIProxyAPI/blob/v8.2.0/.env.example
 offers:
   - protocol: openai
     how: OpenAI-compatible API at /v1 (chat completions, responses, models) with a client key; YouEye AI uses it
   - protocol: anthropic
     how: Anthropic-compatible /v1/messages for the same models, for clients such as Claude Code
   - protocol: api
-    how: Management API at /v0/management and /v8/management with the management key
+    how: Management API at /v8/management with the management key
 uses:
   - protocol: openai
     how: Any OpenAI-compatible service or server as a provider (an API key, or a model server on the home network), added on its page

@@ -67,6 +67,16 @@ warning is checked.
 ## Gotchas and past incidents
 - The page shows offers of its makers' sponsors ("Quick Start", "Quick connect") and logos of AI companies: keep both out
   of the screenshots.
-- 2026-12-31, 8.1.41: it still builds with `github.com/andybalholm/brotli` 1.0.6 (GO-2026-6888: a crafted compressed
+- 2027-01-01, 8.2.0: it still builds with `github.com/andybalholm/brotli` 1.0.6 (GO-2026-6888: a crafted compressed
   answer can use up memory; fixed in 1.2.7), as every version before it. Upstream has a pull request open (9420): take
   the release that raises it without waiting for the two weeks.
+- 2027-01-01, 8.2.0: the built-in management API answers only at `/v8/management`; `/v0/management` keeps the plugin routes
+  and is 404 for the rest. The management page 1.29.9 uses v8. An older page would stop working: move the page with it.
+- 2027-01-01, 8.2.0, open upstream: a Claude chat shortened through another company's gateway fails with 502 when the
+  gateway leaves out `stop_reason` (issue 9465, new since 8.1.44); in a few cases a Claude chat loses the number of its
+  previous request (issue 9464, the text stays right).
+- 2027-01-02, 8.2.0, open upstream: with Claude models the program keeps whole requests in memory (issue 9478, new since
+  8.1.44; fix proposed in pull request 9479). By the source: about the last 32 requests of each chat, dropped on a later
+  Claude request once the chat was idle for an hour; upstream's test measured 309 MiB after 192 requests of 1.5 MiB. A
+  restart frees it. Not measured on a box. When a release has the fix, take the "Known in this version" line out of the
+  release notes.

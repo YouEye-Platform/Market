@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: cliproxyapi
-version: 8.1.41
+version: 8.2.0
 name: CLIProxyAPI
 # provides: ai-models (its models in YouEye AI) needs YouEye 0.10.0; jobs is 0.6.24, default_access and lan_access 0.6.22.
 requires: {youeye: ">=0.10.0"}
@@ -39,10 +39,15 @@ listing:
     CLIProxyAPI is free, open source software. YouEye is not made or endorsed by its makers or by any AI service named
     here.
   release_notes: |
-    CLIProxyAPI 8.1.41, a fix release. Gemini models match each tool's answer to the right question again when a program
-    leaves out the tool call's number. A message to a Claude model is no longer lost when it stands in the same text as
-    a note about today's date. When ChatGPT can't shorten a long conversation, CLIProxyAPI reports it instead of trying
-    again with your other accounts. Your services, keys and sign-ins are kept as they are.
+    CLIProxyAPI 8.2.0. A coding program such as Codex can now shorten a long conversation it has with a Gemini model and
+    carry on; before, that failed. Two chats with a Claude model that begin with the same words are now told apart. An
+    Antigravity model that is missing for a moment is tried again at once instead of staying out for 12 hours. Your
+    services, keys and sign-ins are kept as they are.
+
+    Known in this version: with Claude models it uses more memory while long chats are in use. Restarting the app frees it.
+
+    Only if you wrote a script or use another program that changes CLIProxyAPI's settings: its old management address,
+    /v0/management, is gone; use /v8/management. The app's own page and YouEye AI are not affected.
   category: ai
   tags: [ai, llm, gateway, openai, api-keys]
   icon: waypoints
@@ -89,8 +94,8 @@ provides:
   - {type: ai-models, description: AI models (OpenAI-compatible API at /v1), port: 8317, scope: service}
 sidecars:
   - name: gateway
-    # eceasy/cli-proxy-api v8.1.41 upstream's own image: linux/amd64, linux/arm64.
-    image: docker.io/eceasy/cli-proxy-api@sha256:46474397d01c8c1e982a252e4abda1def7bd07f4f342629dc9d8c4b9a71b1155
+    # eceasy/cli-proxy-api v8.2.0 upstream's own image: linux/amd64, linux/arm64.
+    image: docker.io/eceasy/cli-proxy-api@sha256:00fd104c159bf7b83825dce2256a39121eecc407088df3819a332b92a86562db
     port: 8317
     health: {path: /healthz, timeout: 120}
     command: [/bin/sh, /youeye/start.sh]
