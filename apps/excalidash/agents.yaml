@@ -1,0 +1,7 @@
+# What AI agents may do through ExcaliDash's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# ExcaliDash has no description of its API. This one is ours, from its source: everything a person's key may do, but for the files of the pictures on a drawing. Accounts,
+# keys, sharing, links and the server's settings are closed to keys by ExcaliDash itself.
+guide: {file: agents-guide.json}
+base: /
+# Deleting waits for the person's tap: a drawing for good, a collection with its shares. To the trash is a change (PUT).

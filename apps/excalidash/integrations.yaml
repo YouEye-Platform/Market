@@ -1,0 +1,27 @@
+# What upstream ExcaliDash can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "0.8.0"
+checked: 2027-01-02
+sources:
+  - https://github.com/ZimengXiong/ExcaliDash/blob/v0.8.0/README.md
+  - https://github.com/ZimengXiong/ExcaliDash/tree/v0.8.0/docs
+  - https://github.com/ZimengXiong/ExcaliDash/tree/v0.8.0/backend/src
+uses:
+  - protocol: oidc
+    how: Single sign-on (OIDC_*), accounts made at the first sign-in, admins from a group claim
+  - protocol: smtp
+    how: Mail for a forgotten password
+    decision: declined
+    reason: people sign in with YouEye ID, so ExcaliDash has no passwords to send mail about
+  - protocol: s3
+    how: Pictures on drawings in an S3 bucket instead of its database
+    decision: waiting
+    on: box storage over S3
+  - name: Excalidraw libraries
+    how: Ready-made shapes from libraries.excalidraw.com, which the person's browser opens (Library in the editor)
+offers:
+  - protocol: api
+    how: Its own API for drawings and collections with a person's key (Profile, API keys); YouEye makes one (setup/api-user.yaml)
+notes: |
+  ExcaliDash refuses to be shown inside another site (X-Frame-Options DENY, frame-ancestors 'none') and has no way to open a
+  file from elsewhere, so Drive can't open .excalidraw files in it and Home Assistant can't show it as a page.
+  0.8.0 has no AI functions and no notifications.

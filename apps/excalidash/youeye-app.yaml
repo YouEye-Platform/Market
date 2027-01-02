@@ -1,0 +1,154 @@
+schema: youeye.app.v1
+id: excalidash
+version: 0.8.0
+name: ExcaliDash
+listing:
+  tagline: Excalidraw whiteboards for your household, kept on your box
+  description: Draw sketches and diagrams with Excalidraw, alone or together, and keep them on your box
+  long_description: |
+    ExcaliDash is a home for your Excalidraw drawings: hand-drawn sketches, diagrams, floor plans, mind maps and slides.
+    The editor is Excalidraw itself. Excalidraw on its own keeps drawings in one browser; ExcaliDash keeps them on your
+    box, so they are there on every device you sign in on.
+
+    Everyone has their own drawings, sorted into collections, with a trash. You can share a drawing or a collection with
+    somebody at home, to look at or to edit, and draw on it at the same time. You find people by their name or their
+    YouEye user name; they need to have opened ExcaliDash once. A drawing can also get a link. Whoever has the link and is
+    on your network can open the drawing without an account, to look at or, if you choose that, to edit, for as long as you say.
+
+    Earlier versions of a drawing are kept for 2 days. Save a copy of anything you want to go back to later. Drawings go
+    in and out as .excalidraw files, and as pictures (PNG, SVG).
+
+    Sign-in: everyone signs in with YouEye ID and gets an account of their own. YouEye admins are admins in ExcaliDash,
+    and an admin there can open everybody's drawings by acting as them. Somebody who is no longer a YouEye admin stays one
+    in ExcaliDash until they sign out there. To end it at once, switch their account off on its Admin page.
+
+    It installs with public access, so that links to drawings open for guests on your network. To keep it to people with a
+    YouEye account, turn public access off in the install dialog or later in the app's access settings.
+
+    Your AI agents can look up, draw and change your drawings when you allow them to.
+
+    ExcaliDash calls itself a beta. It is an independent project built around Excalidraw and is not made or endorsed by
+    Excalidraw.
+  release_notes: |
+    ExcaliDash 0.8.0, new in the Market. Excalidraw drawings are kept on your box, everyone signs in with YouEye ID, and
+    several people can draw together.
+  category: productivity
+  tags: [excalidraw, whiteboard, drawing, diagrams, sketch, flowchart, mind map, collaboration]
+  icon: pencil-ruler
+  icon_file: icon.svg
+  screenshots:
+    - path: screenshots/drawings.png
+      caption: "Your drawings, sorted into collections"
+    - path: screenshots/together.png
+      caption: "Several people drawing on the same board"
+    - path: screenshots/share.png
+      caption: "Sharing a drawing with people or by link"
+  website: https://excalidash.xyz
+  developer: Zimeng Xiong
+  license: LGPL-3.0
+  source_code: https://github.com/ZimengXiong/ExcaliDash
+  support: https://github.com/ZimengXiong/ExcaliDash/issues
+  docs: https://excalidash.xyz
+# The pages and the web server (nginx, uid 101) in front of ExcaliDash's server.
+# 0.8.0, multi-arch index (linux/amd64, linux/arm64)
+image: docker.io/zimengxiong/excalidash-frontend@sha256:73309deaf8006bca9c0e6e8783233b6c19a64dbc5d5fe74b9867f9eca0ad049a
+# ${app.proxy_address} needs YouEye 0.14.0.
+requires: {youeye: '>=0.14.0'}
+port: 8080
+# Answered by the server container, through this one.
+health: /api/health
+env:
+  BACKEND_URL: ${sidecar.server.host}:8000
+  PROXY: ${app.proxy_address}
+# The image's entrypoint (frontend/docker-entrypoint.sh) can't be used: it tests a configuration that also listens on port
+# 80, which uid 101 may not open here. So this fills in the image's own template the same way, with two changes: only
+# port 8080, and the visitor's address is taken from YouEye's web server (ExcaliDash counts tries per address, and
+# without it everybody at home would be one). It waits up to 10 seconds for the name server, which comes with DHCP, and
+# nginx asks it again every 5 seconds, so a restart of the server container is followed. Keep the argument on one line
+# without single quotes or backslashes.
+command: [/bin/sh, -c, "i=0; until grep -q \"^nameserver [0-9]\" /etc/resolv.conf || [ $i -ge 50 ]; do i=$((i+1)); sleep 0.2; done; ns=$(sed -n \"/^nameserver [0-9.]*$/s/^nameserver //p\" /etc/resolv.conf | head -n 1); sed -e \"s/__BACKEND_URL__/$BACKEND_URL/g\" -e \"s/__BACKEND_RESOLVER_CONFIG__/resolver $ns valid=5s ipv6=off; set_real_ip_from $PROXY; real_ip_header X-Forwarded-For;/\" -e \"s/__BACKEND_RESOLVE__/resolve/\" -e \"s/__CLIENT_MAX_BODY_SIZE__/128m/\" -e \"/listen 80;/d\" /etc/nginx/nginx.conf.template > /tmp/nginx.conf; exec nginx -c /tmp/nginx.conf -g \"daemon off;\""]
+# Access: ExcaliDash has its own sign-in, and a drawing's link is for guests, who can't pass YouEye's gate.
+public_access: true
+sidecars:
+  - name: server
+    # 0.8.0, multi-arch index (linux/amd64, linux/arm64)
+    image: docker.io/zimengxiong/excalidash-backend@sha256:ce802547c47a65dbd6184513cb0d04f7e9216cb17120f68e350cf6cb6f412fbf
+    # The image's own start. Before it, the lock a start cut short leaves behind goes: with it every later start would
+    # wait 2 minutes and give up. Only this container uses the folder.
+    command: [/sbin/tini, -s, --, /bin/sh, -c, "rmdir /app/prisma/.migration-lock 2>/dev/null; cd /app; exec ./docker-entrypoint.sh"]
+    port: 8000
+    health: /health
+    data:
+      # The SQLite database (dev.db): accounts, drawings with their pictures, versions, shares.
+      - /app/prisma
+    env:
+      NODE_ENV: production
+      PORT: '8000'
+      DATABASE_PROVIDER: sqlite
+      DATABASE_URL: file:/app/prisma/dev.db
+      FRONTEND_URL: ${app.url}
+      # One web server in front: the container above, which passes on the visitor's own address.
+      TRUST_PROXY: '1'
+      # YouEye's web server sends visitors to https. ExcaliDash's own redirect would also catch YouEye itself, which
+      # calls the app on its own network.
+      ENFORCE_HTTPS_REDIRECT: 'false'
+      JWT_SECRET: ${secret.jwt_secret}
+      CSRF_SECRET: ${secret.csrf_secret}
+      # Keys are stored hashed with this. Upstream's default is a fixed word.
+      API_KEY_HASH_PEPPER: ${secret.key_pepper}
+      # YouEye tells about new versions and installs them.
+      UPDATE_CHECK_OUTBOUND: 'false'
+      # Only YouEye ID: no passwords, and nobody becomes admin by being the first.
+      AUTH_MODE: oidc_enforced
+      OIDC_PROVIDER_NAME: ${identity.name}
+      OIDC_ISSUER_URL: ${sso.issuer}
+      OIDC_DISCOVERY_URL: ${sso.discovery_url}
+      OIDC_CLIENT_ID: ${sso.client_id}
+      OIDC_CLIENT_SECRET: ${sso.client_secret}
+      OIDC_REDIRECT_URI: ${app.url}/api/auth/oidc/callback
+      OIDC_POST_LOGOUT_REDIRECT_URI: ${app.url}/
+      OIDC_SCOPES: openid profile email groups
+      # ExcaliDash lets nobody in without an email address, and each only once. Not everybody at home has one, so the
+      # user name takes its place: it is what people see and type when they share.
+      OIDC_EMAIL_CLAIM: preferred_username
+      OIDC_GROUPS_CLAIM: groups
+      OIDC_ADMIN_GROUPS: ${sso.admin_group}
+      OIDC_FIRST_USER_ADMIN: 'false'
+secrets:
+  jwt_secret: {length: 64}
+  csrf_secret: {length: 64}
+  key_pepper: {length: 64}
+# Accounts are tied to the person's YouEye ID (table AuthIdentity). The server container reads the values (its env above).
+sso:
+  callback: /api/auth/oidc/callback
+  admin_group: admin
+api:
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+      check: /api/collections
+  tools:
+    - name: find_drawings
+      description: The person's drawings, newest change first, with id, name, collection and dates. Not what other people shared with them.
+      access: read
+      method: GET
+      path: /api/drawings
+      input:
+        search: {type: string, in: query, description: Part of the drawing's name}
+        limit: {type: integer, in: query, description: How many at most (50 without it)}
+    - name: get_drawing
+      description: One drawing with everything on it. The words on it are the text of its elements.
+      access: read
+      method: GET
+      path: /api/drawings/{id}
+      # Without the small picture of the drawing: it is often longer than the drawing, and an answer is cut at 100 KiB.
+      query: {omitPreview: '1'}
+      input:
+        id: {type: string, in: path, required: true, description: The drawing's id}
+    - name: list_collections
+      description: The person's collections, and those shared with them, with their ids.
+      access: read
+      method: GET
+      path: /api/collections

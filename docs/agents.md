@@ -107,6 +107,9 @@ file, its licence and what YouEye added in `ASSET-NOTICES.md`, and take the new 
 A call that asks needs its words most: the person reads them before they allow it. For the arr apps
 `scripts/arr-guide-words.mjs` fills in what is missing after you have written the common calls by hand.
 
+**What is too long never arrives.** YouEye shows an agent 200 letters of a call's summary, 600 of its description and 160 of
+each field's. Put what an agent must know first, and split a long text over the fields it is about.
+
 ## Checking it
 
 `npm run build` refuses a wrong rule, and for a guide beside the app a `trash`, `ask` or `never` rule that fits no call

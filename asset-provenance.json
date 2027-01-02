@@ -200,6 +200,34 @@
       "notes": "Captured 2026-11-24 on a throw-away YouEye test box (template clone, destroyed afterwards) at DocuSeal 3.4.0, with demo data only. Shows the signing form of a demo agreement as a demo recipient fills in the name, date and a typed signature."
     },
     {
+      "path": "apps/excalidash/icon.svg",
+      "sha256": "sha256:e6a5044b3a11e8d95290196da1e4c091739bfd101b789b9c22ab6c8aed2f922e",
+      "source": "https://raw.githubusercontent.com/ZimengXiong/ExcaliDash/v0.8.0/frontend/public/favicon.svg",
+      "evidence": "exact-source",
+      "notes": "ExcaliDash's own icon at the v0.8.0 tag, copied byte for byte. Licence: LGPL-3.0 (ZimengXiong/ExcaliDash)."
+    },
+    {
+      "path": "apps/excalidash/screenshots/drawings.png",
+      "sha256": "sha256:de56823b0ae7844ffa68ce1a684e6d7ce63a5dc7739233743f4514d758b665e7",
+      "source": "https://raw.githubusercontent.com/ZimengXiong/ExcaliDash/v0.8.0/docs/public/images/workspace-light.png",
+      "evidence": "exact-source",
+      "notes": "Official picture at the v0.8.0 tag, copied byte for byte. The drawings in it are credited in docs/public/images/CREDITS.txt (MIT and CC BY 4.0; ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/excalidash/screenshots/together.png",
+      "sha256": "sha256:369db98043c3fc34ec05b2c83922c14e5d926855294ba17b0f6663787125d56e",
+      "source": "https://raw.githubusercontent.com/ZimengXiong/ExcaliDash/v0.8.0/docs/public/images/collaboration-light.png",
+      "evidence": "exact-source",
+      "notes": "Official picture at the v0.8.0 tag, copied byte for byte. The drawing in it is credited in docs/public/images/CREDITS.txt (MIT and CC BY 4.0; ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/excalidash/screenshots/share.png",
+      "sha256": "sha256:d343c78685f75605ed1cc8fdf583cf6d45ab65e50f94c9679b2c2896b6ddf893",
+      "source": "https://raw.githubusercontent.com/ZimengXiong/ExcaliDash/v0.8.0/docs/public/images/screenshots/share-drawing-light.png",
+      "evidence": "exact-source",
+      "notes": "Official picture at the v0.8.0 tag, copied byte for byte. The drawing in it is credited in docs/public/images/CREDITS.txt (MIT and CC BY 4.0; ASSET-NOTICES.md)."
+    },
+    {
       "path": "apps/freshrss/icon.svg",
       "sha256": "sha256:c9fed1ab6f9e271538e041ff3f70117bf01cec9c162239534fb6a7b6bfa1c2b5",
       "source": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/ce550a844bad92ea19b5926cb887285c46bac01a/svg/freshrss.svg",

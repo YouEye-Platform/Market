@@ -1,0 +1,67 @@
+schema: youeye.setup.v1
+for: api-user
+# Makes one person's own ExcaliDash API key, when that person (or an agent acting for them) needs one.
+# ExcaliDash makes a key only for the person who is signed in in the browser (POST /auth/api-keys refuses a key), so this
+# writes it to ExcaliDash's database the way ExcaliDash does, with its own code: generateApiKey from
+# dist/auth/apiKeys.js and the row accountApiKeyRoutes.ts makes. It reaches the person's drawings and collections, not
+# their account, shares or other people. The person is found by their YouEye ID subject (table AuthIdentity). The key is
+# called "YouEye" in Profile, API keys, where they can revoke it. Someone who never signed in to ExcaliDash has no account
+# yet: the step fails with that reason. Written against 0.8.0; every update re-checks it (MAINTAINING.md).
+steps:
+  - exec:
+      container: server
+      timeout: 60
+      run:
+        - su-exec
+        - nodejs
+        - node
+        - -e
+        - |
+          // ExcaliDash's code writes lines of its own when it starts. They would hide the answer, and the reason when it fails.
+          console.log = () => {};
+          const { generateApiKey, serializeApiKeyScopes } = require('/app/dist/auth/apiKeys.js');
+          const { PrismaClient } = require('/app/dist/generated/client');
+          const prisma = new PrismaClient();
+          (async () => {
+            const who = await prisma.authIdentity.findMany({ where: { subject: process.argv[1] } });
+            if (who.length !== 1) {
+              throw new Error('This person has no ExcaliDash account yet: they open ExcaliDash once and sign in with YouEye ID, then YouEye can make their key');
+            }
+            const made = generateApiKey();
+            const row = await prisma.apiKey.create({ data: {
+              userId: who[0].userId, name: 'YouEye', keyId: made.keyId, tokenHash: made.tokenHash, prefix: made.prefix,
+              scopes: serializeApiKeyScopes(),
+            } });
+            process.stdout.write(JSON.stringify({ key: made.token, id: row.id }));
+          })().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => prisma.$disconnect());
+        - ${person.sub}
+      save: {made: key, key_id: id}
+  # Kept only when the running ExcaliDash takes it.
+  - http:
+      method: GET
+      path: /api/collections
+      headers: {Authorization: 'Bearer ${vars.made}'}
+  - keep:
+      into: vault
+      name: key
+      value: ${vars.made}
+  - keep:
+      into: vault
+      name: key_id
+      value: ${vars.key_id}
+# Takes back the key YouEye made; keys the person made themself stay.
+remove:
+  - exec:
+      container: server
+      timeout: 60
+      run:
+        - su-exec
+        - nodejs
+        - node
+        - -e
+        - |
+          const { PrismaClient } = require('/app/dist/generated/client');
+          const prisma = new PrismaClient();
+          prisma.apiKey.deleteMany({ where: { id: process.argv[1] } })
+            .catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => prisma.$disconnect());
+        - ${vault.key_id}

@@ -1,0 +1,605 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "ExcaliDash",
+  "version": "0.8.0",
+  "description": "Excalidraw drawings (whiteboards, sketches, diagrams) of one person, in collections. Drawings in a collection somebody shared with the person are found with that collection's id. Sharing is not here: the person does that in ExcaliDash."
+ },
+ "paths": {
+  "/api/drawings": {
+   "get": {
+    "summary": "The person's drawings with names, ids, collections and dates",
+    "description": "Without what is on them. Not the ones in the trash, unless asked for.",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Part of the name"
+     },
+     {
+      "name": "collectionId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Only this collection: its id, null for drawings in no collection, trash for the trash"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many at most, 50 without it, never more than 200"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "How many to skip"
+     },
+     {
+      "name": "sortField",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name",
+        "createdAt",
+        "updatedAt"
+       ]
+      },
+      "description": "Order by"
+     },
+     {
+      "name": "sortDirection",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      },
+      "description": "asc or desc"
+     },
+     {
+      "name": "includeData",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "true: with everything on each drawing (very long)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a new drawing, empty or with shapes, arrows and words on it",
+    "description": "elements is what is on the board, from back to front. Words in a shape or on an arrow are a text of their own, placed in its middle: the text has containerId, the other has boundElements. An arrow that stays on its boxes has startBinding and endBinding, and both boxes name it in boundElements. Answers the drawing with its id; the person opens it at /editor/<id> on ExcaliDash's address.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name",
+         "elements"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Name of the drawing, up to 255 letters"
+         },
+         "collectionId": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "The collection's id; null for none; \"trash\" for the trash. Ask the person first when others share it (isShared, sharedRole): they would see the drawing"
+         },
+         "elements": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "description": "One thing on the board. Words, boxes, arrows and lines are each an element of their own. Leave about 60 between boxes, so that nothing overlaps.",
+           "required": [
+            "id",
+            "type",
+            "x",
+            "y"
+           ],
+           "additionalProperties": true,
+           "properties": {
+            "id": {
+             "type": "string",
+             "description": "Its own id on this board, any short text"
+            },
+            "type": {
+             "type": "string",
+             "description": "Kind of element",
+             "enum": [
+              "rectangle",
+              "ellipse",
+              "diamond",
+              "text",
+              "line",
+              "arrow",
+              "freedraw",
+              "image",
+              "frame"
+             ]
+            },
+            "x": {
+             "type": "number",
+             "description": "Left edge; grows to the right"
+            },
+            "y": {
+             "type": "number",
+             "description": "Top edge; grows down"
+            },
+            "width": {
+             "type": "number",
+             "description": "Width. For a text about half the fontSize for each letter; a diamond needs twice the width of its words"
+            },
+            "height": {
+             "type": "number",
+             "description": "Height. For a text fontSize times 1.25 for each line"
+            },
+            "version": {
+             "type": "integer",
+             "description": "Counts the element's changes. A new one needs none; when you change one send 1 more than it has, or 2 when it has none"
+            },
+            "isDeleted": {
+             "type": "boolean",
+             "description": "true takes the element off the board"
+            },
+            "text": {
+             "type": "string",
+             "description": "The words, for a text"
+            },
+            "fontSize": {
+             "type": "number",
+             "description": "Size of the words: 20 is normal, 28 a heading"
+            },
+            "fontFamily": {
+             "type": "integer",
+             "description": "5, the handwriting font"
+            },
+            "textAlign": {
+             "type": "string",
+             "description": "left, center or right; center for words in a box"
+            },
+            "verticalAlign": {
+             "type": "string",
+             "description": "top or middle; middle for words in a box"
+            },
+            "containerId": {
+             "type": "string",
+             "description": "For the words in a shape, or on an arrow: the id of that shape or arrow, which names the text in its boundElements"
+            },
+            "boundElements": {
+             "type": "array",
+             "description": "For a shape or an arrow: its words and the arrows tied to it, like [{\"id\":\"<text id>\",\"type\":\"text\"},{\"id\":\"<arrow id>\",\"type\":\"arrow\"}]",
+             "items": {
+              "type": "object"
+             }
+            },
+            "points": {
+             "type": "array",
+             "description": "For a line or an arrow, needed: where it goes, counted from its x and y, like [[0,0],[120,0]] for 120 to the right",
+             "items": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              }
+             }
+            },
+            "startBinding": {
+             "type": "object",
+             "description": "Ties the start of an arrow to a box, so that it follows when the box is moved: {\"elementId\":\"<box id>\",\"focus\":0,\"gap\":4}"
+            },
+            "endBinding": {
+             "type": "object",
+             "description": "Ties the end of an arrow to a box, the same way"
+            },
+            "endArrowhead": {
+             "type": "string",
+             "description": "\"arrow\" for an arrow; without it there is no arrowhead"
+            },
+            "strokeColor": {
+             "type": "string",
+             "description": "Colour of the line or the words, like #1e1e1e"
+            },
+            "backgroundColor": {
+             "type": "string",
+             "description": "Colour inside, like #a5d8ff (blue), #b2f2bb (green), #ffec99 (yellow), #ffc9c9 (red)"
+            },
+            "fillStyle": {
+             "type": "string",
+             "description": "solid, hachure or cross-hatch"
+            },
+            "strokeWidth": {
+             "type": "number",
+             "description": "1, 2 or 4"
+            },
+            "roundness": {
+             "type": "object",
+             "description": "{\"type\":3} for round corners"
+            }
+           }
+          }
+         },
+         "appState": {
+          "type": "object",
+          "description": "Leave it out. It takes the place of all the board's settings; viewBackgroundColor is the colour of the board",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/drawings/{id}": {
+   "get": {
+    "summary": "One drawing with everything on it (elements) and its version",
+    "description": "To read what a drawing says, read the text of its elements. Ones with isDeleted true are gone.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The drawing's id"
+     },
+     {
+      "name": "omitPreview",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "1"
+       ]
+      },
+      "description": "1: without the small picture of it, which can be longer than the drawing; always send it"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "summary": "Change a drawing: what is on it, its name or its collection; also move it to the trash or back",
+    "description": "Send only what changes. elements takes the place of the whole board: first get the drawing, then send all its elements back with your changes, and the drawing's version. Raise the version of each element you change by 1, or whoever has the drawing open doesn't see it and undoes it. To take something off, send it with isDeleted true and its version raised; don't leave it out. 409 means somebody changed the drawing meanwhile: get it again. Throw away: {\"collectionId\":\"trash\"}; bring back: null or the id of the collection it was in.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The drawing's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Name of the drawing, up to 255 letters"
+         },
+         "collectionId": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "The collection's id; null for none; \"trash\" for the trash. Ask the person first when others share it (isShared, sharedRole): they would see the drawing"
+         },
+         "elements": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "description": "One thing on the board. Words, boxes, arrows and lines are each an element of their own. Leave about 60 between boxes, so that nothing overlaps.",
+           "required": [
+            "id",
+            "type",
+            "x",
+            "y"
+           ],
+           "additionalProperties": true,
+           "properties": {
+            "id": {
+             "type": "string",
+             "description": "Its own id on this board, any short text"
+            },
+            "type": {
+             "type": "string",
+             "description": "Kind of element",
+             "enum": [
+              "rectangle",
+              "ellipse",
+              "diamond",
+              "text",
+              "line",
+              "arrow",
+              "freedraw",
+              "image",
+              "frame"
+             ]
+            },
+            "x": {
+             "type": "number",
+             "description": "Left edge; grows to the right"
+            },
+            "y": {
+             "type": "number",
+             "description": "Top edge; grows down"
+            },
+            "width": {
+             "type": "number",
+             "description": "Width. For a text about half the fontSize for each letter; a diamond needs twice the width of its words"
+            },
+            "height": {
+             "type": "number",
+             "description": "Height. For a text fontSize times 1.25 for each line"
+            },
+            "version": {
+             "type": "integer",
+             "description": "Counts the element's changes. A new one needs none; when you change one send 1 more than it has, or 2 when it has none"
+            },
+            "isDeleted": {
+             "type": "boolean",
+             "description": "true takes the element off the board"
+            },
+            "text": {
+             "type": "string",
+             "description": "The words, for a text"
+            },
+            "fontSize": {
+             "type": "number",
+             "description": "Size of the words: 20 is normal, 28 a heading"
+            },
+            "fontFamily": {
+             "type": "integer",
+             "description": "5, the handwriting font"
+            },
+            "textAlign": {
+             "type": "string",
+             "description": "left, center or right; center for words in a box"
+            },
+            "verticalAlign": {
+             "type": "string",
+             "description": "top or middle; middle for words in a box"
+            },
+            "containerId": {
+             "type": "string",
+             "description": "For the words in a shape, or on an arrow: the id of that shape or arrow, which names the text in its boundElements"
+            },
+            "boundElements": {
+             "type": "array",
+             "description": "For a shape or an arrow: its words and the arrows tied to it, like [{\"id\":\"<text id>\",\"type\":\"text\"},{\"id\":\"<arrow id>\",\"type\":\"arrow\"}]",
+             "items": {
+              "type": "object"
+             }
+            },
+            "points": {
+             "type": "array",
+             "description": "For a line or an arrow, needed: where it goes, counted from its x and y, like [[0,0],[120,0]] for 120 to the right",
+             "items": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              }
+             }
+            },
+            "startBinding": {
+             "type": "object",
+             "description": "Ties the start of an arrow to a box, so that it follows when the box is moved: {\"elementId\":\"<box id>\",\"focus\":0,\"gap\":4}"
+            },
+            "endBinding": {
+             "type": "object",
+             "description": "Ties the end of an arrow to a box, the same way"
+            },
+            "endArrowhead": {
+             "type": "string",
+             "description": "\"arrow\" for an arrow; without it there is no arrowhead"
+            },
+            "strokeColor": {
+             "type": "string",
+             "description": "Colour of the line or the words, like #1e1e1e"
+            },
+            "backgroundColor": {
+             "type": "string",
+             "description": "Colour inside, like #a5d8ff (blue), #b2f2bb (green), #ffec99 (yellow), #ffc9c9 (red)"
+            },
+            "fillStyle": {
+             "type": "string",
+             "description": "solid, hachure or cross-hatch"
+            },
+            "strokeWidth": {
+             "type": "number",
+             "description": "1, 2 or 4"
+            },
+            "roundness": {
+             "type": "object",
+             "description": "{\"type\":3} for round corners"
+            }
+           }
+          }
+         },
+         "appState": {
+          "type": "object",
+          "description": "Leave it out. It takes the place of all the board's settings; viewBackgroundColor is the colour of the board",
+          "additionalProperties": true
+         },
+         "version": {
+          "type": "integer",
+          "description": "The version you got, when you send elements"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a drawing for good",
+    "description": "It can't be brought back. To throw it away, move it to the trash instead (PUT with collectionId \"trash\").",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The drawing's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/collections": {
+   "get": {
+    "summary": "The person's collections, and those shared with them, with their ids",
+    "description": "The one called Trash is the trash.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a new collection",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Its name, up to 100 letters"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/collections/{id}": {
+   "put": {
+    "summary": "Rename a collection",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The new name, up to 100 letters"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a collection; its drawings stay, in no collection",
+    "description": "People it was shared with lose its drawings.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The collection's id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ }
+}
