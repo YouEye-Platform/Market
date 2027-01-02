@@ -32,5 +32,6 @@
   the guide the app makes of itself (`/api-docs`) has hardly any words. On updates compare those files and
   `src/server/http/policy.ts` (what a key may do).
 - 2027-01-01 (4.13.2): one migration, 34: the list of words in the app's own archive (`lib_words`, and the view `lib_fts_terms` on the full text index). It is made from the documents, so `checks/snapshot.sh` shows it and doesn't compare it.
+- 2027-01-02 (4.13.3): no migration. New documents in the app's own archive follow the processing rules (`heldBack` in `src/server/processing/engine.ts`): with automatic processing off a new one waits for a scan, before it was analysed on arrival. A test that uploads and expects an analysis must turn it on or ask for the document.
 - 2027-01-01: the image has no npm, npx or yarn any more; `node` and `docker-entrypoint.sh` are as before.
 - 2027-01-01: an install from the command line is "Only me" for the box's own admin account (`default_access: owner`). Test people get in only after the access is set to everyone; until then YouEye ID refuses them and the sign-in tests fail with an empty name.

@@ -2392,38 +2392,38 @@
     },
     {
       "path": "apps/paperless-ai/icon.png",
-      "sha256": "sha256:d89b3dc59d91ba8d19338fd1525980c362c520c6d456c2c074e692f85346f380",
-      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.2/docs/logo.png",
+      "sha256": "sha256:cd4f4474953478c63762ffc7237ad9c34759d515c9a665e64cf2260fea308342",
+      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.3/docs/logo.png",
       "evidence": "exact-source",
-      "notes": "Paperless-AI's own logo, copied byte for byte from the repository at tag v4.13.2; used unmodified and only to identify the app. MIT repository (ASSET-NOTICES.md). No separate trademark policy found."
+      "notes": "Paperless-AI's own logo, copied byte for byte from the repository at tag v4.13.3; used unmodified and only to identify the app. MIT repository (ASSET-NOTICES.md). No separate trademark policy found."
     },
     {
       "path": "apps/paperless-ai/screenshots/ask.png",
-      "sha256": "sha256:78157b40a0255c9b835a484993a8a86e3bd43ef07587ee89f93b1f5191964a09",
-      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.2/docs/screenshots/ask.png",
+      "sha256": "sha256:71a4ba88f554b96941d8506796509f0991466a797306140d3bba6cfda5b29250",
+      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.3/docs/screenshots/ask.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.2. Shows a question answered with its sources. The picture says v4.13.0; MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-30 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.3. Shows a question answered with its sources. The picture says v4.13.2; MIT repository (ASSET-NOTICES.md). Reviewed visually 2027-01-02 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/paperless-ai/screenshots/review.png",
-      "sha256": "sha256:16e8ad21c0f1d1e4a383ed2e44c522c44a38e6c3156563e9a0aaff5ae94d4c64",
-      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.2/docs/screenshots/review.png",
+      "sha256": "sha256:28bc71cd00afaa89b3cb79dcd63a76b5c01726c6ee2a52b371dd7f02aac3870c",
+      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.3/docs/screenshots/review.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.2. Shows the suggested details of one document. The picture says v4.13.0; MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-30 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.3. Shows the suggested details of one document. The picture says v4.13.2; MIT repository (ASSET-NOTICES.md). Reviewed visually 2027-01-02 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/paperless-ai/screenshots/documents.png",
-      "sha256": "sha256:8ab7c72021fae14535dda9e43f36fef2074e4ba33cf8e50e6e88bcfefebd67a0",
-      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.2/docs/screenshots/documents.png",
+      "sha256": "sha256:62ac6cec2d98fb3778c51b0dc34f17561287091cc4e6c8dbaab4d158371cf8e9",
+      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.3/docs/screenshots/documents.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.2. Shows the list of documents with their tags. The picture says v4.13.0; MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-30 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.3. Shows the list of documents with their tags. The picture says v4.13.2; MIT repository (ASSET-NOTICES.md). Reviewed visually 2027-01-02 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/paperless-ai/screenshots/dashboard.png",
-      "sha256": "sha256:204688a965bd0cc4ecc1bab6c74655c32876dc1f1a0b17c5b5b63b552f7c0ceb",
-      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.2/docs/screenshots/dashboard.png",
+      "sha256": "sha256:8f0ac6ac8c5d3c6b75ebe901d4f6bc32b03aa1cdce4af54b3604615e0ee7bbf5",
+      "source": "https://raw.githubusercontent.com/clusterzx/paperless-ai/v4.13.3/docs/screenshots/dashboard.png",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.2. Shows the dashboard. The picture says v4.13.0; MIT repository (ASSET-NOTICES.md). Reviewed visually 2026-12-30 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
+      "notes": "Copied byte for byte from Paperless-AI's documentation at tag v4.13.3. Shows the dashboard. The picture says v4.13.2; MIT repository (ASSET-NOTICES.md). Reviewed visually 2027-01-02 (YouEye Market curator): upstream's made-up German documents only, no passwords, tokens, private addresses or personal data."
     },
     {
       "path": "apps/vert/icon.jpg",

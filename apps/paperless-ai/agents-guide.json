@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Paperless-AI",
-    "version": "4.13.2",
-    "description": "Written for the YouEye Market from the source of Paperless-AI 4.13.2 (src/server/routes)."
+    "version": "4.13.3",
+    "description": "Written for the YouEye Market from the source of Paperless-AI 4.13.3 (src/server/routes)."
   },
   "servers": [
     {

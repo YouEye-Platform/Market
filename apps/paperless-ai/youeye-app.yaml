@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: paperless-ai
-version: 4.13.2
+version: 4.13.3
 name: Paperless-AI
 # Notifications and YouEye AI's embedding model are 0.14.0; a connection with a person's own key, people's keys and agent
 # tools 0.11.0; default_access 0.6.22.
@@ -45,6 +45,26 @@ listing:
     Good to know: reading scans with its own text recognition and turning Office files into PDFs are off at first. Turn
     them on in Settings; each downloads what it needs and takes 1 GB of memory or more while it works.
   release_notes: |
+    **Paperless-AI 4.13.3.**
+
+    **Its own archive (without Paperless-ngx) follows your rules for new documents.** A new document went to the AI at
+    once, even if you had turned that off. Now these settings count for new documents too (Settings, Processing & fields):
+
+    - "Process new documents automatically" off: a new document is stored and you can search for it, but the AI waits
+      until you press "Scan now" on the dashboard or ask for that document. Turn it on if you want each one filed as it
+      arrives.
+    - "Only process documents with specific tags", and the exclude tags.
+
+    Also new:
+
+    - Moving from Paperless-ngx: custom fields and storage paths are no longer lost when Paperless-ngx can't list them
+      for a moment. The move stops with a message, keeps what it has, and you can go on later.
+    - One damaged file in a watched folder no longer holds up the others.
+    - A new logo. Its face shows what is going on: it thinks, searches, writes, rests, or something needs your attention.
+
+    Your documents, settings and history stay as they are.
+
+    From 4.13.2:
     **Paperless-AI 4.13.2.** Most of it is for its own archive, the one without Paperless-ngx:
 
     - Search also finds words inside longer ones: "rechnung" finds "Stromrechnung". Put a word in quotes to find only
@@ -108,15 +128,15 @@ listing:
   source_code: https://github.com/clusterzx/paperless-ai
   support: https://github.com/clusterzx/paperless-ai/issues
   docs: https://github.com/clusterzx/paperless-ai/blob/main/docs/guide/README.md
-# Research 2026-12-27 at v4.12.0, compared again at v4.13.2:
+# Research 2026-12-27 at v4.12.0, compared again at v4.13.3:
 # - One Node process (Fastify) with SQLite; it handles SIGTERM itself. Runs as root in the container.
 # - Settings are in /app/data/config.json. A variable from the environment wins over them and locks its field in
 #   Settings; an empty one counts as not set (src/server/config/legacy.ts).
 # - PAPERLESS_AI_ADMIN_* makes the first admin at a start without accounts, and never changes one afterwards
 #   (src/server/firstAccount.ts). Without it the first visitor would make that account. The setup wizard is left to
 #   the first admin who signs in: they decide what the AI may process.
-# Tag 4.13.2, amd64 and arm64. (4.13.2-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
-image: docker.io/clusterzx/paperless-ai@sha256:db38d1e123eb9d7996f22314ea61cb0361405113ce6be7e0702cb960d06b08eb
+# Tag 4.13.3, amd64 and arm64. (4.13.3-gpu is the same with NVIDIA's libraries: only its own text recognition uses it.)
+image: docker.io/clusterzx/paperless-ai@sha256:1c3b3a6199c39038b507b336a6e338d9fe491670cf6cc286a5281a1d59f05a12
 port: 3000
 # 200 once the database is open, also before the setup; 503 when the database fails.
 health: /health
