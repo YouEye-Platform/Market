@@ -1,0 +1,45 @@
+# What upstream Open Notebook can use and offer (docs/integrations.md). What is wired comes from the manifests.
+upstream: "1.16.0"
+checked: 2027-01-02
+sources:
+  - https://github.com/lfnovo/open-notebook/blob/v1.16.0/docs/5-CONFIGURATION/environment-reference.md
+  - https://github.com/lfnovo/open-notebook/blob/v1.16.0/docs/5-CONFIGURATION/openai-compatible.md
+  - https://github.com/lfnovo/open-notebook/blob/v1.16.0/docs/3-USER-GUIDE/content-processing-engines.md
+  - https://github.com/lfnovo/open-notebook/blob/v1.16.0/docs/5-CONFIGURATION/mcp-integration.md
+  - https://github.com/lfnovo/open-notebook/tree/v1.16.0/api/routers
+uses:
+  - protocol: openai
+    how: The provider "OpenAI Compatible" (Models), for chat, search by meaning, recordings and voices; ai.py keeps one for YouEye AI
+  - protocol: ollama
+    how: The provider "Ollama" (Models)
+    decision: declined
+    reason: it uses YouEye AI, which also serves the models of the box's own Ollama; people can still add Ollama themselves
+  - protocol: anthropic
+    how: The provider "Anthropic" (Models)
+    decision: declined
+    reason: YouEye AI answers through the openai entry
+  - protocol: google-ai
+    how: The provider "Google" (Models)
+    decision: declined
+    reason: YouEye AI answers through the openai entry
+  - app: localai
+    how: The provider "OpenAI Compatible" (Models)
+    decision: declined
+    reason: YouEye AI serves LocalAI's models through the openai entry; people can still add LocalAI themselves
+  - app: litellm
+    how: The provider "OpenAI Compatible" (Models)
+    decision: declined
+    reason: YouEye AI serves LiteLLM's models through the openai entry; people can still add LiteLLM themselves
+  - name: Jina Reader
+    how: Fetches web pages, used first when the engine for web pages is "Auto"
+  - name: Firecrawl
+    how: Fetches web pages, with a key (FIRECRAWL_API_KEY) or from a server of one's own (FIRECRAWL_API_URL)
+  - name: Crawl4AI
+    how: Fetches modern web pages with a browser of its own, a large download that is off as upstream ships it
+offers:
+  - protocol: api
+    how: Its whole API (/api), behind YouEye's sign-in; YouEye's agents use it
+  - name: open-notebook-mcp
+    how: >-
+      A program on a person's computer that gives AI apps Open Notebook's tools. It can't sign in to YouEye, so it doesn't reach
+      an Open Notebook here; YouEye's own agent access does the same

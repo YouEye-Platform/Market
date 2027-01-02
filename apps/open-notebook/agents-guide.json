@@ -1,0 +1,4540 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Open Notebook",
+  "version": "0.1.0",
+  "description": "Notebooks with sources (documents, web pages, recordings), notes, chats and podcasts. Everybody who can open it shares all of them. Ids look like source:abc."
+ },
+ "paths": {
+  "/api/config": {
+   "get": {
+    "tags": [
+     "config"
+    ],
+    "summary": "Open Notebook's version, and whether there is a newer one",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebooks": {
+   "get": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "All notebooks with their ids, names, descriptions and how many sources and notes they have",
+    "parameters": [
+     {
+      "name": "archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by archived status",
+       "title": "Archived"
+      },
+      "description": "Filter by archived status"
+     },
+     {
+      "name": "order_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Order by field and direction",
+       "default": "updated desc",
+       "title": "Order By"
+      },
+      "description": "Order by field and direction"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "Make a new notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotebookCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/recently-viewed": {
+   "get": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "The notebooks and sources somebody opened last",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "description": "Number of items to return",
+       "default": 12,
+       "title": "Limit"
+      },
+      "description": "Number of items to return"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebooks/{notebook_id}/delete-preview": {
+   "get": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "What deleting a notebook would take with it: how many notes, and sources that are in no other notebook",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebooks/{notebook_id}": {
+   "get": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "One notebook",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "Rename a notebook, change its description, or archive it (archived: true puts it away, nothing is lost)",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotebookUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "Delete a notebook and all its notes for good. Its sources stay, unless delete_exclusive_sources is true: then those in no other notebook go too. To put a notebook away, archive it instead",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     },
+     {
+      "name": "delete_exclusive_sources",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Whether to delete sources that belong only to this notebook",
+       "default": false,
+       "title": "Delete Exclusive Sources"
+      },
+      "description": "Whether to delete sources that belong only to this notebook"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notebooks/{notebook_id}/sources/{source_id}": {
+   "post": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "Put a source that is already there into a notebook too",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "notebooks"
+    ],
+    "summary": "Take a source out of a notebook. The source itself stays",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Notebook Id"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search": {
+   "post": {
+    "tags": [
+     "search"
+    ],
+    "summary": "Search sources, notes and summaries of all notebooks; it answers titles and ids, no text. type text: by words. type vector: by meaning (needs a model for search by meaning)",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SearchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/search/ask/simple": {
+   "post": {
+    "tags": [
+     "search"
+    ],
+    "summary": "Ask a question about all sources and notes, or some notebooks; the AI answers and names its sources. For strategy_model, answer_model and final_answer_model send default_chat_model from GET /api/models/defaults. It can take a minute or more",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "The AI models Open Notebook can use",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by model type",
+       "title": "Type"
+      },
+      "description": "Filter by model type"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Create Model",
+    "description": "Create a new model configuration.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModelCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/{model_id}": {
+   "delete": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Delete Model",
+    "description": "Delete a model configuration.",
+    "parameters": [
+     {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Model Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/{model_id}/test": {
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Test Model",
+    "description": "Test if a specific model is correctly configured and functional.",
+    "parameters": [
+     {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Model Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/defaults": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Which AI model is used for chat, search by meaning, recordings and voices",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Update Default Models",
+    "description": "Update default model assignments.\n\nPartial-update semantics keyed on field PRESENCE, not value: a field\nabsent from the payload is left untouched, while an explicit null clears\nthe default (except required ones). `is not None` checks would silently\nignore a null sent to clear a default — the old value survived while the\nclient saw success (same anti-pattern fixed for credentials in #1046).",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DefaultModelsResponse"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/providers": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Get Provider Availability",
+    "description": "Get provider availability based on database config and environment variables.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/discover/{provider}": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Discover Models",
+    "description": "Discover available models from a provider without registering them.\n\nThis endpoint queries the provider's API to list available models\nbut does not save them to the database. Use the sync endpoint\nto both discover and register models.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/sync/{provider}": {
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Sync Models",
+    "description": "Sync models for a specific provider.\n\nDiscovers available models from the provider's API and registers\nany new models in the database. Existing models are skipped.\n\nReturns counts of discovered, new, and existing models.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/sync": {
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Sync All Models",
+    "description": "Sync models for all configured providers.\n\nDiscovers and registers models from all providers that have\nvalid API keys configured. This is useful for initial setup\nor periodic refresh of available models.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/count/{provider}": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Get Model Count",
+    "description": "Get count of registered models for a provider, grouped by type.\n\nReturns counts for each model type (language, embedding,\nspeech_to_text, text_to_speech) as well as total count.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/by-provider/{provider}": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Get Models By Provider",
+    "description": "Get all registered models for a specific provider.\n\nReturns models from the database that belong to the specified provider.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/models/auto-assign": {
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Auto Assign Defaults",
+    "description": "Auto-assign default models based on available models.\n\nThis endpoint intelligently assigns the first available model of each\nrequired type to the corresponding default slot. It uses provider\npriority (preferring premium providers like OpenAI, Anthropic) and\nmodel preferences within each provider.\n\nReturns:\n    - assigned: Dict of slot names to assigned model IDs\n    - skipped: List of slots that already have models assigned\n    - missing: List of slots with no available models",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/transformations": {
+   "get": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "The ready-made jobs that work on a source, such as a summary, with their ids",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Make a new job that works on a source: a name, a title, a description and the instructions for the AI",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransformationCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/transformations/execute": {
+   "post": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Run one of the jobs on a text you send; the answer comes back and nothing is saved",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransformationExecuteRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/transformations/default-prompt": {
+   "get": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "The instructions that every job starts with",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Change the instructions that every job starts with",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DefaultPromptUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/transformations/{transformation_id}": {
+   "get": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Get Transformation",
+    "description": "Get a specific transformation by ID.",
+    "parameters": [
+     {
+      "name": "transformation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transformation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Change one of the jobs",
+    "parameters": [
+     {
+      "name": "transformation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transformation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransformationUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "transformations"
+    ],
+    "summary": "Delete one of the jobs for good",
+    "parameters": [
+     {
+      "name": "transformation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transformation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notes": {
+   "get": {
+    "tags": [
+     "notes"
+    ],
+    "summary": "All notes with their text. With notebook_id only the titles of that notebook's notes: content is empty then, read each one by its id",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by notebook ID",
+       "title": "Notebook Id"
+      },
+      "description": "Filter by notebook ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "notes"
+    ],
+    "summary": "Write a new note. Give its notebook_id, or it is in no notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/notes/{note_id}": {
+   "get": {
+    "tags": [
+     "notes"
+    ],
+    "summary": "One note with its text",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "notes"
+    ],
+    "summary": "Change a note's title or text. The text you send takes the place of the old one, so read it first",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "notes"
+    ],
+    "summary": "Delete a note for good",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/embed": {
+   "post": {
+    "tags": [
+     "embedding"
+    ],
+    "summary": "Put one source or note into the index for search by meaning",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmbedRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/embeddings/rebuild": {
+   "post": {
+    "tags": [
+     "embeddings"
+    ],
+    "summary": "Build the index for search by meaning again, for everything. It takes long and uses the AI a lot",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RebuildRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/embeddings/rebuild/{command_id}/status": {
+   "get": {
+    "tags": [
+     "embeddings"
+    ],
+    "summary": "How far building the index is",
+    "parameters": [
+     {
+      "name": "command_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Command Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "tags": [
+     "settings"
+    ],
+    "summary": "How sources are read: which engine, languages for YouTube, what happens to uploaded files",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "settings"
+    ],
+    "summary": "Change how sources are read, for everybody",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/check-duplicates": {
+   "post": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Is a link or text already among the sources?",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DuplicateCheckRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources": {
+   "get": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "The sources of a notebook, or all: title, where from, state, without their text. At most 100 at once; go on with offset",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by notebook ID",
+       "title": "Notebook Id"
+      },
+      "description": "Filter by notebook ID"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "description": "Number of sources to return (1-100)",
+       "default": 50,
+       "title": "Limit"
+      },
+      "description": "Number of sources to return (1-100)"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "Number of sources to skip",
+       "default": 0,
+       "title": "Offset"
+      },
+      "description": "Number of sources to skip"
+     },
+     {
+      "name": "sort_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Field to sort by (type, title, created, updated, insights_count, or embedded)",
+       "default": "updated",
+       "title": "Sort By"
+      },
+      "description": "Field to sort by (type, title, created, updated, insights_count, or embedded)"
+     },
+     {
+      "name": "sort_order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Sort order (asc or desc)",
+       "default": "desc",
+       "title": "Sort Order"
+      },
+      "description": "Sort order (asc or desc)"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/json": {
+   "post": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Add a source. type link with url (a web page or a YouTube video) or type text with content. Give its notebooks (a list of ids), embed true so search by meaning finds it, and async_processing true: then it answers at once and the text is read in the background (see its status)",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}": {
+   "get": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "One source with its whole text. It can be very long",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Change a source's title or its topics",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Delete a source everywhere and for good, with its summaries and its file",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}/status": {
+   "get": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Is a source read already, or what went wrong",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}/retry": {
+   "post": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Read a source again that failed",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}/insights": {
+   "get": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "The summaries and other results the AI made from a source",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "sources"
+    ],
+    "summary": "Have the AI work on a source, for example sum it up: transformation_id from GET /api/transformations. The result appears among its insights after a while",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Source Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateSourceInsightRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/insights/{insight_id}": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "One summary or other result",
+    "parameters": [
+     {
+      "name": "insight_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Insight Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Delete a summary or other result for good",
+    "parameters": [
+     {
+      "name": "insight_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Insight Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/insights/{insight_id}/save-as-note": {
+   "post": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Keep a summary as a note in a notebook",
+    "parameters": [
+     {
+      "name": "insight_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Insight Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveAsNoteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/commands/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "How a job in the background is doing",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Stop a job in the background",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/commands/jobs": {
+   "get": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "The jobs in the background",
+    "parameters": [
+     {
+      "name": "command_filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by command name",
+       "title": "Command Filter"
+      },
+      "description": "Filter by command name"
+     },
+     {
+      "name": "status_filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by status",
+       "title": "Status Filter"
+      },
+      "description": "Filter by status"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "description": "Maximum number of jobs to return",
+       "default": 50,
+       "title": "Limit"
+      },
+      "description": "Maximum number of jobs to return"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/commands/registry/debug": {
+   "get": {
+    "tags": [
+     "commands"
+    ],
+    "summary": "Debug Registry",
+    "description": "Debug endpoint to see what commands are registered",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/generate": {
+   "post": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "Make a podcast from a notebook (notebook_id) or from a text (content). episode_profile is a name from GET /api/episode-profiles, speaker_profile the speaker_config_name it shows there. It runs in the background for several minutes",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PodcastGenerationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "How the making of a podcast is doing",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/episodes": {
+   "get": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "All podcasts with their state; the script of each is in transcript",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/episodes/{episode_id}": {
+   "get": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "One podcast with its script",
+    "parameters": [
+     {
+      "name": "episode_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Episode Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "Delete a podcast and its sound file for good",
+    "parameters": [
+     {
+      "name": "episode_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Episode Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/podcasts/episodes/{episode_id}/retry": {
+   "post": {
+    "tags": [
+     "podcasts"
+    ],
+    "summary": "Make a podcast again that failed",
+    "parameters": [
+     {
+      "name": "episode_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Episode Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/episode-profiles": {
+   "get": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "The kinds of podcast there are: how long, which speakers, which instructions",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "Make a new kind of podcast",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EpisodeProfileCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/episode-profiles/{profile_name}": {
+   "get": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "Get Episode Profile",
+    "description": "Get a specific episode profile by name",
+    "parameters": [
+     {
+      "name": "profile_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/episode-profiles/{profile_id}": {
+   "put": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "Change a kind of podcast. Read it first and send everything back with the change",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EpisodeProfileCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "Delete Episode Profile",
+    "description": "Delete an episode profile",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/episode-profiles/{profile_id}/duplicate": {
+   "post": {
+    "tags": [
+     "episode-profiles"
+    ],
+    "summary": "Duplicate Episode Profile",
+    "description": "Duplicate an episode profile",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/speaker-profiles": {
+   "get": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "The groups of speakers for podcasts with their voices",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "Make a new group of one to four speakers. Each needs a voice_id of its own: with the same one twice no podcast can be made any more",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeakerProfileCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/speaker-profiles/{profile_name}": {
+   "get": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "Get Speaker Profile",
+    "description": "Get a specific speaker profile by name",
+    "parameters": [
+     {
+      "name": "profile_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/speaker-profiles/{profile_id}": {
+   "put": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "Change a group of speakers. Read it first and send everything back; each speaker needs a voice_id of its own",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeakerProfileCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "Delete Speaker Profile",
+    "description": "Delete a speaker profile",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/speaker-profiles/{profile_id}/duplicate": {
+   "post": {
+    "tags": [
+     "speaker-profiles"
+    ],
+    "summary": "Duplicate Speaker Profile",
+    "description": "Duplicate a speaker profile",
+    "parameters": [
+     {
+      "name": "profile_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/chat/sessions": {
+   "get": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "The chats of a notebook",
+    "parameters": [
+     {
+      "name": "notebook_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Notebook ID",
+       "title": "Notebook Id"
+      },
+      "description": "Notebook ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Begin a new chat in a notebook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateSessionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/chat/sessions/{session_id}": {
+   "get": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "One chat with its messages",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Rename a chat",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateSessionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Delete a chat for good",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/chat/execute": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Ask something in a chat and get the answer. context comes from POST /api/chat/context",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExecuteChatRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/chat/context": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Collect what a chat may read. context_config is {\"sources\": {\"<source id>\": \"full content\"}, \"notes\": {\"<note id>\": \"full content\"}}; \"insights\" takes only the summaries, \"not in\" leaves one out. Send the context it answers to POST /api/chat/execute",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BuildContextRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}/chat/sessions": {
+   "post": {
+    "tags": [
+     "source-chat"
+    ],
+    "summary": "Create Source Chat Session",
+    "description": "Create a new chat session for a source.",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Source ID",
+       "title": "Source Id"
+      },
+      "description": "Source ID"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateSourceChatSessionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "source-chat"
+    ],
+    "summary": "The chats about one source",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Source ID",
+       "title": "Source Id"
+      },
+      "description": "Source ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/sources/{source_id}/chat/sessions/{session_id}": {
+   "get": {
+    "tags": [
+     "source-chat"
+    ],
+    "summary": "Get Source Chat Session",
+    "description": "Get a specific source chat session with its messages.",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Source ID",
+       "title": "Source Id"
+      },
+      "description": "Source ID"
+     },
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Session ID",
+       "title": "Session Id"
+      },
+      "description": "Session ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "source-chat"
+    ],
+    "summary": "Update Source Chat Session",
+    "description": "Update source chat session title and/or model override.",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Source ID",
+       "title": "Source Id"
+      },
+      "description": "Source ID"
+     },
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Session ID",
+       "title": "Session Id"
+      },
+      "description": "Session ID"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateSourceChatSessionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "source-chat"
+    ],
+    "summary": "Delete Source Chat Session",
+    "description": "Delete a source chat session.",
+    "parameters": [
+     {
+      "name": "source_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Source ID",
+       "title": "Source Id"
+      },
+      "description": "Source ID"
+     },
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "Session ID",
+       "title": "Session Id"
+      },
+      "description": "Session ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/status": {
+   "get": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Get Status",
+    "description": "Get configuration status: encryption key status, and per-provider\nconfigured/source information.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/env-status": {
+   "get": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Get Env Status",
+    "description": "Check what's configured via environment variables.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials": {
+   "get": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "List Credentials",
+    "description": "List all credentials, optionally filtered by provider.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Filter by provider",
+       "title": "Provider"
+      },
+      "description": "Filter by provider"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Create Credential",
+    "description": "Create a new credential.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateCredentialRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/by-provider/{provider}": {
+   "get": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "List Credentials By Provider",
+    "description": "List all credentials for a specific provider.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Provider"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/{credential_id}": {
+   "get": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Get Credential",
+    "description": "Get a specific credential by ID. Never returns api_key.",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Update Credential",
+    "description": "Update an existing credential.",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateCredentialRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Delete Credential",
+    "description": "Delete a credential.\n\nIf the credential has linked models:\n- Pass migrate_to=<credential_id> to reassign them to another credential\n- Otherwise, linked models are cascade-deleted automatically",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     },
+     {
+      "name": "migrate_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Migrate linked models to this credential ID",
+       "title": "Migrate To"
+      },
+      "description": "Migrate linked models to this credential ID"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/{credential_id}/test": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Test Credential",
+    "description": "Test connection using this credential's configuration.",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/{credential_id}/discover": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Discover Models For Credential",
+    "description": "Discover available models using this credential's API key.",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/{credential_id}/register-models": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Register Models For Credential",
+    "description": "Register discovered models and link them to this credential.",
+    "parameters": [
+     {
+      "name": "credential_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Credential Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterModelsRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/migrate-from-provider-config": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Migrate From Provider Config",
+    "description": "Migrate existing ProviderConfig data to individual credential records.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/migrate-encryption": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Migrate Encryption",
+    "description": "Re-encrypt stored API keys into the versioned PBKDF2 format.\n\nInherits the global password auth with no exemption: when\nOPEN_NOTEBOOK_PASSWORD is unset, auth is disabled instance-wide and\nthis endpoint is reachable by anyone with network access, exactly like\nthe other migration endpoints. Set a password before running the pass\non a shared network.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/credentials/migrate-from-env": {
+   "post": {
+    "tags": [
+     "credentials",
+     "credentials"
+    ],
+    "summary": "Migrate From Env",
+    "description": "Migrate API keys from environment variables to credential records.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/providers": {
+   "get": {
+    "tags": [
+     "providers",
+     "providers"
+    ],
+    "summary": "List Providers",
+    "description": "List all supported AI providers with their registry metadata.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/api/languages": {
+   "get": {
+    "tags": [
+     "languages"
+    ],
+    "summary": "List Languages",
+    "description": "List available languages as BCP 47 locale codes (e.g. pt-BR, en-US).",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AskRequest": {
+    "properties": {
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id",
+      "description": "Restrict results to a single notebook"
+     },
+     "notebook_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Ids",
+      "description": "Restrict results to these notebooks (omit or empty for all)"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question",
+      "description": "Question to ask the knowledge base"
+     },
+     "strategy_model": {
+      "type": "string",
+      "title": "Strategy Model",
+      "description": "Model ID for query strategy"
+     },
+     "answer_model": {
+      "type": "string",
+      "title": "Answer Model",
+      "description": "Model ID for individual answers"
+     },
+     "final_answer_model": {
+      "type": "string",
+      "title": "Final Answer Model",
+      "description": "Model ID for final answer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "strategy_model",
+     "answer_model",
+     "final_answer_model"
+    ],
+    "title": "AskRequest"
+   },
+   "BuildContextRequest": {
+    "properties": {
+     "notebook_id": {
+      "type": "string",
+      "title": "Notebook Id",
+      "description": "Notebook ID"
+     },
+     "context_config": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Context Config",
+      "description": "Context configuration"
+     }
+    },
+    "type": "object",
+    "required": [
+     "notebook_id",
+     "context_config"
+    ],
+    "title": "BuildContextRequest"
+   },
+   "CreateCredentialRequest": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Credential name"
+     },
+     "provider": {
+      "type": "string",
+      "enum": [
+       "openai",
+       "anthropic",
+       "google",
+       "groq",
+       "mistral",
+       "deepseek",
+       "xai",
+       "openrouter",
+       "dashscope",
+       "minimax",
+       "novita",
+       "siliconflow",
+       "zai",
+       "ppq",
+       "cohere",
+       "voyage",
+       "elevenlabs",
+       "deepgram",
+       "ollama",
+       "omlx",
+       "azure",
+       "vertex",
+       "openai_compatible",
+       "anthropic_compatible"
+      ],
+      "title": "Provider",
+      "description": "Provider name (openai, anthropic, etc.)"
+     },
+     "modalities": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Modalities",
+      "description": "Supported modalities (language, embedding, text_to_speech, speech_to_text)"
+     },
+     "api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Key",
+      "description": "API key (stored encrypted)"
+     },
+     "base_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Url",
+      "description": "Base URL"
+     },
+     "endpoint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint",
+      "description": "Endpoint URL (Azure)"
+     },
+     "api_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Version",
+      "description": "API version (Azure)"
+     },
+     "endpoint_llm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Llm",
+      "description": "LLM endpoint"
+     },
+     "endpoint_embedding": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Embedding",
+      "description": "Embedding endpoint"
+     },
+     "endpoint_stt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Stt",
+      "description": "STT endpoint"
+     },
+     "endpoint_tts": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Tts",
+      "description": "TTS endpoint"
+     },
+     "project": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project",
+      "description": "Project ID (Vertex)"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location",
+      "description": "Location (Vertex)"
+     },
+     "credentials_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credentials Path",
+      "description": "Credentials file path (Vertex)"
+     },
+     "num_ctx": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Num Ctx",
+      "description": "Context window size (Ollama only; defaults to 8192)"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "provider"
+    ],
+    "title": "CreateCredentialRequest",
+    "description": "Request to create a new credential."
+   },
+   "CreateSessionRequest": {
+    "properties": {
+     "notebook_id": {
+      "type": "string",
+      "title": "Notebook Id",
+      "description": "Notebook ID to create session for"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Optional session title"
+     },
+     "model_override": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Override",
+      "description": "Optional model override for this session"
+     }
+    },
+    "type": "object",
+    "required": [
+     "notebook_id"
+    ],
+    "title": "CreateSessionRequest"
+   },
+   "CreateSourceChatSessionRequest": {
+    "properties": {
+     "source_id": {
+      "type": "string",
+      "title": "Source Id",
+      "description": "Source ID to create chat session for"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Optional session title"
+     },
+     "model_override": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Override",
+      "description": "Optional model override for this session"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source_id"
+    ],
+    "title": "CreateSourceChatSessionRequest"
+   },
+   "CreateSourceInsightRequest": {
+    "properties": {
+     "transformation_id": {
+      "type": "string",
+      "title": "Transformation Id",
+      "description": "ID of transformation to apply"
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Id",
+      "description": "Model ID (uses default if not provided)"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transformation_id"
+    ],
+    "title": "CreateSourceInsightRequest"
+   },
+   "DefaultModelsResponse": {
+    "properties": {
+     "default_chat_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Chat Model"
+     },
+     "default_transformation_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Transformation Model"
+     },
+     "large_context_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Large Context Model"
+     },
+     "default_text_to_speech_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Text To Speech Model"
+     },
+     "default_speech_to_text_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Speech To Text Model"
+     },
+     "default_embedding_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Embedding Model"
+     },
+     "default_tools_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Tools Model"
+     }
+    },
+    "type": "object",
+    "title": "DefaultModelsResponse"
+   },
+   "DefaultPromptUpdate": {
+    "properties": {
+     "transformation_instructions": {
+      "type": "string",
+      "title": "Transformation Instructions",
+      "description": "Default transformation instructions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transformation_instructions"
+    ],
+    "title": "DefaultPromptUpdate"
+   },
+   "DuplicateCheckRequest": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "link",
+       "upload",
+       "text"
+      ],
+      "title": "Type",
+      "description": "Source type: link, upload, or text"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url",
+      "description": "URL for link type"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Source title"
+     },
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content",
+      "description": "Text content for text type"
+     },
+     "filename": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Filename",
+      "description": "Original filename for upload type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "DuplicateCheckRequest"
+   },
+   "EmbedRequest": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id",
+      "description": "ID of the item to embed"
+     },
+     "item_type": {
+      "type": "string",
+      "title": "Item Type",
+      "description": "Type of item (source, note)"
+     },
+     "async_processing": {
+      "type": "boolean",
+      "title": "Async Processing",
+      "description": "Process asynchronously in background",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "item_id",
+     "item_type"
+    ],
+    "title": "EmbedRequest"
+   },
+   "EpisodeProfileCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Unique profile name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Profile description",
+      "default": ""
+     },
+     "speaker_config": {
+      "type": "string",
+      "title": "Speaker Config",
+      "description": "speaker_profile record ID (a profile name is also accepted for backward compatibility)"
+     },
+     "outline_llm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outline Llm",
+      "description": "Model record ID for outline"
+     },
+     "transcript_llm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transcript Llm",
+      "description": "Model record ID for transcript"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language",
+      "description": "Podcast language code"
+     },
+     "default_briefing": {
+      "type": "string",
+      "title": "Default Briefing",
+      "description": "Default briefing template"
+     },
+     "num_segments": {
+      "type": "integer",
+      "title": "Num Segments",
+      "description": "Number of podcast segments",
+      "default": 5
+     },
+     "max_tokens": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Tokens",
+      "description": "Max output tokens for outline/transcript generation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "speaker_config",
+     "default_briefing"
+    ],
+    "title": "EpisodeProfileCreate"
+   },
+   "ExecuteChatRequest": {
+    "properties": {
+     "session_id": {
+      "type": "string",
+      "title": "Session Id",
+      "description": "Chat session ID"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message",
+      "description": "User message content"
+     },
+     "context": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Context",
+      "description": "The `context` object returned by POST /api/chat/context (`sources` and `notes` lists with their content), not the `context_config` sent to that endpoint"
+     },
+     "model_override": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Override",
+      "description": "Optional model override for this message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "session_id",
+     "message",
+     "context"
+    ],
+    "title": "ExecuteChatRequest"
+   },
+   "ModelCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Model name (e.g., gpt-5-mini, claude, gemini)"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider",
+      "description": "Provider name (e.g., openai, anthropic, gemini)"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "Model type (language, embedding, text_to_speech, speech_to_text)"
+     },
+     "credential": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credential",
+      "description": "Credential ID to link this model to"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "provider",
+     "type"
+    ],
+    "title": "ModelCreate"
+   },
+   "NoteCreate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Note title"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content",
+      "description": "Note content"
+     },
+     "note_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Type",
+      "description": "Type of note (human, ai)",
+      "default": "human"
+     },
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id",
+      "description": "Notebook ID to add the note to"
+     }
+    },
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "NoteCreate"
+   },
+   "NoteUpdate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Note title"
+     },
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content",
+      "description": "Note content"
+     },
+     "note_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Type",
+      "description": "Type of note (human, ai)"
+     }
+    },
+    "type": "object",
+    "title": "NoteUpdate"
+   },
+   "NotebookCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Name of the notebook"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Description of the notebook",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "NotebookCreate"
+   },
+   "NotebookUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name",
+      "description": "Name of the notebook"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "Description of the notebook"
+     },
+     "archived": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archived",
+      "description": "Whether the notebook is archived"
+     }
+    },
+    "type": "object",
+    "title": "NotebookUpdate"
+   },
+   "PodcastGenerationRequest": {
+    "properties": {
+     "episode_profile": {
+      "type": "string",
+      "title": "Episode Profile"
+     },
+     "speaker_profile": {
+      "type": "string",
+      "title": "Speaker Profile"
+     },
+     "episode_name": {
+      "type": "string",
+      "title": "Episode Name"
+     },
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content"
+     },
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id"
+     },
+     "briefing_suffix": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Briefing Suffix"
+     }
+    },
+    "type": "object",
+    "required": [
+     "episode_profile",
+     "speaker_profile",
+     "episode_name"
+    ],
+    "title": "PodcastGenerationRequest",
+    "description": "Request model for podcast generation"
+   },
+   "RebuildRequest": {
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "existing",
+       "all"
+      ],
+      "title": "Mode",
+      "description": "Rebuild mode: 'existing' only re-embeds items with embeddings, 'all' embeds everything"
+     },
+     "include_sources": {
+      "type": "boolean",
+      "title": "Include Sources",
+      "description": "Include sources in rebuild",
+      "default": true
+     },
+     "include_notes": {
+      "type": "boolean",
+      "title": "Include Notes",
+      "description": "Include notes in rebuild",
+      "default": true
+     },
+     "include_insights": {
+      "type": "boolean",
+      "title": "Include Insights",
+      "description": "Include insights in rebuild",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode"
+    ],
+    "title": "RebuildRequest"
+   },
+   "RegisterModelData": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider"
+     },
+     "model_type": {
+      "type": "string",
+      "title": "Model Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "provider",
+     "model_type"
+    ],
+    "title": "RegisterModelData",
+    "description": "A model to register with user-specified type."
+   },
+   "RegisterModelsRequest": {
+    "properties": {
+     "models": {
+      "items": {
+       "$ref": "#/components/schemas/RegisterModelData"
+      },
+      "type": "array",
+      "title": "Models"
+     }
+    },
+    "type": "object",
+    "required": [
+     "models"
+    ],
+    "title": "RegisterModelsRequest",
+    "description": "Request to register discovered models."
+   },
+   "SaveAsNoteRequest": {
+    "properties": {
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id",
+      "description": "Notebook ID to add note to"
+     }
+    },
+    "type": "object",
+    "title": "SaveAsNoteRequest"
+   },
+   "SearchRequest": {
+    "properties": {
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id",
+      "description": "Restrict results to a single notebook"
+     },
+     "notebook_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Ids",
+      "description": "Restrict results to these notebooks (omit or empty for all)"
+     },
+     "query": {
+      "type": "string",
+      "title": "Query",
+      "description": "Search query"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "text",
+       "vector"
+      ],
+      "title": "Type",
+      "description": "Search type",
+      "default": "text"
+     },
+     "limit": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "description": "Maximum number of results",
+      "default": 100
+     },
+     "search_sources": {
+      "type": "boolean",
+      "title": "Search Sources",
+      "description": "Include sources in search",
+      "default": true
+     },
+     "search_notes": {
+      "type": "boolean",
+      "title": "Search Notes",
+      "description": "Include notes in search",
+      "default": true
+     },
+     "minimum_score": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Minimum Score",
+      "description": "Minimum score for vector search",
+      "default": 0.2
+     }
+    },
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "title": "SearchRequest"
+   },
+   "SettingsUpdate": {
+    "properties": {
+     "default_content_processing_engine_doc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Content Processing Engine Doc"
+     },
+     "default_content_processing_engine_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Content Processing Engine Url"
+     },
+     "default_embedding_option": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Embedding Option"
+     },
+     "auto_delete_files": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto Delete Files"
+     },
+     "docling_ocr": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Ocr"
+     },
+     "docling_formulas": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Formulas"
+     },
+     "docling_vision": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Vision"
+     },
+     "docling_vision_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Vision Url"
+     },
+     "docling_vision_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Vision Model"
+     },
+     "docling_vision_prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docling Vision Prompt"
+     },
+     "youtube_preferred_languages": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Youtube Preferred Languages"
+     }
+    },
+    "type": "object",
+    "title": "SettingsUpdate"
+   },
+   "SourceCreate": {
+    "properties": {
+     "notebook_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebook Id",
+      "description": "Notebook ID to add the source to (deprecated, use notebooks)"
+     },
+     "notebooks": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notebooks",
+      "description": "List of notebook IDs to add the source to (max 50)"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "description": "Source type: link, upload, or text"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url",
+      "description": "URL for link type"
+     },
+     "file_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File Path",
+      "description": "File path for upload type"
+     },
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content",
+      "description": "Text content for text type"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Source title"
+     },
+     "transformations": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array",
+        "maxItems": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transformations",
+      "description": "Transformation IDs to apply (max 50)"
+     },
+     "embed": {
+      "type": "boolean",
+      "title": "Embed",
+      "description": "Whether to embed content for vector search",
+      "default": false
+     },
+     "delete_source": {
+      "type": "boolean",
+      "title": "Delete Source",
+      "description": "Whether to delete uploaded file after processing",
+      "default": false
+     },
+     "async_processing": {
+      "type": "boolean",
+      "title": "Async Processing",
+      "description": "Whether to process source asynchronously",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "SourceCreate"
+   },
+   "SourceUpdate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Source title"
+     },
+     "topics": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topics",
+      "description": "Source topics"
+     }
+    },
+    "type": "object",
+    "title": "SourceUpdate"
+   },
+   "SpeakerProfileCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Unique profile name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Profile description",
+      "default": ""
+     },
+     "voice_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice Model",
+      "description": "Model record ID for TTS"
+     },
+     "speakers": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Speakers",
+      "description": "Array of speaker configurations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "speakers"
+    ],
+    "title": "SpeakerProfileCreate"
+   },
+   "TransformationCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Transformation name"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Display title for the transformation"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Description of what this transformation does"
+     },
+     "prompt": {
+      "type": "string",
+      "title": "Prompt",
+      "description": "The transformation prompt"
+     },
+     "apply_default": {
+      "type": "boolean",
+      "title": "Apply Default",
+      "description": "Whether to apply this transformation by default",
+      "default": false
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Id",
+      "description": "Model ID to use by default for this transformation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "title",
+     "description",
+     "prompt"
+    ],
+    "title": "TransformationCreate"
+   },
+   "TransformationExecuteRequest": {
+    "properties": {
+     "transformation_id": {
+      "type": "string",
+      "title": "Transformation Id",
+      "description": "ID of the transformation to execute"
+     },
+     "input_text": {
+      "type": "string",
+      "title": "Input Text",
+      "description": "Text to transform"
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Id",
+      "description": "Model ID to use for this transformation run"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transformation_id",
+     "input_text"
+    ],
+    "title": "TransformationExecuteRequest"
+   },
+   "TransformationUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name",
+      "description": "Transformation name"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "Display title for the transformation"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description",
+      "description": "Description of what this transformation does"
+     },
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt",
+      "description": "The transformation prompt"
+     },
+     "apply_default": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Apply Default",
+      "description": "Whether to apply this transformation by default"
+     },
+     "model_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Id",
+      "description": "Model ID to use by default for this transformation"
+     }
+    },
+    "type": "object",
+    "title": "TransformationUpdate"
+   },
+   "UpdateCredentialRequest": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name",
+      "description": "Credential name"
+     },
+     "modalities": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modalities",
+      "description": "Supported modalities"
+     },
+     "api_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Key",
+      "description": "API key (stored encrypted)"
+     },
+     "base_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Url",
+      "description": "Base URL"
+     },
+     "endpoint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint",
+      "description": "Endpoint URL"
+     },
+     "api_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Api Version",
+      "description": "API version"
+     },
+     "endpoint_llm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Llm",
+      "description": "LLM endpoint"
+     },
+     "endpoint_embedding": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Embedding",
+      "description": "Embedding endpoint"
+     },
+     "endpoint_stt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Stt",
+      "description": "STT endpoint"
+     },
+     "endpoint_tts": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint Tts",
+      "description": "TTS endpoint"
+     },
+     "project": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project",
+      "description": "Project ID"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location",
+      "description": "Location"
+     },
+     "credentials_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Credentials Path",
+      "description": "Credentials path"
+     },
+     "num_ctx": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Num Ctx",
+      "description": "Context window size (Ollama only; defaults to 8192)"
+     }
+    },
+    "type": "object",
+    "title": "UpdateCredentialRequest",
+    "description": "Request to update an existing credential."
+   },
+   "UpdateSessionRequest": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "New session title"
+     },
+     "model_override": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Override",
+      "description": "Model override for this session"
+     }
+    },
+    "type": "object",
+    "title": "UpdateSessionRequest"
+   },
+   "UpdateSourceChatSessionRequest": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title",
+      "description": "New session title"
+     },
+     "model_override": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Override",
+      "description": "Model override for this session"
+     }
+    },
+    "type": "object",
+    "title": "UpdateSourceChatSessionRequest"
+   }
+  }
+ }
+}

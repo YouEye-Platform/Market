@@ -1,0 +1,7 @@
+schema: youeye.setup.v1
+for: api-user
+# Open Notebook has no keys and looks at none (no OPEN_NOTEBOOK_PASSWORD): whoever YouEye lets in may use its API. YouEye's
+# agents need a key to send all the same, so each person gets the one generated at the install. It opens nothing by
+# itself: from outside, YouEye's sign-in stands in front of the app. No remove: nothing was made in the app.
+steps:
+  - keep: {into: vault, name: key, value: "${secret.agents_key}"}

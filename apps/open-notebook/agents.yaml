@@ -1,0 +1,37 @@
+# What AI agents may do through Open Notebook's own API, as the person (docs/agents.md).
+schema: youeye.app-agents.v1
+# The app serves its guide only on a port inside its container, so this is a copy with everyday words (ASSET-NOTICES.md).
+# Open Notebook has no accounts: what an agent changes, it changes for everybody who may open the app.
+guide: {file: agents-guide.json}
+look:
+  - POST /api/search
+  # Questions and answers that save nothing.
+  - POST /api/search/ask/simple
+  - POST /api/transformations/execute
+  - POST /api/chat/context
+  - POST /api/sources/check-duplicates
+trash:
+  # The source itself stays.
+  - DELETE /api/notebooks/*/sources/*
+only:
+  # Links and text. A file in the app's own folder is for the page's upload.
+  POST /api/sources/json:
+    type: [link, text]
+    file_path: []
+    delete_source: []
+ask:
+  # How sources are read, and what happens to uploaded files, for everybody.
+  - PUT /api/settings
+  - PUT /api/transformations/default-prompt
+  # Hours of work for the AI, and search by meaning is incomplete meanwhile.
+  - POST /api/embeddings/rebuild
+  # Which AI does what. Another model for search by meaning makes the index useless.
+  - PUT /api/models/defaults
+  - POST /api/models
+  - POST /api/models/auto-assign
+  - POST /api/models/sync
+  - POST /api/models/sync/*
+never:
+  # Connections to AI services with their addresses and keys.
+  - "* /api/credentials/**"
+  - "* /api/commands/registry/**"

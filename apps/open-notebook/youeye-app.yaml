@@ -1,0 +1,485 @@
+schema: youeye.app.v1
+id: open-notebook
+version: 1.16.0
+name: Open Notebook
+# YouEye AI's jobs besides chat (0.14.0); agents' tools (0.11.0), default_access (0.6.22).
+requires: {youeye: ">=0.14.0"}
+# No accounts and one shared library: everybody who gets in sees and changes every notebook, so a new install is
+# "Only me" unless the installer chooses everyone.
+default_access: owner
+listing:
+  # Tagline from upstream's README (v1.16.0), which calls it an open source alternative to Google's NotebookLM.
+  tagline: A private alternative to NotebookLM
+  description: Ask questions about your own documents, web pages and recordings, and turn them into podcasts
+  long_description: |
+    Open Notebook is a place to think with your own material. Put documents, web pages, YouTube videos, recordings and
+    text into a notebook, then ask questions about them. The answers name the sources they come from. You write notes
+    beside them, have a source summed up, search everything by words or by meaning, and turn a notebook into a podcast
+    with one to four speakers.
+
+    **AI.** Turn on YouEye AI for it, at the install or later in the app's AI settings. It is then ready for chat, and for
+    each other job you give it there: search by meaning, writing down recordings, and reading podcasts aloud. You can also
+    add other AI services under Models in Open Notebook. What you ask, and the parts of your sources that belong to it,
+    goes to the AI you chose.
+
+    **Without AI** you can still collect sources, write notes and search by words. Open Notebook asks for a summary of
+    each new source: open "Dense Summary" under Transformations and turn off "Suggest by default on new sources".
+    Otherwise new sources are marked "Failed", although their text is saved and found.
+
+    **Podcasts** need a chat model and a voice. Open Notebook's three ready-made shows use the names of OpenAI's voices.
+    With other voices, change the names under Podcasts, Profiles. Each speaker of a show needs a voice of their own.
+
+    **Everybody who can open it shares everything.** Open Notebook has no accounts. Every person you let in sees and
+    changes the same notebooks, chats and AI settings. That is why it starts as "Only me": choose more people only if you
+    want to share it all with them. YouEye's sign-in protects it, so you can close Open Notebook's own note that no
+    password is set.
+
+    **Web pages.** To read a page, Open Notebook first sends its address to Jina, an outside service, which fetches the
+    page. If you don't want that, choose "Simple" under Settings, URL Processing Engine: then your box fetches the page
+    itself, and some modern pages come out empty.
+
+    **Files** up to 100 MB each: PDF, Word, PowerPoint, Excel, EPUB, text, sound and video. Text in scanned pages and
+    photos isn't read.
+
+    **Changing the model for search by meaning** makes the old index useless. Open Notebook asks you then whether to build
+    it again.
+  release_notes: |
+    Open Notebook 1.16.0, its first version in the Market. It works with YouEye AI for chat, search by meaning, recordings
+    and podcasts.
+  category: ai
+  tags: [ai, notes, research, documents, podcast, notebooklm]
+  icon: notebook-text
+  icon_file: icon.svg
+  screenshots:
+    - {path: screenshots/notebook.png, caption: "A notebook: sources on the left, notes in the middle, and a chat about them"}
+    - {path: screenshots/podcast.png, caption: "A podcast made from a notebook, ready to play"}
+  website: https://www.open-notebook.ai/
+  developer: Luis Novo and Open Notebook contributors
+  license: MIT
+  source_code: https://github.com/lfnovo/open-notebook
+  support: https://github.com/lfnovo/open-notebook/issues
+  docs: https://github.com/lfnovo/open-notebook/tree/main/docs
+# 1.16.0 (= v1-latest), upstream's own image, multi-arch index: linux/amd64, linux/arm64. One container with the page
+# (8502), the API (5055) and the worker that reads sources and makes podcasts, under supervisord, as root.
+image: docker.io/lfnovo/open_notebook@sha256:c68615cc01ce2c6fc1b57ef368e114bd9dc7eff8ff555f3100e3e9986dc356a6
+# The page; it hands /api/* on to the API.
+port: 8502
+# Answers through the page once the API is up, and says whether the database does.
+health: {path: /api/config, timeout: 300}
+# Web pages and videos people add, AI services they set up, and its own look for a new version on GitHub.
+internet: true
+# uploads/, podcasts/, sqlite-db/ (the chats' memory), .cache/, and youeye/ with our script.
+data:
+  - /app/data
+secrets:
+  # Encrypts the keys of AI services in the database. It must never change, or they can't be read any more.
+  encryption_key: {length: 48}
+  db_password: {length: 32}
+  # Open Notebook asks for no key; see api.auth below.
+  agents_key: {length: 48}
+# ai.py waits for the app, sets up YouEye AI and ends. Then the image's own entrypoint and command.
+command: [/bin/sh, -c, "trap \"\" HUP; /app/.venv/bin/python -I /app/data/youeye/ai.py & trap - HUP; exec /app/scripts/docker-entrypoint.sh /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]
+env:
+  SURREAL_URL: ws://${sidecar.database.host}:8000/rpc
+  SURREAL_USER: open_notebook
+  SURREAL_PASSWORD: ${secret.db_password}
+  SURREAL_NAMESPACE: open_notebook
+  SURREAL_DATABASE: open_notebook
+  OPEN_NOTEBOOK_ENCRYPTION_KEY: ${secret.encryption_key}
+  # The address the browser uses; the app adds /api itself.
+  API_URL: ${app.url}
+  # Its own default, DEBUG, writes the questions people ask into the log.
+  LOGURU_LEVEL: INFO
+  # Seconds one answer may take. Its own 180 cuts off slow models on a box's own processor; its docs say to stay below
+  # 600, when the page gives up.
+  ESPERANTO_LLM_TIMEOUT: '420'
+  TZ: ${platform.timezone}
+# Read by ai.py only (the app has names of its own for these). The jobs are empty until somebody turns them on.
+ai:
+  env:
+    YOUEYE_AI_URL: ${ai.openai_base_url}
+    YOUEYE_AI_KEY: ${ai.api_key}
+    YOUEYE_AI_MODEL: ${ai.default_model}
+    YOUEYE_AI_EMBEDDING_MODEL: ${ai.embedding_model}
+    YOUEYE_AI_STT_MODEL: ${ai.stt_model}
+    YOUEYE_AI_TTS_MODEL: ${ai.tts_model}
+sidecars:
+  # Everything except the files: notebooks, sources with their text and search index, notes, chats, podcasts, settings.
+  - name: database
+    # SurrealDB 2.7.0 (upstream runs 2.x), multi-arch index: linux/amd64, linux/arm64. No shell; runs as user 65532.
+    image: docker.io/surrealdb/surrealdb@sha256:e5d7387e3727bbe2f7cd6d869e48cd34777272258572ead37c9656b25f745723
+    port: 8000
+    health: {path: /health, timeout: 120}
+    command: [/surreal, start, --log, info, "rocksdb:/database/open-notebook.db"]
+    data:
+      - /database
+    env:
+      # Makes this user at the first start, on an empty database.
+      SURREAL_USER: open_notebook
+      SURREAL_PASS: ${secret.db_password}
+      # Each change is on the disk before it is answered, so a power cut loses nothing.
+      SURREAL_SYNC_DATA: 'true'
+      # By itself it takes up to half of the box's memory for this.
+      SURREAL_ROCKSDB_BLOCK_CACHE_SIZE: '268435456'
+# Access: Open Notebook has no accounts and no YouEye ID sign-in, only one optional shared password
+# (OPEN_NOTEBOOK_PASSWORD). So it stays behind the YouEye gate (no public_access) and that password is left unset: it
+# would only be a second question for the same people.
+#
+# The API then asks for no key at all and is reached only by people the gate lets in, and by YouEye itself. api.auth is
+# what lets a person's AI agent work here: YouEye sends the generated agents_key, which Open Notebook does not look at.
+# Who may use it is decided by YouEye: only people who may open the app, each with their own choice for their agent.
+api:
+  base: /api
+  auth:
+    - id: own
+      principal: user
+      scheme: bearer
+      provision: setup
+  tools:
+    - name: list_notebooks
+      description: The notebooks with their ids, descriptions and how many sources and notes each one has.
+      access: read
+      method: GET
+      path: /api/notebooks
+    - name: list_sources
+      description: The sources (documents, web pages, recordings) of a notebook, or all of them, newest first, without their text.
+      access: read
+      method: GET
+      path: /api/sources
+      query: {limit: '100'}
+      input:
+        notebook_id: {type: string, in: query, description: The notebook's id from list_notebooks; leave it out for all}
+    - name: get_source
+      description: One source with its whole text, by its id from list_sources or search.
+      access: read
+      method: GET
+      path: /api/sources/{id}
+      input:
+        id: {type: string, in: path, description: "The source's id, like source:abc"}
+    - name: search
+      description: Find sources and notes in all notebooks that contain certain words. It answers their titles and ids; read them with get_source or get_note.
+      access: read
+      method: POST
+      path: /api/search
+      body: {type: text, limit: 20}
+      input:
+        query: {type: string, required: true, in: body, description: The words to look for}
+    - name: list_notes
+      description: The notes of a notebook, by title only; read one with get_note. Without a notebook, all notes with their text.
+      access: read
+      method: GET
+      path: /api/notes
+      input:
+        notebook_id: {type: string, in: query, description: The notebook's id from list_notebooks; leave it out for all}
+    - name: get_note
+      description: One note with its whole text, by its id from list_notes or search.
+      access: read
+      method: GET
+      path: /api/notes/{id}
+      input:
+        id: {type: string, in: path, description: "The note's id, like note:abc"}
+    - name: add_note
+      description: Write a note into a notebook.
+      access: change
+      method: POST
+      path: /api/notes
+      body: {note_type: human}
+      input:
+        notebook_id: {type: string, required: true, in: body, description: The notebook's id from list_notebooks}
+        title: {type: string, in: body, description: A short title}
+        content: {type: string, required: true, in: body, description: The note's text (Markdown)}
+    - name: add_web_page
+      description: Add a web page or a YouTube video to a notebook as a source. Its title and text are read in the background; look with list_sources a little later.
+      access: change
+      method: POST
+      path: /api/sources/json
+      body: {type: link, embed: true, async_processing: true}
+      input:
+        notebook_id: {type: string, required: true, in: body, description: The notebook's id from list_notebooks}
+        url: {type: string, required: true, in: body, description: The whole address}
+files:
+  - path: /app/data/youeye/ai.py
+    dir_mode: '0755'
+    template: |
+      # Written by YouEye on every install and update; runs beside Open Notebook at every start.
+      # Open Notebook takes its AI only from its own settings (Manage, Models), so this puts YouEye AI there, through Open
+      # Notebook's own API: one connection named "YouEye AI", a model for each job YouEye AI was given, and the defaults.
+      #   - It fills only what is empty. A default, a podcast profile or a voice somebody chose stays.
+      #   - What the household removes stays away until AI is turned off and on again in YouEye.
+      #   - AI off: nothing is changed. Chats, defaults and podcast profiles point at the models by id, so taking them out
+      #     would break those for good; YouEye AI refuses the key meanwhile.
+      # YouEye restarts the app when its AI settings change, so one look at each start is enough.
+      import asyncio
+      import hashlib
+      import json
+      import os
+      import sys
+      import time
+      import urllib.error
+      import urllib.request
+
+      API = 'http://127.0.0.1:5055'
+      URL = os.environ.get('YOUEYE_AI_URL', '')
+      KEY = os.environ.get('YOUEYE_AI_KEY', '')
+      # job: the kind of model in Open Notebook, the field of its defaults, the model's name at YouEye AI
+      JOBS = {
+          'chat': ('language', 'default_chat_model', os.environ.get('YOUEYE_AI_MODEL', '')),
+          'embedding': ('embedding', 'default_embedding_model', os.environ.get('YOUEYE_AI_EMBEDDING_MODEL', '')),
+          'stt': ('speech_to_text', 'default_speech_to_text_model', os.environ.get('YOUEYE_AI_STT_MODEL', '')),
+          'tts': ('text_to_speech', 'default_text_to_speech_model', os.environ.get('YOUEYE_AI_TTS_MODEL', '')),
+      }
+      # The voices in the podcast profiles Open Notebook comes with (migration 7): names only OpenAI's own voices have.
+      SHIPPED_VOICES = {'nova', 'alloy', 'echo', 'shimmer', 'ash'}
+      STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ai.json')
+
+
+      def say(text):
+          print('[youeye] ai: ' + text, flush=True)
+
+
+      def ask(method, url, body=None, key=None):
+          headers = {'Content-Type': 'application/json'}
+          if key:
+              headers['Authorization'] = 'Bearer ' + key
+          data = None if body is None else json.dumps(body).encode()
+          request = urllib.request.Request(url, data=data, method=method, headers=headers)
+          with urllib.request.urlopen(request, timeout=60) as answer:
+              return json.load(answer)
+
+
+      def api(method, path, body=None):
+          return ask(method, API + '/api' + path, body)
+
+
+      def load():
+          try:
+              with open(STATE, encoding='utf-8') as f:
+                  return json.load(f)
+          except (OSError, ValueError):
+              return {}
+
+
+      def save(state):
+          with open(STATE + '.new', 'w', encoding='utf-8') as f:
+              json.dump(state, f)
+          os.chmod(STATE + '.new', 0o600)
+          os.replace(STATE + '.new', STATE)
+
+
+      def wait_for_app():
+          while True:
+              try:
+                  ask('GET', API + '/health')
+                  return
+              except (OSError, ValueError):
+                  time.sleep(3)
+
+
+      def switched_on():
+          """Asks YouEye AI until it says yes or no. No answer, or a provider that is away, is neither."""
+          while True:
+              try:
+                  ask('GET', URL + '/models', key=KEY)
+                  return True
+              except urllib.error.HTTPError as error:
+                  text = error.read().decode('utf-8', 'replace')
+                  if any(code in text for code in ('installation_disabled', 'installation_archived', 'invalid_api_key')):
+                      return False
+              except (OSError, ValueError):
+                  pass
+              time.sleep(30)
+
+
+      def indexed():
+          """Is anything in the search index? It can be read only with the model that built it."""
+          sys.path.insert(0, '/app')
+          from open_notebook.database.repository import repo_query
+
+          async def look():
+              for query in (
+                  'SELECT VALUE id FROM source_embedding LIMIT 1',
+                  'SELECT VALUE id FROM note WHERE array::len(embedding ?? []) > 0 LIMIT 1',
+                  'SELECT VALUE id FROM source_insight WHERE array::len(embedding ?? []) > 0 LIMIT 1',
+              ):
+                  if await repo_query(query):
+                      return True
+              return False
+
+          return asyncio.run(look())
+
+
+      def connection(state):
+          """Our connection's id, made or brought up to date; None when the household removed it."""
+          theirs = api('GET', '/credentials?provider=openai_compatible')
+          ours = next((c for c in theirs if c['id'] == state.get('connection')
+                       and c.get('base_url') in (URL, state.get('url'))), None)
+          if not ours and not state.get('connection'):
+              # Made by a start that was cut short before it could note the id.
+              ours = next((c for c in theirs if c['name'] == 'YouEye AI' and c.get('base_url') == URL), None)
+          fingerprint = hashlib.sha256(KEY.encode()).hexdigest()
+          if ours:
+              if ours.get('base_url') != URL or state.get('key') != fingerprint:
+                  api('PUT', '/credentials/' + ours['id'], {'base_url': URL, 'api_key': KEY})
+                  say('the connection is up to date')
+          elif state.get('connection') and state.get('on'):
+              say('the household removed the connection; left so')
+              return None
+          else:
+              ours = api('POST', '/credentials', {
+                  'name': 'YouEye AI', 'provider': 'openai_compatible', 'base_url': URL, 'api_key': KEY,
+                  'modalities': [kind for kind, _, name in JOBS.values() if name],
+              })
+              state['models'] = {}
+              say('the connection is added')
+          state.update(connection=ours['id'], url=URL, key=fingerprint)
+          return ours['id']
+
+
+      def our_models(state, mine):
+          """A model for each job YouEye AI has; {job: id}."""
+          have = [m for m in api('GET', '/models') if m.get('credential') == mine]
+          made = state.setdefault('models', {})
+          ids = {}
+          for job, (kind, _, name) in JOBS.items():
+              if not name:
+                  continue
+              found = next((m for m in have if m['type'] == kind and m['name'] == name), None)
+              if found:
+                  ids[job] = found['id']
+              elif made.get(job) == name:
+                  say('the household removed the model for ' + job + '; left so')
+                  continue
+              else:
+                  try:
+                      ids[job] = api('POST', '/models', {
+                          'name': name, 'provider': 'openai_compatible', 'type': kind, 'credential': mine})['id']
+                  except urllib.error.HTTPError as error:
+                      say('no model for ' + job + ': ' + error.read().decode('utf-8', 'replace')[:200])
+                      continue
+                  say('a model for ' + job + ' is added')
+              made[job] = name
+          return ids
+
+
+      def set_defaults(state, mine, ids):
+          """Fills the empty defaults and gives up those whose job YouEye AI has no model for any more."""
+          models = {m['id']: m for m in api('GET', '/models')}
+          now = api('GET', '/models/defaults')
+          change = {}
+          for job, (_, field, name) in JOBS.items():
+              chosen = models.get(now.get(field) or '')
+              ours = bool(chosen) and chosen.get('credential') == mine
+              if job in ids and chosen and chosen['id'] == ids[job]:
+                  if job == 'embedding':
+                      state['index'] = name
+                  continue
+              if job == 'embedding':
+                  # Ours under another name: YouEye AI was given another search model.
+                  if job in ids and (not chosen or ours):
+                      # The same model under a new id (it was deleted, then AI was turned off and on) still reads the index.
+                      if state.get('index') != name and indexed():
+                          say('the search index keeps the model it was made with; choose another one in Manage, Models')
+                      else:
+                          change[field] = ids[job]
+                          state['index'] = name
+              elif job in ids and not chosen:
+                  change[field] = ids[job]
+              elif job in ('stt', 'tts') and not name and ours:
+                  change[field] = None
+          if change:
+              now = api('PUT', '/models/defaults', change)
+              say('defaults set: ' + ', '.join(sorted(change)))
+          return now
+
+
+      def voices_offered():
+          """The names of YouEye AI's voices; none when it does not say."""
+          try:
+              answer = ask('GET', URL + '/audio/voices', key=KEY)
+          except (OSError, ValueError):
+              return []
+          rows = answer if isinstance(answer, list) else answer.get('voices') or answer.get('data') or []
+          voices = [v if isinstance(v, str) else v.get('id') or v.get('name') for v in rows]
+          return list(dict.fromkeys(v for v in voices if v and v != 'default'))
+
+
+      def other_voices(name, speakers, voices):
+          """Gives speakers whose shipped voice YouEye AI does not have one of its own."""
+          wrong = [s for s in speakers if not s.get('voice_model')
+                   and s.get('voice_id') in SHIPPED_VOICES and s['voice_id'] not in voices]
+          if not wrong or not voices:
+              return
+          # Two speakers with one voice in any profile make Open Notebook refuse every podcast: change all or none.
+          kept = {s.get('voice_id') for s in speakers if s not in wrong}
+          free = [v for v in voices if v not in kept]
+          if len(free) < len(wrong):
+              return say('too few voices for the podcast speakers ' + name + '; they keep theirs')
+          for speaker, voice in zip(wrong, free):
+              speaker['voice_id'] = voice
+          say('podcast speakers ' + name + ' have voices of YouEye AI')
+
+
+      def podcasts(mine, defaults, ids):
+          """Podcast profiles come without models and with OpenAI's voice names."""
+          models = {m['id']: m for m in api('GET', '/models')}
+          if 'chat' in ids:
+              for profile in api('GET', '/episode-profiles'):
+                  empty = [f for f in ('outline_llm', 'transcript_llm') if profile.get(f) not in models]
+                  if empty and profile.get('speaker_config'):
+                      body = {k: v for k, v in profile.items() if k not in ('id', 'speaker_config_name')}
+                      body.update({f: ids['chat'] for f in empty})
+                      api('PUT', '/episode-profiles/' + profile['id'], body)
+                      say('podcast profile ' + profile['name'] + ' has a model')
+          tts = ids.get('tts')
+          first = bool(tts) and defaults.get('default_text_to_speech_model') == tts
+          voices = voices_offered() if first else []
+          if first and not voices:
+              say('YouEye AI names no voices; the podcast speakers keep theirs')
+          for profile in api('GET', '/speaker-profiles'):
+              has = profile.get('voice_model')
+              if has in models and models[has].get('credential') != mine:
+                  continue  # The household's own choice.
+              speakers = json.loads(json.dumps(profile['speakers']))
+              for speaker in speakers:
+                  if speaker.get('voice_model') and speaker['voice_model'] not in models:
+                      del speaker['voice_model']
+              model = has
+              if first:
+                  # Podcasts would use the default anyway, but the page says "Setup required" until a model is named.
+                  model = tts
+                  other_voices(profile['name'], speakers, voices)
+              elif has and (not tts or has not in models):
+                  model = None
+              if model != has or speakers != profile['speakers']:
+                  api('PUT', '/speaker-profiles/' + profile['id'], {'name': profile['name'],
+                      'description': profile.get('description') or '', 'voice_model': model, 'speakers': speakers})
+                  say('podcast speakers ' + profile['name'] + (' have a voice model' if model else ' have no voice model'))
+
+
+      def main():
+          if not URL or not KEY:
+              return
+          wait_for_app()
+          state = load()
+          if not switched_on():
+              if state.get('on'):
+                  state['on'] = False
+                  save(state)
+              return say('AI is off for this app in YouEye; its settings stay as they are')
+          mine = connection(state)
+          if mine:
+              state['on'] = True
+              save(state)
+              ids = our_models(state, mine)
+              save(state)
+              podcasts(mine, set_defaults(state, mine, ids), ids)
+              save(state)
+              say('ready')
+
+
+      try:
+          main()
+      except urllib.error.HTTPError as error:
+          say('stopped: ' + str(error) + ' ' + error.url.split('?')[0] + ' ' + error.read().decode('utf-8', 'replace')[:300])
+      except Exception as error:  # Open Notebook runs on without it.
+          say('stopped: ' + repr(error))

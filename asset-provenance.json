@@ -2585,6 +2585,27 @@
       "source": "https://raw.githubusercontent.com/we-promise/sure/v2026.12.31/docs/screenshots/dashboard-dark.webp",
       "evidence": "exact-source",
       "notes": "Copied byte for byte from Sure's repository at tag v2026.12.31, docs/screenshots. Shows the same dashboard in dark mode. AGPL-3.0; used only to show the app. Reviewed visually 2027-01-02 (YouEye Market curator): an invented person with invented finances, no passwords, tokens, private addresses or personal data."
+    },
+    {
+      "path": "apps/open-notebook/icon.svg",
+      "sha256": "sha256:a53a4d9a8fab0e1fd90fb8fb229bc3c94f8badbf4875f256f0cb91f3ab8f3c70",
+      "source": "https://raw.githubusercontent.com/lfnovo/open-notebook/v1.16.0/frontend/public/logo.svg",
+      "evidence": "exact-source",
+      "notes": "Open Notebook's own logo, copied byte for byte from the repository at tag v1.16.0 (MIT); used unmodified and only to identify the app (ASSET-NOTICES.md)."
+    },
+    {
+      "path": "apps/open-notebook/screenshots/notebook.png",
+      "sha256": "sha256:829a44ddb392ee33f60d1d0cfcd4aeb9914b66d2f3a06929c949e06852bc779f",
+      "source": "https://raw.githubusercontent.com/lfnovo/open-notebook/v1.16.0/docs/assets/asset_list.png",
+      "evidence": "exact-source",
+      "notes": "Upstream's own picture of a notebook with sources, notes and a chat, copied byte for byte from the repository at tag v1.16.0 (MIT)."
+    },
+    {
+      "path": "apps/open-notebook/screenshots/podcast.png",
+      "sha256": "sha256:f9054f1d58fd4c75190de648d0da4752431ab7a2f0c001576c19ed54f6176f72",
+      "source": "https://github.com/lfnovo/open-notebook/releases/tag/v1.16.0",
+      "evidence": "local-capture",
+      "notes": "The Podcasts page with a finished episode. Own capture: upstream has one current picture only (notebook.png), its older ones show the former page. Open Notebook 1.16.0, captured 2027-01-02 at 1440x900 on a test installation with made-up content; no password, key, address or personal data. UI MIT."
     }
   ]
 }
