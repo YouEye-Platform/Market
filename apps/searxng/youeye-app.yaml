@@ -1,7 +1,7 @@
 schema: youeye.app.v1
 id: searxng
 # Upstream's build date, plus .N for a YouEye rebuild of the same one (a helper image update).
-version: 2026.12.29
+version: 2027.1.2
 name: SearXNG
 listing:
   tagline: Private metasearch across more than 200 search services
@@ -11,12 +11,11 @@ listing:
     results from more than 200 search services. It does not profile
     users, and supports web, image, news, map, video, JSON, and RSS results.
   release_notes: |
-    SearXNG 2026.12.29: a routine update from its makers. YouEye tested updating to it and installing it
-    fresh. The app's release notes say what changed.
+    SearXNG 2027.1.2: if you entered your contact, SearXNG now asks Wikidata openly as itself and no longer
+    poses as a Chrome browser, as it already did with Wikipedia. SearXNG also added two search services,
+    Ibou (French) and Staan (needs a key of its own); it keeps both turned off, so nothing changes in the
+    search services you use.
 
-    With SearXNG 2026.12.26, weather answers from wttr.in also know haze, smoke, dust and
-    sandstorms. SearXNG also fixed its Tiger search and added Yioop; it keeps both turned
-    off, so nothing changes in the search services you use.
     Since 2026.12.1.1, SearXNG no longer sends youeye.me as its contact. Wikipedia, Wikidata and OpenStreetMap
     answer only a search service that names whom to contact, so they are off until you enter
     your own contact (an email as mailto:you@example.com, or a web page of yours) in Settings,
@@ -36,8 +35,8 @@ listing:
   source_code: https://github.com/searxng/searxng
   support: https://github.com/searxng/searxng/issues
   docs: https://docs.searxng.org
-# 2026.12.29-18b529dce, multi-arch index (linux/amd64, linux/arm, linux/arm64)
-image: docker.io/searxng/searxng@sha256:3bd95733dcad37e27424cbd92616b1f6d762a2a1f07714c85bf5f8ec791e5900
+# 2027.1.2-010a6fd67, multi-arch index (linux/amd64, linux/arm, linux/arm64)
+image: docker.io/searxng/searxng@sha256:aea004fd5a798763c4549a0f454413a2b0e651e742365d4183d9dea1dcc3266e
 port: 8080
 health: /
 internet: true

@@ -1,6 +1,6 @@
 # What upstream SearXNG can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "2026.12.26-34c191342"
-checked: 2026-12-25
+upstream: "2027.1.2-010a6fd67"
+checked: 2027-01-02
 sources:
   - https://docs.searxng.org/admin/settings/settings_general.html
   - https://docs.searxng.org/admin/settings/settings_search.html
@@ -35,6 +35,8 @@ uses:
   - name: LibreTranslate
     how: LibreTranslate engine for translation answers
   - name: Parallel Search API
+    how: Optional web search engine (inactive by default, requires an API key)
+  - name: Staan Web Search API
     how: Optional web search engine (inactive by default, requires an API key)
   - name: Tube Archivist
     how: Tube Archivist engine searches a self-hosted video archive
