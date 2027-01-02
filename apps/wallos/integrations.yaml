@@ -1,12 +1,12 @@
 # What upstream Wallos can use and offer (docs/integrations.md). What is wired comes from the manifests.
-upstream: "6.3.3"
+upstream: "6.4.0"
 checked: 2027-01-02
 sources:
-  - https://github.com/ellite/Wallos/blob/v6.3.3/README.md
-  - https://github.com/ellite/Wallos/tree/v6.3.3/endpoints/notifications
-  - https://github.com/ellite/Wallos/blob/v6.3.3/includes/ai_client.php
+  - https://github.com/ellite/Wallos/blob/v6.4.0/README.md
+  - https://github.com/ellite/Wallos/tree/v6.4.0/endpoints/notifications
+  - https://github.com/ellite/Wallos/blob/v6.4.0/includes/ai_client.php
   - https://api.wallosapp.com/
-  - https://github.com/ellite/Wallos/blob/v6.3.3/includes/http_client.php
+  - https://github.com/ellite/Wallos/blob/v6.4.0/includes/http_client.php
 uses:
   - protocol: oidc
     how: OIDC/OAuth sign-in (admin page or OIDC_* environment variables)

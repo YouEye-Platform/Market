@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: wallos
-version: 6.3.3
+version: 6.4.0
 name: Wallos
 listing:
   tagline: Keep track of every subscription and recurring bill
@@ -31,6 +31,26 @@ listing:
     Allowlist on the admin page (Security settings) and lets everybody use that list, so people can also send to the
     other addresses an administrator put there. Turning Notifications off in YouEye takes its address out again.
   release_notes: |
+    **A security release: update soon.** Before, somebody in your household could give their own Wallos account your
+    email address, and your first sign-in with YouEye ID then landed in their account, where they could read what you
+    enter. And a subscription's name could hide a script that ran when the administrator opened one of the pages for
+    scheduled jobs. Both are closed.
+
+    What changes for you: if you already have a Wallos account with a password and sign in with YouEye ID for the
+    first time, Wallos asks for that password once to connect the two. Accounts YouEye ID made go on as before. Does
+    the profile page show a name you don't know after you sign in with YouEye ID? Tell your administrator: the update
+    doesn't undo a wrong connection made earlier.
+
+    New: put the boxes on your dashboard in your own order and hide the ones you don't need (the pencil on the
+    dashboard). Payments before a subscription's start date no longer count in the costs. A new subscription starts
+    with today's date where you are. The calendar's export link works in every month.
+
+    If several people get reminders with Pushover: saving one person's Pushover settings used to overwrite everybody's.
+    That is fixed, but what was overwritten is gone, so each of you should check the keys under Settings, Notifications.
+
+    The update adds one setting. Your data stays as it is.
+
+    From 6.3.3:
     **A security release: update soon.** Older versions could give out pieces of Wallos' database while it was being
     saved, to anybody on your network who asked at the right moment, and with them somebody could sign in as another
     person or as the administrator. That is closed. Also fixed: somebody could overwrite another person's picture
@@ -84,8 +104,8 @@ listing:
   source_code: https://github.com/ellite/Wallos
   support: https://github.com/ellite/Wallos/issues
   docs: https://github.com/ellite/Wallos#readme
-# 6.3.3, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
-image: docker.io/bellamy/wallos@sha256:e3582e38db52ee7717ef1a7446f85e520488ead058347397fb38e346e927376b
+# 6.4.0, multi-arch index (linux/amd64, linux/arm64, linux/arm/v7)
+image: docker.io/bellamy/wallos@sha256:b467ab4f63a5be03083776cac69f576efa04cea0ee2a478c54cce364deaa7e95
 # notify: needs YouEye 0.14.0.
 requires: {youeye: ">=0.14.0"}
 port: 80
@@ -122,8 +142,8 @@ smtp:
     WALLOS_SMTP_PASSWORD: ${smtp.password}
     WALLOS_SMTP_FROM: ${smtp.from}
 # Reminders: each person enters their own YouEye address in Wallos (the listing says how); setup/notify.yaml lets Wallos
-# reach it. No server for everyone (WALLOS_GOTIFY_SERVER): 6.2.1 doesn't save a person's Gotify settings without a server
-# of their own (endpoints/notifications/savegotifynotifications.php), and it would grey out the administrator's field.
+# reach it. No server for everyone (WALLOS_GOTIFY_SERVER): it would grey out the administrator's field and take the place
+# of a Gotify server the household has. Since 6.4.0 a person may leave the server empty when there is one for everyone.
 notify:
   audience: admins
 credentials:
@@ -148,8 +168,8 @@ sso:
     OIDC_LOGOUT_URL: ${sso.logout_url}
     OIDC_USER_IDENTIFIER: sub
     OIDC_SCOPES: openid email profile
-    # New YouEye ID users get their own Wallos account (a normal user). Existing local accounts are linked by
-    # verified email (YouEye ID sends email_verified: true).
+    # New YouEye ID users get their own Wallos account (a normal user). An existing account with the same verified email
+    # is linked once its Wallos password (and second factor) was entered; one YouEye ID made itself needs none (6.3.4).
     OIDC_AUTO_CREATE_USER: 'true'
     # Password login stays on (upstream default): the admin is user id 1, a local account with no YouEye ID link.
     OIDC_DISABLE_PASSWORD_LOGIN: 'false'
