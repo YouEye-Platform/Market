@@ -1315,9 +1315,9 @@
     {
       "path": "apps/zigbee2mqtt/icon.svg",
       "sha256": "sha256:d9ec17ecccedec243abec39ee0c6a787055b5d00685a3aab77a08ffd9e6e2c4a",
-      "source": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt/11eb3b11ecf942e1668ffefa250dc039734e30c6/images/logo_vector.svg",
+      "source": "https://raw.githubusercontent.com/Koenkk/zigbee2mqtt/1a55ed7330644bdafe129b6b0740fd8133720aef/images/logo_vector.svg",
       "evidence": "exact-source",
-      "notes": "Copied byte for byte from the Zigbee2MQTT repository at 2.14.4 (images/logo_vector.svg). Licence: GPL-3.0; no separate logo licence or trademark note upstream."
+      "notes": "Copied byte for byte from the Zigbee2MQTT repository at 2.15.0 (images/logo_vector.svg). Licence: GPL-3.0; no separate logo licence or trademark note upstream."
     },
     {
       "path": "apps/zigbee2mqtt/screenshots/devices.png",

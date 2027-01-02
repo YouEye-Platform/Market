@@ -1,6 +1,6 @@
 schema: youeye.app.v1
 id: zigbee2mqtt
-version: 2.14.4.4
+version: 2.15.0
 name: Zigbee2MQTT
 # usb: (the Zigbee stick) needs YouEye 0.6.21.
 # lan_access: (asks to reach devices on the home network) needs YouEye 0.6.22.
@@ -44,14 +44,17 @@ listing:
 
     Zigbee2MQTT has no sign-in of its own, so it stays behind the YouEye sign-in.
   release_notes: |
-    Unplugged your Zigbee stick? Zigbee2MQTT now starts again by itself when you plug it back in. Until now it stayed
-    on its setup page. When you plug in another type of stick, a page now tells you first what a switch means: devices
-    may need to be paired again, and a network already on the new stick is erased. Nothing changes until you choose
-    Continue, and the old stick brings everything back until the new one has started. Your network, devices and
-    settings stay as they are with this update. Same Zigbee2MQTT 2.14.4.
+    Zigbee2MQTT 2.15.0 supports 108 more devices, and many lights, plugs, thermostats and sensors gain settings or
+    fixes. A light group can have its own fade time, the network map shows each router together with its devices, and
+    the last known state of your devices is no longer lost when the power fails while it is being saved. SONOFF's
+    Dongle-MP10 stick is recognised and set up by itself. Your network, devices and settings stay as they are.
 
-    From 2.14.4.3:
-    With the stick plugged in and Mosquitto connected, Zigbee2MQTT sets itself up without its setup page.
+    Known in this version: the Schneider Odace switch S520530W is taken for another model, so Home Assistant gets a
+    new switch ending in "_l1" for it, and automations that used the old one need the new name.
+
+    From 2.14.4.4:
+    Zigbee2MQTT starts again by itself when you plug its stick back in, and a page warns you before you switch to
+    another type of stick.
   category: home
   tags: [zigbee, mqtt, smart-home, iot]
   icon: radio
@@ -67,8 +70,8 @@ listing:
   source_code: https://github.com/Koenkk/zigbee2mqtt
   support: https://github.com/Koenkk/zigbee2mqtt/discussions
   docs: https://www.zigbee2mqtt.io/guide/getting-started/
-# 2.14.4, multi-arch OCI index (linux/amd64, arm64, arm/v6, arm/v7, riscv64, 386); the same digest on ghcr.io
-image: docker.io/koenkk/zigbee2mqtt@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
+# 2.15.0, multi-arch OCI index (linux/amd64, arm64, arm/v6, arm/v7, riscv64, 386); the same digest on ghcr.io
+image: docker.io/koenkk/zigbee2mqtt@sha256:f173c54df9b0570dac089f90b030afef725e635b9d84c3cec7018548e5debe6e
 port: 8080
 # / answers 200 from the frontend and from the onboarding page alike; there is no health API.
 health: {path: /, timeout: 300}
@@ -81,7 +84,7 @@ usb:
     kind: serial
     label: Zigbee stick (at /dev/ttyZigbee)
     path: /dev/ttyZigbee
-    # Zigbee coordinators zigbee-herdsman 11.3.0 knows (adapter/adapterDiscovery.js)
+    # Zigbee coordinators zigbee-herdsman 11.4.3 knows (adapter/adapterDiscovery.js)
     match:
       - {vendorid: '10c4', productid: 'ea60'}   # Sonoff ZBDongle-P/-E V2, SkyConnect/ZBT-1, SLZB (CP210x)
       - {vendorid: '1a86', productid: '55d4'}   # Sonoff ZBDongle-E (CH9102)
@@ -89,6 +92,7 @@ usb:
       - {vendorid: '0403', productid: '6015'} # ConBee III (FTDI)
       - {vendorid: '303a', productid: '4001'} # Home Assistant Connect ZBT-2
       - {vendorid: '303a', productid: '831a'}   # Home Assistant Connect ZBT-2
+      - {vendorid: '303a', productid: '83f3'}   # SONOFF Dongle-MP10 (CC2674P10)
       - {vendorid: '0451', productid: '16a8'} # CC2531
       - {vendorid: '0451', productid: '16c8'} # CC2538
       - {vendorid: '067b', productid: '2303'} # ZiGate
@@ -105,7 +109,7 @@ env:
   Z2M_ONBOARD_NO_REDIRECT: '1'
 # Its web interface as a page in other apps (Home Assistant's sidebar: Home Assistant's setup/connect-page.yaml).
 # Admins only: pairing, removing or re-interviewing devices and changing the channel can break the Zigbee network.
-# The frontend sends no Content-Security-Policy or X-Frame-Options (lib/extension/frontend.ts, 2.14.4), so YouEye's
+# The frontend sends no Content-Security-Policy or X-Frame-Options (lib/extension/frontend.ts, 2.15.0), so YouEye's
 # frame-ancestors for the box's own names is all that applies.
 provides:
   - type: page
@@ -208,7 +212,7 @@ files:
             case "$s" in *zigate*) a=zigate ;; esac ;;
           2fe3:0100)
             case "$s" in *zephyr*zigbee*ncp*) a=zboss ;; esac ;;
-          303a:4001|303a:831a)
+          303a:4001|303a:831a|303a:83f3)
             case "$s" in *nabu*casa*zbt-2*) a=ember; r=true; b=460800 ;; *sonoff*cc2674p10*) a=zstack ;; esac ;;
           10c4:ea60)
             case "$s" in

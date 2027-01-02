@@ -125,6 +125,14 @@ test('the automatic first setup is as before, and records its stick', (t) => {
   assert.match(b.start(ZSTACK), /page=warning ember zstack/, 'a swap before the second start is warned about');
 });
 
+test('the automatic first setup knows SONOFF\'s Dongle-MP10 by its own id', (t) => {
+  const b = box(t, null, { database: null });
+  b.write('youeye-mqtt.env', "export ZIGBEE2MQTT_CONFIG_MQTT_SERVER='mqtt://broker:1883'\n");
+  const out = b.start(['303a', '83f3', 'SONOFF', 'SONOFF Dongle Max CC2674P10']);
+  assert.match(out, /SERIAL_ADAPTER=zstack/);
+  assert.doesNotMatch(out, /RTSCTS|BAUDRATE|page=/);
+});
+
 test('another type of stick is warned about, and nothing changes until Continue', (t) => {
   for (const [adapter, first, other, type] of [['ember', EMBER, ZSTACK, 'zstack'], ['ezsp', EMBER, ZSTACK, 'zstack'], ['zstack', ZSTACK, EMBER, 'ember'], ['zstack', ZSTACK, CONBEE, 'deconz'], ['deconz', CONBEE, EMBER2, 'ember']]) {
     const b = box(t, conf(adapter), { backup: EMBER_BACKUP });
